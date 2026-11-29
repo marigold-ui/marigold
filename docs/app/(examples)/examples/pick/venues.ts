@@ -85,18 +85,21 @@ const report: Record<
   'The Electric Theatre': { events: 7, status: 'Available' },
 };
 
-export const venues: Venue[] = sharedVenues.map(venue => ({
-  id: venue.id,
-  name: venue.name,
-  city: venue.city,
-  country: venue.country,
-  type: venueTypes[venue.type],
-  capacity: venue.capacity,
-  rating: venue.rating,
-  events: report[venue.name]?.events ?? 0,
-  status: report[venue.name]?.status ?? 'Available',
-  rate: venue.price.from,
-}));
+export const venues: Venue[] = sharedVenues.map(venue => {
+  const activity = report[venue.name] ?? { events: 0, status: 'Available' };
+  return {
+    id: venue.id,
+    name: venue.name,
+    city: venue.city,
+    country: venue.country,
+    type: venueTypes[venue.type],
+    capacity: venue.capacity,
+    rating: venue.rating,
+    events: activity.events,
+    status: activity.status,
+    rate: venue.price.from,
+  };
+});
 
 export const statusVariant: Record<
   Venue['status'],

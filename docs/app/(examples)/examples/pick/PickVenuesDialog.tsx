@@ -55,21 +55,19 @@ const matchesVenue = (
   filters: VenueFilters,
   exclude?: FacetKey
 ) => {
-  const { query, type, city, status } = filters;
+  // A facet set to "all" (or cleared) does not filter.
+  const matches = (facet: FacetKey, actual: string) => {
+    const value = filters[facet];
+    return (
+      exclude === facet || value == null || value === 'all' || actual === value
+    );
+  };
   return (
-    (!query || `${venue.name} ${venue.city}`.toLowerCase().includes(query)) &&
-    (exclude === 'type' ||
-      type == null ||
-      type === 'all' ||
-      venue.type === type) &&
-    (exclude === 'city' ||
-      city == null ||
-      city === 'all' ||
-      venue.city === city) &&
-    (exclude === 'status' ||
-      status == null ||
-      status === 'all' ||
-      venue.status === status)
+    (!filters.query ||
+      `${venue.name} ${venue.city}`.toLowerCase().includes(filters.query)) &&
+    matches('type', venue.type) &&
+    matches('city', venue.city) &&
+    matches('status', venue.status)
   );
 };
 
@@ -144,26 +142,20 @@ const PickBody = ({ title, initial, onConfirm }: PickBodyProps) => {
   // so each press re-announces, and resets on any selection change.
   const [emptyAttempts, setEmptyAttempts] = useState(0);
 
-  const results = useMemo(() => {
-    const filters: VenueFilters = {
-      query: search.trim().toLowerCase(),
-      type,
-      city,
-      status,
-    };
-    return venues.filter(venue => matchesVenue(venue, filters));
-  }, [search, type, city, status]);
+  const filters = useMemo<VenueFilters>(
+    () => ({ query: search.trim().toLowerCase(), type, city, status }),
+    [search, type, city, status]
+  );
+
+  const results = useMemo(
+    () => venues.filter(venue => matchesVenue(venue, filters)),
+    [filters]
+  );
 
   // Faceted counts: how many venues each option yields under the other active
   // filters, so options can show a count and disable at zero. Each facet is
   // counted with its own constraint excluded, so its options reflect the rest.
   const counts = useMemo(() => {
-    const filters: VenueFilters = {
-      query: search.trim().toLowerCase(),
-      type,
-      city,
-      status,
-    };
     const byType: Record<string, number> = {};
     const byCity: Record<string, number> = {};
     const byStatus: Record<string, number> = {};
@@ -176,7 +168,7 @@ const PickBody = ({ title, initial, onConfirm }: PickBodyProps) => {
         byStatus[venue.status] = (byStatus[venue.status] ?? 0) + 1;
     }
     return { type: byType, city: byCity, status: byStatus };
-  }, [search, type, city, status]);
+  }, [filters]);
 
   // React-aria only reports the currently visible (filtered) rows, and "select
   // all" means that visible set. Merge every change with the venues staged
