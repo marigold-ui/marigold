@@ -466,24 +466,26 @@ const ExportButton = () => {
   const params = useVenueParams();
   const { addToast } = useToast();
 
+  const exportCsv = async () => {
+    try {
+      const { items } = await fetchVenues({ ...params, pageSize: 'all' });
+      exportVenuesToCsv(items);
+    } catch {
+      addToast({
+        title: 'Could not export venues',
+        description: 'The CSV could not be created. Please try again.',
+        variant: 'error',
+      });
+    }
+  };
+
   return (
     <Tooltip.Trigger>
       <Button
         variant="ghost"
         size="icon"
         aria-label="Export venues as CSV"
-        onPress={async () => {
-          try {
-            const { items } = await fetchVenues({ ...params, pageSize: 'all' });
-            exportVenuesToCsv(items);
-          } catch {
-            addToast({
-              title: 'Could not export venues',
-              description: 'The CSV could not be created. Please try again.',
-              variant: 'error',
-            });
-          }
-        }}
+        onPress={exportCsv}
       >
         <Download aria-hidden="true" />
       </Button>

@@ -16,9 +16,17 @@ import {
 // query keys. Keeping it pure (no React, no I/O) means the same code can run on
 // the server and be unit-tested in isolation.
 
-export type VenueSortColumn =
-  'name' | 'capacity' | 'price' | 'rating' | 'available';
-export type VenueSortDirection = 'ascending' | 'descending';
+export const venueSortColumns = [
+  'name',
+  'capacity',
+  'price',
+  'rating',
+  'available',
+] as const;
+export const venueSortDirections = ['ascending', 'descending'] as const;
+
+export type VenueSortColumn = (typeof venueSortColumns)[number];
+export type VenueSortDirection = (typeof venueSortDirections)[number];
 
 export interface VenueQueryParams {
   /** Free-text search, matched against the venue name. */

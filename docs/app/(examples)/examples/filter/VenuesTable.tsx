@@ -102,7 +102,7 @@ const BadgeList = ({
   );
 };
 
-const euro = (value: number) => (
+const Euro = ({ value }: { value: number }) => (
   <NumericFormat
     style="currency"
     value={value}
@@ -142,7 +142,7 @@ const VenueRow = ({
       <NumericFormat value={venue.capacity} />
     </Table.Cell>
     <Table.Cell>
-      {euro(venue.price.from)} to {euro(venue.price.to)}
+      <Euro value={venue.price.from} /> to <Euro value={venue.price.to} />
     </Table.Cell>
     <Table.Cell textValue={`${venue.rating} stars`}>
       <Inline space="tight" alignX="right" alignY="center" noWrap>
