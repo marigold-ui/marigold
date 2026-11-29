@@ -1,6 +1,6 @@
 'use client';
 
-import { type ComponentProps, useMemo, useState } from 'react';
+import { type ComponentProps, type Ref, useMemo, useState } from 'react';
 import type { Key } from '@react-types/shared';
 import type { Selection } from '@marigold/components';
 import {
@@ -415,17 +415,22 @@ interface PickVenuesDialogProps {
   initial: string[];
   /** Called with the committed venue ids when the user confirms. */
   onConfirm: (ids: string[]) => void;
+  /** Ref to the trigger button, so the report can move focus to it. */
+  triggerRef?: Ref<HTMLButtonElement>;
 }
 
 export const PickVenuesDialog = ({
   trigger,
+  triggerRef,
   variant = 'primary',
   title,
   initial,
   onConfirm,
 }: PickVenuesDialogProps) => (
   <Dialog.Trigger>
-    <Button variant={variant}>{trigger}</Button>
+    <Button ref={triggerRef} variant={variant}>
+      {trigger}
+    </Button>
     {/* This pick is content-heavy (a wide table over ~50 rows), so it fills
         the viewport with a fullscreen dialog. */}
     <Dialog size="fullscreen" closeButton>

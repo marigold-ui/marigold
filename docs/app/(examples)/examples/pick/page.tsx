@@ -17,14 +17,16 @@ import {
   Title,
 } from '@marigold/components';
 import { Download } from '@marigold/icons';
+import { daysAgo } from '../../_shared/demo-data';
 import { ReportVenues } from './ReportVenues';
 
 // The report covers the current quarter, worked out while rendering so the
-// page never shows a period that has gone stale.
+// page never shows a period that has gone stale. Today comes from `daysAgo`,
+// anchored in UTC, so the server and the browser agree on the quarter.
 const currentQuarter = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const quarter = Math.floor(now.getMonth() / 3) + 1;
+  const today = daysAgo(0);
+  const year = today.getUTCFullYear();
+  const quarter = Math.floor(today.getUTCMonth() / 3) + 1;
   const start = new CalendarDate(year, (quarter - 1) * 3 + 1, 1);
   const end = start.add({ months: 3 }).subtract({ days: 1 });
   return { name: `Q${quarter} ${year} venue report`, start, end };

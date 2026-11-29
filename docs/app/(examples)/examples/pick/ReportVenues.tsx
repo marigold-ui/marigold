@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -23,10 +23,40 @@ export const ReportVenues = () => {
   // The report starts empty. Picking builds the committed set, which then
   // lives on the report for the session and can be re-opened to edit.
   const [venueIds, setVenueIds] = useState<string[]>([]);
-  const chosen = venues.filter(venue => venueIds.includes(venue.id));
+  const chosen = useMemo(
+    () => venues.filter(venue => venueIds.includes(venue.id)),
+    [venueIds]
+  );
 
-  const remove = (id: string) =>
+  // Removing a row takes its button with it, so focus moves on first: to
+  // the next row's remove button, or the previous one after the last row.
+  // Moving it before the row goes keeps the table from picking a row of its
+  // own. Once the report is empty, focus goes to "Add venues". The rows come
+  // from a ref because the table keeps rendered rows, and their press
+  // handlers, between updates.
+  const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
+  const addVenuesRef = useRef<HTMLButtonElement>(null);
+  const rowIdsRef = useRef<string[]>([]);
+  const focusAddRef = useRef(false);
+
+  useEffect(() => {
+    rowIdsRef.current = chosen.map(venue => venue.id);
+    if (!focusAddRef.current) return;
+    focusAddRef.current = false;
+    addVenuesRef.current?.focus();
+  }, [chosen]);
+
+  const remove = (id: string) => {
+    const rowIds = rowIdsRef.current;
+    const index = rowIds.indexOf(id);
+    const neighbour = rowIds[index + 1] ?? rowIds[index - 1];
+    if (neighbour) {
+      removeButtonsRef.current.get(neighbour)?.focus();
+    } else {
+      focusAddRef.current = true;
+    }
     setVenueIds(ids => ids.filter(venueId => venueId !== id));
+  };
 
   const capacity = chosen.reduce((sum, venue) => sum + venue.capacity, 0);
   const upcoming = chosen.reduce((sum, venue) => sum + venue.events, 0);
@@ -63,6 +93,7 @@ export const ReportVenues = () => {
             action={
               <PickVenuesDialog
                 trigger="Add venues"
+                triggerRef={addVenuesRef}
                 title={dialogTitle}
                 initial={venueIds}
                 onConfirm={setVenueIds}
@@ -129,6 +160,13 @@ export const ReportVenues = () => {
                       <Button
                         variant="ghost"
                         size="icon"
+                        ref={element => {
+                          if (element) {
+                            removeButtonsRef.current.set(venue.id, element);
+                          } else {
+                            removeButtonsRef.current.delete(venue.id);
+                          }
+                        }}
                         aria-label={`Remove ${venue.name} from report`}
                         onPress={() => remove(venue.id)}
                       >
