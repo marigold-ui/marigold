@@ -5,7 +5,7 @@ import { useClassNames } from '@marigold/system';
 import { Keyboard } from '../Keyboard/Keyboard';
 import { Compass } from '../icons/Compass';
 import { intlMessages } from '../intl/messages';
-import { formatShortcut, useIsAppleDevice } from '../utils/keyboardShortcut';
+import { useShortcutHint } from '../utils/keyboardShortcut';
 import { useCommandPaletteTrigger } from './Context';
 
 // Props
@@ -40,8 +40,7 @@ export const CommandPaletteButton = ({
   const { shortcut } = useCommandPaletteTrigger();
   const classNames = useClassNames({ component: 'CommandPalette' });
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
-  const apple = useIsAppleDevice();
-  const hint = shortcut ? formatShortcut(shortcut, apple) : undefined;
+  const hint = useShortcutHint(shortcut);
 
   return (
     <Button

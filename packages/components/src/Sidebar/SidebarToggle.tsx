@@ -3,7 +3,7 @@ import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { cn, useClassNames } from '@marigold/system';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { intlMessages } from '../intl/messages';
-import { formatShortcut, useIsAppleDevice } from '../utils/keyboardShortcut';
+import { useShortcutHint } from '../utils/keyboardShortcut';
 import { useSidebar } from './Context';
 import { SidebarToggleIcon } from './SidebarToggleIcon';
 
@@ -30,7 +30,7 @@ export const SidebarToggle = ({ variant = 'bar' }: SidebarToggleProps = {}) => {
     size: 'icon',
   });
 
-  const shortcut = formatShortcut('b', useIsAppleDevice()).label;
+  const shortcut = useShortcutHint('b').label;
 
   const expanded = state === 'expanded';
 

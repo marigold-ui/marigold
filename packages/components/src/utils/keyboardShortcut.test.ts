@@ -51,14 +51,28 @@ describe('matchesShortcut', () => {
 });
 
 describe('formatShortcut', () => {
-  test('uses ⌘ on Apple devices and Ctrl elsewhere', () => {
-    expect(formatShortcut('k', true)).toEqual({
+  test('uses ⌘ on Apple devices and the Control key elsewhere', () => {
+    expect(formatShortcut('k', true, 'Ctrl')).toEqual({
       label: '⌘K',
       ariaKeyShortcuts: 'Meta+K',
     });
-    expect(formatShortcut('b', false)).toEqual({
+    expect(formatShortcut('b', false, 'Ctrl')).toEqual({
       label: 'Ctrl+B',
       ariaKeyShortcuts: 'Control+B',
+    });
+  });
+
+  test('shows the translated Control key, not in aria-keyshortcuts', () => {
+    expect(formatShortcut('k', false, 'Strg')).toEqual({
+      label: 'Strg+K',
+      ariaKeyShortcuts: 'Control+K',
+    });
+  });
+
+  test('keeps ⌘ on Apple devices whatever the translation', () => {
+    expect(formatShortcut('k', true, 'Strg')).toEqual({
+      label: '⌘K',
+      ariaKeyShortcuts: 'Meta+K',
     });
   });
 });

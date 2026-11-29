@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
+import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { useIsSSR } from '@react-aria/ssr';
 import { isAppleDevice, useEffectEvent } from '@react-aria/utils';
+import { intlMessages } from '../intl/messages';
 
 // Global ⌘/Ctrl + key shortcuts (CommandPalette ⌘K, Sidebar ⌘B).
 //
@@ -62,13 +64,35 @@ export const useIsAppleDevice = () => {
 };
 
 /**
- * The visible hint (`⌘K` / `Ctrl+K`) and the `aria-keyshortcuts` value
- * (`Meta+K` / `Control+K`) for a shortcut key.
+ * The visible hint (`⌘K`, or `Ctrl+K` / `Strg+K` with the translated
+ * `control` key) and the `aria-keyshortcuts` value (`Meta+K` / `Control+K`)
+ * for a shortcut key. `aria-keyshortcuts` takes the key names from the spec,
+ * so they are never translated.
  */
-export const formatShortcut = (key: string, apple: boolean) => {
+export const formatShortcut = (
+  key: string,
+  apple: boolean,
+  control: string
+) => {
   const upper = key.toUpperCase();
   return {
-    label: apple ? `⌘${upper}` : `Ctrl+${upper}`,
+    label: apple ? `⌘${upper}` : `${control}+${upper}`,
     ariaKeyShortcuts: `${apple ? 'Meta' : 'Control'}+${upper}`,
   };
 };
+
+/**
+ * `formatShortcut` for the current device and locale. German keyboards label
+ * the Control key "Strg".
+ */
+export function useShortcutHint(key: string): ReturnType<typeof formatShortcut>;
+export function useShortcutHint(
+  key: string | false
+): ReturnType<typeof formatShortcut> | undefined;
+export function useShortcutHint(key: string | false) {
+  const apple = useIsAppleDevice();
+  const stringFormatter = useLocalizedStringFormatter(intlMessages);
+  return key
+    ? formatShortcut(key, apple, stringFormatter.format('keyboardControl'))
+    : undefined;
+}
