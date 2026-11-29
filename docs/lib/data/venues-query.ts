@@ -75,6 +75,8 @@ const compareVenues = (
   direction: VenueSortDirection
 ) => {
   const dir = direction === 'ascending' ? 1 : -1;
+  // A venue's price is a range. It sorts by the upper end, the figure the
+  // max. price filter compares against.
   if (column === 'price') return dir * (a.price.to - b.price.to);
   if (column === 'capacity') return dir * (a.capacity - b.capacity);
   if (column === 'rating') return dir * (a.rating - b.rating);

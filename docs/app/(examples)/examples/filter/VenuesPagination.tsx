@@ -29,7 +29,7 @@ export const VenuesPagination = () => {
   return (
     <Inline alignY="center">
       <Text variant="muted" fontSize="sm">
-        Showing {from} - {to} of {totalItems}
+        Showing {from}–{to} of {totalItems}
       </Text>
       <Split />
       <Pagination

@@ -34,6 +34,7 @@ import {
   Tooltip,
   VisuallyHidden,
   parseFormData,
+  useToast,
 } from '@marigold/components';
 import { Download, ListFilter } from '@marigold/icons';
 import { FetchingIndicator } from './FetchingIndicator';
@@ -459,8 +460,11 @@ export const FilterBar = () => {
 // A view action: exports the whole filtered result, not only the visible
 // page, so it fetches the same query once more without pagination. Icon-only
 // with a tooltip, so the bar keeps room for the search field on a phone.
+// The fetch runs outside the table's error boundary, so a failure is
+// reported here, with a toast.
 const ExportButton = () => {
   const params = useVenueParams();
+  const { addToast } = useToast();
 
   return (
     <Tooltip.Trigger>
@@ -469,8 +473,16 @@ const ExportButton = () => {
         size="icon"
         aria-label="Export venues as CSV"
         onPress={async () => {
-          const { items } = await fetchVenues({ ...params, pageSize: 'all' });
-          exportVenuesToCsv(items);
+          try {
+            const { items } = await fetchVenues({ ...params, pageSize: 'all' });
+            exportVenuesToCsv(items);
+          } catch {
+            addToast({
+              title: 'Could not export venues',
+              description: 'The CSV could not be created. Please try again.',
+              variant: 'error',
+            });
+          }
         }}
       >
         <Download aria-hidden="true" />
