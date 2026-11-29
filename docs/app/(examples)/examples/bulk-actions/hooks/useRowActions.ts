@@ -3,6 +3,7 @@
 import type { Event } from '@/lib/data/events';
 import type { EventOverride } from '@/lib/data/events-query';
 import { useConfirmation, useToast } from '@marigold/components';
+import { deleteImpact } from './deleteImpact';
 import { bulkEvents } from './eventsApi';
 import { useSession } from './useSession';
 
@@ -74,12 +75,7 @@ export const useRowActions = () => {
   // Same confirmation rules as the bulk delete — exact impact, verb in the
   // confirm button, Cancel focused — scaled down to one named record.
   const deleteEvent = async (event: Event) => {
-    const impact =
-      event.reservations > 0
-        ? `This will cancel ${event.reservations} sold ticket${
-            event.reservations === 1 ? '' : 's'
-          } and notify the ticket buyers. `
-        : '';
+    const impact = deleteImpact(event.reservations);
 
     const result = await confirm({
       variant: 'destructive',

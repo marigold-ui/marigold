@@ -89,10 +89,10 @@ export const EventsTableSkeleton = ({ rows = 10 }: { rows?: number }) => (
 // Per-row menu for one-off operations (see the Table Records pattern). It
 // carries the same verbs as the bulk bar, scoped to one named event, and
 // offers only what the event's status allows: nothing to publish on an event
-// that is already on sale, nothing to archive twice. While
-// rows are selected the bar owns the scope, so the menu disables — bulk and
-// per-row actions take turns instead of competing for the same press
-// (bulk-actions pattern, "Choosing actions").
+// that is already on sale, nothing to archive twice. While rows are selected
+// the bar owns the scope, so the menu disables. Bulk and per-row actions take
+// turns instead of competing for the same press (bulk-actions pattern,
+// "Choosing actions").
 const RowActions = ({
   event,
   disabled,
@@ -214,11 +214,9 @@ export const EventsTable = () => {
         onSelectionChange={setSelected}
         actionBar={() => <BulkActionBar />}
       >
-        {/* Columns with predictable short content get a fixed width; the two
+        {/* Columns with predictable short content get a fixed width. The two
             text columns share the rest, weighted toward the event name so the
-            slack on a wide screen does not push the date away from it. Status
-            sits right after the venue, so it is in view before anyone acts
-            on a selection. */}
+            slack on a wide screen does not push the date away from it. */}
         <Table.Header>
           <Table.Column id="name" rowHeader width="3fr" minWidth={220}>
             Event

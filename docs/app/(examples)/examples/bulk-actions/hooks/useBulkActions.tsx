@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import { type PropsWithChildren, createContext, use, useState } from 'react';
 import { useConfirmation, useToast } from '@marigold/components';
 import { exportEventsToCsv } from '../csv';
+import { deleteImpact } from './deleteImpact';
 import { bulkEvents } from './eventsApi';
 import { useSelection } from './useSelection';
 import { useSession } from './useSession';
@@ -143,12 +144,7 @@ export const BulkActionsProvider = ({ children }: PropsWithChildren) => {
       (sum, event) => sum + event.reservations,
       0
     );
-    const impact =
-      reservations > 0
-        ? `This will cancel ${reservations} sold ticket${
-            reservations === 1 ? '' : 's'
-          } and notify the ticket buyers. `
-        : '';
+    const impact = deleteImpact(reservations);
 
     const result = await confirm({
       variant: 'destructive',

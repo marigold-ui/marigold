@@ -7,9 +7,7 @@ import { useEvents } from './hooks/useEvents';
 import { usePageSize, usePagination } from './hooks/useEventsParams';
 
 // The composition the Pagination docs prescribe: the results indicator on
-// the left, the pager centered, and the quantity selector on the right,
-// with "Results per page" as the default label. The range uses an en dash,
-// as the prose rules ask, rather than the hyphen in the Pagination demo.
+// the left, the pager centered and the quantity selector on the right.
 export const EventsPagination = () => {
   const { safePage, pageSize, totalItems, totalPages } = useEvents();
   const [, setPage] = usePagination();

@@ -35,7 +35,7 @@ export const eventCategories = [
 export interface Event {
   id: string;
   name: string;
-  /** ISO date (yyyy-mm-dd), formatted for display client-side. */
+  /** ISO date (yyyy-mm-dd) of the start, local to the venue. */
   date: string;
   /** Start time (HH:mm, local to the venue). */
   time: string;
