@@ -19,21 +19,15 @@ import { RegistrationSettings } from './registrationSettings';
 
 // Fields that would block a submit, counted once per name so a radio group
 // is one field.
-const countInvalid = (form: HTMLFormElement) => {
-  const names = new Set<string>();
-  for (const element of Array.from(form.elements)) {
-    if (
-      (element instanceof HTMLInputElement ||
-        element instanceof HTMLSelectElement ||
-        element instanceof HTMLTextAreaElement) &&
-      element.willValidate &&
-      !element.validity.valid
-    ) {
-      names.add(element.name || element.id);
-    }
-  }
-  return names.size;
-};
+const countInvalid = (form: HTMLFormElement) =>
+  new Set(
+    Array.from(
+      form.querySelectorAll<HTMLInputElement>(
+        'input:invalid, select:invalid, textarea:invalid'
+      ),
+      field => field.name || field.id
+    )
+  ).size;
 
 const eventName = (form: HTMLFormElement) =>
   String(new FormData(form).get('name') ?? '').trim() || 'Untitled event';
