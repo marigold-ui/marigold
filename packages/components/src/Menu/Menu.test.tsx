@@ -167,4 +167,10 @@ describe('disabled on Menu.Item', () => {
       await openMenu({ disabled: false, isDisabled: true })
     ).not.toHaveAttribute('aria-disabled');
   });
+
+  test('a disabled item does not fire onAction', async () => {
+    const onAction = vi.fn();
+    await user.click(await openMenu({ disabled: true, onAction }));
+    expect(onAction).not.toHaveBeenCalled();
+  });
 });

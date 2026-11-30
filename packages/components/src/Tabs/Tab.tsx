@@ -30,11 +30,16 @@ const INDICATOR_TRANSITION = {
 // ----------------------
 const Tab = (props: TabProps) => {
   const { classNames } = useTabContext();
-  const { children: content, disabled, isDisabled, ...restProps } = props;
+  const {
+    children: content,
+    disabled,
+    isDisabled: isDisabledProp,
+    ...restProps
+  } = props;
   return (
     <RACTab
       {...restProps}
-      isDisabled={disabled ?? isDisabled}
+      isDisabled={disabled ?? isDisabledProp}
       className={({ isDisabled }) =>
         cn(
           'flex cursor-pointer justify-center',

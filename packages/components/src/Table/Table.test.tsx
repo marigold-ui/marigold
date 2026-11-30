@@ -919,6 +919,54 @@ describe('selectableRows', () => {
     expect(rowOf('Child A')).not.toHaveAttribute('aria-disabled');
   });
 
+  test.each(['disabled', 'isDisabled'] as const)(
+    'a row outside the level disabled with `%s` stays disabled',
+    prop => {
+      type Item = { id: string; name: string; rows?: Item[] };
+      const items: Item[] = [
+        {
+          id: 'group',
+          name: 'Group',
+          rows: [
+            { id: 'child-a', name: 'Child A' },
+            { id: 'child-b', name: 'Child B' },
+          ],
+        },
+      ];
+      const renderRow = (item: Item) => (
+        <Table.Row {...(item.id === 'child-b' && { [prop]: true })}>
+          <Table.Cell>{item.name}</Table.Cell>
+          <Table.ExpandableRows items={item.rows}>
+            {renderRow}
+          </Table.ExpandableRows>
+        </Table.Row>
+      );
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <Table
+            aria-label="Dynamic rows"
+            selectionMode="multiple"
+            treeColumn="name"
+            selectableRows="top-level"
+            defaultExpandedKeys={['group']}
+            disabledBehavior="all"
+          >
+            <Table.Header>
+              <Table.Column id="name" rowHeader>
+                Name
+              </Table.Column>
+            </Table.Header>
+            <Table.Body items={items}>{renderRow}</Table.Body>
+          </Table>
+        </MarigoldProvider>
+      );
+
+      expect(rowOf('Child B')).toHaveAttribute('aria-disabled', 'true');
+      expect(rowOf('Child A')).not.toHaveAttribute('aria-disabled');
+    }
+  );
+
   describe('disabledKeys in the table context', () => {
     // An inline `disabledKeys` is a new array on every render. In the context
     // it would re-render every row, so it is only there when rows read it.

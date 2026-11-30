@@ -79,7 +79,7 @@ export interface SwitchProps extends Omit<RAC.SwitchFieldProps, RemovedProps> {
   readOnly?: RAC.SwitchFieldProps['isReadOnly'];
 
   /**
-   * If `true`, the switch must be turned on before its form can be submitted.
+   * If `true`, the switch is required.
    * @default false
    */
   required?: RAC.SwitchFieldProps['isRequired'];
