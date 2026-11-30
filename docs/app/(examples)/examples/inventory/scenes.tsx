@@ -103,22 +103,25 @@ export const VenueScene = () => (
 // Event status
 // ---------------
 // The states an event moves through, one label and badge variant each. Colour
-// only where it carries meaning (ADR-0009).
+// only where it carries meaning (ADR-0009). Draft matches the events list.
 const eventState = {
   onSale: { label: 'On sale', variant: 'success' },
   fewLeft: { label: 'Few tickets left', variant: 'warning' },
   soldOut: { label: 'Sold out', variant: 'default' },
-  draft: { label: 'Draft', variant: 'default' },
+  draft: { label: 'Draft', variant: 'info' },
   cancelled: { label: 'Cancelled', variant: 'error' },
 } as const;
 
-const eventStates: { id: string; state: keyof typeof eventState }[] = [
-  { id: '1', state: 'onSale' },
-  { id: '5', state: 'fewLeft' },
-  { id: '3', state: 'soldOut' },
-  { id: '4', state: 'draft' },
-  { id: '6', state: 'cancelled' },
-];
+// Invented for this scene, in the same world as `lib/data/events.ts`. The
+// events list only knows Draft, On sale and Archived, so these stay out of it.
+const upcoming: { id: string; name: string; state: keyof typeof eventState }[] =
+  [
+    { id: 'u1', name: 'Harbour Lights Festival', state: 'onSale' },
+    { id: 'u2', name: 'Late Night Laughs', state: 'fewLeft' },
+    { id: 'u3', name: 'Barn Dance Revival', state: 'soldOut' },
+    { id: 'u4', name: 'Pavilion Sunset Sessions', state: 'draft' },
+    { id: 'u5', name: 'Lawn Opera Picnic', state: 'cancelled' },
+  ];
 
 export const EventStatusScene = () => (
   <Card headingLevel={2} stretch>
@@ -128,12 +131,11 @@ export const EventStatusScene = () => (
     </Card.Header>
     <Card.Content>
       <Stack space="related">
-        {eventStates.map(({ id, state }) => {
-          const event = events.find(e => e.id === id)!;
+        {upcoming.map(({ id, name, state }) => {
           const { label, variant } = eventState[state];
           return (
             <Inline key={id} alignX="between" alignY="center" noWrap>
-              <Text>{event.name}</Text>
+              <Text>{name}</Text>
               <Badge variant={variant}>{label}</Badge>
             </Inline>
           );
@@ -294,7 +296,7 @@ export const NotificationsScene = () => (
 
 // Feedback
 // ---------------
-const draftEvent = events.find(({ id }) => id === '2')!;
+const draftEvent = events.find(({ id }) => id === '6')!;
 
 export const FeedbackScene = () => {
   const { addToast } = useToast();
@@ -343,7 +345,8 @@ export const ActionsScene = () => (
     <Card.Content>
       <Inline alignX="between" alignY="center" noWrap>
         <Text variant="muted" fontSize="sm">
-          <NumericFormat value={menuEvent.reservations} /> reservations
+          <NumericFormat value={menuEvent.reservations} /> of{' '}
+          <NumericFormat value={menuEvent.capacity} /> tickets sold
         </Text>
         <ActionMenu aria-label={`Actions for ${menuEvent.name}`}>
           <ActionMenu.Item id="edit">
