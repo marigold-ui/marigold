@@ -92,7 +92,7 @@ This is the canonical drawer-vs-dialog confusion. The underlying difference: a d
 
 Choose a [dialog](/components/overlay/dialog) when the user must acknowledge or confirm before moving on, especially for destructive actions. The same applies when the task simply demands full attention and interacting with the page behind would be a distraction. Choose a drawer when the work is supplementary to whatever is already on screen.
 
-The two also treat unsaved input differently. A dialog holding unsaved work can block <kbd>Escape</kbd> with `keyboardDismissable={false}`, because it asks for a decision before the user moves on. A drawer should not do that, even though it accepts the same prop. Only one drawer is open at a time, and opening another one closes the current drawer through `onOpenChange(false)`. So closing a drawer, by the close button, <kbd>Escape</kbd> or another drawer opening, parks its input instead of asking: keep the input in state outside the drawer and restore it when the drawer opens again. Ask for confirmation only when the user explicitly discards, for example with a Cancel button. Never confirm inside `onOpenChange`: by then the next drawer is already open, and "Keep editing" would leave two drawers stacked on top of each other. The [Bulk Actions pattern](/patterns/user-input/bulk-actions#unsaved-input) shows this in a full flow.
+The two also treat unsaved input differently. A dialog holding unsaved work can block <kbd>Escape</kbd> with `keyboardDismissable={false}`, because it asks for a decision before the user moves on. A drawer should not, even though it accepts the same prop. Any close, including <kbd>Escape</kbd> and another drawer opening, keeps the input: hold it in state outside the drawer. Ask for confirmation only on an explicit discard, such as a Cancel button. The [Bulk Actions pattern](/patterns/user-input/bulk-actions#unsaved-input) shows the full flow, including why the confirmation must not happen in `onOpenChange`.
 
 ### Detail-row inspection
 
@@ -155,6 +155,8 @@ Users select rows in a table, an [ActionBar](/components/collection/actionbar) a
 The drawer keeps the selected rows visible so users can confirm the selection while editing. Bulk edit stays within the single-layer rule because the fields are flat and identical across all selected records: one form applied to N rows, not N forms or nested edits. The boundary is clean: single-verb bulk actions (delete, archive, assign) belong in the action bar, while multi-field bulk edit belongs in a drawer triggered from it. Destructive bulk actions still need a confirm dialog after the verb.
 
 Render the drawer next to the table rather than inside the action bar, and control it with `open` and `onOpenChange`. The action bar unmounts when the selection is empty, and a drawer inside it would unmount with it. Hide the action bar while the drawer is open.
+
+The five-field rule applies to a form that shows all its fields at once. A bulk edit with more fields stays a single layer when it uses a field picker with a list of changes, because the user still works through one linear task. See [Many fields](/patterns/user-input/bulk-actions#many-fields).
 
 The [Bulk Actions pattern](/patterns/user-input/bulk-actions#editing-multiple-fields) covers the full flow around this drawer, including how to handle mixed values across the selection, many fields, clearing a value, the drawer's lifecycle, and partial failures on save.
 
