@@ -155,12 +155,8 @@ export const ShellLayout = ({
   const pathname = usePathname();
   const router = useRouter();
 
-  const footerTiles = config.footerTiles ?? [];
   const slug = pathname.replace(config.base, '').replace(/^\//, '');
-  const { tile, leaf, ancestors, trailing } = findActive(
-    [...config.tiles, ...footerTiles],
-    slug
-  );
+  const { tile, leaf, ancestors, trailing } = findActive(config.tiles, slug);
   const leafHref = leaf?.slug ? `${config.base}/${leaf.slug}` : config.base;
   // The pattern the page demonstrates: a link tile carries its own docs
   // reference, a section tile takes it from the active leaf.
@@ -244,19 +240,7 @@ export const ShellLayout = ({
                 )
               )}
               <Sidebar.Footer>
-                {footerTiles.map(item => (
-                  <Sidebar.RailItem
-                    key={item.id}
-                    id={item.id}
-                    icon={item.icon}
-                    href={`${config.base}/${item.slug}`}
-                  >
-                    {item.label}
-                  </Sidebar.RailItem>
-                ))}
-                {/* The docs backlink follows the active demo. On desktop the
-                    top bar names the pattern too; this tile is what remains
-                    of it in the mobile drawer. */}
+                {/* Pinned tiles: the docs backlink follows the active demo. */}
                 <Sidebar.RailItem id="docs" icon={<BookOpen />} href={docsHref}>
                   Docs
                 </Sidebar.RailItem>
@@ -294,10 +278,10 @@ export const ShellLayout = ({
             {pattern?.docsHref && pattern.docsLabel && (
               <TopNavigation.Middle aria-label="Pattern" alignX="right">
                 {/* Below `xl` the trail and the user section fill the bar, and
-                    the link would overlap a long trail such as a user's
-                    name; the rail's Docs tile links the same page. CSS, not
-                    `useSmallScreen()`, so phones get no flash of the link
-                    before hydration. */}
+                    the full label would overlap a long trail such as a
+                    user's name, so the link shrinks to its icon there. CSS,
+                    not `useSmallScreen()`, so phones get no flash of the
+                    wrong one before hydration. */}
                 <div className="max-xl:hidden">
                   <LinkButton
                     variant="ghost"
@@ -306,6 +290,16 @@ export const ShellLayout = ({
                   >
                     <BookOpen />
                     {pattern.docsLabel}
+                  </LinkButton>
+                </div>
+                <div className="xl:hidden">
+                  <LinkButton
+                    variant="ghost"
+                    size="icon"
+                    href={pattern.docsHref}
+                    aria-label={pattern.docsLabel}
+                  >
+                    <BookOpen />
                   </LinkButton>
                 </div>
               </TopNavigation.Middle>
