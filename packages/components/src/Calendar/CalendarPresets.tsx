@@ -114,6 +114,15 @@ interface PresetListBoxProps<T> {
    * on initial mount.
    */
   autoFocus?: boolean;
+  /**
+   * Id of the preset the user picked last, and its setter. Two presets can
+   * resolve to the same range ("This week" and "Next 7 days" on the first
+   * day of the week), so matching the value alone would mark whichever comes
+   * first. Held by `CalendarPresetsShell` so it survives the small-screen
+   * containers unmounting the list.
+   */
+  pickedId?: string;
+  onPick?: (id: string) => void;
 }
 
 /**
@@ -131,6 +140,8 @@ const PresetListBox = <T,>({
   formatValue,
   onSelectionDone,
   autoFocus,
+  pickedId,
+  onPick,
 }: PresetListBoxProps<T>) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const isSmallScreen = useSmallScreen();
@@ -141,7 +152,13 @@ const PresetListBox = <T,>({
     ...preset,
     value: preset.resolve(),
   }));
-  const selectedId = items.find(item => isActive(item.value))?.id;
+  // Prefer the picked preset while it still matches the selection; fall back
+  // to the first match when the value was set another way (grid, prop).
+  const picked = items.find(item => item.id === pickedId);
+  const selectedId =
+    picked && isActive(picked.value)
+      ? picked.id
+      : items.find(item => isActive(item.value))?.id;
   const disabledKeys = items
     .filter(item => isDisabled(item.value))
     .map(item => item.id);
@@ -152,6 +169,7 @@ const PresetListBox = <T,>({
     const preset = resolvedPresets.find(candidate => candidate.id === key);
     if (!preset) return;
 
+    onPick?.(preset.id);
     // Resolve again at selection time so relative presets are never stale.
     onSelect(preset.resolve());
     onSelectionDone?.();
@@ -268,6 +286,17 @@ const PresetsNavButton = ({
 
 // Shared layout shell
 // ---------------
+/**
+ * What a preset container passes to `CalendarPresets` and
+ * `RangeCalendarPresets`.
+ */
+interface PresetContainerProps {
+  autoFocus?: boolean;
+  onSelectionDone?: () => void;
+  pickedId?: string;
+  onPick?: (id: string) => void;
+}
+
 interface CalendarPresetsShellProps {
   /**
    * Whether the calendar is embedded in a picker. A picker's small-screen
@@ -286,10 +315,7 @@ interface CalendarPresetsShellProps {
    * tray, or picker in-place view). The container passes the props the list
    * needs to dismiss it after a selection.
    */
-  renderPresets: (props: {
-    autoFocus?: boolean;
-    onSelectionDone?: () => void;
-  }) => ReactNode;
+  renderPresets: (props: PresetContainerProps) => ReactNode;
   /**
    * The calendar content (header + grid).
    */
@@ -316,6 +342,8 @@ export const CalendarPresetsShell = ({
   // own cell autofocus (via `setFocusedDate`), but Back applies nothing, so
   // without this the focused Back row would unmount into a focus void.
   const [focusNavRow, setFocusNavRow] = useState(false);
+  const [pickedId, setPickedId] = useState<string>();
+  const picked = { pickedId, onPick: setPickedId };
 
   const content = (
     <div className="relative flex min-w-0 flex-col">{children}</div>
@@ -324,7 +352,7 @@ export const CalendarPresetsShell = ({
   if (!isSmallScreen) {
     return (
       <>
-        {renderPresets({})}
+        {renderPresets(picked)}
         {content}
       </>
     );
@@ -341,6 +369,7 @@ export const CalendarPresetsShell = ({
           }}
         />
         {renderPresets({
+          ...picked,
           autoFocus: true,
           onSelectionDone: () => onPickerViewChange('calendar'),
         })}
@@ -367,7 +396,10 @@ export const CalendarPresetsShell = ({
         <Tray>
           <Tray.Title>{stringFormatter.format('presets')}</Tray.Title>
           <Tray.Content>
-            {renderPresets({ onSelectionDone: () => setTrayOpen(false) })}
+            {renderPresets({
+              ...picked,
+              onSelectionDone: () => setTrayOpen(false),
+            })}
           </Tray.Content>
           <Tray.Actions>
             <Button slot="close">{stringFormatter.format('close')}</Button>
@@ -383,12 +415,9 @@ export const CalendarPresetsShell = ({
 // ---------------
 export const CalendarPresets = ({
   presets,
-  onSelectionDone,
-  autoFocus,
-}: {
+  ...containerProps
+}: PresetContainerProps & {
   presets: readonly DatePreset[];
-  onSelectionDone?: () => void;
-  autoFocus?: boolean;
 }) => {
   const state = use(CalendarStateContext);
   // Present only when this calendar is rendered inside a `<DatePicker>`
@@ -431,8 +460,7 @@ export const CalendarPresets = ({
         // calendar's focused date to the selection so it's actually on screen.
         state.setFocusedDate(toCalendarDate(value));
       }}
-      onSelectionDone={onSelectionDone}
-      autoFocus={autoFocus}
+      {...containerProps}
     />
   );
 };
@@ -441,12 +469,9 @@ export const CalendarPresets = ({
 // ---------------
 export const RangeCalendarPresets = ({
   presets,
-  onSelectionDone,
-  autoFocus,
-}: {
+  ...containerProps
+}: PresetContainerProps & {
   presets: readonly DateRangePreset[];
-  onSelectionDone?: () => void;
-  autoFocus?: boolean;
 }) => {
   const state = use(RangeCalendarStateContext);
   // Present only when this calendar is rendered inside a
@@ -494,8 +519,7 @@ export const RangeCalendarPresets = ({
         // calendar to the range start so multi-month views show its beginning.
         state.setFocusedDate(toCalendarDate(value.start));
       }}
-      onSelectionDone={onSelectionDone}
-      autoFocus={autoFocus}
+      {...containerProps}
     />
   );
 };
