@@ -118,20 +118,35 @@ Basic.test(
 
     await expect(upcoming).toBeChecked();
 
+    // An empty ground would measure against bare white and pass silently, so
+    // each one has to paint something.
     const unselected = past.closest('label')!;
+    const trackGround = paintedGround(unselected);
+    await expect(trackGround.length).toBeGreaterThan(0);
     const unselectedRatio = contrastOn(
-      paintedGround(unselected),
+      trackGround,
       getComputedStyle(unselected).color
     );
-    await expect(unselectedRatio).toBeGreaterThanOrEqual(WCAG_TEXT);
+    await expect(
+      unselectedRatio,
+      `unselected label is ${unselectedRatio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+    ).toBeGreaterThanOrEqual(WCAG_TEXT);
 
     const selected = upcoming.closest('label')!;
-    const thumb = selected.previousElementSibling as HTMLElement;
+    // The thumb: a painted sibling, not the label itself.
+    const thumb = selected.previousElementSibling as HTMLElement | null;
+    await expect(thumb).not.toBeNull();
+    await expect(thumb!.tagName).not.toBe('LABEL');
+    const thumbGround = paintedGround(thumb);
+    await expect(thumbGround.length).toBeGreaterThan(0);
     const selectedRatio = contrastOn(
-      paintedGround(thumb),
+      thumbGround,
       getComputedStyle(selected).color
     );
-    await expect(selectedRatio).toBeGreaterThanOrEqual(WCAG_TEXT);
+    await expect(
+      selectedRatio,
+      `selected label is ${selectedRatio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+    ).toBeGreaterThanOrEqual(WCAG_TEXT);
   }
 );
 
