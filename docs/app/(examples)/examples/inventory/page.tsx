@@ -1,36 +1,40 @@
 'use client';
 
-import { Description, Page, Title } from '@marigold/components';
-import { Blog } from './Blog';
-import { ContactForm } from './ContactForm';
-import { ContactTiles } from './ContactTiles';
-import { FAQ } from './FAQ';
-import { Inventory } from './Inventory';
-import { Newsletter } from './Newsletter';
-import { OurMission } from './OurMission';
-import { Settings } from './Settings';
-import { UserTable } from './UserTable';
+import { Description, Page, Tiles, Title } from '@marigold/components';
+import {
+  ActionsScene,
+  DateScene,
+  EventStatusScene,
+  FeedbackScene,
+  NotificationsScene,
+  OrganiserScene,
+  TagsScene,
+  TicketSaleScene,
+  UploadScene,
+  VenueScene,
+} from './scenes';
 
-const InventoryPage = () => (
+const MoodBoardPage = () => (
   <Page>
     <Page.Header>
-      <Title>Component Inventory</Title>
-      <Description>
-        A showcase of Marigold components in real-world layouts.
-      </Description>
+      <Title>Mood board</Title>
+      <Description>Components as they appear in Reservix apps.</Description>
     </Page.Header>
-    <Page.Content space="section">
-      <Inventory />
-      <OurMission />
-      <Newsletter />
-      <Blog />
-      <ContactForm />
-      <FAQ />
-      <Settings />
-      <UserTable />
-      <ContactTiles />
+    <Page.Content space="group">
+      <Tiles tilesWidth="340px" stretch space="regular">
+        <VenueScene />
+        <EventStatusScene />
+        <TicketSaleScene />
+        <OrganiserScene />
+        <DateScene />
+        <UploadScene />
+        <NotificationsScene />
+        <FeedbackScene />
+        <ActionsScene />
+        <TagsScene />
+      </Tiles>
     </Page.Content>
   </Page>
 );
 
-export default InventoryPage;
+export default MoodBoardPage;
