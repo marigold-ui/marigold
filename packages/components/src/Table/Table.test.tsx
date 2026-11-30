@@ -22,6 +22,7 @@ import {
 } from './Table.stories';
 import { renderDragPreview } from './TableDragPreview';
 import { TableDropIndicator, renderDropIndicator } from './TableDropIndicator';
+import type { TableRowProps } from './TableRow';
 import { GuestTable, rowNamed, typeFromTheFirstRow } from './test.utils';
 
 const smallScreenQuery = `(width < ${theme.screens!.sm})`;
@@ -1139,5 +1140,37 @@ describe('sticky columns', () => {
     expect(stickyWarnings[0][0]).toContain('column 2, column 3');
 
     warnSpy.mockRestore();
+  });
+});
+
+describe('disabled on Table.Row', () => {
+  const renderRow = (props: Partial<TableRowProps>) =>
+    render(
+      <GuestTable>
+        <Table.Row id="anna">
+          <Table.Cell>Anna</Table.Cell>
+          <Table.Cell>A1</Table.Cell>
+        </Table.Row>
+        <Table.Row id="ben" {...props}>
+          <Table.Cell>Ben</Table.Cell>
+          <Table.Cell>A2</Table.Cell>
+        </Table.Row>
+      </GuestTable>
+    );
+  const ben = () => rowNamed(/Ben/);
+
+  test('disabled disables the row', () => {
+    renderRow({ disabled: true });
+    expect(ben()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('isDisabled still disables the row', () => {
+    renderRow({ isDisabled: true });
+    expect(ben()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disabled wins over isDisabled', () => {
+    renderRow({ disabled: false, isDisabled: true });
+    expect(ben()).not.toHaveAttribute('aria-disabled');
   });
 });

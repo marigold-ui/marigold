@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
+import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
+import { Menu } from './Menu';
 import { AccessSections, Basic, LabelledByActionMenu } from './Menu.stories';
+import type { MenuItemProps } from './MenuItem';
 
 const smallScreenQuery = `(width < ${theme.screens!.sm})`;
 
@@ -126,5 +129,42 @@ describe('tray accessible name (small screen)', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('disabled on Menu.Item', () => {
+  const openMenu = async (props: Partial<MenuItemProps>) => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Actions">
+          <Menu.Item id="edit">Edit</Menu.Item>
+          <Menu.Item id="delete" {...props}>
+            Delete
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    return screen.getByRole('menuitem', { name: 'Delete' });
+  };
+
+  test('disabled disables the item', async () => {
+    expect(await openMenu({ disabled: true })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  test('isDisabled still disables the item', async () => {
+    expect(await openMenu({ isDisabled: true })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  test('disabled wins over isDisabled', async () => {
+    expect(
+      await openMenu({ disabled: false, isDisabled: true })
+    ).not.toHaveAttribute('aria-disabled');
   });
 });

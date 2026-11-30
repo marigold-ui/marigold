@@ -12,6 +12,7 @@ type RemovedProps =
   | 'style'
   | 'isDisabled'
   | 'isReadOnly'
+  | 'isRequired'
   | 'isSelected'
   | 'isInvalid'
   | 'slot';
@@ -78,6 +79,17 @@ export interface SwitchProps extends Omit<RAC.SwitchFieldProps, RemovedProps> {
   readOnly?: RAC.SwitchFieldProps['isReadOnly'];
 
   /**
+   * If `true`, the switch must be turned on before its form can be submitted.
+   * @default false
+   */
+  required?: RAC.SwitchFieldProps['isRequired'];
+
+  /**
+   * @deprecated Use `required` instead.
+   */
+  isRequired?: RAC.SwitchFieldProps['isRequired'];
+
+  /**
    * With this prop you can set the switch selected.
    * @default false
    */
@@ -98,6 +110,8 @@ const Switch = ({
   selected,
   disabled,
   readOnly,
+  required,
+  isRequired,
   ref,
   ...rest
 }: SwitchProps) => {
@@ -105,6 +119,7 @@ const Switch = ({
   const props = {
     isDisabled: disabled,
     isReadOnly: readOnly,
+    isRequired: required ?? isRequired,
     isSelected: selected,
     ...rest,
   } satisfies RAC.SwitchFieldProps;

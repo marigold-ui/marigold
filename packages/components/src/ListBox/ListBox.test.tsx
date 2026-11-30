@@ -1,5 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import { theme } from '@marigold/theme-rui';
+import { MarigoldProvider } from '../Provider/MarigoldProvider';
+import { ListBox } from './ListBox';
 import { WithDescription } from './ListBox.stories';
+import type { ListBoxItemProps } from './ListBoxItem';
 
 test('exposes label/description as first-class slots without descendant selectors', () => {
   render(<WithDescription.Component />);
@@ -28,4 +32,34 @@ test('preserves RAC aria-describedby wiring after merging classNames', () => {
 
   const description = screen.getByText('Anyone with the link can view.');
   expect(description).toHaveAttribute('id', describedById);
+});
+
+describe('disabled on ListBox.Item', () => {
+  const renderListBox = (props: Partial<ListBoxItemProps>) =>
+    render(
+      <MarigoldProvider theme={theme}>
+        <ListBox aria-label="Visibility" selectionMode="single">
+          <ListBox.Item id="public">Public</ListBox.Item>
+          <ListBox.Item id="private" {...props}>
+            Private
+          </ListBox.Item>
+        </ListBox>
+      </MarigoldProvider>
+    );
+  const item = () => screen.getByRole('option', { name: 'Private' });
+
+  test('disabled disables the item', () => {
+    renderListBox({ disabled: true });
+    expect(item()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('isDisabled still disables the item', () => {
+    renderListBox({ isDisabled: true });
+    expect(item()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disabled wins over isDisabled', () => {
+    renderListBox({ disabled: false, isDisabled: true });
+    expect(item()).not.toHaveAttribute('aria-disabled');
+  });
 });

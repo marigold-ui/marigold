@@ -1,5 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { theme } from '@marigold/theme-rui';
+import { MarigoldProvider } from '../Provider/MarigoldProvider';
+import type { TabProps } from './Tab';
+import { Tabs } from './Tabs';
 import {
   Basic,
   WithDisabledKeys,
@@ -85,4 +89,38 @@ test('supports render prop children on Tabs.Item', async () => {
   expect(
     screen.getAllByRole('tab', { name: 'General' })[0]
   ).toBeInTheDocument();
+});
+
+describe('disabled on Tabs.Item', () => {
+  const renderTabs = (props: Partial<TabProps>) =>
+    render(
+      <MarigoldProvider theme={theme}>
+        <Tabs aria-label="Settings">
+          <Tabs.List>
+            <Tabs.Item id="profile">Profile</Tabs.Item>
+            <Tabs.Item id="billing" {...props}>
+              Billing
+            </Tabs.Item>
+          </Tabs.List>
+          <Tabs.Panel id="profile">Profile panel</Tabs.Panel>
+          <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
+        </Tabs>
+      </MarigoldProvider>
+    );
+  const billing = () => screen.getByRole('tab', { name: 'Billing' });
+
+  test('disabled disables the tab', () => {
+    renderTabs({ disabled: true });
+    expect(billing()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('isDisabled still disables the tab', () => {
+    renderTabs({ isDisabled: true });
+    expect(billing()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disabled wins over isDisabled', () => {
+    renderTabs({ disabled: false, isDisabled: true });
+    expect(billing()).not.toHaveAttribute('aria-disabled');
+  });
 });
