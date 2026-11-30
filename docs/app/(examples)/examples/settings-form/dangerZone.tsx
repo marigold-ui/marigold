@@ -13,33 +13,8 @@ import {
   useToast,
 } from '@marigold/components';
 
-const actions = [
-  {
-    id: 'reset',
-    label: 'Reset all defaults',
-    description:
-      'Restores every setting on this page to its factory value. Existing events are not affected.',
-    action: 'Reset',
-    confirmTitle: 'Reset all defaults?',
-    confirmDescription:
-      'This will restore every setting to its factory value. Your existing events will not be changed, but all new events will use the default settings.',
-    confirmLabel: 'Reset defaults',
-    toastMessage: 'All settings have been reset to their defaults.',
-  },
-  {
-    id: 'delete',
-    label: 'Delete all draft events',
-    description:
-      'Permanently removes every unpublished event. Published events and past bookings are not affected.',
-    action: 'Delete',
-    confirmTitle: 'Delete all draft events?',
-    confirmDescription:
-      'This will permanently delete every unpublished event. Published events and past bookings are not affected. This action cannot be undone.',
-    confirmLabel: 'Delete drafts',
-    toastMessage: 'All draft events have been deleted.',
-  },
-];
-
+// Only actions that concern every tab of this page belong here. Each row says
+// its own consequence, so the panel does not promise "no undo" for all of them.
 export const DangerZone = () => {
   const { addToast } = useToast();
 
@@ -47,45 +22,36 @@ export const DangerZone = () => {
     <Panel variant="destructive" size="form">
       <Panel.Header>
         <Title>Danger zone</Title>
-        <Description>
-          Permanent actions that affect your event settings. There's no undo.
-        </Description>
+        <Description>Actions on all event defaults at once.</Description>
       </Panel.Header>
       <Panel.Content>
-        <Stack space="regular">
-          {actions.map(item => (
-            <Inline
-              key={item.id}
-              alignY="center"
-              alignX="between"
-              space="group"
+        {/* noWrap keeps the button beside its text on a narrow screen instead
+            of dropping it onto a line of its own. */}
+        <Inline noWrap alignX="between" alignY="center" space="related">
+          <Stack space="tight">
+            <Text weight="medium">Reset all event defaults</Text>
+            <Text variant="muted" fontSize="sm">
+              Every field on this page goes back to its original value. Existing
+              events keep their settings.
+            </Text>
+          </Stack>
+          <Dialog.Trigger>
+            <Button variant="destructive-ghost">Reset</Button>
+            <ConfirmationDialog
+              variant="destructive"
+              title="Reset all event defaults?"
+              confirmationLabel="Reset defaults"
+              onConfirm={() => {
+                addToast({ title: 'Event defaults reset', variant: 'success' });
+              }}
             >
-              <Stack space="tight">
-                <Text weight="medium">{item.label}</Text>
-                <Text size="xs" color="secondary">
-                  {item.description}
-                </Text>
-              </Stack>
-              <Dialog.Trigger>
-                <Button variant="destructive-ghost">{item.action}</Button>
-                <ConfirmationDialog
-                  variant="destructive"
-                  title={item.confirmTitle}
-                  confirmationLabel={item.confirmLabel}
-                  onConfirm={() => {
-                    addToast({
-                      title: `${item.action} complete`,
-                      description: item.toastMessage,
-                      variant: 'success',
-                    });
-                  }}
-                >
-                  <Text>{item.confirmDescription}</Text>
-                </ConfirmationDialog>
-              </Dialog.Trigger>
-            </Inline>
-          ))}
-        </Stack>
+              <Text>
+                Your changes on all three tabs are replaced by the original
+                values. You can set them again at any time.
+              </Text>
+            </ConfirmationDialog>
+          </Dialog.Trigger>
+        </Inline>
       </Panel.Content>
     </Panel>
   );
