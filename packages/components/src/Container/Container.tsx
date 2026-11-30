@@ -6,7 +6,8 @@ import type {
 } from '@marigold/system';
 import { cn, createSpacingVar, createVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
-import { placeItems } from '../utils/styleProps';
+import { hideClassNames, placeItems } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
 // Helpers
 // ---------------
@@ -24,7 +25,7 @@ const containerHeadlineLength = {
 
 // Props
 // ---------------
-export interface ContainerProps extends AriaRegionProps {
+export interface ContainerProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -49,11 +50,17 @@ export const Container = ({
   alignItems = 'none',
   space = 0,
   children,
+  hideBelow,
+  hideAbove,
   ...props
 }: ContainerProps) => (
   <div
     {...props}
-    className={cn('grid gap-(--space)', placeItems[alignItems])}
+    className={cn(
+      'grid gap-(--space)',
+      placeItems[alignItems],
+      hideClassNames({ hideBelow, hideAbove })
+    )}
     style={{
       ...createVar({
         maxTextWidth: containerTextLength[contentLength],
