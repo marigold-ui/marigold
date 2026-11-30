@@ -7,6 +7,7 @@ import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import {
   WCAG_NON_TEXT,
+  WCAG_TEXT,
   contrastOn,
   expectInsetFocusRingContrast,
   insetFocusRing,
@@ -100,6 +101,37 @@ Basic.test(
     await userEvent.click(past);
 
     await expect(past).toBeChecked();
+  }
+);
+
+// Labels sit on the translucent track (unselected) or the thumb (selected),
+// both siblings or ancestors of the label, so each is measured on its own
+// painted ground (DST-1995).
+Basic.test(
+  'unselected and selected labels clear 4.5:1 on the track',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+  },
+  async ({ canvas }) => {
+    const upcoming = canvas.getByRole('radio', { name: 'Upcoming' });
+    const past = canvas.getByRole('radio', { name: 'Past' });
+
+    await expect(upcoming).toBeChecked();
+
+    const unselected = past.closest('label')!;
+    const unselectedRatio = contrastOn(
+      paintedGround(unselected),
+      getComputedStyle(unselected).color
+    );
+    await expect(unselectedRatio).toBeGreaterThanOrEqual(WCAG_TEXT);
+
+    const selected = upcoming.closest('label')!;
+    const thumb = selected.previousElementSibling as HTMLElement;
+    const selectedRatio = contrastOn(
+      paintedGround(thumb),
+      getComputedStyle(selected).color
+    );
+    await expect(selectedRatio).toBeGreaterThanOrEqual(WCAG_TEXT);
   }
 );
 
