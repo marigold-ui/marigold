@@ -1,0 +1,77 @@
+---
+title: Marigold v18.6.0
+date: 2026-11-30
+type: Blog
+changed:
+  - components/layout/columns
+  - components/collection/table
+  - components/navigation/sidebar
+  - components/actions/button
+  - foundations/elevation
+  - getting-started/cli
+---
+
+v18.6.0 makes `<Columns>` keep its ratio at every width, so check your column layouts on small screens. Pressed buttons keep a sharp outline, focus rings in truncated table cells show in full, and the `<Sidebar>` rail gets more room between its entries. `marigold validate` no longer times out or errors on ordinary app files.
+
+## Components
+
+### Columns
+
+**Columns keep their ratio.** A column with content wider than its share used to take that width anyway. That broke the ratio: two [`<Columns>`](/components/layout/columns) stacked like a table stopped lining up, single columns dropped onto the next line, and a column wider than the row overflowed its container. Columns now keep the ratio from `columns` at every width, and wide content stays inside its column. A `fit` column still sizes to its content, capped at the row width.
+
+<Callout title="Check your Columns on small screens" type="warning">
+  Three things render differently:
+
+- Ratio columns no longer wrap on their own when their content does not fit.
+  They stay in one row. Set `collapseAt` to stack them below a width of your
+  choice. A `fit` column without room left in the row still moves onto its
+  own line.
+- A field with a `width` now shrinks to its column. If the column's share is
+  smaller, the value can be cut off. Give that column a larger ratio, use
+  `fit` for it, or set `collapseAt`.
+- Content that cannot shrink, such as an image or a plain `<table>`, now
+  spills into the next column instead of widening the row. Give it a
+  horizontal scroll area.
+
+</Callout>
+
+```tsx
+// Stack the columns below 40em
+<Columns columns={[2, 1]} collapseAt="40em">
+  <OrderDetails />
+  <OrderSummary />
+</Columns>
+```
+
+### Sidebar
+
+**More room on the rail.** Users reported that the entries of the [`<Sidebar>`](/components/navigation/sidebar) rail run together. Rail entries, including the pinned footer entries, are now 6px apart instead of 2px. The tiles and their hover and current fills keep their size, also on the collapsed rail. A rail with many sections is a few pixels taller per entry and starts to scroll sooner.
+
+**Group headings in full ink.** `Sidebar.GroupLabel` captions in the panel read weaker than the links below them. They now use the `foreground` color, the same as the links. Size, weight and the space above them still mark them as headings. Rail labels keep their size and color.
+
+## Design
+
+- **Sharp buttons while pressed.** A pressed primary, secondary or destructive [`<Button>`](/components/actions/button), or a menu trigger, shrank as a whole. That blurred its 1px outline whenever an edge landed between device pixels and left a light seam between outline and fill. The label still shrinks, but the frame now stays in place and its outline moves inside, so the button reads 1px smaller on every side without blurring. The corners of these buttons and of the action bar also no longer show a faint light seam at rest.
+- **A smoother press.** Every button variant now eases into the pressed state in 90ms and back out in 180ms, instead of jumping.
+
+## Bug fixes
+
+- **Focus rings in truncated cells.** In a [`<Table>`](/components/collection/table) with `overflow="truncate"`, or a cell with that override, the cell cut off the top and bottom of the focus ring of a button or link inside it. The ring now shows in full. Cell size and where text truncates are unchanged, and the expand chevron of an expandable row keeps its full click target.
+
+## CLI
+
+`@marigold/cli` 3.0.3 fixes two cases where [`marigold validate`](/getting-started/cli) failed on valid code.
+
+- **Files it cannot render are skipped.** With the default `--checks all`, `validate` rendered every file in a sandbox that loads only that one file. A file with a local import, such as `import { Header } from './Header'`, waited out the full 45 second render budget and then reported an error. A file whose component was only a named export reported "No component found". Now `validate` looks at the file before it starts the browser. When the file imports a local module (imports used only for types do not count), or has neither a default export nor a named export called `App`, it skips the layout and accessibility checks and prints one warning that says why. If you asked only for rendered checks, for example `--checks a11y`, the warning says that nothing was checked. The static checks still run and decide the exit code. A file that renders but has an import the sandbox cannot resolve, such as a path alias, now fails within seconds instead of waiting out the budget.
+- **`Intl` options on `DateFormat` and `NumericFormat`.** Depending on the packages installed in your app, `validate` could report valid formatting options as props that do not exist, such as `dateStyle` on `<DateFormat>` or `notation` and `roundingMode` on `<NumericFormat>`. They are accepted now in every app, and a prop that really does not exist is still reported. The TypeScript check also accepts the newest JavaScript built-ins, such as `Array.prototype.toSorted`.
+
+## Under the hood
+
+- **Elevation caps draw on `::before`.** The surfaces behind the button fix paint their fill and outline on a `::before` and form their own stacking context. The [elevation](/foundations/elevation) page now says so: custom elements with `ui-soft` or `ui-contrast` should not use `::before` themselves or set `overflow: hidden`. Put the caps on elements that can hold content, such as `<button>` or `<a>`, not on `<input>`, where the cap does not show.
+- **Docs search finds props again.** The search behind the `marigold-docs` MCP server includes the props tables again, so a search for a component returns its props.
+- **Examples.** The examples now share one fictional customer, Riverside Events, with consistent figures, dates relative to today, staff portraits and venue photos, also in the Pick and Aspect demos. They no longer name real venues or organisations, their table rows, cards, tabs and fields have accessible names, and the legal links moved into the examples' sidebar.
+- **`@marigold/types` 1.4.1** no longer ships its test file. The package holds only the type definitions.
+
+---
+
+That's v18.6.0. If you use `<Columns>`, open your forms and detail pages on a narrow screen once.
