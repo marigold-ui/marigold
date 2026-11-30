@@ -67,7 +67,9 @@ Inside the render prop you write only the actions. The selection count and the c
 
 ### Bulk editing in a drawer
 
-Some bulk actions need a few inputs before they can run, such as moving many events to a new date and venue at once. Compose a `<Button>` inside a [`<Drawer.Trigger>`](/components/overlay/drawer) so pressing the action opens a drawer with a small form, and apply the changes across the selection on submit.
+Some bulk actions need a few inputs before they can run, such as moving many events to a new venue at once. Let the action open a [`<Drawer>`](/components/overlay/drawer) with a small form, and apply the changes across the selection on submit.
+
+Render the drawer next to the table, not inside the `<ActionBar>`, and control it with `open` and `onOpenChange`. The bar renders nothing once the selection is empty, so a drawer nested in it would close and lose its input when the user unticks the last row. While the drawer is open, hide the bar by passing `selectedItemCount={0}`, so its other actions cannot run on the selection being edited.
 
 <ComponentDemo name="actionbar-drawer" />
 
