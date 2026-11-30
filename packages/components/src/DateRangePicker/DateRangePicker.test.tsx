@@ -1,5 +1,6 @@
 import { CalendarDate } from '@internationalized/date';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { mockMatchMedia } from '../test.utils';
 import { Basic, UnavailableDate, WithError } from './DateRangePicker.stories';
 
@@ -85,5 +86,41 @@ describe('DateRangePicker', () => {
       expect(unavailable.length).toBeGreaterThan(0);
       expect(unavailable.length).toBeLessThan(cells.length);
     });
+  });
+});
+
+// "This week" and "Next 7 days" resolve to the same range on the first day of
+// the week. Closing the picker unmounts the calendar, so the preset the user
+// picked has to outlive its overlay.
+describe('presets with the same range', () => {
+  const samePresets = [
+    { label: 'Kickoff week', value: defaultRange },
+    { label: 'Launch week', value: defaultRange },
+  ];
+
+  test('keeps the picked preset marked when the picker reopens', async () => {
+    const user = userEvent.setup();
+    render(<Basic.Component presets={samePresets} />);
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('option', {
+        name: /Launch week/,
+      })
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    await user.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(
+      within(dialog).getByRole('option', { name: /Launch week/ })
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(dialog).getByRole('option', { name: /Kickoff week/ })
+    ).toHaveAttribute('aria-selected', 'false');
   });
 });

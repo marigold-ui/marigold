@@ -516,3 +516,37 @@ describe('presets on small screens (tray)', () => {
     expect(within(pickerTray).queryByRole('listbox')).not.toBeInTheDocument();
   });
 });
+
+// Two presets can resolve to the same date. Closing the picker unmounts the
+// calendar, so the picked preset has to outlive it.
+describe('presets with the same date', () => {
+  const samePresets = [
+    { label: 'Kickoff', value: new CalendarDate(2027, 1, 4) },
+    { label: 'Launch', value: new CalendarDate(2027, 1, 4) },
+  ];
+
+  test('keeps the picked preset marked when the picker reopens', async () => {
+    render(<Basic.Component presets={samePresets} />);
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('option', {
+        name: /Launch/,
+      })
+    );
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    await user.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(
+      within(dialog).getByRole('option', { name: /Launch/ })
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(
+      within(dialog).getByRole('option', { name: /Kickoff/ })
+    ).toHaveAttribute('aria-selected', 'false');
+  });
+});

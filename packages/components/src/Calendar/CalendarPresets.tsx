@@ -5,7 +5,7 @@ import {
   toCalendarDate,
 } from '@internationalized/date';
 import type { ReactNode } from 'react';
-import { use, useState } from 'react';
+import { createContext, use, useState } from 'react';
 import type RAC from 'react-aria-components';
 import { Button as AriaButton } from 'react-aria-components/Button';
 import { CalendarStateContext } from 'react-aria-components/Calendar';
@@ -118,8 +118,9 @@ interface PresetListBoxProps<T> {
    * Id of the preset the user picked last, and its setter. Two presets can
    * resolve to the same range ("This week" and "Next 7 days" on the first
    * day of the week), so matching the value alone would mark whichever comes
-   * first. Held by `CalendarPresetsShell` so it survives the small-screen
-   * containers unmounting the list.
+   * first. Held by `CalendarPresetsShell`, or by the picker through
+   * `PickedPresetProvider`, so it survives the list and the calendar
+   * unmounting.
    */
   pickedId?: string;
   onPick?: (id: string) => void;
@@ -322,6 +323,27 @@ interface CalendarPresetsShellProps {
   children: ReactNode;
 }
 
+interface PickedPreset {
+  pickedId?: string;
+  onPick: (id: string) => void;
+}
+
+const PickedPresetContext = createContext<PickedPreset | null>(null);
+
+/**
+ * Keeps the picked preset in a picker, outside its overlay. `DatePicker` and
+ * `DateRangePicker` unmount the calendar whenever they close, so state held by
+ * `CalendarPresetsShell` alone would be lost on every reopen.
+ */
+export const PickedPresetProvider = ({ children }: { children: ReactNode }) => {
+  const [pickedId, setPickedId] = useState<string>();
+  return (
+    <PickedPresetContext value={{ pickedId, onPick: setPickedId }}>
+      {children}
+    </PickedPresetContext>
+  );
+};
+
 /**
  * Owns the preset layout switching shared by `Calendar` and `RangeCalendar`:
  * the desktop rail beside the grid, the inline small-screen tray, and the
@@ -342,8 +364,10 @@ export const CalendarPresetsShell = ({
   // own cell autofocus (via `setFocusedDate`), but Back applies nothing, so
   // without this the focused Back row would unmount into a focus void.
   const [focusNavRow, setFocusNavRow] = useState(false);
+  // A picker provides the picked preset, a standalone calendar keeps its own.
+  const pickerPicked = use(PickedPresetContext);
   const [pickedId, setPickedId] = useState<string>();
-  const picked = { pickedId, onPick: setPickedId };
+  const picked = pickerPicked ?? { pickedId, onPick: setPickedId };
 
   const content = (
     <div className="relative flex min-w-0 flex-col">{children}</div>
