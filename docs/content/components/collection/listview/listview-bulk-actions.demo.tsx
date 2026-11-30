@@ -54,7 +54,7 @@ export default () => {
           items={uploads}
           allowSelectAll // [!code highlight]
         >
-          {(upload: (typeof uploads)[number]) => (
+          {upload => (
             <ListView.Item textValue={upload.name}>
               <TextValue>{upload.name}</TextValue>
               <Description>{upload.detail}</Description>

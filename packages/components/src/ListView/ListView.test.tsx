@@ -732,6 +732,8 @@ describe('ListView', () => {
               <ListView.Item id={(item as Venue).id}>row</ListView.Item>
             )}
           </ListView>
+          {/* Consumer code typed with `any` must keep compiling. The `any` is
+              the case under test, not a shortcut. */}
           <ListView aria-label="Any" items={venues as any[]}>
             {(item: any) => <ListView.Item id={item.id}>row</ListView.Item>}
           </ListView>
