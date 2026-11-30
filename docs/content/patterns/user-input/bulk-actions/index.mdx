@@ -201,7 +201,7 @@ The hard problem in a bulk-edit form is that the selected records rarely agree. 
 - **Apply only what the user touched.** Untouched fields keep each record's original value. Filling in a field is the opt-in.
 - **Gate high-stakes fields behind an explicit opt-in.** For a field where an accidental overwrite is expensive, such as prices, require a checkbox to enable editing at all. The extra step is the point.
 - **Show what will change before it happens.** Indicate the edited fields, and name the submit button after the action and the scope: "Update 12 events". Inside the drawer the action bar's count is out of sight, so the button restates it at the moment of commit.
-- **Keep the submit button enabled.** Check the input when the user presses it, and when nothing has changed, say so at the top of the drawer instead of disabling the button. This is the rule the [Pick](/patterns/user-input/pick#selection-limits) pattern follows for its commit button, for the same reason: a disabled button gives no reason for the block. Use a `<SectionMessage variant="error">`, which is announced when it appears, and leave focus on the button. Key the message by its reason, so a different reason is announced again.
+- **Keep the submit button enabled.** Check the input when the user presses it, and when nothing has changed, say so at the top of the drawer instead of disabling the button. This is the rule the [Pick](/patterns/user-input/pick#selection-limits) pattern follows for its commit button, for the same reason: a disabled button gives no reason for the block. Screen readers announce the message, and focus stays on the button.
 
 <ComponentDemo name="bulk-actions-edit-drawer" />
 
@@ -233,19 +233,19 @@ In a bulk-edit form an empty field means "leave unchanged", so the user cannot c
 
 The bulk-edit drawer stays open while the user works, and the selection, the action bar and other drawers keep changing around it. Compose it so none of that loses the user's input:
 
-- **Render the drawer next to the action bar, not inside it.** `<ActionBar>` renders nothing when the selection is empty, so a drawer nested in it unmounts, and loses its input, the moment the user clears the selection or unticks the last row. Control the drawer with `open` and `onOpenChange`, as described in [Opening a drawer from elsewhere](/components/overlay/drawer#opening-a-drawer-from-elsewhere).
-- **Hide the action bar while the drawer is open.** Otherwise its actions can still run on the selection being edited, and the bar sits underneath the drawer. Pass `selectedItemCount={0}` to the `<ActionBar>` while the drawer is open.
+- **Keep the drawer independent of the action bar.** The bar disappears when the selection is empty. The drawer must not disappear with it, or the user loses everything they entered the moment they untick the last row.
+- **Hide the action bar while the drawer is open.** Otherwise its actions can still run on the selection being edited, and the bar sits underneath the drawer.
 - **Keep the user's edits when the selection changes.** The drawer exists so the selection stays visible and adjustable. When the user ticks or unticks a row, recompute only what derives from the selection: the count in the button and header and, in a form with every field, the shared values and "Multiple values" placeholders. The user's edits stay.
 - **Allow an empty selection.** Keep the drawer open when the selection becomes empty, and report it when the user presses the submit button: "Select the events to update in the table. Your changes are kept."
-- **Return focus to the Edit action.** Hiding the bar unmounts the button that opened the drawer, so the drawer cannot restore focus to it on its own. When the user closes the drawer and the bar comes back, move focus to its Edit action one time, for example with `autoFocus` on the button that is switched off again in its `onFocus`. Skip this when the selection is empty, because there is no bar to return to, and when another drawer opened, because focus belongs there.
+- **Return focus to the Edit action.** When the user closes the drawer and the bar comes back, focus goes back to its Edit action, so keyboard users continue where they started. Skip this when the selection is empty, because there is no bar to return to, and when another drawer opened, because focus belongs there.
 
 On small screens the drawer becomes a modal sheet, and the table behind it cannot be used. There the user closes the drawer to adjust the selection, which is safe because closing keeps the edits. Word the empty-selection message for that case, for example "Close this panel and select the events to update. Your changes are kept."
 
 #### Unsaved input
 
-Closing a drawer that holds unsaved input keeps that input. This applies to every way a drawer closes: the close button, <kbd>Escape</kbd> and another drawer opening, which closes the current one. Keep the input outside the drawer's content so it is still there when the user opens the drawer again, and let the bar's Edit action say so, for example "Edit (2 changes)".
+Closing a drawer that holds unsaved input keeps that input. This applies to every way a drawer closes: the close button, <kbd>Escape</kbd> and another drawer opening, which closes the current one. When the user opens the drawer again, the input is still there, and the bar's Edit action says so, for example "Edit (2 changes)".
 
-Only an explicit discard asks for confirmation. A Cancel button in the drawer's footer is that discard. When there are unsaved changes, confirm with "Discard changes?" and let "Keep editing" be the default. Never confirm in `onOpenChange`. The drawer that replaces the current one has already opened by then, so a "Keep editing" answer leaves two drawers open on top of each other.
+Only an explicit discard asks for confirmation. A Cancel button in the drawer's footer is that discard. When there are unsaved changes, confirm with "Discard changes?" and let "Keep editing" be the default. Never ask when the drawer simply closes. Another drawer opening closes the current one, and asking at that moment would leave two drawers stacked on top of each other.
 
 ## Showing progress
 
@@ -335,7 +335,7 @@ if (page > lastPage) {
 
 ### Keep unsaved edits outside the drawer
 
-A drawer unmounts its content when it closes, and a drawer nested in the action bar unmounts with the bar. Hold the drawer's open state and the user's edits in state that sits above both the bar and the drawer, and derive only the shared values from the current selection:
+A drawer unmounts its content when it closes, and a drawer nested in `<ActionBar>` unmounts with the bar, which renders nothing once the selection is empty. Render the drawer next to the bar, control it with `open` and `onOpenChange`, and hide the bar with `selectedItemCount={0}` while the drawer is open. Hold the open state and the user's edits in state above both, and derive only the shared values from the current selection:
 
 ```tsx
 const [open, setOpen] = useState(false);
@@ -355,6 +355,12 @@ const venue = draft.venue ?? sharedVenue ?? null;
 ```
 
 Do not key the form by the selection. A key that changes with every ticked row remounts the form and throws away what the user has entered.
+
+Three details complete the lifecycle:
+
+- **Focus.** Hiding the bar unmounts the Edit button, so the drawer cannot restore focus to it. Set a flag when the user closes the drawer, put `autoFocus` on the Edit button while it is set, and clear it in `onFocus`.
+- **Discard.** Ask "Discard changes?" from the Cancel button, never from `onOpenChange`. When another drawer opens, it is already on screen by the time the first one's `onOpenChange(false)` runs.
+- **Validation.** Show the message with `<SectionMessage variant="error">` and key it by its reason, so a different reason is announced again.
 
 ## Demo
 
