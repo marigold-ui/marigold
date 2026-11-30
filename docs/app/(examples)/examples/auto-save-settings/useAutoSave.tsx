@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, useToast } from '@marigold/components';
 
 /**
@@ -18,39 +18,42 @@ export const useAutoSave = <T,>(
   const { addToast } = useToast();
   // The value the server has confirmed, which a failed save falls back to.
   const savedRef = useRef(initialValue);
-  // Only the newest save may roll back: an older one failing after a newer
-  // change must not undo that change.
+  // Saves can finish out of order. Only the newest save may roll back, so an
+  // older one failing never undoes a newer change. And only a save newer than
+  // the last confirmed one may update `savedRef`, so a success that finishes
+  // while a newer save is still running still counts.
   const latestSaveIdRef = useRef(0);
+  const confirmedSaveIdRef = useRef(0);
 
-  const onChange = useCallback(
-    async function onChange(next: T) {
-      const id = ++latestSaveIdRef.current;
-      setValue(next);
-      try {
-        await save(next);
-        if (latestSaveIdRef.current === id) savedRef.current = next;
-      } catch {
-        if (latestSaveIdRef.current !== id) return;
-        setValue(savedRef.current);
-        addToast({
-          title: `Could not save "${label}"`,
-          description:
-            'It is back to its previous value. Check your connection and try again.',
-          variant: 'error',
-          action: (
-            <Button
-              size="small"
-              variant="secondary"
-              onPress={() => onChange(next)}
-            >
-              Try again
-            </Button>
-          ),
-        });
+  async function onChange(next: T) {
+    const id = ++latestSaveIdRef.current;
+    setValue(next);
+    try {
+      await save(next);
+      if (id > confirmedSaveIdRef.current) {
+        confirmedSaveIdRef.current = id;
+        savedRef.current = next;
       }
-    },
-    [addToast, label, save]
-  );
+    } catch {
+      if (latestSaveIdRef.current !== id) return;
+      setValue(savedRef.current);
+      addToast({
+        title: `Could not save "${label}"`,
+        description:
+          'It is back to its previous value. Check your connection and try again.',
+        variant: 'error',
+        action: (
+          <Button
+            size="small"
+            variant="secondary"
+            onPress={() => onChange(next)}
+          >
+            Try again
+          </Button>
+        ),
+      });
+    }
+  }
 
   return { value, onChange };
 };
