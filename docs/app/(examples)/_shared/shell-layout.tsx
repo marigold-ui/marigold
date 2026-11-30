@@ -1,6 +1,7 @@
 'use client';
 
-import { BookOpen, LifeBuoy } from 'lucide-react';
+import { CONSENT_BANNER_ENABLED, openConsentSettings } from '@/lib/consent';
+import { BookOpen, LifeBuoy, Scale } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -15,6 +16,7 @@ import {
   TopNavigation,
 } from '@marigold/components';
 import { Logo } from '@/ui/Logo';
+import { currentUser, organisation } from './demo-data';
 import type { NavNode, RailTile, ShellConfig } from './shell-types';
 import { UserMenu } from './user-menu';
 
@@ -65,7 +67,7 @@ const tileLanding = (tile: RailTile, base: string): string => {
 };
 
 // Match the slug against the tiles' destinations, falling back to progressively
-// shorter path prefixes. A drill-in like `users/token` has no leaf of its own,
+// shorter path prefixes. A drill-in like `users/headliner` has no leaf of its own,
 // so it resolves to the parent `users` leaf and returns the leftover segments as
 // `trailing` — the parent stays highlighted and the trailing segments become
 // extra crumbs.
@@ -134,12 +136,12 @@ const UserSection = () => (
     <Stack>
       <Inline space="tight" alignY="center" noWrap>
         <Text size="sm" weight="bold">
-          Jane Doe
+          {currentUser.name}
         </Text>
         <Badge variant="master">Master</Badge>
       </Inline>
       <Text size="xs" variant="muted">
-        Acme Inc.
+        {organisation.name}
       </Text>
     </Stack>
     <UserMenu />
@@ -248,6 +250,21 @@ export const ShellLayout = ({
                   href="/getting-started/get-in-touch"
                 >
                   Help
+                </Sidebar.RailItem>
+                {/* The examples are public pages, so they need the legal links
+                    the docs footer carries elsewhere. Cookie settings exist
+                    only where the consent banner runs. */}
+                <Sidebar.RailItem id="legal" icon={<Scale />}>
+                  Legal
+                  <Sidebar.Nav aria-label="Legal">
+                    <Sidebar.Item href="/impressum">Impressum</Sidebar.Item>
+                    <Sidebar.Item href="/datenschutz">Datenschutz</Sidebar.Item>
+                    {CONSENT_BANNER_ENABLED && (
+                      <Sidebar.Item onPress={openConsentSettings}>
+                        Cookie settings
+                      </Sidebar.Item>
+                    )}
+                  </Sidebar.Nav>
                 </Sidebar.RailItem>
               </Sidebar.Footer>
             </Sidebar.Rail>

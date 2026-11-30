@@ -1,6 +1,6 @@
 {
   "name": "@marigold/docs",
-  "version": "18.5.0",
+  "version": "18.6.0",
   "private": true,
   "scripts": {
     "build": "pnpm -w build:themes && pnpm build:assets && next build",
@@ -36,7 +36,7 @@
     "@react-types/shared": "3.37.0",
     "@shikijs/transformers": "^4.4.1",
     "@tanstack/react-query": "^5.101.4",
-    "@upstash/redis": "1.41.0",
+    "@upstash/redis": "1.41.1",
     "@vercel/analytics": "2.0.1",
     "@vercel/blob": "2.9.0",
     "class-variance-authority": "^0.7.1",
