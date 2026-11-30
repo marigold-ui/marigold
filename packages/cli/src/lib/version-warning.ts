@@ -41,6 +41,10 @@ export const versionWarning = (
   };
 };
 
+// A one-line notice must not hold back the output it sits under. On a cold
+// cache the manifest is fetched, so cap the wait like `doctor` does.
+const MANIFEST_TIMEOUT_MS = 2500;
+
 /** Never throws: a missing manifest only means no warning. */
 export const loadVersionWarning = async ({
   cwd = process.cwd(),
@@ -50,7 +54,10 @@ export const loadVersionWarning = async ({
   offline?: boolean;
 } = {}): Promise<VersionWarning | null> => {
   try {
-    const { manifest } = await loadManifest({ offline });
+    const { manifest } = await loadManifest({
+      offline,
+      timeoutMs: MANIFEST_TIMEOUT_MS,
+    });
     return versionWarning(manifest, cwd);
   } catch {
     return null;

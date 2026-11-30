@@ -1,7 +1,13 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { versionWarning } from './version-warning.js';
+import { loadManifest } from './manifest.js';
+import { loadVersionWarning, versionWarning } from './version-warning.js';
+
+vi.mock('./manifest.js', async importOriginal => ({
+  ...(await importOriginal<typeof import('./manifest.js')>()),
+  loadManifest: vi.fn(),
+}));
 
 const install = (cwd: string, version: string) => {
   const dir = path.join(cwd, 'node_modules', '@marigold', 'components');
@@ -66,4 +72,28 @@ test('stays silent when the manifest carries no package versions', () => {
 
   expect(versionWarning({}, cwd)).toBeNull();
   expect(versionWarning(null, cwd)).toBeNull();
+});
+
+describe('loadVersionWarning', () => {
+  test('caps the manifest fetch, so a slow network cannot hold back the output', async () => {
+    install(cwd, '17.4.0');
+    vi.mocked(loadManifest).mockResolvedValue({
+      manifest: { baseUrl: '', categories: [], pages: [], ...docsAt('18.2.1') },
+      cacheHit: false,
+    });
+
+    const warning = await loadVersionWarning({ cwd });
+
+    expect(loadManifest).toHaveBeenCalledWith(
+      expect.objectContaining({ timeoutMs: 2500 })
+    );
+    expect(warning).toMatchObject({ installed: '17.4.0', docs: '18.2.1' });
+  });
+
+  test('stays silent when the manifest cannot be loaded', async () => {
+    install(cwd, '17.4.0');
+    vi.mocked(loadManifest).mockRejectedValue(new Error('Timed out'));
+
+    expect(await loadVersionWarning({ cwd })).toBeNull();
+  });
 });

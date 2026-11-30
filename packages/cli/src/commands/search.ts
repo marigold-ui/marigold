@@ -30,10 +30,17 @@ export const runSearch = async (
     throw new Error('Usage: marigold search <query>');
   }
 
-  const { index, cacheHit } = await loadSearchIndex({
-    fresh: options.fresh,
-    offline: options.offline,
-  });
+  // Started together, so a cold-cache manifest fetch overlaps the index fetch.
+  const [{ index, cacheHit }, warning] = await Promise.all([
+    loadSearchIndex({
+      fresh: options.fresh,
+      offline: options.offline,
+    }),
+    loadVersionWarning({
+      cwd: options.cwd,
+      offline: options.offline,
+    }),
+  ]);
 
   const results = searchComponentDocs(index, options.query, {
     limit: options.limit,
@@ -45,11 +52,6 @@ export const runSearch = async (
     index.baseUrl,
     options.format ?? 'markdown'
   );
-
-  const warning = await loadVersionWarning({
-    cwd: options.cwd,
-    offline: options.offline,
-  });
 
   return { output, cacheHit, warning };
 };
