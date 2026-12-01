@@ -1,5 +1,14 @@
 # @marigold/cli
 
+## 3.0.4
+
+### Patch Changes
+
+- 93c48b8: fix(DST-1997): `marigold init` prints one line when the install starts and one when it ends if the output is piped, instead of a line for every spinner frame
+- Updated dependencies [aa416f0]
+  - @marigold/components@18.7.0
+  - @marigold/theme-rui@6.4.2
+
 ## 3.0.3
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @marigold/theme-rui
 
+## 6.4.2
+
+### Patch Changes
+
+- Updated dependencies [aa416f0]
+  - @marigold/components@18.7.0
+  - @marigold/system@18.7.0
+
 ## 6.4.1
 
 ### Patch Changes
