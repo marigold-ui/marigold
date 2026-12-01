@@ -137,7 +137,7 @@ The footer lists the prefixes next to the keys, like "e: Events", so on larger s
 
 The demo searches with [TanStack Query](/patterns/data/fetching-and-mutations), one query per kind of record.
 
-- **Mark the server's groups:** set `filter={false}` on each group whose rows come from the server. The palette shows those rows as they arrive and keeps matching the other groups, like the pages, as people type. A group without rows hides, title included. When every row comes from the server, set `filter={false}` on the palette instead.
+- **Mark the server's groups:** set `filter={false}` on each group whose rows come from the server. The palette shows those rows as they arrive and keeps matching the other groups, like the pages, as people type. A group without rows hides, title included, unless it sets `more`. When every row comes from the server, set `filter={false}` on the palette instead.
 - **Search from `onSearchChange`:** it hands over the term without the prefix, and the prefix of the group the search is narrowed to. It waits until people pause typing, and reports right away when the palette opens, the query is cleared or the search narrows to a group. Don't add a debounce of your own, it only adds to the wait. Use `onInputChange` only for what has to follow every keystroke.
 - **Set `loading` as the request starts:** the search field shows a spinner, and <kbd>Enter</kbd> waits for the results. Without `loading`, the palette waits only a moment and then runs the row on screen, even if newer results are still on their way.
 - **Keep the last results while new ones load:** a list that empties on every keystroke flickers. With TanStack Query, `placeholderData: keepPreviousData` keeps them, and passing its `signal` to `fetch` cancels requests that are out of date.
@@ -150,7 +150,7 @@ Say what people can search for, so they know whether to rephrase or look elsewhe
 
 If your app has a full search, end the list with a row that runs it for the query. The list is then never empty, and <kbd>Enter</kbd> always leads somewhere.
 
-A group with `more` also keeps the mixed list from being empty, so the message shows only once the search is narrowed to a group. Set `more` only when there are more records to find.
+While a group sets `more`, its row keeps the mixed list from being empty, so the message doesn't show there. Set `more` only when there are more records to find.
 
 <ComponentDemo name="command-palette-empty" />
 

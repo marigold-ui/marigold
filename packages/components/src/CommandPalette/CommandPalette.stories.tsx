@@ -432,6 +432,21 @@ export const MoreWithoutRows = meta.story({
   ),
 });
 
+MoreWithoutRows.test(
+  'Shows the more row of a group without rows',
+  snapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    await expectVisible(
+      await canvas.findByRole('group', { name: /^Organizers/ })
+    );
+    await expect(
+      canvas.getByRole('menuitem', { name: /More organizers…/ })
+    ).toBeVisible();
+  }
+);
+
 // Custom empty state
 // ---------------
 // Replaces the built-in "No results" message, for example to point people to
