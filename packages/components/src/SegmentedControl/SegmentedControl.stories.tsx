@@ -111,6 +111,15 @@ Basic.test(
   'unselected and selected labels clear 4.5:1 on the track',
   {
     parameters: { chromatic: { disableSnapshot: true } },
+    // Storybook paints no page background, so the track would be measured over
+    // bare white. Apps paint `bg-background`, where axe actually failed.
+    decorators: [
+      Story => (
+        <div className="bg-background p-4">
+          <Story />
+        </div>
+      ),
+    ],
   },
   async ({ canvas }) => {
     const upcoming = canvas.getByRole('radio', { name: 'Upcoming' });

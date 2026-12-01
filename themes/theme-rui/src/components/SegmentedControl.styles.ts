@@ -58,13 +58,14 @@ export const SegmentedControl: ThemeComponent<'SegmentedControl'> = {
       // Only the label color animates; bg stays out of the transition (instant-bg
       // convention, DST-1436). No press scale — the sliding indicator is the feedback.
       'cursor-pointer outline-none transition-[color]',
-      'selected:text-foreground',
+      'text-secondary selected:text-foreground',
       'disabled:cursor-not-allowed disabled:text-disabled',
     ],
     variants: {
       variant: {
         // Unselected labels sit on the translucent track, which darkens with the
-        // ground below it: `secondary` drops to 3.1:1 there, `secondary-bold`
+        // ground below it: `base`'s `secondary` drops to 3.1:1 there, so this
+        // variant overrides it (cva runs twMerge) with `secondary-bold`, which
         // keeps 4.7:1 even on charcoal-200 (DST-1995). Hover only brightens the
         // label; the moving indicator is the background affordance and carries
         // the focus ring, see `indicator`.
@@ -72,9 +73,7 @@ export const SegmentedControl: ThemeComponent<'SegmentedControl'> = {
         // Track-less: hover is a translucent overlay, applied on the selected item
         // too so it stays covered while the indicator slides in (matches Tabs).
         // No thumb, so the cell carries the focus ring itself, as a Tab does.
-        // No track behind the label, so `secondary` already passes on `surface`.
-        ghost:
-          'text-secondary hover:ui-state-hover-ghost focus-visible:ui-state-focus-item',
+        ghost: 'hover:ui-state-hover-ghost focus-visible:ui-state-focus-item',
       },
       size: {
         // The thumb fills the segment, so px is the label's padding inside it.
