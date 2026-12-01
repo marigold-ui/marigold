@@ -114,17 +114,31 @@ interface PresetListBoxProps<T> {
    * on initial mount.
    */
   autoFocus?: boolean;
-  /**
-   * Id of the preset the user picked last, and its setter. Two presets can
-   * resolve to the same range ("This week" and "Next 7 days" on the first
-   * day of the week), so matching the value alone would mark whichever comes
-   * first. Held by `CalendarPresetsShell`, or by the picker through
-   * `PickedPresetProvider`, so it survives the list and the calendar
-   * unmounting.
-   */
-  pickedId?: string;
-  onPick?: (id: string) => void;
 }
+
+/**
+ * Id of the preset the user picked last, and its setter. Two presets can
+ * resolve to the same range ("This week" and "Next 7 days" on the first day
+ * of the week), so matching the value alone would mark whichever comes first.
+ * Held by `CalendarPresetsShell`, or by the picker through
+ * `PickedPresetProvider`, so it survives the list and the calendar unmounting.
+ */
+interface PickedPreset {
+  pickedId?: string;
+  onPick: (id: string) => void;
+}
+
+const PickedPresetContext = createContext<PickedPreset | null>(null);
+
+const usePickedPreset = (): PickedPreset => {
+  const context = use(PickedPresetContext);
+  if (!context) {
+    throw new Error(
+      'usePickedPreset must be used within a <CalendarPresetsShell>.'
+    );
+  }
+  return context;
+};
 
 /**
  * Shared rendering and selection logic for `CalendarPresets` and
@@ -141,9 +155,8 @@ const PresetListBox = <T,>({
   formatValue,
   onSelectionDone,
   autoFocus,
-  pickedId,
-  onPick,
 }: PresetListBoxProps<T>) => {
+  const { pickedId, onPick } = usePickedPreset();
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const isSmallScreen = useSmallScreen();
   const { classNames } = useCalendarContext();
@@ -170,7 +183,7 @@ const PresetListBox = <T,>({
     const preset = resolvedPresets.find(candidate => candidate.id === key);
     if (!preset) return;
 
-    onPick?.(preset.id);
+    onPick(preset.id);
     // Resolve again at selection time so relative presets are never stale.
     onSelect(preset.resolve());
     onSelectionDone?.();
@@ -294,8 +307,6 @@ const PresetsNavButton = ({
 interface PresetContainerProps {
   autoFocus?: boolean;
   onSelectionDone?: () => void;
-  pickedId?: string;
-  onPick?: (id: string) => void;
 }
 
 interface CalendarPresetsShellProps {
@@ -322,13 +333,6 @@ interface CalendarPresetsShellProps {
    */
   children: ReactNode;
 }
-
-interface PickedPreset {
-  pickedId?: string;
-  onPick: (id: string) => void;
-}
-
-const PickedPresetContext = createContext<PickedPreset | null>(null);
 
 /**
  * Keeps the picked preset in a picker, outside its overlay. `DatePicker` and
@@ -365,6 +369,8 @@ export const CalendarPresetsShell = ({
   // without this the focused Back row would unmount into a focus void.
   const [focusNavRow, setFocusNavRow] = useState(false);
   // A picker provides the picked preset, a standalone calendar keeps its own.
+  // Either way the shell re-provides it around every layout below, so the
+  // rail, the picker's in-place view and the inline tray read the same state.
   const pickerPicked = use(PickedPresetContext);
   const [pickedId, setPickedId] = useState<string>();
   const picked = pickerPicked ?? { pickedId, onPick: setPickedId };
@@ -373,66 +379,66 @@ export const CalendarPresetsShell = ({
     <div className="relative flex min-w-0 flex-col">{children}</div>
   );
 
+  let layout: ReactNode;
   if (!isSmallScreen) {
-    return (
+    layout = (
       <>
-        {renderPresets(picked)}
+        {renderPresets({})}
+        {content}
+      </>
+    );
+  } else if (isInPicker) {
+    layout =
+      pickerView === 'presets' ? (
+        <>
+          <PresetsNavButton
+            variant="back"
+            onPress={() => {
+              setFocusNavRow(true);
+              onPickerViewChange('calendar');
+            }}
+          />
+          {renderPresets({
+            autoFocus: true,
+            onSelectionDone: () => onPickerViewChange('calendar'),
+          })}
+        </>
+      ) : (
+        <>
+          <PresetsNavButton
+            variant="open"
+            autoFocus={focusNavRow}
+            onPress={() => {
+              setFocusNavRow(false);
+              onPickerViewChange('presets');
+            }}
+          />
+          {content}
+        </>
+      );
+  } else {
+    layout = (
+      <>
+        <Tray.Trigger open={trayOpen} onOpenChange={setTrayOpen}>
+          <PresetsNavButton variant="open" opensDialog />
+          <Tray>
+            <Tray.Title>{stringFormatter.format('presets')}</Tray.Title>
+            <Tray.Content>
+              {renderPresets({
+                onSelectionDone: () => setTrayOpen(false),
+              })}
+            </Tray.Content>
+            <Tray.Actions>
+              <Button slot="close">{stringFormatter.format('close')}</Button>
+            </Tray.Actions>
+          </Tray>
+        </Tray.Trigger>
         {content}
       </>
     );
   }
 
-  if (isInPicker) {
-    return pickerView === 'presets' ? (
-      <>
-        <PresetsNavButton
-          variant="back"
-          onPress={() => {
-            setFocusNavRow(true);
-            onPickerViewChange('calendar');
-          }}
-        />
-        {renderPresets({
-          ...picked,
-          autoFocus: true,
-          onSelectionDone: () => onPickerViewChange('calendar'),
-        })}
-      </>
-    ) : (
-      <>
-        <PresetsNavButton
-          variant="open"
-          autoFocus={focusNavRow}
-          onPress={() => {
-            setFocusNavRow(false);
-            onPickerViewChange('presets');
-          }}
-        />
-        {content}
-      </>
-    );
-  }
-
-  return (
-    <>
-      <Tray.Trigger open={trayOpen} onOpenChange={setTrayOpen}>
-        <PresetsNavButton variant="open" opensDialog />
-        <Tray>
-          <Tray.Title>{stringFormatter.format('presets')}</Tray.Title>
-          <Tray.Content>
-            {renderPresets({
-              ...picked,
-              onSelectionDone: () => setTrayOpen(false),
-            })}
-          </Tray.Content>
-          <Tray.Actions>
-            <Button slot="close">{stringFormatter.format('close')}</Button>
-          </Tray.Actions>
-        </Tray>
-      </Tray.Trigger>
-      {content}
-    </>
-  );
+  return <PickedPresetContext value={picked}>{layout}</PickedPresetContext>;
 };
 
 // CalendarPresets (single date)
