@@ -2,7 +2,8 @@
   "extends": [
     "config:recommended",
     ":semanticCommitTypeAll(chore)",
-    ":rebaseStalePrs"
+    ":rebaseStalePrs",
+    "helpers:pinGitHubActionDigests"
   ],
   "timezone": "Europe/Berlin",
   "ignoreScripts": true,
@@ -14,6 +15,11 @@
     {
       "matchDatasources": ["npm"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Actions run with repository secrets and the publish token, so a compromised release gets a week to be caught before it is proposed (ISMS-843)",
+      "matchManagers": ["github-actions"],
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Broad groups first (last matching groupName wins in Renovate)",
