@@ -1,7 +1,6 @@
 import { createContext, use } from 'react';
 import type RAC from 'react-aria-components';
 import type { ComponentClassNames } from '@marigold/system';
-import type { textAlign } from '../utils/styleProps';
 
 export interface TableContextProps {
   classNames: ComponentClassNames<'Table'>;
@@ -33,21 +32,14 @@ export interface TableContextProps {
 export interface TableSkeletonContextProps {
   /** Whether the table's data is loading. */
   loading: boolean;
-  /** The consumer's columns, for skeleton rows. */
-  skeletonColumns: readonly SkeletonColumn[];
+  /** How many consumer columns a skeleton row has a cell for. */
+  skeletonColumnCount: number;
   /** Whether the body shows skeleton rows and nothing else. */
   showsSkeletons: boolean;
 }
 
-export interface SkeletonColumn {
-  key: RAC.Key;
-  alignX?: keyof typeof textAlign;
-}
-
-/** Lines of text per consumer column, measured from the last real rows. */
-export const TableSkeletonLinesContext = createContext<
-  ReadonlyMap<RAC.Key, number>
->(new Map());
+/** Lines of text per consumer column, by index, measured from the last real rows. */
+export const TableSkeletonLinesContext = createContext<readonly number[]>([]);
 
 const skeletonPrefix = 'marigold-skeleton-row-';
 export const skeletonRowKey = (index: number) => `${skeletonPrefix}${index}`;

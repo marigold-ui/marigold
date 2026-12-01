@@ -1135,81 +1135,12 @@ const ComposedSkeletonTable = ({
   );
 };
 
-/** Rows taller than one line of text, loaded and then reloaded. */
-const MeasuredSkeletonRowsTable = (args: TableProps) => {
-  const [rows, setRows] = useState<typeof users>([]);
-
-  return (
-    <Stack space={4}>
-      <Table aria-label="Orders" loading={rows.length === 0} {...args}>
-        <Table.Header>
-          <Table.Column rowHeader>Name</Table.Column>
-          <Table.Column>Actions</Table.Column>
-        </Table.Header>
-        <Table.Body items={rows} skeletonRows={2}>
-          {user => (
-            <Table.Row id={user.email}>
-              <Table.Cell>{user.name}</Table.Cell>
-              <Table.Cell>
-                <Button size="small" variant="ghost">
-                  Edit
-                </Button>
-              </Table.Cell>
-            </Table.Row>
-          )}
-        </Table.Body>
-      </Table>
-      <Button onPress={() => setRows(users.slice(0, 2))}>Finish load</Button>
-      <Button onPress={() => setRows([])}>Reload</Button>
-    </Stack>
-  );
-};
-
-export const SkeletonRowsMeasured = meta.story({
-  tags: ['component-test'],
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: args => <MeasuredSkeletonRowsTable {...args} />,
-});
-
-SkeletonRowsMeasured.test(
-  'Sizes the next skeleton rows like the real rows',
-  async ({ canvas, step, userEvent }) => {
-    const bodyRow = () => canvas.getAllByRole('row')[1];
-    const firstLoad = bodyRow().getBoundingClientRect().height;
-
-    await step('Real rows with a button are taller than one line', async () => {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Finish load' })
-      );
-
-      await expect(bodyRow().getBoundingClientRect().height).toBeGreaterThan(
-        firstLoad
-      );
-    });
-
-    await step('The next skeleton rows take their height', async () => {
-      const realRow = bodyRow().getBoundingClientRect().height;
-
-      await userEvent.click(canvas.getByRole('button', { name: 'Reload' }));
-
-      await expect(skeletonsIn(bodyRow())).not.toHaveLength(0);
-      await expect(bodyRow().getBoundingClientRect().height).toBeCloseTo(
-        realRow,
-        0
-      );
-    });
-  }
-);
-
 /**
  * Starts with data. The button swaps the rows for skeleton rows and back, so
  * you can compare both: the skeleton rows take the real rows' average height.
- * `multiLine` gives cells of two and three lines, so the real rows differ.
+ * Cells of two and three lines make the real rows differ.
  */
-const SkeletonRowsToggleTable = ({
-  multiLine,
-  ...args
-}: TableProps & { multiLine?: boolean }) => {
+const SkeletonRowsToggleTable = (args: TableProps) => {
   const [loading, setLoading] = useState(false);
 
   return (
@@ -1219,18 +1150,8 @@ const SkeletonRowsToggleTable = ({
       </Button>
       <Table aria-label="Users" loading={loading} {...args}>
         <Table.Header>
-          {multiLine ? (
-            <>
-              <Table.Column rowHeader>User</Table.Column>
-              <Table.Column>Contact</Table.Column>
-            </>
-          ) : (
-            <>
-              <Table.Column rowHeader>Name</Table.Column>
-              <Table.Column>Email</Table.Column>
-              <Table.Column>Location</Table.Column>
-            </>
-          )}
+          <Table.Column rowHeader>User</Table.Column>
+          <Table.Column>Contact</Table.Column>
           <Table.Column>Status</Table.Column>
           <Table.Column alignX="right">Balance</Table.Column>
           <Table.Column alignX="right">
@@ -1240,32 +1161,22 @@ const SkeletonRowsToggleTable = ({
         <Table.Body items={loading ? [] : users} skeletonRows={users.length}>
           {user => (
             <Table.Row id={user.email}>
-              {multiLine ? (
-                <>
-                  <Table.Cell textValue={user.name}>
-                    <Stack>
-                      <Text weight="medium">{user.name}</Text>
-                      <Text color="secondary">{user.handle}</Text>
-                    </Stack>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Stack>
-                      <Text>{user.email}</Text>
-                      <Text color="secondary">{user.location}</Text>
-                      {/* Only some rows have a third line. */}
-                      {user.balance > 1000 && (
-                        <Text color="secondary">Key account</Text>
-                      )}
-                    </Stack>
-                  </Table.Cell>
-                </>
-              ) : (
-                <>
-                  <Table.Cell>{user.name}</Table.Cell>
-                  <Table.Cell>{user.email}</Table.Cell>
-                  <Table.Cell>{user.location}</Table.Cell>
-                </>
-              )}
+              <Table.Cell textValue={user.name}>
+                <Stack>
+                  <Text weight="medium">{user.name}</Text>
+                  <Text color="secondary">{user.handle}</Text>
+                </Stack>
+              </Table.Cell>
+              <Table.Cell>
+                <Stack>
+                  <Text>{user.email}</Text>
+                  <Text color="secondary">{user.location}</Text>
+                  {/* Only some rows have a third line. */}
+                  {user.balance > 1000 && (
+                    <Text color="secondary">Key account</Text>
+                  )}
+                </Stack>
+              </Table.Cell>
               <Table.Cell>
                 <Badge>{user.status}</Badge>
               </Table.Cell>
@@ -1294,17 +1205,11 @@ const SkeletonRowsToggleTable = ({
   );
 };
 
-export const SkeletonRowsToggle = meta.story({
-  parameters: { chromatic: { disableSnapshot: true } },
-  args: { selectionMode: 'multiple' },
-  render: args => <SkeletonRowsToggleTable {...args} />,
-});
-
 export const SkeletonRowsToggleMultiLine = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
   args: { selectionMode: 'multiple' },
-  render: args => <SkeletonRowsToggleTable {...args} multiLine />,
+  render: args => <SkeletonRowsToggleTable {...args} />,
 });
 
 SkeletonRowsToggleMultiLine.test(

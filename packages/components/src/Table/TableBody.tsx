@@ -47,8 +47,8 @@ export const isEmptyBody = <T extends object>({
 
 // One line box per bar, so stacked bars are spaced like the text. The last of
 // several ends shorter, like a paragraph.
-const SkeletonLines = ({ columnKey }: { columnKey: RAC.Key }) => {
-  const count = use(TableSkeletonLinesContext).get(columnKey) ?? 1;
+const SkeletonLines = ({ column }: { column: number }) => {
+  const count = use(TableSkeletonLinesContext)[column] ?? 1;
   return Array.from({ length: count }, (_, line) => (
     <div key={line} className={lineBox}>
       <Skeleton width={line > 0 && line === count - 1 ? '2/3' : 'full'} />
@@ -62,25 +62,26 @@ const TableBody = <T extends object = object>({
   ...props
 }: TableBodyProps<T>) => {
   const { classNames } = useTableContext();
-  const { loading, skeletonColumns } = useTableSkeletonContext();
+  const { loading, skeletonColumnCount } = useTableSkeletonContext();
 
   if (loading && skeletonRows && isEmptyBody(props)) {
     const { items: _items, children: _children, ...bodyProps } = props;
     return (
       // No `emptyState`: the body isn't empty, it is still loading.
-      <RACTableBody {...bodyProps} className={cn(classNames.body)}>
+      <RACTableBody
+        {...bodyProps}
+        // Table sets the variable once it has measured real rows.
+        className={cn('[&>tr]:h-(--skeleton-row-height)', classNames.body)}
+      >
         {/* Without static header columns, they're known after the first pass. */}
-        {skeletonColumns.length > 0 &&
+        {skeletonColumnCount > 0 &&
           Array.from({ length: skeletonRows }, (_, index) => (
             <TableRow key={index} id={skeletonRowKey(index)} isDisabled>
-              {skeletonColumns.map(column => (
-                <TableCell
-                  key={String(column.key)}
-                  // A row header needs text for type-to-select, and there is none yet.
-                  textValue=""
-                  alignX={column.alignX}
-                >
-                  <SkeletonLines columnKey={column.key} />
+              {/* Cells take their column's alignment like any other cell. */}
+              {Array.from({ length: skeletonColumnCount }, (_, column) => (
+                // A row header needs text for type-to-select, and there is none yet.
+                <TableCell key={column} textValue="">
+                  <SkeletonLines column={column} />
                 </TableCell>
               ))}
             </TableRow>

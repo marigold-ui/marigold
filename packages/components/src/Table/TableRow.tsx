@@ -13,11 +13,7 @@ import { cn, useClassNames } from '@marigold/system';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { GripVertical } from '../icons/GripVertical';
 import { verticalAlign } from '../utils/styleProps';
-import {
-  TableRowLevelContext,
-  isSkeletonRowKey,
-  useTableContext,
-} from './Context';
+import { TableRowLevelContext, useTableContext } from './Context';
 import type { TableContextProps } from './Context';
 import { renderStickyCell } from './TableStickyCell';
 
@@ -161,12 +157,7 @@ const TableRow = <T extends object>({
   return (
     <Row
       id={id}
-      className={cn(
-        'group/row',
-        // Table sets the variable once it has measured real rows.
-        id != null && isSkeletonRowKey(id) && 'h-(--skeleton-row-height)',
-        classNames.row
-      )}
+      className={cn('group/row', classNames.row)}
       {...expandableProps}
       {...otherProps}
       {...levelProps}

@@ -5,8 +5,6 @@ import type {
   ReactNode,
 } from 'react';
 import {
-  Children,
-  Fragment,
   isValidElement,
   use,
   useCallback,
@@ -34,8 +32,9 @@ import { cn, useClassNames } from '@marigold/system';
 import { useActionBar } from '../ActionBar/useActionBar';
 import { intlMessages } from '../intl/messages';
 import type { Selection } from '../types';
+import { flattenChildren } from '../utils/children.utils';
 import { useDevWarning } from '../utils/useDevWarning';
-import type { SkeletonColumn, StickyEdge } from './Context';
+import type { StickyEdge } from './Context';
 import {
   TableContext,
   TableSkeletonContext,
@@ -46,7 +45,7 @@ import {
 } from './Context';
 import { TableBody, type TableBodyProps, isEmptyBody } from './TableBody';
 import { TableCell } from './TableCell';
-import { TableColumn, type TableColumnProps } from './TableColumn';
+import { TableColumn } from './TableColumn';
 import { renderDragPreview } from './TableDragPreview';
 import { renderDropIndicator } from './TableDropIndicator';
 import { TableEditableCell } from './TableEditableCell';
@@ -139,54 +138,31 @@ export interface TableProps extends Omit<RAC.TableProps, RemovedProps> {
 
 // Helper
 // ---------------
-/**
- * The header's static columns, for the first render. The collection that
- * `TableElement` reads them from doesn't exist yet, and on the server it never
- * reaches a layout effect, so skeleton rows would be missing from the HTML.
- */
 // Fragments are transparent to React Aria's collection, so flatten them too.
-const flattenChildren = (children: ReactNode): ReactNode[] =>
-  Children.toArray(children).flatMap(child =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? flattenChildren(child.props.children)
-      : [child]
-  );
-
 const findChild = <P,>(children: ReactNode, type: unknown) =>
   flattenChildren(children).find(
     (child): child is ReactElement<P> =>
       isValidElement(child) && child.type === type
   );
 
-const skeletonColumnsFromChildren = (children: ReactNode): SkeletonColumn[] => {
+/**
+ * How many columns the header holds, for the first render. The collection that
+ * `TableElement` counts them from doesn't exist yet, and on the server it never
+ * reaches a layout effect, so skeleton rows would be missing from the HTML.
+ */
+const headerColumnCount = (children: ReactNode) => {
   const header = findChild<TableHeaderProps>(children, TableHeader);
   // Columns from a `columns` render function are only known to the collection.
-  if (!header || typeof header.props.children === 'function') return [];
+  if (!header || typeof header.props.children === 'function') return 0;
 
   const columns = flattenChildren(header.props.children);
   // A wrapper component hides its columns, so a count would come up short.
   // Wait for the collection instead of rendering rows with missing cells.
-  if (
-    !columns.every(child => isValidElement(child) && child.type === TableColumn)
+  return columns.every(
+    child => isValidElement(child) && child.type === TableColumn
   )
-    return [];
-
-  return columns.flatMap((child, index) =>
-    isValidElement<TableColumnProps>(child)
-      ? [
-          {
-            key: child.props.id ?? `marigold-skeleton-column-${index}`,
-            alignX: child.props.alignX,
-          },
-        ]
-      : []
-  );
-};
-
-/** Whether the body starts out with skeleton rows, for the first render. */
-const startsWithSkeletons = (children: ReactNode) => {
-  const body = findChild<TableBodyProps>(children, TableBody);
-  return !!body?.props.skeletonRows && isEmptyBody(body.props);
+    ? columns.length
+    : 0;
 };
 
 const isRelative = (size: unknown) =>
@@ -235,51 +211,52 @@ const median = (values: number[]) =>
 /** Each column's median lines of text. A control, short of two lines, is one. */
 const measureLines = (
   rows: HTMLTableRowElement[],
-  keys: RAC.Key[],
+  columnCount: number,
   injected: number
 ) =>
-  new Map(
-    keys.map((key, index) => {
-      const contents = rows.map(row =>
-        row.cells[injected + index]?.querySelector<HTMLElement>(
-          '[data-cell-content]'
-        )
-      );
-      const first = contents.find(Boolean);
-      if (!first) return [key, 1];
-      // A column's cells share their styles, so read them once.
-      const style = getComputedStyle(first);
-      const padding =
-        parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const lineHeight = parseFloat(style.lineHeight);
-      const lines = median(
-        contents.map(content =>
-          content
-            ? Math.floor(
-                (content.getBoundingClientRect().height - padding) /
-                  lineHeight +
-                  0.25
-              )
-            : 1
-        )
-      );
-      // `line-height: normal` gives NaN.
-      return [key, Number.isFinite(lines) ? Math.max(1, lines) : 1];
-    })
-  );
+  Array.from({ length: columnCount }, (_, index) => {
+    const contents = rows.map(row =>
+      row.cells[injected + index]?.querySelector<HTMLElement>(
+        '[data-cell-content]'
+      )
+    );
+    const first = contents.find(Boolean);
+    if (!first) return 1;
+    // A column's cells share their styles, so read them once.
+    const style = getComputedStyle(first);
+    const padding =
+      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const lineHeight = parseFloat(style.lineHeight);
+    const lines = median(
+      contents.map(content =>
+        content
+          ? Math.floor(
+              (content.getBoundingClientRect().height - padding) / lineHeight +
+                0.25
+            )
+          : 1
+      )
+    );
+    // `line-height: normal` gives NaN.
+    return Number.isFinite(lines) ? Math.max(1, lines) : 1;
+  });
 
-const sameLines = (
-  a: ReadonlyMap<RAC.Key, number>,
-  b: ReadonlyMap<RAC.Key, number>
-) => a.size === b.size && [...b].every(([key, lines]) => a.get(key) === lines);
+interface SkeletonMeasure {
+  rowHeight?: number;
+  lines: readonly number[];
+}
 
-const noLines: ReadonlyMap<RAC.Key, number> = new Map();
+const sameMeasure = (a: SkeletonMeasure, b: SkeletonMeasure) =>
+  a.rowHeight === b.rowHeight &&
+  a.lines.length === b.lines.length &&
+  a.lines.every((lines, index) => lines === b.lines[index]);
+
+const notMeasured: SkeletonMeasure = { lines: [] };
 
 interface TableElementProps extends ComponentProps<'table'> {
   loading: boolean;
   onMinWidthChange: (width: number) => void;
-  /** Receives the columns as JSON, so an unchanged value skips the re-render. */
-  onSkeletonColumnsChange: (columnsKey: string) => void;
+  onSkeletonColumnCountChange: (count: number) => void;
   onShowsSkeletonsChange: (shows: boolean) => void;
   /** The body's `skeletonRows`. Only then are real rows measured, and only that many. */
   skeletonRows?: number;
@@ -292,7 +269,7 @@ interface TableElementProps extends ComponentProps<'table'> {
 const TableElement = ({
   loading,
   onMinWidthChange,
-  onSkeletonColumnsChange,
+  onSkeletonColumnCountChange,
   onShowsSkeletonsChange,
   skeletonRows,
   ...props
@@ -326,28 +303,21 @@ const TableElement = ({
 
   // Only the first consumer column sticks to the start, taking the injected
   // drag and selection columns with it, and only the last sticks to the end.
-  const columns = state?.collection.columns ?? [];
+  const collection = state?.collection;
+  const columns = collection?.columns ?? [];
   const injected = columns.filter(column =>
     injectedColumnKeys.has(column.key)
   ).length;
 
-  // Skeleton rows need the consumer's columns, which the collection has. A
-  // string bails out of the state update when nothing changed, and only a
-  // loading table reports, so other tables never re-render for it.
-  // An empty collection reports nothing, so the header's columns stay in use.
-  const skeletonColumnsKey =
-    loading && columns.length > injected
-      ? JSON.stringify(
-          columns
-            .filter(column => !injectedColumnKeys.has(column.key))
-            .map(column => ({ key: column.key, alignX: column.props.alignX }))
-        )
-      : undefined;
+  // Skeleton rows need the consumer's column count, which the collection has.
+  // An empty collection reports nothing, so the header's count stays in use.
+  const consumerColumnCount = columns.length - injected;
   useLayoutEffect(() => {
-    if (skeletonColumnsKey) onSkeletonColumnsChange(skeletonColumnsKey);
-  }, [skeletonColumnsKey, onSkeletonColumnsChange]);
+    if (loading && consumerColumnCount > 0)
+      onSkeletonColumnCountChange(consumerColumnCount);
+  }, [loading, consumerColumnCount, onSkeletonColumnCountChange]);
 
-  const rows = state?.collection.rows ?? [];
+  const rows = collection?.rows ?? [];
   const showsSkeletons =
     rows.length > 0 && rows.every(row => isSkeletonRowKey(row.key));
   useLayoutEffect(() => {
@@ -356,24 +326,28 @@ const TableElement = ({
 
   // The next skeleton rows match the real ones: their average height and each
   // column's line count. Read after paint, since only the next load needs them.
-  const collection = state?.collection;
   const tableRef = useObjectRef(props.ref);
-  const [skeletonLines, setSkeletonLines] = useState(noLines);
+  const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
   useEffect(() => {
-    const table = tableRef.current;
-    const body = table?.tBodies[0];
-    if (!skeletonRows || showsSkeletons || !collection?.rows.length) return;
-    if (!table || !body) return;
+    const body = tableRef.current?.tBodies[0];
+    if (!skeletonRows || showsSkeletons || !body || !collection?.rows.length)
+      return;
     const domRows = Array.from(body.rows).slice(0, skeletonRows);
-    // No render reads it, so it goes straight onto the element.
-    table.style.setProperty(
-      '--skeleton-row-height',
-      `${average(domRows.map(row => row.getBoundingClientRect().height))}px`
-    );
-    const keys = collection.columns.slice(injected).map(column => column.key);
-    const lines = measureLines(domRows, keys, injected);
-    setSkeletonLines(prev => (sameLines(prev, lines) ? prev : lines));
-  }, [collection, showsSkeletons, injected, skeletonRows, tableRef]);
+    const next = {
+      rowHeight: average(
+        domRows.map(row => row.getBoundingClientRect().height)
+      ),
+      lines: measureLines(domRows, consumerColumnCount, injected),
+    };
+    setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
+  }, [
+    collection,
+    showsSkeletons,
+    consumerColumnCount,
+    injected,
+    skeletonRows,
+    tableRef,
+  ]);
 
   const first = columns.at(injected);
   const last = columns.at(-1);
@@ -426,7 +400,7 @@ const TableElement = ({
 
   return (
     <TableStickyContext value={stickyColumns}>
-      <TableSkeletonLinesContext value={skeletonLines}>
+      <TableSkeletonLinesContext value={skeletonMeasure.lines}>
         <table
           {...props}
           ref={tableRef}
@@ -436,6 +410,10 @@ const TableElement = ({
             ...((stickyStart > 0 || stickyEnd > 0) && {
               '--table-sticky-start': `${stickyStart}px`,
               '--table-sticky-end': `${stickyEnd}px`,
+            }),
+            // Read by skeleton rows, so they keep the real rows' height.
+            ...(skeletonMeasure.rowHeight && {
+              '--skeleton-row-height': `${skeletonMeasure.rowHeight}px`,
             }),
           }}
           aria-busy={loading || undefined}
@@ -473,23 +451,17 @@ const TableRoot = ({
   const [minTableWidth, setMinTableWidth] = useState<number>();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
-  const [measuredColumnsKey, setMeasuredColumnsKey] = useState<string>();
-  // Read once: only the first render, on the server too, lacks the collection.
-  const [headerSkeletonColumns] = useState(() =>
-    loading ? skeletonColumnsFromChildren(props.children) : []
-  );
-  const skeletonColumns = useMemo(
-    (): readonly SkeletonColumn[] =>
-      measuredColumnsKey
-        ? JSON.parse(measuredColumnsKey)
-        : headerSkeletonColumns,
-    [measuredColumnsKey, headerSkeletonColumns]
+  // Counted from the header once: only the first render, on the server too,
+  // lacks the collection. A plain number skips re-renders when it's unchanged.
+  const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
+    loading ? headerColumnCount(props.children) : 0
   );
   // Measured once the collection exists. The first render, on the server too,
   // reads it from the body, so "select all" starts out disabled.
-  const [showsSkeletons, setShowsSkeletons] = useState(
-    () => loading && startsWithSkeletons(props.children)
-  );
+  const [showsSkeletons, setShowsSkeletons] = useState(() => {
+    const body = findChild<TableBodyProps>(props.children, TableBody);
+    return loading && !!body?.props.skeletonRows && isEmptyBody(body.props);
+  });
 
   const measure = useCallback(() => {
     const container = containerRef.current;
@@ -555,8 +527,8 @@ const TableRoot = ({
   );
 
   const skeletonCtx = useMemo(
-    () => ({ loading, skeletonColumns, showsSkeletons }),
-    [loading, skeletonColumns, showsSkeletons]
+    () => ({ loading, skeletonColumnCount, showsSkeletons }),
+    [loading, skeletonColumnCount, showsSkeletons]
   );
 
   const { selectedKeys, onSelectionChange, actionBarHeight, actionBarOverlay } =
@@ -632,7 +604,7 @@ const TableRoot = ({
                   }
                   loading={loading}
                   onMinWidthChange={setMinTableWidth}
-                  onSkeletonColumnsChange={setMeasuredColumnsKey}
+                  onSkeletonColumnCountChange={setSkeletonColumnCount}
                   onShowsSkeletonsChange={setShowsSkeletons}
                   skeletonRows={
                     findChild<TableBodyProps>(props.children, TableBody)?.props

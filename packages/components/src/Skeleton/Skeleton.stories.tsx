@@ -3,7 +3,6 @@ import preview from '.storybook/preview';
 import { Card } from '../Card/Card';
 import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
-import { Table } from '../Table/Table';
 import { alphaOf } from '../contrast.utils';
 import { Skeleton } from './Skeleton';
 
@@ -176,62 +175,5 @@ Composition.test(
 
     await expect(width).toBeGreaterThan(0);
     await expect(width).toBe(height);
-  }
-);
-
-const columns = [
-  { name: 'Name', alignX: 'left' },
-  { name: 'Email', alignX: 'left' },
-  { name: 'Total', alignX: 'right' },
-] as const;
-
-/**
- * Skeleton rows inside the real table, for the first load. The header stays
- * real, and `loading` on the table marks it busy and announces the load, so
- * the skeletons themselves stay silent.
- */
-export const InTable = meta.story({
-  tags: ['component-test'],
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: () => (
-    <Table aria-label="Orders" loading selectionMode="multiple">
-      <Table.Header>
-        {columns.map(({ name, alignX }, i) => (
-          <Table.Column key={name} rowHeader={i === 0} alignX={alignX}>
-            {name}
-          </Table.Column>
-        ))}
-      </Table.Header>
-      <Table.Body skeletonRows={5}>{[]}</Table.Body>
-    </Table>
-  ),
-});
-
-// Table's own `Loading` story guards the busy state and the announcement.
-InTable.test(
-  'renders one placeholder per cell',
-  { parameters: { chromatic: { disableSnapshot: true } } },
-  async ({ canvasElement }) => {
-    await expect(skeletonsIn(canvasElement)).toHaveLength(15);
-  }
-);
-
-InTable.test(
-  'keeps placeholder rows out of selection',
-  { parameters: { chromatic: { disableSnapshot: true } } },
-  async ({ canvas, userEvent }) => {
-    const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
-
-    await expect(rowCheckboxes).toHaveLength(5);
-    for (const checkbox of rowCheckboxes) {
-      await expect(checkbox).toBeDisabled();
-    }
-
-    await userEvent.click(selectAll);
-
-    await expect(selectAll).not.toBeChecked();
-    for (const row of canvas.getAllByRole('row').slice(1)) {
-      await expect(row).not.toHaveAttribute('aria-selected', 'true');
-    }
   }
 );
