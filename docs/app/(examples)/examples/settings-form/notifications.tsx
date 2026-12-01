@@ -113,7 +113,7 @@ export const Notifications = () => {
                 label="Urgent above"
                 defaultValue={50}
                 minValue={1}
-                description="Registrations. Busier events send capacity warnings during quiet hours too."
+                description="Events with more registrations than this send capacity warnings during quiet hours too."
                 width={44}
               />
             </Stack>

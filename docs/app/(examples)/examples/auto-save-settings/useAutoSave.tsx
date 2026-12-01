@@ -24,6 +24,9 @@ export const useAutoSave = <T,>(
   // while a newer save is still running still counts.
   const latestSaveIdRef = useRef(0);
   const confirmedSaveIdRef = useRef(0);
+  // The newest save that failed and rolled the control back. If an older save
+  // succeeds after that, the control shows what the server now holds.
+  const rolledBackSaveIdRef = useRef(0);
 
   async function onChange(next: T) {
     const id = ++latestSaveIdRef.current;
@@ -33,9 +36,13 @@ export const useAutoSave = <T,>(
       if (id > confirmedSaveIdRef.current) {
         confirmedSaveIdRef.current = id;
         savedRef.current = next;
+        if (rolledBackSaveIdRef.current === latestSaveIdRef.current) {
+          setValue(next);
+        }
       }
     } catch {
       if (latestSaveIdRef.current !== id) return;
+      rolledBackSaveIdRef.current = id;
       setValue(savedRef.current);
       addToast({
         title: `Could not save "${label}"`,
@@ -46,7 +53,10 @@ export const useAutoSave = <T,>(
           <Button
             size="small"
             variant="secondary"
-            onPress={() => onChange(next)}
+            // A newer change has started since, so retrying would undo it.
+            onPress={() => {
+              if (latestSaveIdRef.current === id) onChange(next);
+            }}
           >
             Try again
           </Button>
