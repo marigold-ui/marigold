@@ -10,8 +10,8 @@ import { Skeleton } from './Skeleton';
 // Placeholders are aria-hidden, so role queries can't reach them. Each one
 // carries its own size variables, which nothing else in these stories sets.
 const skeletonsIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
-    el => el.style.getPropertyValue('--width') !== ''
+  Array.from(
+    root.querySelectorAll<HTMLElement>('[aria-hidden="true"][style*="--width"]')
   );
 
 const meta = preview.meta({
@@ -170,13 +170,9 @@ Composition.test(
   'keeps a fixed size in a row that has no room to spare',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvasElement }) => {
-    // The avatar is the only square placeholder in the story.
-    const avatar = skeletonsIn(canvasElement).find(
-      el =>
-        el.style.getPropertyValue('--width') ===
-        el.style.getPropertyValue('--height')
-    );
-    const { width, height } = avatar!.getBoundingClientRect();
+    // After the label and the input comes the card's avatar.
+    const avatar = skeletonsIn(canvasElement)[2];
+    const { width, height } = avatar.getBoundingClientRect();
 
     await expect(width).toBeGreaterThan(0);
     await expect(width).toBe(height);

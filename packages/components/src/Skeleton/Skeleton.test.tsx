@@ -8,6 +8,12 @@ const getSkeletons = () =>
     .getAllByRole('generic', { hidden: true })
     .filter(el => el.getAttribute('aria-hidden') === 'true');
 
+// A couple of frames apart, so unsynced pulses would differ in currentTime.
+const nextFrames = () =>
+  new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
+
 test('hides the placeholder from assistive technology', () => {
   render(<Basic.Component />);
 
@@ -74,8 +80,7 @@ test('forwards the ref to the placeholder', () => {
 
 test('pulses a skeleton added later in step with the first', async () => {
   const { rerender } = render(<Basic.Component />);
-  // Long enough apart that unsynced pulses would visibly differ.
-  await new Promise(resolve => setTimeout(resolve, 500));
+  await nextFrames();
 
   rerender(
     <>
@@ -101,8 +106,7 @@ test('pulses a skeleton revealed later in step with a visible one', async () => 
     </>
   );
   const { rerender } = render(tree(true));
-  // Long enough apart that unsynced pulses would visibly differ.
-  await new Promise(resolve => setTimeout(resolve, 500));
+  await nextFrames();
 
   rerender(tree(false));
 

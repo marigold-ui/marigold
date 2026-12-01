@@ -15,7 +15,8 @@ import {
 const syncPulse = (el: Element | null) => {
   if (typeof el?.getAnimations !== 'function') return;
   for (const animation of el.getAnimations()) {
-    animation.startTime = 0;
+    // Skip a no-op write, which would dirty the style for the next read.
+    if (animation.startTime !== 0) animation.startTime = 0;
   }
 };
 
