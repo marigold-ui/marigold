@@ -1,3 +1,4 @@
+import { I18nProvider } from 'react-aria-components';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
 import { EllipsisVertical, LogOut, User } from '@marigold/icons';
@@ -230,37 +231,40 @@ TrailInStartLinkInMiddle.test(
 export const LongTrailInMiddle = meta.story({
   tags: ['component-test'],
   render: args => (
-    <Sidebar.Provider>
-      {/* A bar narrower than the full trail. */}
-      <div style={{ width: 720 }}>
-        <TopNavigation {...args}>
-          <TopNavigation.Start>
-            <div className="min-h-topbar flex items-center">
-              <Sidebar.Toggle />
-            </div>
-          </TopNavigation.Start>
-          <TopNavigation.Middle aria-label="Breadcrumbs">
-            <div className="w-full min-w-0">
-              <Breadcrumbs>
-                <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
-                <Breadcrumbs.Item href="/organisation">
-                  Organisation settings
-                </Breadcrumbs.Item>
-                <Breadcrumbs.Item href="/organisation/users">
-                  Users and permissions
-                </Breadcrumbs.Item>
-                <Breadcrumbs.Item href="/organisation/users/headliner">
-                  Chip &apos;Headliner&apos; Patterson
-                </Breadcrumbs.Item>
-              </Breadcrumbs>
-            </div>
-          </TopNavigation.Middle>
-          <TopNavigation.End>
-            <UserSection />
-          </TopNavigation.End>
-        </TopNavigation>
-      </div>
-    </Sidebar.Provider>
+    // English, so the collapse button's label is stable on any runner locale.
+    <I18nProvider locale="en-US">
+      <Sidebar.Provider>
+        {/* A bar narrower than the full trail. */}
+        <div style={{ width: 720 }}>
+          <TopNavigation {...args}>
+            <TopNavigation.Start>
+              <div className="min-h-topbar flex items-center">
+                <Sidebar.Toggle />
+              </div>
+            </TopNavigation.Start>
+            <TopNavigation.Middle aria-label="Breadcrumbs">
+              <div className="w-full min-w-0">
+                <Breadcrumbs>
+                  <Breadcrumbs.Item href="/">Home</Breadcrumbs.Item>
+                  <Breadcrumbs.Item href="/organisation">
+                    Organisation settings
+                  </Breadcrumbs.Item>
+                  <Breadcrumbs.Item href="/organisation/users">
+                    Users and permissions
+                  </Breadcrumbs.Item>
+                  <Breadcrumbs.Item href="/organisation/users/headliner">
+                    Chip &apos;Headliner&apos; Patterson
+                  </Breadcrumbs.Item>
+                </Breadcrumbs>
+              </div>
+            </TopNavigation.Middle>
+            <TopNavigation.End>
+              <UserSection />
+            </TopNavigation.End>
+          </TopNavigation>
+        </div>
+      </Sidebar.Provider>
+    </I18nProvider>
   ),
 });
 
@@ -273,6 +277,11 @@ LongTrailInMiddle.test(
 
     await expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth);
     await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'These breadcrumbs are hidden',
+      })
+    ).toBeVisible();
   }
 );
 
