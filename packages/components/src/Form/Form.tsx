@@ -26,6 +26,7 @@ const Form = ({ unstyled, maxWidth = 'full', ref, ...props }: FormProps) => (
     ref={ref}
     className={cn('max-w-(--max-width)', unstyled && 'contents')}
     style={createWidthVar('max-width', maxWidth)}
+    data-max-width={maxWidth}
   />
 );
 

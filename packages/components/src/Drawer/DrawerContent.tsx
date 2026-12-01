@@ -57,8 +57,9 @@ export const DrawerContent = ({
         // so edge-aware children inset to align with the title. Non-bled clears
         // it, as in Panel.Content.
         bleed
-          ? 'overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)]'
-          : cn(classNames.content, '[--bleed-px:initial]')
+          ? 'overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)] [--content-px:0px]'
+          : cn(classNames.content, '[--bleed-px:initial]'),
+        'ui-content-divider'
       )}
       style={{ '--i': 1 } as CSSProperties}
     >

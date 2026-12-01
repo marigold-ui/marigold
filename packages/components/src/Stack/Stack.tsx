@@ -65,6 +65,8 @@ export const Stack = ({
         stretch && 'size-full'
       )}
       style={createSpacingVar('space', `${space}`)}
+      data-stack
+      data-align-x={alignX}
       {...props}
     >
       {stackChildren}
