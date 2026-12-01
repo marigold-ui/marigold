@@ -132,6 +132,7 @@ export const EventForm = () => {
             variant="secondary"
             onPress={() => {
               if (!formRef.current) return;
+              setSummary(current => ({ ...current, count: 0 }));
               addToast({
                 title: 'Draft saved',
                 description: `"${eventName(formRef.current)}" is in your events list as a draft.`,
