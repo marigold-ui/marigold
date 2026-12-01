@@ -38,7 +38,7 @@ import { Inline, Stack } from '@marigold/components';
 | `hideBelow="sm"` | below 640px                     | `max-sm:hidden`     |
 | `hideAbove="sm"` | 640px and wider (`sm` included) | `sm:hidden`         |
 
-Both props take any breakpoint from the scale above, read from the theme's `--breakpoint-*` CSS variables, and you can set them together. `hideBelow="md" hideAbove="xl"` shows the content only from 768px up to 1279px.
+Both props take any breakpoint from the scale above, read from the theme's `--breakpoint-*` CSS variables, and you can set them together. `hideBelow="md" hideAbove="xl"` shows the content only from 768px up to 1279px. `hideAbove` must name a larger breakpoint than `hideBelow`, otherwise the content is hidden at every width.
 
 Keep two things in mind:
 
