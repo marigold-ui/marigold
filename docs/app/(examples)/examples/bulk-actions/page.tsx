@@ -62,6 +62,9 @@ const EventsData = () => {
       <Panel.Content>
         <EventsPagination />
       </Panel.Content>
+      {/* Inside the boundary, because the drawer reads the events query. Its
+          staged edits live in useBulkEdit, so they survive a reset here. */}
+      <BulkEditDrawer />
     </ErrorBoundary>
   );
 };
@@ -90,7 +93,6 @@ const BulkActionsPage = () => (
               </Panel.Content>
               <EventsData />
             </Panel>
-            <BulkEditDrawer />
           </Page>
         </BulkEditProvider>
       </BulkActionsProvider>

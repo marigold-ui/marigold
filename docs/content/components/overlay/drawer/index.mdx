@@ -92,7 +92,10 @@ This is the canonical drawer-vs-dialog confusion. The underlying difference: a d
 
 Choose a [dialog](/components/overlay/dialog) when the user must acknowledge or confirm before moving on, especially for destructive actions. The same applies when the task simply demands full attention and interacting with the page behind would be a distraction. Choose a drawer when the work is supplementary to whatever is already on screen.
 
-The two also treat unsaved input differently. A dialog holding unsaved work can keep <kbd>Escape</kbd> from closing it, because it asks for a decision before the user moves on. A drawer should not. Closing a drawer, with the close button, <kbd>Escape</kbd> or by opening another drawer, keeps the input, so the user can pick up where they left off. Ask for confirmation only when the user explicitly discards, for example with a Cancel button. The [Bulk Actions pattern](/patterns/user-input/bulk-actions#unsaved-input) shows the full flow.
+The two also treat unsaved input differently. A dialog holding unsaved work can keep <kbd>Escape</kbd> from closing it, because it asks for a decision before the user moves on. A drawer should not. How it handles the input depends on where the input lives:
+
+- **Input kept outside the drawer**, as in a bulk edit whose staged changes live next to the table: closing the drawer with the close button, <kbd>Escape</kbd> or by opening another drawer keeps the input, so the user can pick up where they left off. Ask for confirmation only when the user explicitly discards, for example with a Cancel button. The [Bulk Actions pattern](/patterns/user-input/bulk-actions#unsaved-input) shows the full flow.
+- **Input held by the drawer's own form**, as in [Table Records](/patterns/user-input/table-record-management): closing the drawer loses the input, so allow the close button but warn the user before edits are lost.
 
 ### Detail-row inspection
 

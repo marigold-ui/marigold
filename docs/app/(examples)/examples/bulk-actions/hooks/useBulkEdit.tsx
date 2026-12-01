@@ -3,7 +3,6 @@
 import type { Event } from '@/lib/data/events';
 import type { EventChanges } from '@/lib/data/events-query';
 import { type PropsWithChildren, createContext, use, useState } from 'react';
-import { useAffectedEvents } from './useAffectedEvents';
 
 // The bulk edit's state, lifted above both the action bar and the drawer.
 //
@@ -16,6 +15,12 @@ import { useAffectedEvents } from './useAffectedEvents';
 //   `isOpen`. The staged edits live here, outside the drawer's content, so
 //   they survive the close and the selection changes while the drawer is
 //   open. Only an explicit discard (or a successful save) clears them.
+//
+// The provider holds UI state only and never queries the events. It sits
+// above the page's error boundary, so a query here would throw past the
+// boundary and its "Try again" fallback. Whatever derives from the selection
+// (the staged count, whether there is a bar to return focus to) is computed
+// by the consumers, which render inside the boundary.
 
 export interface BulkEditDraft {
   /** `undefined` means "leave unchanged". */
@@ -61,16 +66,18 @@ export const changesFor = (draft: BulkEditDraft, affected: Event[]) => {
 
 interface BulkEditApi {
   isOpen: boolean;
-  setOpen: (open: boolean) => void;
+  /**
+   * Open or close the drawer. On close, `focusEdit` says whether focus goes
+   * back to the bar's Edit action: only when there is a bar to return to.
+   */
+  setOpen: (open: boolean, focusEdit?: boolean) => void;
   draft: BulkEditDraft;
   updateDraft: (patch: Partial<BulkEditDraft>) => void;
-  /** Number of staged fields that would change the current selection. */
-  staged: number;
   /**
    * Drop the staged edits and close (after a discard or a save). A save
    * passes `false`: its selection clears, so there is no bar to return to.
    */
-  reset: (returnFocus?: boolean) => void;
+  reset: (focusEdit: boolean) => void;
   /** True right after the drawer closed, so the bar's Edit can take focus. */
   returnFocus: boolean;
   /** Called once the Edit button took focus, so later remounts don't. */
@@ -83,13 +90,12 @@ export const BulkEditProvider = ({ children }: PropsWithChildren) => {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(emptyDraft);
   const [returnFocus, setReturnFocus] = useState(false);
-  // Focus only goes back to Edit when there is a bar to return to.
-  const affected = useAffectedEvents();
-  const hasSelection = affected.length > 0;
 
-  const setOpen = (open: boolean) => {
+  const setOpen = (open: boolean, focusEdit = false) => {
     setIsOpen(open);
-    setReturnFocus(!open && hasSelection);
+    // Every close with a selection hands focus back to Edit. When another
+    // drawer opens, pass `false` instead: focus belongs to the new drawer.
+    setReturnFocus(!open && focusEdit);
   };
 
   const value: BulkEditApi = {
@@ -97,11 +103,10 @@ export const BulkEditProvider = ({ children }: PropsWithChildren) => {
     setOpen,
     draft,
     updateDraft: patch => setDraft(current => ({ ...current, ...patch })),
-    staged: Object.keys(changesFor(draft, affected)).length,
-    reset: (returnFocus = true) => {
+    reset: focusEdit => {
       setDraft(emptyDraft);
       setIsOpen(false);
-      setReturnFocus(returnFocus && hasSelection);
+      setReturnFocus(focusEdit);
     },
     returnFocus,
     focusReturned: () => setReturnFocus(false),

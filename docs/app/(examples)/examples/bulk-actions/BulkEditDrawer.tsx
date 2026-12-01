@@ -48,7 +48,7 @@ const BulkEditForm = () => {
   // without an error from the last attempt.
   const [attempted, setAttempted] = useState(false);
 
-  const { draft, updateDraft, staged, reset } = edit;
+  const { draft, updateDraft, reset } = edit;
   const sharedVenue = sharedValue(affected, 'venue');
   const sharedCategory = sharedValue(affected, 'category');
   const sharedPrice = sharedValue(affected, 'price');
@@ -83,7 +83,7 @@ const BulkEditForm = () => {
   // The explicit discard. Closing the drawer any other way parks the edits,
   // so this is the only place that asks.
   const discard = async () => {
-    if (staged > 0) {
+    if (changedFields.length > 0) {
       const result = await confirm({
         variant: 'destructive',
         title: 'Discard changes?',
@@ -94,7 +94,7 @@ const BulkEditForm = () => {
       });
       if (result !== 'confirmed') return;
     }
-    reset();
+    reset(affected.length > 0);
   };
 
   return (
@@ -182,6 +182,8 @@ const BulkEditForm = () => {
 /** The drawer itself, rendered next to the table, never inside the bar. */
 export const BulkEditDrawer = () => {
   const edit = useBulkEdit();
+  // Focus only goes back to Edit when there is a bar to return to.
+  const hasSelection = useAffectedEvents().length > 0;
 
   return (
     <Drawer
@@ -189,7 +191,7 @@ export const BulkEditDrawer = () => {
       closeButton
       open={edit.isOpen}
       // X, Escape and another drawer opening all land here: park, don't ask.
-      onOpenChange={edit.setOpen}
+      onOpenChange={open => edit.setOpen(open, hasSelection)}
     >
       <BulkEditForm />
     </Drawer>
@@ -199,7 +201,9 @@ export const BulkEditDrawer = () => {
 /** The bar's Edit action. It names parked edits so they are not forgotten. */
 export const BulkEditButton = ({ disabled }: { disabled?: boolean }) => {
   const edit = useBulkEdit();
-  const { staged, returnFocus, focusReturned } = edit;
+  const { draft, returnFocus, focusReturned } = edit;
+  // Staged fields that would change the current selection.
+  const staged = Object.keys(changesFor(draft, useAffectedEvents())).length;
 
   return (
     <Button

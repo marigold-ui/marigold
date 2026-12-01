@@ -226,11 +226,22 @@ export default () => {
   };
 
   const discard = async () => {
-    if (changes.length > 0) {
+    // A change still in the picker is unsaved input too, the same as on save.
+    if (changes.length > 0 || current) {
+      const lost = [
+        changes.length === 1
+          ? '1 staged change'
+          : changes.length > 1
+            ? `${changes.length} staged changes`
+            : '',
+        current
+          ? `the ${current.label.toLowerCase()} change not added yet`
+          : '',
+      ].filter(Boolean);
       const result = await confirm({
         variant: 'destructive',
         title: 'Discard changes?',
-        content: `${changes.length === 1 ? '1 staged change' : `${changes.length} staged changes`} will be lost.`,
+        content: `${lost.join(' and ').replace(/^./, c => c.toUpperCase())} will be lost.`,
         confirmationLabel: 'Discard changes',
         cancelLabel: 'Keep editing',
         autoFocusButton: 'cancel',
