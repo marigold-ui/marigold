@@ -263,7 +263,7 @@ const PickBody = ({ title, initial, onConfirm }: PickBodyProps) => {
               />
             </Inline>
             {/* Says how much is in view, and so what "select all" covers. */}
-            <Text variant="muted" fontSize="sm">
+            <Text variant="muted" fontSize="sm" aria-live="polite">
               Showing {results.length} of {venues.length} venues
             </Text>
           </Stack>

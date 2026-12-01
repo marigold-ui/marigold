@@ -36,15 +36,25 @@ export const ReportVenues = () => {
   // handlers, between updates.
   const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const addVenuesRef = useRef<HTMLButtonElement>(null);
+  const editVenuesRef = useRef<HTMLButtonElement>(null);
   const rowIdsRef = useRef<string[]>([]);
-  const focusAddRef = useRef(false);
+  const focusRef = useRef<'add' | 'edit' | null>(null);
 
   useEffect(() => {
     rowIdsRef.current = chosen.map(venue => venue.id);
-    if (!focusAddRef.current) return;
-    focusAddRef.current = false;
-    addVenuesRef.current?.focus();
+    const target = focusRef.current;
+    if (!target) return;
+    focusRef.current = null;
+    (target === 'add' ? addVenuesRef : editVenuesRef).current?.focus();
   }, [chosen]);
+
+  // The first pick unmounts the empty state, and with it "Add venues" and
+  // the dialog that would hand focus back to it. Focus moves to "Edit
+  // venues", which takes its place.
+  const addFirst = (ids: string[]) => {
+    if (ids.length > 0) focusRef.current = 'edit';
+    setVenueIds(ids);
+  };
 
   const remove = (id: string) => {
     const rowIds = rowIdsRef.current;
@@ -53,7 +63,7 @@ export const ReportVenues = () => {
     if (neighbour) {
       removeButtonsRef.current.get(neighbour)?.focus();
     } else {
-      focusAddRef.current = true;
+      focusRef.current = 'add';
     }
     setVenueIds(ids => ids.filter(venueId => venueId !== id));
   };
@@ -78,6 +88,7 @@ export const ReportVenues = () => {
         {chosen.length > 0 && (
           <PickVenuesDialog
             trigger="Edit venues"
+            triggerRef={editVenuesRef}
             variant="secondary"
             title={dialogTitle}
             initial={venueIds}
@@ -96,7 +107,7 @@ export const ReportVenues = () => {
                 triggerRef={addVenuesRef}
                 title={dialogTitle}
                 initial={venueIds}
-                onConfirm={setVenueIds}
+                onConfirm={addFirst}
               />
             }
           />
@@ -140,7 +151,9 @@ export const ReportVenues = () => {
                     <Table.Cell alignX="right">
                       <NumericFormat value={venue.capacity} />
                     </Table.Cell>
-                    <Table.Cell alignX="right">{venue.events}</Table.Cell>
+                    <Table.Cell alignX="right">
+                      <NumericFormat value={venue.events} />
+                    </Table.Cell>
                     <Table.Cell>
                       <Badge variant={statusVariant[venue.status]}>
                         {venue.status}
@@ -184,7 +197,9 @@ export const ReportVenues = () => {
                   <Table.Cell alignX="right">
                     <NumericFormat value={capacity} />
                   </Table.Cell>
-                  <Table.Cell alignX="right">{upcoming}</Table.Cell>
+                  <Table.Cell alignX="right">
+                    <NumericFormat value={upcoming} />
+                  </Table.Cell>
                   <Table.Cell />
                   <Table.Cell />
                   <Table.Cell />
