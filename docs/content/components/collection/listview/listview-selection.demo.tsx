@@ -29,7 +29,7 @@ export default () => {
         onSelectionChange={setSelected} // [!code highlight]
         items={options}
       >
-        {(venue: (typeof options)[number]) => (
+        {venue => (
           <ListView.Item textValue={venue.name}>
             <TextValue>{venue.name}</TextValue>
             <Description>

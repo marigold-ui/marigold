@@ -1057,7 +1057,7 @@ const BulkActionsExample = (args: ListViewProps) => {
         onSelectionChange={setSelected}
         items={VENUES}
       >
-        {(venue: (typeof VENUES)[number]) => (
+        {venue => (
           <ListView.Item id={venue.id} textValue={venue.name}>
             <TextValue>{venue.name}</TextValue>
             <Description>{venue.detail}</Description>
