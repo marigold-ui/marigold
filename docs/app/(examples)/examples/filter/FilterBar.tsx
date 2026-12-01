@@ -53,7 +53,7 @@ import {
 } from './hooks/useFilter';
 import { useFilterPreview } from './hooks/useFilterPreview';
 import { useSearch } from './hooks/useSearch';
-import { useVenueParams } from './hooks/useVenues';
+import { useVenueQueryParams } from './hooks/useVenues';
 import { fetchVenues } from './hooks/venuesApi';
 
 // Muted count inside the label, so assistive tech announces it with the option.
@@ -351,6 +351,17 @@ const AvailabilityQuickFilter = () => {
 export const FilterBar = () => {
   const [search, setSearch] = useSearch();
   const { filter, setFilterFromForm, activeFilterKeys } = useFilter();
+
+  // The field keeps its own text while the user types and only commits on
+  // submit. When the URL value changes from elsewhere ("Clear all filters",
+  // back/forward), the field follows it. Adjusting state during render
+  // instead of remounting keeps focus in the field after Enter.
+  const [searchInput, setSearchInput] = useState(search);
+  const [syncedSearch, setSyncedSearch] = useState(search);
+  if (search !== syncedSearch) {
+    setSyncedSearch(search);
+    setSearchInput(search);
+  }
   const activeCount = activeFilterKeys().length;
 
   // Draft form state, read on every interaction with the drawer form. It
@@ -398,7 +409,8 @@ export const FilterBar = () => {
         placeholder="Search venues"
         width={56}
         autoComplete="off"
-        defaultValue={search}
+        value={searchInput}
+        onChange={setSearchInput}
         onSubmit={setSearch}
         onClear={() => setSearch('')}
       />
@@ -463,7 +475,7 @@ export const FilterBar = () => {
 // The fetch runs outside the table's error boundary, so a failure is
 // reported here, with a toast.
 const ExportButton = () => {
-  const params = useVenueParams();
+  const params = useVenueQueryParams();
   const { addToast } = useToast();
 
   const exportCsv = async () => {
@@ -489,7 +501,7 @@ const ExportButton = () => {
       >
         <Download aria-hidden="true" />
       </Button>
-      <Tooltip>Export as CSV</Tooltip>
+      <Tooltip>Export venues as CSV</Tooltip>
     </Tooltip.Trigger>
   );
 };

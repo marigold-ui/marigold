@@ -11,7 +11,7 @@ import { fetchVenues } from './venuesApi';
 // The query params derived from the URL state, without fetching. Imperative
 // actions outside the table's error boundary (the export in the filter bar)
 // use this to re-run the same query without subscribing to its errors.
-export const useVenueParams = (): VenueQueryParams => {
+export const useVenueQueryParams = (): VenueQueryParams => {
   const [search] = useSearch();
   const { filter } = useFilter();
   const [sort] = useSort();
@@ -50,7 +50,7 @@ export const useVenues = () => {
   const [search] = useSearch();
   const { hasFilter } = useFilter();
   const [{ pageSize }] = usePagination();
-  const params = useVenueParams();
+  const params = useVenueQueryParams();
 
   const query = useQuery({
     queryKey: venueKeys.list(params),
