@@ -1,4 +1,5 @@
 import { DAY, daysBetween } from './dates';
+import { venues } from './venues';
 
 // Static demo dataset for the bulk-actions example (app/(examples)/examples/bulk-actions).
 //
@@ -47,9 +48,25 @@ export interface Event {
   status: EventStatus;
   /** Tickets sold so far, shown as "Tickets sold" and named when deleting. */
   reservations: number;
-  /** Tickets on offer. Reservations are counted against it. */
+  /**
+   * Tickets on offer, the venue's capacity from `./venues`. Reservations are
+   * counted against it. Derived through `capacityOf`, never written by hand, so
+   * it follows the event when a bulk edit moves it to another venue.
+   */
   capacity: number;
 }
+
+/** Capacity of a draft that has no venue yet. */
+const UNASSIGNED_CAPACITY = 200;
+
+const venueCapacity = new Map<string, number>(
+  venues.map(venue => [venue.name, venue.capacity])
+);
+
+/** The capacity an event at `venue` offers. */
+export const capacityOf = (venue: string | null): number =>
+  (venue === null ? undefined : venueCapacity.get(venue)) ??
+  UNASSIGNED_CAPACITY;
 
 // The dates below are written as if today were 2 June 2026. `asOfToday` moves
 // an event by the days since then, so the bulk-actions list always looks ahead
@@ -64,7 +81,7 @@ export const asOfToday = (event: Event, now = new Date()): Event => {
   return { ...event, date: date.toISOString().slice(0, 10) };
 };
 
-export const events: Event[] = [
+const fixture: Omit<Event, 'capacity'>[] = [
   {
     id: '1',
     name: 'Jazz Night',
@@ -75,7 +92,6 @@ export const events: Event[] = [
     price: 24,
     status: 'On sale',
     reservations: 47,
-    capacity: 250,
   },
   {
     id: '2',
@@ -87,7 +103,6 @@ export const events: Event[] = [
     price: 15,
     status: 'Archived',
     reservations: 0,
-    capacity: 400,
   },
   {
     id: '3',
@@ -99,7 +114,6 @@ export const events: Event[] = [
     price: 9,
     status: 'On sale',
     reservations: 112,
-    capacity: 1000,
   },
   {
     id: '4',
@@ -111,7 +125,6 @@ export const events: Event[] = [
     price: 45,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '5',
@@ -123,7 +136,6 @@ export const events: Event[] = [
     price: 32,
     status: 'On sale',
     reservations: 88,
-    capacity: 800,
   },
   {
     id: '6',
@@ -135,7 +147,6 @@ export const events: Event[] = [
     price: 12,
     status: 'Draft',
     reservations: 0,
-    capacity: 400,
   },
   {
     id: '7',
@@ -147,7 +158,6 @@ export const events: Event[] = [
     price: 9,
     status: 'On sale',
     reservations: 74,
-    capacity: 1000,
   },
   {
     id: '8',
@@ -159,7 +169,6 @@ export const events: Event[] = [
     price: 18,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '9',
@@ -171,7 +180,6 @@ export const events: Event[] = [
     price: 19,
     status: 'On sale',
     reservations: 35,
-    capacity: 250,
   },
   {
     id: '10',
@@ -183,7 +191,6 @@ export const events: Event[] = [
     price: 0,
     status: 'On sale',
     reservations: 0,
-    capacity: 500,
   },
   {
     id: '11',
@@ -195,7 +202,6 @@ export const events: Event[] = [
     price: 28,
     status: 'On sale',
     reservations: 96,
-    capacity: 300,
   },
   {
     id: '12',
@@ -207,7 +213,6 @@ export const events: Event[] = [
     price: 5,
     status: 'Draft',
     reservations: 0,
-    capacity: 350,
   },
   {
     id: '13',
@@ -219,7 +224,6 @@ export const events: Event[] = [
     price: 24,
     status: 'Draft',
     reservations: 0,
-    capacity: 250,
   },
   {
     id: '14',
@@ -231,7 +235,6 @@ export const events: Event[] = [
     price: 22,
     status: 'On sale',
     reservations: 141,
-    capacity: 500,
   },
   {
     id: '15',
@@ -243,7 +246,6 @@ export const events: Event[] = [
     price: 45,
     status: 'On sale',
     reservations: 58,
-    capacity: 150,
   },
   {
     id: '16',
@@ -255,7 +257,6 @@ export const events: Event[] = [
     price: 15,
     status: 'On sale',
     reservations: 83,
-    capacity: 400,
   },
   {
     id: '17',
@@ -267,7 +268,6 @@ export const events: Event[] = [
     price: 24,
     status: 'On sale',
     reservations: 44,
-    capacity: 150,
   },
   {
     id: '18',
@@ -279,7 +279,6 @@ export const events: Event[] = [
     price: 8,
     status: 'On sale',
     reservations: 120,
-    capacity: 300,
   },
   {
     id: '19',
@@ -291,7 +290,6 @@ export const events: Event[] = [
     price: 3,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '20',
@@ -303,7 +301,6 @@ export const events: Event[] = [
     price: 26,
     status: 'On sale',
     reservations: 51,
-    capacity: 250,
   },
   {
     id: '21',
@@ -315,7 +312,6 @@ export const events: Event[] = [
     price: 28,
     status: 'On sale',
     reservations: 102,
-    capacity: 300,
   },
   {
     id: '22',
@@ -327,7 +323,6 @@ export const events: Event[] = [
     price: 25,
     status: 'On sale',
     reservations: 133,
-    capacity: 150,
   },
   {
     id: '23',
@@ -339,7 +334,6 @@ export const events: Event[] = [
     price: 35,
     status: 'Draft',
     reservations: 0,
-    capacity: 800,
   },
   {
     id: '24',
@@ -351,7 +345,6 @@ export const events: Event[] = [
     price: 12,
     status: 'On sale',
     reservations: 67,
-    capacity: 400,
   },
   {
     id: '25',
@@ -363,7 +356,6 @@ export const events: Event[] = [
     price: 4,
     status: 'Archived',
     reservations: 0,
-    capacity: 350,
   },
   {
     id: '26',
@@ -375,7 +367,6 @@ export const events: Event[] = [
     price: 38,
     status: 'On sale',
     reservations: 154,
-    capacity: 800,
   },
   {
     id: '27',
@@ -387,7 +378,6 @@ export const events: Event[] = [
     price: 59,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '28',
@@ -399,7 +389,6 @@ export const events: Event[] = [
     price: 16,
     status: 'On sale',
     reservations: 39,
-    capacity: 400,
   },
   {
     id: '29',
@@ -411,7 +400,6 @@ export const events: Event[] = [
     price: 29,
     status: 'Draft',
     reservations: 0,
-    capacity: 250,
   },
   {
     id: '30',
@@ -423,7 +411,6 @@ export const events: Event[] = [
     price: 11,
     status: 'On sale',
     reservations: 87,
-    capacity: 1000,
   },
   {
     id: '31',
@@ -435,7 +422,6 @@ export const events: Event[] = [
     price: 24,
     status: 'On sale',
     reservations: 71,
-    capacity: 300,
   },
   {
     id: '32',
@@ -447,7 +433,6 @@ export const events: Event[] = [
     price: 0,
     status: 'Archived',
     reservations: 0,
-    capacity: 350,
   },
   {
     id: '33',
@@ -459,7 +444,6 @@ export const events: Event[] = [
     price: 32,
     status: 'Draft',
     reservations: 0,
-    capacity: 800,
   },
   {
     id: '34',
@@ -471,7 +455,6 @@ export const events: Event[] = [
     price: 49,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '35',
@@ -483,7 +466,6 @@ export const events: Event[] = [
     price: 28,
     status: 'On sale',
     reservations: 64,
-    capacity: 300,
   },
   {
     id: '36',
@@ -495,7 +477,6 @@ export const events: Event[] = [
     price: 27,
     status: 'On sale',
     reservations: 42,
-    capacity: 250,
   },
   {
     id: '37',
@@ -507,7 +488,6 @@ export const events: Event[] = [
     price: 0,
     status: 'On sale',
     reservations: 0,
-    capacity: 500,
   },
   {
     id: '38',
@@ -519,7 +499,6 @@ export const events: Event[] = [
     price: 12,
     status: 'Draft',
     reservations: 0,
-    capacity: 400,
   },
   {
     id: '39',
@@ -531,7 +510,6 @@ export const events: Event[] = [
     price: 30,
     status: 'On sale',
     reservations: 178,
-    capacity: 800,
   },
   {
     id: '40',
@@ -543,7 +521,6 @@ export const events: Event[] = [
     price: 21,
     status: 'Draft',
     reservations: 0,
-    capacity: 200,
   },
   {
     id: '41',
@@ -555,7 +532,6 @@ export const events: Event[] = [
     price: 55,
     status: 'On sale',
     reservations: 203,
-    capacity: 800,
   },
   {
     id: '42',
@@ -567,6 +543,10 @@ export const events: Event[] = [
     price: 26,
     status: 'On sale',
     reservations: 33,
-    capacity: 300,
   },
 ];
+
+export const events: Event[] = fixture.map(event => ({
+  ...event,
+  capacity: capacityOf(event.venue),
+}));

@@ -121,18 +121,19 @@ const BulkEditForm = ({
               checked={editPrice}
               onChange={setEditPrice}
             />
-            <NumberField
-              label="Ticket price"
-              disabled={!editPrice}
-              value={price}
-              onChange={setPrice}
-              description={
-                sharedPrice === undefined
-                  ? 'Selected events currently have different prices.'
-                  : undefined
-              }
-              formatOptions={{ style: 'currency', currency: 'EUR' }}
-            />
+            {editPrice && (
+              <NumberField
+                label="New ticket price"
+                value={price}
+                onChange={setPrice}
+                description={
+                  sharedPrice === undefined
+                    ? 'The selected events have different prices today.'
+                    : undefined
+                }
+                formatOptions={{ style: 'currency', currency: 'EUR' }}
+              />
+            )}
           </Stack>
           <Text fontSize="sm" variant="muted" aria-live="polite">
             {changedFields.length === 0
