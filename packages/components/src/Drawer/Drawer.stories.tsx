@@ -1091,7 +1091,14 @@ UnsavedChanges.test(
 
     await step('Escape does not close it', async () => {
       await userEvent.keyboard('{Escape}');
+      // A closing sheet stays in the DOM while it slides out, so give it time.
+      await new Promise(resolve => setTimeout(resolve, 600));
+
       expect(dialog).toBeInTheDocument();
+      expect(dialog.getBoundingClientRect().bottom).toBeCloseTo(
+        window.innerHeight,
+        0
+      );
     });
 
     await step('closing asks, and "Cancel" keeps editing', async () => {
