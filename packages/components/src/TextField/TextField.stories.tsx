@@ -3,6 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
 import { Form } from '../Form/Form';
+import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
 import { TextField } from './TextField';
 
@@ -244,6 +245,54 @@ FixedWidth.test(
 
       expect(width).toBeGreaterThan(rem * 12);
       expect(Math.abs(width - expected)).toBeLessThanOrEqual(1);
+    });
+  }
+);
+
+/**
+ * Regression guard for DST-2032: help text longer than a fixed-width field
+ * wraps inside the field instead of widening it, so the next field in the row
+ * keeps its place.
+ */
+export const FixedWidthLongDescription = meta.story({
+  tags: ['component-test'],
+  render: () => (
+    <Inline space="related" alignY="top">
+      <TextField
+        label="End date"
+        width={44}
+        description="Leave empty for a one-day event that ends the same day."
+      />
+      <TextField label="End time" width={32} />
+    </Inline>
+  ),
+});
+
+FixedWidthLongDescription.test(
+  'Wraps the help text inside the field width',
+  async ({ canvas, step }) => {
+    const [dateInput, timeInput] = canvas.getAllByRole('textbox');
+    const dateField = dateInput.closest('.group\\/field')!;
+    const description = canvas.getByText(/one-day event/);
+
+    await step('The field is as wide as its input', async () => {
+      const inputWidth = dateInput.getBoundingClientRect().width;
+      const fieldWidth = dateField.getBoundingClientRect().width;
+      expect(Math.abs(fieldWidth - inputWidth)).toBeLessThanOrEqual(1);
+      expect(description.getBoundingClientRect().width).toBeLessThanOrEqual(
+        inputWidth + 1
+      );
+    });
+
+    await step('The next field starts right after the input', async () => {
+      const gap =
+        timeInput.getBoundingClientRect().left -
+        dateInput.getBoundingClientRect().right;
+      const rem = parseFloat(
+        getComputedStyle(document.documentElement).fontSize
+      );
+      // `related` is 8px. Anything wider means the help text pushed it.
+      expect(gap).toBeLessThanOrEqual(rem);
     });
   }
 );

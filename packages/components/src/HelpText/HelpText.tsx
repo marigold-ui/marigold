@@ -48,7 +48,10 @@ export const HelpText = ({
   return (
     <div
       className={cn(
-        'in-field:mt-1 wrap-anywhere hyphens-auto',
+        // Inside a field with a fixed `width`, wrap at that width instead of
+        // widening the field. Outside a field `--field-width` is unset, so the
+        // max-width falls back to none.
+        'in-field:mt-1 max-w-(--field-width) wrap-anywhere hyphens-auto',
         classNames.container
       )}
     >
