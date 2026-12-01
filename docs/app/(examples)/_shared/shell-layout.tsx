@@ -1,6 +1,7 @@
 'use client';
 
-import { BookOpen, LifeBuoy } from 'lucide-react';
+import { CONSENT_BANNER_ENABLED, openConsentSettings } from '@/lib/consent';
+import { BookOpen, LifeBuoy, Scale } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -8,6 +9,7 @@ import {
   Badge,
   Breadcrumbs,
   Inline,
+  LinkButton,
   RouterProvider,
   Sidebar,
   Stack,
@@ -15,6 +17,7 @@ import {
   TopNavigation,
 } from '@marigold/components';
 import { Logo } from '@/ui/Logo';
+import { currentUser, organisation } from './demo-data';
 import type { NavNode, RailTile, ShellConfig } from './shell-types';
 import { UserMenu } from './user-menu';
 
@@ -65,7 +68,7 @@ const tileLanding = (tile: RailTile, base: string): string => {
 };
 
 // Match the slug against the tiles' destinations, falling back to progressively
-// shorter path prefixes. A drill-in like `users/token` has no leaf of its own,
+// shorter path prefixes. A drill-in like `users/headliner` has no leaf of its own,
 // so it resolves to the parent `users` leaf and returns the leftover segments as
 // `trailing` — the parent stays highlighted and the trailing segments become
 // extra crumbs.
@@ -134,12 +137,12 @@ const UserSection = () => (
     <Stack>
       <Inline space="tight" alignY="center" noWrap>
         <Text size="sm" weight="bold">
-          Jane Doe
+          {currentUser.name}
         </Text>
         <Badge variant="master">Master</Badge>
       </Inline>
       <Text size="xs" variant="muted">
-        Acme Inc.
+        {organisation.name}
       </Text>
     </Stack>
     <UserMenu />
@@ -156,10 +159,10 @@ export const ShellLayout = ({
   const slug = pathname.replace(config.base, '').replace(/^\//, '');
   const { tile, leaf, ancestors, trailing } = findActive(config.tiles, slug);
   const leafHref = leaf?.slug ? `${config.base}/${leaf.slug}` : config.base;
-  // The contextual docs backlink: a link tile carries its own docs reference,
-  // a section tile takes it from the active leaf.
-  const docsHref =
-    (tile.kind === 'link' ? tile.docsHref : leaf?.docsHref) ?? '/';
+  // The pattern the page demonstrates: a link tile carries its own docs
+  // reference, a section tile takes it from the active leaf.
+  const pattern = tile.kind === 'link' ? tile : leaf;
+  const docsHref = pattern?.docsHref ?? '/';
 
   const trail = (
     <Breadcrumbs>
@@ -249,6 +252,21 @@ export const ShellLayout = ({
                 >
                   Help
                 </Sidebar.RailItem>
+                {/* The examples are public pages, so they need the legal links
+                    the docs footer carries elsewhere. Cookie settings exist
+                    only where the consent banner runs. */}
+                <Sidebar.RailItem id="legal" icon={<Scale />}>
+                  Legal
+                  <Sidebar.Nav aria-label="Legal">
+                    <Sidebar.Item href="/impressum">Impressum</Sidebar.Item>
+                    <Sidebar.Item href="/datenschutz">Datenschutz</Sidebar.Item>
+                    {CONSENT_BANNER_ENABLED && (
+                      <Sidebar.Item onPress={openConsentSettings}>
+                        Cookie settings
+                      </Sidebar.Item>
+                    )}
+                  </Sidebar.Nav>
+                </Sidebar.RailItem>
               </Sidebar.Footer>
             </Sidebar.Rail>
           </Sidebar>
@@ -273,6 +291,35 @@ export const ShellLayout = ({
               {/* No room for the trail beside the user section below `sm`. */}
               <div className="w-full min-w-0 max-sm:hidden">{trail}</div>
             </TopNavigation.Start>
+            {pattern?.docsHref && pattern.docsLabel && (
+              <TopNavigation.Middle aria-label="Pattern" alignX="right">
+                {/* Below `xl` the trail and the user section fill the bar, and
+                    the full label would overlap a long trail such as a
+                    user's name, so the link shrinks to its icon there. CSS,
+                    not `useSmallScreen()`, so phones get no flash of the
+                    wrong one before hydration. */}
+                <div className="max-xl:hidden">
+                  <LinkButton
+                    variant="ghost"
+                    size="small"
+                    href={pattern.docsHref}
+                  >
+                    <BookOpen />
+                    {pattern.docsLabel}
+                  </LinkButton>
+                </div>
+                <div className="xl:hidden">
+                  <LinkButton
+                    variant="ghost"
+                    size="icon"
+                    href={pattern.docsHref}
+                    aria-label={pattern.docsLabel}
+                  >
+                    <BookOpen />
+                  </LinkButton>
+                </div>
+              </TopNavigation.Middle>
+            )}
             <TopNavigation.End>
               <UserSection />
             </TopNavigation.End>

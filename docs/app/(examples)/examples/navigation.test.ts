@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { NavNode } from '../_shared';
 import { config, examplePages } from './navigation';
 
 describe('examplePages', () => {
@@ -49,5 +50,27 @@ describe('examplePages', () => {
     const names = examplePages().map(page => page.name);
     // "Settings" is a GroupLabel inside App Shell, not a route.
     expect(names).not.toContain('Settings');
+  });
+});
+
+describe('config', () => {
+  it('gives every page except Inventory a pattern to link to', () => {
+    // The top bar links the pattern from `docsHref` and `docsLabel`.
+    type Page = { label: string; docsHref?: string; docsLabel?: string };
+    const leaves = (items: NavNode[]): Page[] =>
+      items.flatMap(item => {
+        if (item.kind !== 'Item') return [];
+        return item.children ? leaves(item.children) : [item];
+      });
+    const pages = config.tiles.flatMap((tile): Page[] =>
+      tile.kind === 'link' ? [tile] : leaves(tile.items)
+    );
+
+    for (const page of pages.filter(page => page.label !== 'Inventory')) {
+      expect(page).toMatchObject({
+        docsHref: expect.stringMatching(/^\/patterns\//),
+        docsLabel: expect.any(String),
+      });
+    }
   });
 });

@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
+import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
@@ -41,6 +43,44 @@ export const Basic = meta.story({
   },
   render: args => <Skeleton {...args} />,
 });
+
+/**
+ * A skeleton added later pulses in step with the ones already there.
+ */
+const LateSkeleton = () => {
+  const [late, setLate] = useState(false);
+
+  return (
+    <Stack space={4} alignX="left">
+      <Button onPress={() => setLate(true)}>Add skeleton</Button>
+      <Stack space={2}>
+        <Skeleton width={64} />
+        {late && <Skeleton width={64} />}
+      </Stack>
+    </Stack>
+  );
+};
+
+export const InStep = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => <LateSkeleton />,
+});
+
+InStep.test(
+  'Pulses a skeleton added later in step with the first',
+  async ({ canvas, canvasElement, userEvent }) => {
+    // Long enough apart that unsynced pulses would visibly differ.
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Add skeleton' }));
+
+    const [first, late] = skeletonsIn(canvasElement).map(
+      skeleton => skeleton.getAnimations()[0]
+    );
+    await expect(late.currentTime).toBe(first.currentTime);
+  }
+);
 
 /**
  * Text lines take the default height (one line of body text). Taller blocks

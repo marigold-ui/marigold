@@ -1,4 +1,6 @@
 import type { Ref } from 'react';
+import { useLayoutEffect } from 'react';
+import { useObjectRef } from '@react-aria/utils';
 import type { HeightProp, WidthProp } from '@marigold/system';
 import {
   cn,
@@ -53,11 +55,20 @@ export const Skeleton = ({
   size,
 }: SkeletonProps) => {
   const classNames = useClassNames({ component: 'Skeleton', variant, size });
+  const skeletonRef = useObjectRef(ref);
+
+  // Starts the theme's pulse at page load, so every skeleton pulses in step,
+  // however late it mounts.
+  useLayoutEffect(() => {
+    for (const animation of skeletonRef.current?.getAnimations() ?? []) {
+      animation.startTime = 0;
+    }
+  }, [skeletonRef]);
 
   return (
     // Decorative only: the loading region announces, not each placeholder.
     <div
-      ref={ref}
+      ref={skeletonRef}
       aria-hidden="true"
       className={cn(
         'h-(--height) w-(--width)',
