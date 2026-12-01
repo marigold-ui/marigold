@@ -9,6 +9,7 @@ import {
   Badge,
   Breadcrumbs,
   Inline,
+  LinkButton,
   RouterProvider,
   Sidebar,
   Stack,
@@ -158,10 +159,10 @@ export const ShellLayout = ({
   const slug = pathname.replace(config.base, '').replace(/^\//, '');
   const { tile, leaf, ancestors, trailing } = findActive(config.tiles, slug);
   const leafHref = leaf?.slug ? `${config.base}/${leaf.slug}` : config.base;
-  // The contextual docs backlink: a link tile carries its own docs reference,
-  // a section tile takes it from the active leaf.
-  const docsHref =
-    (tile.kind === 'link' ? tile.docsHref : leaf?.docsHref) ?? '/';
+  // The pattern the page demonstrates: a link tile carries its own docs
+  // reference, a section tile takes it from the active leaf.
+  const pattern = tile.kind === 'link' ? tile : leaf;
+  const docsHref = pattern?.docsHref ?? '/';
 
   const trail = (
     <Breadcrumbs>
@@ -290,6 +291,35 @@ export const ShellLayout = ({
               {/* No room for the trail beside the user section below `sm`. */}
               <div className="w-full min-w-0 max-sm:hidden">{trail}</div>
             </TopNavigation.Start>
+            {pattern?.docsHref && pattern.docsLabel && (
+              <TopNavigation.Middle aria-label="Pattern" alignX="right">
+                {/* Below `xl` the trail and the user section fill the bar, and
+                    the full label would overlap a long trail such as a
+                    user's name, so the link shrinks to its icon there. CSS,
+                    not `useSmallScreen()`, so phones get no flash of the
+                    wrong one before hydration. */}
+                <div className="max-xl:hidden">
+                  <LinkButton
+                    variant="ghost"
+                    size="small"
+                    href={pattern.docsHref}
+                  >
+                    <BookOpen />
+                    {pattern.docsLabel}
+                  </LinkButton>
+                </div>
+                <div className="xl:hidden">
+                  <LinkButton
+                    variant="ghost"
+                    size="icon"
+                    href={pattern.docsHref}
+                    aria-label={pattern.docsLabel}
+                  >
+                    <BookOpen />
+                  </LinkButton>
+                </div>
+              </TopNavigation.Middle>
+            )}
             <TopNavigation.End>
               <UserSection />
             </TopNavigation.End>

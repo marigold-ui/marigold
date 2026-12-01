@@ -30,7 +30,7 @@ export default () => {
         onAction={key => setOpened(nameOf(key))} // [!code highlight]
         items={files}
       >
-        {(file: (typeof files)[number]) => (
+        {file => (
           <ListView.Item textValue={file.name}>
             <TextValue>{file.name}</TextValue>
             <Description>{file.detail}</Description>

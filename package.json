@@ -45,7 +45,7 @@
     "husky": "9.1.7",
     "playwright": "1.65.1",
     "postcss-import": "16.2.0",
-    "postcss-loader": "8.2.1",
+    "postcss-loader": "8.2.2",
     "prettier": "3.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -92,6 +92,6 @@
   "devDependencies": {
     "@storybook/addon-mcp": "^0.7.0",
     "@vitest/coverage-istanbul": "4.1.12",
-    "lint-staged": "17.6.1"
+    "lint-staged": "17.6.2"
   }
 }
