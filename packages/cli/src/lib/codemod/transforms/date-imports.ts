@@ -36,7 +36,6 @@ export const RE_EXPORTED = new Set([
   'today',
   'DateDuration',
   'DateValue',
-  'TimeValue',
 ]);
 
 const sourceOf = (n: AnyNode) => (n.source as AnyNode).value as string;
@@ -114,9 +113,15 @@ export const dateImports: Codemod = {
         const last = specs[specs.length - 1];
         s.appendLeft(last.end as number, `, ${moved.join(', ')}`);
       } else {
+        // All types: write `import type { … }`. An inline `import { type X }`
+        // compiles to a bare side-effect import under `verbatimModuleSyntax`.
+        const allTypes = moved.every(spec => spec.startsWith('type '));
+        const clause = allTypes
+          ? `type { ${moved.map(spec => spec.slice('type '.length)).join(', ')} }`
+          : `{ ${moved.join(', ')} }`;
         s.appendLeft(
           insertAt as number,
-          `import { ${moved.join(', ')} } from '${MARIGOLD_COMPONENTS}';\n`
+          `import ${clause} from '${MARIGOLD_COMPONENTS}';\n`
         );
       }
 

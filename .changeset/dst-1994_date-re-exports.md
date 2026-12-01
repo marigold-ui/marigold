@@ -11,6 +11,7 @@ To give a value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`, `Ra
 - the date classes `CalendarDate`, `CalendarDateTime`, `ZonedDateTime` and `Time`
 - the helpers `parseDate`, `parseDateTime`, `parseZonedDateTime`, `parseTime`, `parseAbsoluteToLocal`, `today`, `now`, `getLocalTimeZone`, `fromDate`, `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`, `minDate` and `maxDate`
 - the types `DateValue`, `TimeValue` and `DateDuration`
+- `useLocale`, which reads the locale `I18nProvider` sets, for locale-aware helpers such as `isWeekend(date, locale)`
 
 ```tsx
 import { DatePicker, parseDate, type DateValue } from '@marigold/components';

@@ -47,6 +47,8 @@ value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`,
   `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`,
   `minDate` and `maxDate`
 - the types `DateValue`, `TimeValue` and `DateDuration`
+- `useLocale`, which reads the locale `I18nProvider` sets, for helpers that need
+  one, such as `isWeekend(date, locale)`
 
 The codemod step `date-imports` moves these imports for you.
 
@@ -71,5 +73,8 @@ docs examples now import from `@marigold/components`.
   (`import * as date from '@internationalized/date'`). The codemod leaves those
   where they are. For formatting a date, `<DateFormat>` usually replaces
   `DateFormatter`.
+- The codemod does not move `useLocale` from `@react-aria/i18n`. Import it from
+  `@marigold/components` by hand: it reads the same context as `I18nProvider`,
+  which the `@react-aria/i18n` copy does not always do.
 - The codemod does not touch `package.json`. Once nothing imports
   `@internationalized/date` any more, remove it from your dependencies yourself.

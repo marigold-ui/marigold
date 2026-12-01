@@ -50,7 +50,7 @@ The `value` and `onChange` props can be used to control the `DatePicker`.
 
 ### Using a Date Object
 
-When using a datepicker, relying on the standard JavaScript `Date` object for its value can result in timezone inconsistencies and incorrect date display. That's why the datepicker uses a specific `DateValue` type from [@internationalized/date](https://react-spectrum.adobe.com/internationalized/date/) instead. This library handles correct international date manipulation across calendars, time zones, and other localization concerns.
+When using a datepicker, relying on the standard JavaScript `Date` object for its value can result in timezone inconsistencies and incorrect date display. That's why the datepicker takes a `DateValue` instead, which you import from `@marigold/components` along with the classes and helpers that create one. They come from [@internationalized/date](https://react-spectrum.adobe.com/internationalized/date/), which Marigold already includes and which handles dates correctly across calendars, time zones and locales.
 
 <Callout title="Date values" type="info">
   Import `CalendarDate`, `parseDate`, `today` and the other date helpers from

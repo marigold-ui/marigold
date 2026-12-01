@@ -88,6 +88,19 @@ import { DatePicker } from '@marigold/components';
     expect(dateImports.apply(source).kind).toBe('unchanged');
   });
 
+  test('writes a type import when every moved name is a type', () => {
+    const source = `import type { DateValue } from '@internationalized/date';
+import { type DateDuration } from '@internationalized/date';
+`;
+
+    const result = dateImports.apply(source);
+
+    assertEdited(result);
+    expect(result.output).toBe(
+      `import type { DateValue, DateDuration } from '@marigold/components';\n`
+    );
+  });
+
   test('moves only what @marigold/components really exports', () => {
     const index = readFileSync(
       fileURLToPath(
@@ -108,9 +121,10 @@ import { DatePicker } from '@marigold/components';
       );
     const exported = new Set([
       ...block('@internationalized/date'),
-      ...block('react-aria-components').filter(name =>
-        ['DateValue', 'TimeValue'].includes(name)
-      ),
+      // `DateValue` comes from react-aria-components, but it is the same type
+      // as `@internationalized/date`'s. `TimeValue` has no counterpart there,
+      // so no import of it can move.
+      ...block('react-aria-components').filter(name => name === 'DateValue'),
     ]);
 
     expect(exported).toEqual(RE_EXPORTED);

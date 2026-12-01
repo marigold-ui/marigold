@@ -1,5 +1,9 @@
-import { useLocale } from '@react-aria/i18n';
-import { Calendar, type DateValue, isWeekend } from '@marigold/components';
+import {
+  Calendar,
+  type DateValue,
+  isWeekend,
+  useLocale,
+} from '@marigold/components';
 
 export default () => {
   const { locale } = useLocale();
