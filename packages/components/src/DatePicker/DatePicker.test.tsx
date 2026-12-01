@@ -549,4 +549,42 @@ describe('presets with the same date', () => {
       within(dialog).getByRole('option', { name: /Kickoff/ })
     ).toHaveAttribute('aria-selected', 'false');
   });
+
+  describe('on small screens (tray)', () => {
+    afterEach(() => {
+      window.matchMedia = mockMatchMedia([]);
+    });
+
+    // `Basic` renders in de-DE, so the nav row reads "Schnellauswahl".
+    test('keeps the picked preset marked in the in-place list when the tray reopens', async () => {
+      window.matchMedia = mockMatchMedia([smallScreenQuery]);
+      render(<Basic.Component presets={samePresets} />);
+      const trigger = screen.getByRole('button');
+
+      await user.click(trigger);
+      let tray = await screen.findByRole('dialog');
+      await user.click(
+        within(tray).getByRole('button', { name: 'Schnellauswahl' })
+      );
+      await user.click(within(tray).getByRole('option', { name: /Launch/ }));
+      await waitFor(() => expect(within(tray).getByRole('grid')).toBeVisible());
+      await user.click(within(tray).getByRole('button', { name: 'Schließen' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      );
+
+      await user.click(trigger);
+      tray = await screen.findByRole('dialog');
+      await user.click(
+        within(tray).getByRole('button', { name: 'Schnellauswahl' })
+      );
+
+      expect(
+        within(tray).getByRole('option', { name: /Launch/ })
+      ).toHaveAttribute('aria-selected', 'true');
+      expect(
+        within(tray).getByRole('option', { name: /Kickoff/ })
+      ).toHaveAttribute('aria-selected', 'false');
+    });
+  });
 });
