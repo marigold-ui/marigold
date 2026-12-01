@@ -26,6 +26,7 @@ const Form = ({ unstyled, maxWidth = 'full', ref, ...props }: FormProps) => (
     ref={ref}
     className={cn('max-w-(--max-width)', unstyled && 'contents')}
     style={createWidthVar('max-width', maxWidth)}
+    // Read by the theme's `ui-content-divider` utility (ADR-0011).
     data-max-width={maxWidth}
   />
 );
