@@ -329,17 +329,27 @@ const TableElement = ({
   const tableRef = useObjectRef(props.ref);
   const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
   useEffect(() => {
-    const body = tableRef.current?.tBodies[0];
-    if (!skeletonRows || showsSkeletons || !body || !collection?.rows.length)
+    const table = tableRef.current;
+    if (!skeletonRows || showsSkeletons || !table || !collection?.rows.length)
       return;
-    const domRows = Array.from(body.rows).slice(0, skeletonRows);
-    const next = {
-      rowHeight: average(
-        domRows.map(row => row.getBoundingClientRect().height)
-      ),
-      lines: measureLines(domRows, consumerColumnCount, injected),
+    const measure = () => {
+      const body = table.tBodies[0];
+      if (!body) return;
+      const domRows = Array.from(body.rows).slice(0, skeletonRows);
+      const next = {
+        rowHeight: average(
+          domRows.map(row => row.getBoundingClientRect().height)
+        ),
+        lines: measureLines(domRows, consumerColumnCount, injected),
+      };
+      setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
     };
-    setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
+    measure();
+    // A resize rewraps the text, so measure again. jsdom has no ResizeObserver.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
   }, [
     collection,
     showsSkeletons,
@@ -453,6 +463,7 @@ const TableRoot = ({
   const [scrolls, setScrolls] = useState(false);
   // Counted from the header once: only the first render, on the server too,
   // lacks the collection. A plain number skips re-renders when it's unchanged.
+  const [skeletonRows, setSkeletonRows] = useState<number>();
   const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
     loading ? headerColumnCount(props.children) : 0
   );
@@ -527,7 +538,12 @@ const TableRoot = ({
   );
 
   const skeletonCtx = useMemo(
-    () => ({ loading, skeletonColumnCount, showsSkeletons }),
+    () => ({
+      loading,
+      skeletonColumnCount,
+      showsSkeletons,
+      onSkeletonRowsChange: setSkeletonRows,
+    }),
     [loading, skeletonColumnCount, showsSkeletons]
   );
 
@@ -606,10 +622,7 @@ const TableRoot = ({
                   onMinWidthChange={setMinTableWidth}
                   onSkeletonColumnCountChange={setSkeletonColumnCount}
                   onShowsSkeletonsChange={setShowsSkeletons}
-                  skeletonRows={
-                    findChild<TableBodyProps>(props.children, TableBody)?.props
-                      .skeletonRows
-                  }
+                  skeletonRows={skeletonRows}
                 />
               )}
               {...props}

@@ -31,7 +31,7 @@ import {
 } from '../contrast.utils';
 import { useListData } from '../hooks';
 import type { Selection } from '../types';
-import type { TableProps } from './Table';
+import type { TableBodyProps, TableProps } from './Table';
 import { Table } from './Table';
 import { TableDragPreview } from './TableDragPreview';
 
@@ -1140,7 +1140,15 @@ const ComposedSkeletonTable = ({
  * you can compare both: the skeleton rows take the real rows' average height.
  * Cells of two and three lines make the real rows differ.
  */
-const SkeletonRowsToggleTable = (args: TableProps) => {
+// A wrapper of the kind apps write around the body.
+const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
+  <Table.Body {...props} />
+);
+
+const SkeletonRowsToggleTable = ({
+  Body = Table.Body,
+  ...args
+}: TableProps & { Body?: typeof Table.Body }) => {
   const [loading, setLoading] = useState(false);
 
   return (
@@ -1158,7 +1166,7 @@ const SkeletonRowsToggleTable = (args: TableProps) => {
             <VisuallyHidden>Actions</VisuallyHidden>
           </Table.Column>
         </Table.Header>
-        <Table.Body items={loading ? [] : users} skeletonRows={users.length}>
+        <Body items={loading ? [] : users} skeletonRows={users.length}>
           {user => (
             <Table.Row id={user.email}>
               <Table.Cell textValue={user.name}>
@@ -1199,7 +1207,7 @@ const SkeletonRowsToggleTable = (args: TableProps) => {
               </Table.Cell>
             </Table.Row>
           )}
-        </Table.Body>
+        </Body>
       </Table>
     </Stack>
   );
@@ -1230,6 +1238,53 @@ SkeletonRowsToggleMultiLine.test(
 
 SkeletonRowsToggleMultiLine.test(
   'Keeps the table as tall as the data while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Measures again after a resize rewraps the rows',
+  async ({ canvas, canvasElement, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    const wide = bodyHeight();
+
+    try {
+      // Narrower columns wrap the text onto more lines.
+      canvasElement.style.width = '480px';
+      await waitFor(() => expect(bodyHeight()).toBeGreaterThan(wide));
+      const narrow = bodyHeight();
+
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Show skeleton' })
+      );
+
+      await expect(bodyHeight()).toBeCloseTo(narrow, 0);
+    } finally {
+      canvasElement.style.width = '';
+    }
+  }
+);
+
+/** A body inside a wrapper component, which the table can't see through. */
+export const SkeletonRowsWrappedBody = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { selectionMode: 'multiple' },
+  render: args => <SkeletonRowsToggleTable {...args} Body={WrappedBody} />,
+});
+
+SkeletonRowsWrappedBody.test(
+  'Sizes the skeleton rows like the real rows behind a wrapper',
   async ({ canvas, userEvent }) => {
     const bodyHeight = () =>
       canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;

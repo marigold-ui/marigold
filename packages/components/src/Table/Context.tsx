@@ -36,6 +36,8 @@ export interface TableSkeletonContextProps {
   skeletonColumnCount: number;
   /** Whether the body shows skeleton rows and nothing else. */
   showsSkeletons: boolean;
+  /** The body reports its `skeletonRows`, also from behind a wrapper component. */
+  onSkeletonRowsChange: (rows: number | undefined) => void;
 }
 
 /** Lines of text per consumer column, by index, measured from the last real rows. */

@@ -1,4 +1,4 @@
-import { Children, use } from 'react';
+import { Children, use, useLayoutEffect } from 'react';
 import type RAC from 'react-aria-components';
 import { TableBody as RACTableBody } from 'react-aria-components/Table';
 import { cn } from '@marigold/system';
@@ -62,7 +62,14 @@ const TableBody = <T extends object = object>({
   ...props
 }: TableBodyProps<T>) => {
   const { classNames } = useTableContext();
-  const { loading, skeletonColumnCount } = useTableSkeletonContext();
+  const { loading, skeletonColumnCount, onSkeletonRowsChange } =
+    useTableSkeletonContext();
+
+  // The table measures the real rows for the next skeleton rows, if any.
+  useLayoutEffect(() => {
+    onSkeletonRowsChange(skeletonRows);
+    return () => onSkeletonRowsChange(undefined);
+  }, [skeletonRows, onSkeletonRowsChange]);
 
   if (loading && skeletonRows && isEmptyBody(props)) {
     const { items: _items, children: _children, ...bodyProps } = props;
