@@ -71,3 +71,22 @@ test('forwards the ref to the placeholder', () => {
 
   expect(ref.current).toBe(skeleton);
 });
+
+test('pulses a skeleton added later in step with the first', async () => {
+  const { rerender } = render(<Basic.Component />);
+  // Long enough apart that unsynced pulses would visibly differ.
+  await new Promise(resolve => setTimeout(resolve, 500));
+
+  rerender(
+    <>
+      <Basic.Component />
+      <Basic.Component />
+    </>
+  );
+
+  const [first, late] = getSkeletons().map(
+    skeleton => skeleton.getAnimations()[0]
+  );
+  expect(first).toBeDefined();
+  expect(late.currentTime).toBe(first.currentTime);
+});
