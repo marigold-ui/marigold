@@ -253,7 +253,7 @@ export const VenuesTable = () => {
           </Table.Column>
         </Table.Header>
         <Table.Body
-          skeletonRows={pageSize}
+          skeletonRowCount={pageSize}
           emptyState={() =>
             isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
           }

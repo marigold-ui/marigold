@@ -30,7 +30,7 @@ export interface TableBodyProps<T extends object = object> extends Omit<
    * is as tall as the real rows were on average.
    * Without it, a loading table with no rows shows its `emptyState`.
    */
-  skeletonRows?: number;
+  skeletonRowCount?: number;
 }
 
 export const isEmptyBody = <T extends object>({
@@ -58,20 +58,20 @@ const SkeletonLines = ({ column }: { column: number }) => {
 
 const TableBody = <T extends object = object>({
   emptyState,
-  skeletonRows,
+  skeletonRowCount,
   ...props
 }: TableBodyProps<T>) => {
   const { classNames } = useTableContext();
-  const { loading, skeletonColumnCount, onSkeletonRowsChange } =
+  const { loading, skeletonColumnCount, onSkeletonRowCountChange } =
     useTableSkeletonContext();
 
   // The table measures the real rows for the next skeleton rows, if any.
   useLayoutEffect(() => {
-    onSkeletonRowsChange(skeletonRows);
-    return () => onSkeletonRowsChange(undefined);
-  }, [skeletonRows, onSkeletonRowsChange]);
+    onSkeletonRowCountChange(skeletonRowCount);
+    return () => onSkeletonRowCountChange(undefined);
+  }, [skeletonRowCount, onSkeletonRowCountChange]);
 
-  if (loading && skeletonRows && isEmptyBody(props)) {
+  if (loading && skeletonRowCount && isEmptyBody(props)) {
     const { items: _items, children: _children, ...bodyProps } = props;
     return (
       // No `emptyState`: the body isn't empty, it is still loading.
@@ -82,7 +82,7 @@ const TableBody = <T extends object = object>({
       >
         {/* Without static header columns, they're known after the first pass. */}
         {skeletonColumnCount > 0 &&
-          Array.from({ length: skeletonRows }, (_, index) => (
+          Array.from({ length: skeletonRowCount }, (_, index) => (
             <TableRow key={index} id={skeletonRowKey(index)} isDisabled>
               {/* Cells take their column's alignment like any other cell. */}
               {Array.from({ length: skeletonColumnCount }, (_, column) => (

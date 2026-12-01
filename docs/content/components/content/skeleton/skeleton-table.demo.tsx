@@ -9,6 +9,6 @@ export default () => (
       <Table.Column>Status</Table.Column>
     </Table.Header>
     {/* Still loading, so the body has no rows yet. */}
-    <Table.Body skeletonRows={5}>{[]}</Table.Body>
+    <Table.Body skeletonRowCount={5}>{[]}</Table.Body>
   </Table>
 );

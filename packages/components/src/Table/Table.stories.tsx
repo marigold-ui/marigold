@@ -841,7 +841,7 @@ Empty.test(
 );
 
 Empty.test(
-  'Keeps the empty state while loading without skeletonRows',
+  'Keeps the empty state while loading without skeletonRowCount',
   {
     parameters: { chromatic: { disableSnapshot: true } },
     args: { loading: true },
@@ -938,7 +938,7 @@ const skeletonsIn = (root: HTMLElement) =>
   );
 
 /**
- * The first load: `skeletonRows` fills an empty, loading body with skeleton
+ * The first load: `skeletonRowCount` fills an empty, loading body with skeleton
  * rows that follow the columns, until the data arrives.
  */
 const SkeletonRowsTable = (args: TableProps) => {
@@ -956,7 +956,7 @@ const SkeletonRowsTable = (args: TableProps) => {
         <Table.Body
           lang="en"
           items={rows}
-          skeletonRows={3}
+          skeletonRowCount={3}
           emptyState={() => <Text>No orders.</Text>}
         >
           {user => (
@@ -1120,7 +1120,10 @@ const ComposedSkeletonTable = ({
           ]
         )}
       </Table.Header>
-      <Table.Body skeletonRows={3} emptyState={() => <Text>No orders.</Text>}>
+      <Table.Body
+        skeletonRowCount={3}
+        emptyState={() => <Text>No orders.</Text>}
+      >
         {/* Children as apps often write them: `false` while loading. */}
         {!loading &&
           users.map(user => (
@@ -1166,7 +1169,7 @@ const SkeletonRowsToggleTable = ({
             <VisuallyHidden>Actions</VisuallyHidden>
           </Table.Column>
         </Table.Header>
-        <Body items={loading ? [] : users} skeletonRows={users.length}>
+        <Body items={loading ? [] : users} skeletonRowCount={users.length}>
           {user => (
             <Table.Row id={user.email}>
               <Table.Cell textValue={user.name}>

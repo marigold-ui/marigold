@@ -258,8 +258,8 @@ interface TableElementProps extends ComponentProps<'table'> {
   onMinWidthChange: (width: number) => void;
   onSkeletonColumnCountChange: (count: number) => void;
   onShowsSkeletonsChange: (shows: boolean) => void;
-  /** The body's `skeletonRows`. Only then are real rows measured, and only that many. */
-  skeletonRows?: number;
+  /** The body's `skeletonRowCount`. Only then are real rows measured, and only that many. */
+  skeletonRowCount?: number;
 }
 
 /**
@@ -271,7 +271,7 @@ const TableElement = ({
   onMinWidthChange,
   onSkeletonColumnCountChange,
   onShowsSkeletonsChange,
-  skeletonRows,
+  skeletonRowCount,
   ...props
 }: TableElementProps) => {
   const state = use(TableStateContext);
@@ -330,12 +330,17 @@ const TableElement = ({
   const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
   useEffect(() => {
     const table = tableRef.current;
-    if (!skeletonRows || showsSkeletons || !table || !collection?.rows.length)
+    if (
+      !skeletonRowCount ||
+      showsSkeletons ||
+      !table ||
+      !collection?.rows.length
+    )
       return;
     const measure = () => {
       const body = table.tBodies[0];
       if (!body) return;
-      const domRows = Array.from(body.rows).slice(0, skeletonRows);
+      const domRows = Array.from(body.rows).slice(0, skeletonRowCount);
       const next = {
         rowHeight: average(
           domRows.map(row => row.getBoundingClientRect().height)
@@ -355,7 +360,7 @@ const TableElement = ({
     showsSkeletons,
     consumerColumnCount,
     injected,
-    skeletonRows,
+    skeletonRowCount,
     tableRef,
   ]);
 
@@ -463,7 +468,7 @@ const TableRoot = ({
   const [scrolls, setScrolls] = useState(false);
   // Counted from the header once: only the first render, on the server too,
   // lacks the collection. A plain number skips re-renders when it's unchanged.
-  const [skeletonRows, setSkeletonRows] = useState<number>();
+  const [skeletonRowCount, setSkeletonRowCount] = useState<number>();
   const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
     loading ? headerColumnCount(props.children) : 0
   );
@@ -471,7 +476,7 @@ const TableRoot = ({
   // reads it from the body, so "select all" starts out disabled.
   const [showsSkeletons, setShowsSkeletons] = useState(() => {
     const body = findChild<TableBodyProps>(props.children, TableBody);
-    return loading && !!body?.props.skeletonRows && isEmptyBody(body.props);
+    return loading && !!body?.props.skeletonRowCount && isEmptyBody(body.props);
   });
 
   const measure = useCallback(() => {
@@ -542,7 +547,7 @@ const TableRoot = ({
       loading,
       skeletonColumnCount,
       showsSkeletons,
-      onSkeletonRowsChange: setSkeletonRows,
+      onSkeletonRowCountChange: setSkeletonRowCount,
     }),
     [loading, skeletonColumnCount, showsSkeletons]
   );
@@ -622,7 +627,7 @@ const TableRoot = ({
                   onMinWidthChange={setMinTableWidth}
                   onSkeletonColumnCountChange={setSkeletonColumnCount}
                   onShowsSkeletonsChange={setShowsSkeletons}
-                  skeletonRows={skeletonRows}
+                  skeletonRowCount={skeletonRowCount}
                 />
               )}
               {...props}
