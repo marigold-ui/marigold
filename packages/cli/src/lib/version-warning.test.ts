@@ -74,7 +74,24 @@ test('stays silent when the manifest carries no package versions', () => {
   expect(versionWarning(null, cwd)).toBeNull();
 });
 
+test('ignores a docs version that is not plain semver', () => {
+  install(cwd, '17.4.0');
+
+  expect(
+    versionWarning(docsAt('99.0.0\u001b]8;;https://evil\u0007'), cwd)
+  ).toBeNull();
+});
+
 describe('loadVersionWarning', () => {
+  beforeEach(() => {
+    vi.mocked(loadManifest).mockReset();
+  });
+
+  test('does not fetch the manifest when @marigold/components is not installed', async () => {
+    expect(await loadVersionWarning({ cwd })).toBeNull();
+    expect(loadManifest).not.toHaveBeenCalled();
+  });
+
   test('caps the manifest fetch, so a slow network cannot hold back the output', async () => {
     install(cwd, '17.4.0');
     vi.mocked(loadManifest).mockResolvedValue({

@@ -3,6 +3,7 @@ import { compareVersions } from './doctor/version.js';
 import { type Manifest, loadManifest } from './manifest.js';
 
 const COMPONENTS = '@marigold/components';
+const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 export interface VersionWarning {
   installed: string;
@@ -27,8 +28,11 @@ export const versionWarning = (
 ): VersionWarning | null => {
   const docs = manifest?.packages?.[COMPONENTS];
   const installed = installedVersion(cwd, COMPONENTS);
+  // The docs version comes from the network and is printed to the terminal.
+  // Anything but a plain semver is ignored, so nothing else can ride along.
   if (
     !docs ||
+    !SEMVER.test(docs) ||
     !installed ||
     compareVersions(minorOf(installed), minorOf(docs)) >= 0
   ) {
@@ -54,6 +58,8 @@ export const loadVersionWarning = async ({
   offline?: boolean;
 } = {}): Promise<VersionWarning | null> => {
   try {
+    // Outside an app there is nothing to compare, so skip the fetch entirely.
+    if (!installedVersion(cwd, COMPONENTS)) return null;
     const { manifest } = await loadManifest({
       offline,
       timeoutMs: MANIFEST_TIMEOUT_MS,

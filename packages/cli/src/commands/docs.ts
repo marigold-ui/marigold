@@ -31,17 +31,17 @@ export const runDocs = async (
     throw new Error('Usage: marigold docs <name-or-slug>');
   }
 
-  const docs = await getPageDocs(options.component, {
-    section: options.section ?? 'all',
-    fresh: options.fresh,
-    offline: options.offline,
-  });
-
-  // The manifest is cached by now, so this reads it from disk.
-  const warning = await loadVersionWarning({
-    cwd: options.cwd,
-    offline: options.offline,
-  });
+  // Run the warning alongside the page fetch. With a cold or disabled cache
+  // (e.g. MARIGOLD_CACHE_TTL_MS=0) it fetches the manifest itself, and its
+  // timeout keeps it from holding the output back.
+  const [docs, warning] = await Promise.all([
+    getPageDocs(options.component, {
+      section: options.section ?? 'all',
+      fresh: options.fresh,
+      offline: options.offline,
+    }),
+    loadVersionWarning({ cwd: options.cwd, offline: options.offline }),
+  ]);
 
   const output = formatDocs(docs, options.format ?? 'markdown', warning);
   return { output, cacheHit: docs.cacheHit, slug: docs.slug, warning };
