@@ -20,3 +20,17 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Refuse package versions younger than 7 days (in minutes), as a guard against
+# hijacked releases. It has to live here: pnpm 11 silently ignores
+# `minimum-release-age` in .npmrc, so from the pnpm 11 upgrade (May 2026)
+# until ISMS-843 the floor had no effect. `pnpm config get minimumReleaseAge`
+# must print 10080.
+minimumReleaseAge: 10080
+# The documented way past the floor: one exact package@version per entry, each
+# with a reason and a date to drop it. Use it for a security fix that affects
+# us and cannot wait (Renovate raises those immediately, but pnpm still applies
+# the floor), never to speed up a routine update.
+minimumReleaseAgeExclude:
+  # Already on main via Renovate's old 3-day wait. Drop after 02.12.2026.
+  - '@trivago/prettier-plugin-sort-imports@6.0.3'
