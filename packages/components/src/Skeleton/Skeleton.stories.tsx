@@ -1,7 +1,5 @@
-import { useState } from 'react';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
-import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
@@ -12,8 +10,8 @@ import { Skeleton } from './Skeleton';
 // Placeholders are aria-hidden, so role queries can't reach them. Each one
 // carries its own size variables, which nothing else in these stories sets.
 const skeletonsIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
-    el => el.style.getPropertyValue('--width') !== ''
+  Array.from(
+    root.querySelectorAll<HTMLElement>('[aria-hidden="true"][style*="--width"]')
   );
 
 const meta = preview.meta({
@@ -43,44 +41,6 @@ export const Basic = meta.story({
   },
   render: args => <Skeleton {...args} />,
 });
-
-/**
- * A skeleton added later pulses in step with the ones already there.
- */
-const LateSkeleton = () => {
-  const [late, setLate] = useState(false);
-
-  return (
-    <Stack space={4} alignX="left">
-      <Button onPress={() => setLate(true)}>Add skeleton</Button>
-      <Stack space={2}>
-        <Skeleton width={64} />
-        {late && <Skeleton width={64} />}
-      </Stack>
-    </Stack>
-  );
-};
-
-export const InStep = meta.story({
-  tags: ['component-test'],
-  parameters: { chromatic: { disableSnapshot: true } },
-  render: () => <LateSkeleton />,
-});
-
-InStep.test(
-  'Pulses a skeleton added later in step with the first',
-  async ({ canvas, canvasElement, userEvent }) => {
-    // Long enough apart that unsynced pulses would visibly differ.
-    await new Promise(resolve => setTimeout(resolve, 500));
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Add skeleton' }));
-
-    const [first, late] = skeletonsIn(canvasElement).map(
-      skeleton => skeleton.getAnimations()[0]
-    );
-    await expect(late.currentTime).toBe(first.currentTime);
-  }
-);
 
 /**
  * Text lines take the default height (one line of body text). Taller blocks
@@ -210,13 +170,9 @@ Composition.test(
   'keeps a fixed size in a row that has no room to spare',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvasElement }) => {
-    // The avatar is the only square placeholder in the story.
-    const avatar = skeletonsIn(canvasElement).find(
-      el =>
-        el.style.getPropertyValue('--width') ===
-        el.style.getPropertyValue('--height')
-    );
-    const { width, height } = avatar!.getBoundingClientRect();
+    // After the label and the input comes the card's avatar.
+    const avatar = skeletonsIn(canvasElement)[2];
+    const { width, height } = avatar.getBoundingClientRect();
 
     await expect(width).toBeGreaterThan(0);
     await expect(width).toBe(height);

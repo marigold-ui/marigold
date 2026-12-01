@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { Basic, Rounded, Sizes } from './Skeleton.stories';
 
@@ -7,6 +7,12 @@ const getSkeletons = () =>
   screen
     .getAllByRole('generic', { hidden: true })
     .filter(el => el.getAttribute('aria-hidden') === 'true');
+
+// A couple of frames apart, so unsynced pulses would differ in currentTime.
+const nextFrames = () =>
+  new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
 
 test('hides the placeholder from assistive technology', () => {
   render(<Basic.Component />);
@@ -70,4 +76,62 @@ test('forwards the ref to the placeholder', () => {
   const [skeleton] = getSkeletons();
 
   expect(ref.current).toBe(skeleton);
+});
+
+test('pulses a skeleton added later in step with the first', async () => {
+  const { rerender } = render(<Basic.Component />);
+  await nextFrames();
+
+  rerender(
+    <>
+      <Basic.Component />
+      <Basic.Component />
+    </>
+  );
+
+  const [first, late] = getSkeletons().map(
+    skeleton => skeleton.getAnimations()[0]
+  );
+  expect(first).toBeDefined();
+  expect(late.currentTime).toBe(first.currentTime);
+});
+
+test('pulses a skeleton revealed later in step with a visible one', async () => {
+  const tree = (hidden: boolean) => (
+    <>
+      <Basic.Component />
+      <div style={{ display: hidden ? 'none' : 'block' }}>
+        <Basic.Component />
+      </div>
+    </>
+  );
+  const { rerender } = render(tree(true));
+  await nextFrames();
+
+  rerender(tree(false));
+
+  const [first, revealed] = getSkeletons().map(
+    skeleton => skeleton.getAnimations()[0]
+  );
+  expect(revealed).toBeDefined();
+  await waitFor(() => expect(revealed.currentTime).toBe(first.currentTime));
+});
+
+test('renders where the Web Animations API is missing, as in jsdom', () => {
+  const original = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    'getAnimations'
+  )!;
+  Object.defineProperty(Element.prototype, 'getAnimations', {
+    configurable: true,
+    value: undefined,
+  });
+
+  try {
+    render(<Basic.Component />);
+
+    expect(getSkeletons()).toHaveLength(1);
+  } finally {
+    Object.defineProperty(Element.prototype, 'getAnimations', original);
+  }
 });
