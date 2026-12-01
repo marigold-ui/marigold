@@ -25,7 +25,33 @@ export interface TableContextProps {
   warnedMissingTextValue: Set<string>;
 }
 
+/**
+ * Kept apart from `TableContext`, so a `loading` toggle re-renders only the
+ * header and body that read it, not every row and cell.
+ */
+export interface TableSkeletonContextProps {
+  /** Whether the table's data is loading. */
+  loading: boolean;
+  /** How many consumer columns a skeleton row has a cell for. */
+  skeletonColumnCount: number;
+  /** Whether the body shows skeleton rows and nothing else. */
+  showsSkeletons: boolean;
+  /** The body reports its `skeletonRowCount`, also from behind a wrapper component. */
+  onSkeletonRowCountChange: (rows: number | undefined) => void;
+}
+
+/** Lines of text per consumer column, by index, measured from the last real rows. */
+export const TableSkeletonLinesContext = createContext<readonly number[]>([]);
+
+const skeletonPrefix = 'marigold-skeleton-row-';
+export const skeletonRowKey = (index: number) => `${skeletonPrefix}${index}`;
+export const isSkeletonRowKey = (key: RAC.Key) =>
+  typeof key === 'string' && key.startsWith(skeletonPrefix);
+
 export const TableContext = createContext<TableContextProps | null>(null);
+
+export const TableSkeletonContext =
+  createContext<TableSkeletonContextProps | null>(null);
 
 /**
  * The level of the rows rendered below this point, starting at 1 like React
@@ -51,6 +77,16 @@ export const useTableContext = () => {
   const context = use(TableContext);
   if (context === null) {
     throw new Error('useTableContext must be used within a <Table> component');
+  }
+  return context;
+};
+
+export const useTableSkeletonContext = () => {
+  const context = use(TableSkeletonContext);
+  if (context === null) {
+    throw new Error(
+      'useTableSkeletonContext must be used within a <Table> component'
+    );
   }
   return context;
 };

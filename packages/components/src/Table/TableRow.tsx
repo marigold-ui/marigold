@@ -23,7 +23,7 @@ type RemovedProps = 'className' | 'style';
 // neighbouring text's first or last line instead of flushing it to the cell's
 // edge. The zero-width strut gives the box a text baseline for `baseline`.
 // `String.raw` so the class Tailwind scans is the one that renders.
-const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
+export const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
 
 export interface TableRowProps<T extends object = object> extends Omit<
   RAC.RowProps<T>,

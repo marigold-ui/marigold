@@ -1,5 +1,11 @@
-import type { ComponentProps, FocusEvent, ReactNode } from 'react';
+import type {
+  ComponentProps,
+  FocusEvent,
+  ReactElement,
+  ReactNode,
+} from 'react';
 import {
+  isValidElement,
   use,
   useCallback,
   useEffect,
@@ -17,15 +23,27 @@ import {
 } from 'react-aria-components/Table';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { announce } from '@react-aria/live-announcer';
-import { getScrollParent, useResizeObserver } from '@react-aria/utils';
+import {
+  getScrollParent,
+  useObjectRef,
+  useResizeObserver,
+} from '@react-aria/utils';
 import { cn, useClassNames } from '@marigold/system';
 import { useActionBar } from '../ActionBar/useActionBar';
 import { intlMessages } from '../intl/messages';
 import type { Selection } from '../types';
+import { flattenChildren } from '../utils/children.utils';
 import { useDevWarning } from '../utils/useDevWarning';
 import type { StickyEdge } from './Context';
-import { TableContext, TableStickyContext, noStickyColumns } from './Context';
-import { TableBody } from './TableBody';
+import {
+  TableContext,
+  TableSkeletonContext,
+  TableSkeletonLinesContext,
+  TableStickyContext,
+  isSkeletonRowKey,
+  noStickyColumns,
+} from './Context';
+import { TableBody, type TableBodyProps, isEmptyBody } from './TableBody';
 import { TableCell } from './TableCell';
 import { TableColumn } from './TableColumn';
 import { renderDragPreview } from './TableDragPreview';
@@ -33,7 +51,11 @@ import { renderDropIndicator } from './TableDropIndicator';
 import { TableEditableCell } from './TableEditableCell';
 import { TableExpandableRows } from './TableExpandableRows';
 import { TableFooter } from './TableFooter';
-import { TableHeader, injectedColumnKeys } from './TableHeader';
+import {
+  TableHeader,
+  type TableHeaderProps,
+  injectedColumnKeys,
+} from './TableHeader';
 import { TableRow } from './TableRow';
 
 type RemovedProps = 'className' | 'style' | 'selectionBehavior' | 'render';
@@ -116,6 +138,33 @@ export interface TableProps extends Omit<RAC.TableProps, RemovedProps> {
 
 // Helper
 // ---------------
+// Fragments are transparent to React Aria's collection, so flatten them too.
+const findChild = <P,>(children: ReactNode, type: unknown) =>
+  flattenChildren(children).find(
+    (child): child is ReactElement<P> =>
+      isValidElement(child) && child.type === type
+  );
+
+/**
+ * How many columns the header holds, for the first render. The collection that
+ * `TableElement` counts them from doesn't exist yet, and on the server it never
+ * reaches a layout effect, so skeleton rows would be missing from the HTML.
+ */
+const headerColumnCount = (children: ReactNode) => {
+  const header = findChild<TableHeaderProps>(children, TableHeader);
+  // Columns from a `columns` render function are only known to the collection.
+  if (!header || typeof header.props.children === 'function') return 0;
+
+  const columns = flattenChildren(header.props.children);
+  // A wrapper component hides its columns, so a count would come up short.
+  // Wait for the collection instead of rendering rows with missing cells.
+  return columns.every(
+    child => isValidElement(child) && child.type === TableColumn
+  )
+    ? columns.length
+    : 0;
+};
+
 const isRelative = (size: unknown) =>
   typeof size === 'string' && size.endsWith('%');
 
@@ -152,9 +201,65 @@ const scrollFocusedRowClearOfActionBar = (e: FocusEvent<HTMLElement>) => {
   });
 };
 
+// The average keeps the table's total height, so nothing below it moves.
+const average = (values: number[]) =>
+  values.reduce((sum, value) => sum + value, 0) / values.length;
+
+const median = (values: number[]) =>
+  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+
+/** Each column's median lines of text. A control, short of two lines, is one. */
+const measureLines = (
+  rows: HTMLTableRowElement[],
+  columnCount: number,
+  injected: number
+) =>
+  Array.from({ length: columnCount }, (_, index) => {
+    const contents = rows.map(row =>
+      row.cells[injected + index]?.querySelector<HTMLElement>(
+        '[data-cell-content]'
+      )
+    );
+    const first = contents.find(Boolean);
+    if (!first) return 1;
+    // A column's cells share their styles, so read them once.
+    const style = getComputedStyle(first);
+    const padding =
+      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const lineHeight = parseFloat(style.lineHeight);
+    const lines = median(
+      contents.map(content =>
+        content
+          ? Math.floor(
+              (content.getBoundingClientRect().height - padding) / lineHeight +
+                0.25
+            )
+          : 1
+      )
+    );
+    // `line-height: normal` gives NaN.
+    return Number.isFinite(lines) ? Math.max(1, lines) : 1;
+  });
+
+interface SkeletonMeasure {
+  rowHeight?: number;
+  lines: readonly number[];
+}
+
+const sameMeasure = (a: SkeletonMeasure, b: SkeletonMeasure) =>
+  a.rowHeight === b.rowHeight &&
+  a.lines.length === b.lines.length &&
+  a.lines.every((lines, index) => lines === b.lines[index]);
+
+const notMeasured: SkeletonMeasure = { lines: [] };
+
 interface TableElementProps extends ComponentProps<'table'> {
   loading: boolean;
   onMinWidthChange: (width: number) => void;
+  onSkeletonColumnCountChange: (count: number) => void;
+  onShowsSkeletonsChange: (shows: boolean) => void;
+  /** The body's `skeletonRowCount`. Only then are real rows measured, and only that many. */
+  skeletonRowCount?: number;
 }
 
 /**
@@ -164,6 +269,9 @@ interface TableElementProps extends ComponentProps<'table'> {
 const TableElement = ({
   loading,
   onMinWidthChange,
+  onSkeletonColumnCountChange,
+  onShowsSkeletonsChange,
+  skeletonRowCount,
   ...props
 }: TableElementProps) => {
   const state = use(TableStateContext);
@@ -195,10 +303,67 @@ const TableElement = ({
 
   // Only the first consumer column sticks to the start, taking the injected
   // drag and selection columns with it, and only the last sticks to the end.
-  const columns = state?.collection.columns ?? [];
+  const collection = state?.collection;
+  const columns = collection?.columns ?? [];
   const injected = columns.filter(column =>
     injectedColumnKeys.has(column.key)
   ).length;
+
+  // Skeleton rows need the consumer's column count, which the collection has.
+  // An empty collection reports nothing, so the header's count stays in use.
+  const consumerColumnCount = columns.length - injected;
+  useLayoutEffect(() => {
+    if (loading && consumerColumnCount > 0)
+      onSkeletonColumnCountChange(consumerColumnCount);
+  }, [loading, consumerColumnCount, onSkeletonColumnCountChange]);
+
+  const rows = collection?.rows ?? [];
+  const showsSkeletons =
+    rows.length > 0 && rows.every(row => isSkeletonRowKey(row.key));
+  useLayoutEffect(() => {
+    onShowsSkeletonsChange(showsSkeletons);
+  }, [showsSkeletons, onShowsSkeletonsChange]);
+
+  // The next skeleton rows match the real ones: their average height and each
+  // column's line count. Read after paint, since only the next load needs them.
+  const tableRef = useObjectRef(props.ref);
+  const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
+  useEffect(() => {
+    const table = tableRef.current;
+    if (
+      !skeletonRowCount ||
+      showsSkeletons ||
+      !table ||
+      !collection?.rows.length
+    )
+      return;
+    const measure = () => {
+      const body = table.tBodies[0];
+      if (!body) return;
+      const domRows = Array.from(body.rows).slice(0, skeletonRowCount);
+      const next = {
+        rowHeight: average(
+          domRows.map(row => row.getBoundingClientRect().height)
+        ),
+        lines: measureLines(domRows, consumerColumnCount, injected),
+      };
+      setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
+    };
+    measure();
+    // A resize rewraps the text, so measure again. jsdom has no ResizeObserver.
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [
+    collection,
+    showsSkeletons,
+    consumerColumnCount,
+    injected,
+    skeletonRowCount,
+    tableRef,
+  ]);
+
   const first = columns.at(injected);
   const last = columns.at(-1);
   const edges = columns.map((column, index): StickyEdge | undefined =>
@@ -250,18 +415,25 @@ const TableElement = ({
 
   return (
     <TableStickyContext value={stickyColumns}>
-      <table
-        {...props}
-        style={{
-          ...props.style,
-          // Read by the cells that scroll, to keep focus clear of the sticky ones.
-          ...((stickyStart > 0 || stickyEnd > 0) && {
-            '--table-sticky-start': `${stickyStart}px`,
-            '--table-sticky-end': `${stickyEnd}px`,
-          }),
-        }}
-        aria-busy={loading || undefined}
-      />
+      <TableSkeletonLinesContext value={skeletonMeasure.lines}>
+        <table
+          {...props}
+          ref={tableRef}
+          style={{
+            ...props.style,
+            // Read by the cells that scroll, to keep focus clear of the sticky ones.
+            ...((stickyStart > 0 || stickyEnd > 0) && {
+              '--table-sticky-start': `${stickyStart}px`,
+              '--table-sticky-end': `${stickyEnd}px`,
+            }),
+            // Read by skeleton rows, so they keep the real rows' height.
+            ...(skeletonMeasure.rowHeight && {
+              '--skeleton-row-height': `${skeletonMeasure.rowHeight}px`,
+            }),
+          }}
+          aria-busy={loading || undefined}
+        />
+      </TableSkeletonLinesContext>
     </TableStickyContext>
   );
 };
@@ -280,6 +452,7 @@ const TableRoot = ({
   selectedKeys: selectedKeysProp,
   defaultSelectedKeys: defaultSelectedKeysProp,
   onSelectionChange: onSelectionChangeProp,
+  disabledBehavior,
   ...props
 }: TableProps) => {
   const classNames = useClassNames({
@@ -293,6 +466,18 @@ const TableRoot = ({
   const [minTableWidth, setMinTableWidth] = useState<number>();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
+  // Counted from the header once: only the first render, on the server too,
+  // lacks the collection. A plain number skips re-renders when it's unchanged.
+  const [skeletonRowCount, setSkeletonRowCount] = useState<number>();
+  const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
+    loading ? headerColumnCount(props.children) : 0
+  );
+  // Measured once the collection exists. The first render, on the server too,
+  // reads it from the body, so "select all" starts out disabled.
+  const [showsSkeletons, setShowsSkeletons] = useState(() => {
+    const body = findChild<TableBodyProps>(props.children, TableBody);
+    return loading && !!body?.props.skeletonRowCount && isEmptyBody(body.props);
+  });
 
   const measure = useCallback(() => {
     const container = containerRef.current;
@@ -357,6 +542,16 @@ const TableRoot = ({
     ]
   );
 
+  const skeletonCtx = useMemo(
+    () => ({
+      loading,
+      skeletonColumnCount,
+      showsSkeletons,
+      onSkeletonRowCountChange: setSkeletonRowCount,
+    }),
+    [loading, skeletonColumnCount, showsSkeletons]
+  );
+
   const { selectedKeys, onSelectionChange, actionBarHeight, actionBarOverlay } =
     useActionBar({
       selectedKeys: selectedKeysProp as Selection | undefined,
@@ -364,6 +559,16 @@ const TableRoot = ({
       onSelectionChange: onSelectionChangeProp,
       actionBar,
     });
+
+  // The table is always controlled here, so dropping a change keeps it out.
+  // Covers select-all by keyboard, which the disabled checkbox doesn't, and
+  // also keeps Escape from clearing a selection until the data has arrived.
+  const handleSelectionChange = useCallback(
+    (keys: Selection) => {
+      if (!showsSkeletons) onSelectionChange(keys);
+    },
+    [showsSkeletons, onSelectionChange]
+  );
 
   // A live region rendered with the table would be inserted with its text
   // already in it on mount, which screen readers skip. The shared announcer's
@@ -375,71 +580,86 @@ const TableRoot = ({
 
   return (
     <TableContext value={ctx}>
-      <div
-        ref={containerRef}
-        data-scrolls={scrolls || undefined}
-        // Keeps the container filling its parent when the parent doesn't stretch.
-        className={cn(
-          'w-full',
-          // `overflow-x-auto` is the fallback that keeps the table scrolling for
-          // a theme that leaves `container` undefined. theme-rui's part sets it
-          // too, so don't "clean up" the duplicate.
-          scrolls && ['overflow-x-auto', classNames.container]
-        )}
-        onFocus={actionBarHeight ? scrollFocusedRowClearOfActionBar : undefined}
-      >
-        <ResizableTableContainer
-          // Containment keeps the measured width from following the table (DST-1836).
-          className="w-full [contain:inline-size]"
-          style={{ minWidth: minTableWidth }}
-        >
-          <RACTable
-            // Its own stacking context, so the sticky header, footer and
-            // columns order among themselves and never against the page.
-            className={cn('group/table isolate', classNames.table)}
-            treeColumn={treeColumn}
-            selectionBehavior="toggle"
-            selectedKeys={selectedKeys}
-            defaultSelectedKeys={
-              actionBar ? undefined : defaultSelectedKeysProp
-            }
-            onSelectionChange={onSelectionChange}
-            render={domProps => (
-              <TableElement
-                // Only a virtualized table renders a `<div>`, and Marigold's never is.
-                {...(domProps as ComponentProps<'table'>)}
-                // The theme owns the indent, so it only learns which one applies.
-                data-tree-indent={
-                  treeIndent === 'default' ? undefined : treeIndent
-                }
-                loading={loading}
-                onMinWidthChange={setMinTableWidth}
-              />
-            )}
-            {...props}
-          />
-          {actionBar && (
-            <>
-              {/* Gap between the last row and the bar. */}
-              <div
-                aria-hidden
-                className={classNames.actionBarSpacer}
-                style={{
-                  height: actionBarHeight ? 'var(--actionbar-offset, 8px)' : 0,
-                }}
-              />
-              {actionBarOverlay}
-              {/* Cancels the bar's own height, then slides open to it, so the
-                  content below moves smoothly instead of jumping. */}
-              <div
-                aria-hidden
-                className={classNames.actionBarSpacer}
-                style={{ marginTop: -actionBarHeight, height: actionBarHeight }}
-              />
-            </>
+      <TableSkeletonContext value={skeletonCtx}>
+        <div
+          ref={containerRef}
+          data-scrolls={scrolls || undefined}
+          // Keeps the container filling its parent when the parent doesn't stretch.
+          className={cn(
+            'w-full',
+            // `overflow-x-auto` is the fallback that keeps the table scrolling for
+            // a theme that leaves `container` undefined. theme-rui's part sets it
+            // too, so don't "clean up" the duplicate.
+            scrolls && ['overflow-x-auto', classNames.container]
           )}
-        </ResizableTableContainer>
-      </div>
+          onFocus={
+            actionBarHeight ? scrollFocusedRowClearOfActionBar : undefined
+          }
+        >
+          <ResizableTableContainer
+            // Containment keeps the measured width from following the table (DST-1836).
+            className="w-full [contain:inline-size]"
+            style={{ minWidth: minTableWidth }}
+          >
+            <RACTable
+              // Its own stacking context, so the sticky header, footer and
+              // columns order among themselves and never against the page.
+              className={cn('group/table isolate', classNames.table)}
+              treeColumn={treeColumn}
+              selectionBehavior="toggle"
+              selectedKeys={selectedKeys}
+              defaultSelectedKeys={
+                actionBar ? undefined : defaultSelectedKeysProp
+              }
+              onSelectionChange={handleSelectionChange}
+              // With "selection" a disabled row stays focusable and actionable,
+              // and a row can't opt back out, so skeleton rows need "all".
+              disabledBehavior={showsSkeletons ? 'all' : disabledBehavior}
+              render={domProps => (
+                <TableElement
+                  // Only a virtualized table renders a `<div>`, and Marigold's never is.
+                  {...(domProps as ComponentProps<'table'>)}
+                  // The theme owns the indent, so it only learns which one applies.
+                  data-tree-indent={
+                    treeIndent === 'default' ? undefined : treeIndent
+                  }
+                  loading={loading}
+                  onMinWidthChange={setMinTableWidth}
+                  onSkeletonColumnCountChange={setSkeletonColumnCount}
+                  onShowsSkeletonsChange={setShowsSkeletons}
+                  skeletonRowCount={skeletonRowCount}
+                />
+              )}
+              {...props}
+            />
+            {actionBar && (
+              <>
+                {/* Gap between the last row and the bar. */}
+                <div
+                  aria-hidden
+                  className={classNames.actionBarSpacer}
+                  style={{
+                    height: actionBarHeight
+                      ? 'var(--actionbar-offset, 8px)'
+                      : 0,
+                  }}
+                />
+                {actionBarOverlay}
+                {/* Cancels the bar's own height, then slides open to it, so the
+                  content below moves smoothly instead of jumping. */}
+                <div
+                  aria-hidden
+                  className={classNames.actionBarSpacer}
+                  style={{
+                    marginTop: -actionBarHeight,
+                    height: actionBarHeight,
+                  }}
+                />
+              </>
+            )}
+          </ResizableTableContainer>
+        </div>
+      </TableSkeletonContext>
     </TableContext>
   );
 };
