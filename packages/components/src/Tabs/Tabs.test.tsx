@@ -6,6 +6,7 @@ import type { TabProps } from './Tab';
 import { Tabs } from './Tabs';
 import {
   Basic,
+  WithDisabledItem,
   WithDisabledKeys,
   WithRenderProps,
   WithSelectedTab,
@@ -91,36 +92,41 @@ test('supports render prop children on Tabs.Item', async () => {
   ).toBeInTheDocument();
 });
 
+const renderItem = (props: Partial<TabProps>) =>
+  render(
+    <MarigoldProvider theme={theme}>
+      <Tabs aria-label="Settings">
+        <Tabs.List>
+          <Tabs.Item id="billing" {...props}>
+            Billing
+          </Tabs.Item>
+        </Tabs.List>
+        <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
+      </Tabs>
+    </MarigoldProvider>
+  );
+
 describe('disabled on Tabs.Item', () => {
-  const renderTabs = (props: Partial<TabProps>) =>
-    render(
-      <MarigoldProvider theme={theme}>
-        <Tabs aria-label="Settings">
-          <Tabs.List>
-            <Tabs.Item id="profile">Profile</Tabs.Item>
-            <Tabs.Item id="billing" {...props}>
-              Billing
-            </Tabs.Item>
-          </Tabs.List>
-          <Tabs.Panel id="profile">Profile panel</Tabs.Panel>
-          <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
-        </Tabs>
-      </MarigoldProvider>
-    );
   const billing = () => screen.getByRole('tab', { name: 'Billing' });
 
   test('disabled disables the tab', () => {
-    renderTabs({ disabled: true });
-    expect(billing()).toHaveAttribute('aria-disabled', 'true');
+    render(<WithDisabledItem.Component />);
+    // The story decorators render the tabs more than once.
+    expect(screen.getAllByRole('tab', { name: 'Billing' })[0]).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
 
+  // `isDisabled` and precedence cannot be set through the story (the item is
+  // fixed), so these render the smallest possible tree.
   test('isDisabled still disables the tab', () => {
-    renderTabs({ isDisabled: true });
+    renderItem({ isDisabled: true });
     expect(billing()).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('disabled wins over isDisabled', () => {
-    renderTabs({ disabled: false, isDisabled: true });
+    renderItem({ disabled: false, isDisabled: true });
     expect(billing()).not.toHaveAttribute('aria-disabled');
   });
 });

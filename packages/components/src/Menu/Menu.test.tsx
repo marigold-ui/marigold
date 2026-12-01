@@ -1,12 +1,17 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SVGProps } from 'react';
+import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Menu } from './Menu';
-import { AccessSections, Basic, LabelledByActionMenu } from './Menu.stories';
+import {
+  AccessSections,
+  Basic,
+  LabelledByActionMenu,
+  WithDisabledItem,
+} from './Menu.stories';
 import type { MenuItemProps } from './MenuItem';
 
 const smallScreenQuery = `(width < ${theme.screens!.sm})`;
@@ -133,30 +138,33 @@ describe('tray accessible name (small screen)', () => {
 });
 
 describe('disabled on Menu.Item', () => {
-  const openMenu = async (props: Partial<MenuItemProps>) => {
-    renderWithOverlay(
+  const openMenu = async (ui: ReactElement) => {
+    renderWithOverlay(ui);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    return screen.getByRole('menuitem', { name: 'Delete' });
+  };
+  // `isDisabled` and precedence cannot be set through the story (the item is
+  // fixed), so these render the smallest possible tree.
+  const openItem = (props: Partial<MenuItemProps>) =>
+    openMenu(
       <MarigoldProvider theme={theme}>
         <Menu label="Actions">
-          <Menu.Item id="edit">Edit</Menu.Item>
           <Menu.Item id="delete" {...props}>
             Delete
           </Menu.Item>
         </Menu>
       </MarigoldProvider>
     );
-    await user.click(screen.getByRole('button', { name: 'Actions' }));
-    return screen.getByRole('menuitem', { name: 'Delete' });
-  };
 
   test('disabled disables the item', async () => {
-    expect(await openMenu({ disabled: true })).toHaveAttribute(
+    expect(await openMenu(<WithDisabledItem.Component />)).toHaveAttribute(
       'aria-disabled',
       'true'
     );
   });
 
   test('isDisabled still disables the item', async () => {
-    expect(await openMenu({ isDisabled: true })).toHaveAttribute(
+    expect(await openItem({ isDisabled: true })).toHaveAttribute(
       'aria-disabled',
       'true'
     );
@@ -164,13 +172,15 @@ describe('disabled on Menu.Item', () => {
 
   test('disabled wins over isDisabled', async () => {
     expect(
-      await openMenu({ disabled: false, isDisabled: true })
+      await openItem({ disabled: false, isDisabled: true })
     ).not.toHaveAttribute('aria-disabled');
   });
 
   test('a disabled item does not fire onAction', async () => {
     const onAction = vi.fn();
-    await user.click(await openMenu({ disabled: true, onAction }));
+    await user.click(
+      await openMenu(<WithDisabledItem.Component onAction={onAction} />)
+    );
     expect(onAction).not.toHaveBeenCalled();
   });
 });

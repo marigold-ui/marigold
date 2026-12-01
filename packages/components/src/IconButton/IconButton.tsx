@@ -20,7 +20,8 @@ interface IconButtonProps extends Omit<
   isDisabled?: boolean;
   /**
    * Whether the button is in a loading state.
-   * This disables press and hover events while retaining focusability, and announces the loading state to screen readers.
+   * This blocks presses and sets `data-pending`, but draws no spinner (unlike `Button`).
+   * Render the indicator yourself, e.g. `{loading ? <ProgressCircle /> : icon}` as the child.
    * @default false
    */
   loading?: boolean;

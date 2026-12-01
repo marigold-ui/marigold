@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { ListBox } from './ListBox';
-import { WithDescription } from './ListBox.stories';
+import { WithDescription, WithDisabledItem } from './ListBox.stories';
 import type { ListBoxItemProps } from './ListBoxItem';
 
 test('exposes label/description as first-class slots without descendant selectors', () => {
@@ -34,32 +34,34 @@ test('preserves RAC aria-describedby wiring after merging classNames', () => {
   expect(description).toHaveAttribute('id', describedById);
 });
 
+const renderItem = (props: Partial<ListBoxItemProps>) =>
+  render(
+    <MarigoldProvider theme={theme}>
+      <ListBox aria-label="Visibility" selectionMode="single">
+        <ListBox.Item id="private" {...props}>
+          Private
+        </ListBox.Item>
+      </ListBox>
+    </MarigoldProvider>
+  );
+
 describe('disabled on ListBox.Item', () => {
-  const renderListBox = (props: Partial<ListBoxItemProps>) =>
-    render(
-      <MarigoldProvider theme={theme}>
-        <ListBox aria-label="Visibility" selectionMode="single">
-          <ListBox.Item id="public">Public</ListBox.Item>
-          <ListBox.Item id="private" {...props}>
-            Private
-          </ListBox.Item>
-        </ListBox>
-      </MarigoldProvider>
-    );
   const item = () => screen.getByRole('option', { name: 'Private' });
 
   test('disabled disables the item', () => {
-    renderListBox({ disabled: true });
+    render(<WithDisabledItem.Component />);
     expect(item()).toHaveAttribute('aria-disabled', 'true');
   });
 
+  // `isDisabled` and precedence cannot be set through the story (the item is
+  // fixed), so these render the smallest possible tree.
   test('isDisabled still disables the item', () => {
-    renderListBox({ isDisabled: true });
+    renderItem({ isDisabled: true });
     expect(item()).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('disabled wins over isDisabled', () => {
-    renderListBox({ disabled: false, isDisabled: true });
+    renderItem({ disabled: false, isDisabled: true });
     expect(item()).not.toHaveAttribute('aria-disabled');
   });
 });
