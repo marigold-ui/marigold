@@ -49,7 +49,7 @@ export default () => {
     const result = await confirm({
       variant: 'destructive',
       title: `Delete ${scope}?`,
-      content: `This will cancel ${reservations} ticket reservations and notify the ticket buyers. This action cannot be undone.`,
+      content: `This will cancel ${reservations} sold ticket${reservations === 1 ? '' : 's'} and notify the ticket buyers. This action cannot be undone.`,
       confirmationLabel: `Delete ${scope}`,
       cancelLabel: 'Cancel',
       autoFocusButton: 'cancel',
@@ -84,7 +84,7 @@ export default () => {
         <Table.Header>
           <Table.Column rowHeader>Event</Table.Column>
           <Table.Column>Date</Table.Column>
-          <Table.Column>Reservations</Table.Column>
+          <Table.Column>Tickets sold</Table.Column>
         </Table.Header>
         <Table.Body>
           {events.map(event => (
