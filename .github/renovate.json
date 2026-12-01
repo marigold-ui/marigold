@@ -13,7 +13,8 @@
   "packageRules": [
     {
       "matchDatasources": ["npm"],
-      "minimumReleaseAge": "3 days"
+      "minimumReleaseAge": "7 days",
+      "description": "Matches minimumReleaseAge in pnpm-workspace.yaml. A shorter wait here makes pnpm reject the lockfile Renovate generates."
     },
     {
       "description": "Broad groups first (last matching groupName wins in Renovate)",
@@ -136,7 +137,7 @@
     }
   ],
   "vulnerabilityAlerts": {
-    "description": "branchConcurrentLimit: 0 is load-bearing. The vulnerabilityAlerts default carries prConcurrentLimit: 0 but not branchConcurrentLimit, and branchConcurrentLimit inherits prConcurrentLimit only when it is not a number (calcLimit in lib/workers/global/limits.ts). The top level sets it, so the inheritance never fires and security branches would be capped at that number instead of unlimited.",
+    "description": "branchConcurrentLimit: 0 is load-bearing. The vulnerabilityAlerts default carries prConcurrentLimit: 0 but not branchConcurrentLimit, and branchConcurrentLimit inherits prConcurrentLimit only when it is not a number (calcLimit in lib/workers/global/limits.ts). The top level sets it, so the inheritance never fires and security branches would be capped at that number instead of unlimited. Security PRs skip this config's wait, but pnpm still enforces minimumReleaseAge from pnpm-workspace.yaml. A fix younger than 7 days needs its exact version in minimumReleaseAgeExclude there before the PR can install.",
     "enabled": true,
     "labels": ["security"],
     "schedule": ["at any time"],
