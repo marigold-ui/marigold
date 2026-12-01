@@ -10,6 +10,15 @@ import {
   useClassNames,
 } from '@marigold/system';
 
+// Starts the theme's pulse at page load, so every skeleton pulses in step.
+// jsdom and happy-dom lack the Web Animations API, so skip it there.
+const syncPulse = (el: Element | null) => {
+  if (typeof el?.getAnimations !== 'function') return;
+  for (const animation of el.getAnimations()) {
+    animation.startTime = 0;
+  }
+};
+
 // Content-based sizes give an empty box no size, so a placeholder can't use them.
 type ContentSize = 'auto' | 'fit' | 'min' | 'max';
 
@@ -57,19 +66,15 @@ export const Skeleton = ({
   const classNames = useClassNames({ component: 'Skeleton', variant, size });
   const skeletonRef = useObjectRef(ref);
 
-  // Starts the theme's pulse at page load, so every skeleton pulses in step,
-  // however late it mounts.
-  useLayoutEffect(() => {
-    for (const animation of skeletonRef.current?.getAnimations() ?? []) {
-      animation.startTime = 0;
-    }
-  }, [skeletonRef]);
+  // Sync before first paint, and again for a pulse that starts later (revealed, restarted).
+  useLayoutEffect(() => syncPulse(skeletonRef.current), [skeletonRef]);
 
   return (
     // Decorative only: the loading region announces, not each placeholder.
     <div
       ref={skeletonRef}
       aria-hidden="true"
+      onAnimationStart={e => syncPulse(e.currentTarget)}
       className={cn(
         'h-(--height) w-(--width)',
         // An empty box has no min-content, so a flex row would squeeze a fixed size.
