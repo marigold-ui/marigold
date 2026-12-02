@@ -11,8 +11,8 @@ const SettingsFormPage = () => (
     <Page.Header>
       <Title>Event settings</Title>
       <Description>
-        Manage your organization defaults. Changes here apply to all new events
-        unless overridden on the individual event page.
+        Defaults for every new event. Each tab saves on its own, and events you
+        already created keep their settings.
       </Description>
     </Page.Header>
     <Tabs>
