@@ -1,9 +1,12 @@
 title: Auto-saving settings with optimistic toggles
 brief: >-
-  An account-preferences screen where each Switch saves the moment it is
-  toggled, with no save button. Toggles update optimistically and a shared hook
-  rolls the value back and raises an error Toast (with a retry action) when the
-  save fails, keeping concurrent saves race-safe.
+  A notifications and privacy screen where each control saves the moment it
+  changes, with no save button. Switches and a Select share one generic
+  useAutoSave<T> hook: the control updates optimistically, and when the save
+  fails it returns to the last saved value and an error Toast offers a
+  secondary "Try again" action. Only the newest save may roll back, so
+  concurrent saves stay race-safe. The save request is a mock in
+  scaffolding that fails once per session, so the rollback is always visible.
 patterns:
   - user-input/forms
   - feedback/feedback-messages
@@ -11,7 +14,8 @@ mock_data: []
 key_files:
   - notifications.tsx
   - privacy.tsx
-  - useAutoSaveSwitch.tsx
+  - useAutoSave.tsx
 scaffolding_files:
   - page.tsx
+  - mockSave.ts
 peer_deps: []

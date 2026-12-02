@@ -7,8 +7,7 @@ import { useEvents } from './hooks/useEvents';
 import { usePageSize, usePagination } from './hooks/useEventsParams';
 
 // The composition the Pagination docs prescribe: the results indicator on
-// the left, the pager centered, and the quantity selector on the right,
-// using the default text strings ("Showing X - Y of Z", "Results per page").
+// the left, the pager centered and the quantity selector on the right.
 export const EventsPagination = () => {
   const { safePage, pageSize, totalItems, totalPages } = useEvents();
   const [, setPage] = usePagination();
@@ -36,7 +35,7 @@ export const EventsPagination = () => {
   return (
     <Inline alignY="center">
       <Text fontSize="sm">
-        Showing {from} - {to} of {totalItems}
+        Showing {from}–{to} of {totalItems}
       </Text>
       <Split />
       <Pagination
@@ -47,7 +46,7 @@ export const EventsPagination = () => {
         onChange={onPageChange}
       />
       <Split />
-      <Inline alignY="center" space={4}>
+      <Inline alignY="center" space="regular">
         <Text fontSize="sm">Results per page</Text>
         <Select
           width={20}

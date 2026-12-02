@@ -7,10 +7,10 @@ import { Privacy } from './privacy';
 const AutoSaveSettingsPage = () => (
   <Page>
     <Page.Header>
-      <Title>Account preferences</Title>
+      <Title>Notifications and privacy</Title>
       <Description>
-        Manage how Riverside notifies you and shares your activity. Changes save
-        automatically.
+        Changes save automatically. If a change cannot be saved, the setting
+        returns to its previous value.
       </Description>
     </Page.Header>
     <Notifications />

@@ -1,12 +1,22 @@
 title: Multi-section event form
 brief: >-
-  A long event-creation form broken into composable Panel size="form" sections
-  (event details, location and capacity, organizer info, co-organizers,
-  registration settings). Demonstrates advanced settings in Panel.Collapsible,
-  Inline/Stack field layout, and master/admin markers as a Panel variant and as
-  Badge label addons, all inside a single Form.
+  A long event-creation form in one Form, split into Panel size="form"
+  sections stacked 24px apart: event details (name, description, start and
+  end with times, type), venue (a ComboBox over the organiser's venues, with
+  the address form behind a "New venue" collapsible), tickets and pricing,
+  documents and terms, organizer, co-presenters (a TagField pre-filled with
+  the organisation's default partners) and a master-only "Commission and
+  payout" panel. Optional fields sit in Panel.Collapsible sections named for
+  what they hold. Help text appears only where it adds to the label. An
+  admin-only field and a master-only checkbox carry Badge addons, the
+  master panel uses Panel variant="master". The form ends in "Create event"
+  (primary, submit), "Save as draft" and a ghost "Cancel" link; a failed
+  submit shows an error SectionMessage at the top with the number of fields
+  to fix, and both actions confirm with a toast that names the event.
 patterns:
   - user-input/forms
+  - layout/admin-master-mark
+  - feedback/feedback-messages
 mock_data:
   - alias: '@/lib/data/eventTypes'
     shape: |
@@ -16,12 +26,27 @@ mock_data:
         label: string;
         description: string;
       }>;
+  - alias: '@/lib/data/venues'
+    shape: |
+      // The organiser's venues for the venue ComboBox. Swap for the
+      // consumer's data source.
+      export const venues: Array<{
+        id: string;
+        name: string;
+        street: string;
+        postcode: string;
+        city: string;
+        capacity: number;
+      }>;
 key_files:
+  - eventForm.tsx
   - eventDetails.tsx
   - locationSettings.tsx
-  - organizerInfo.tsx
-  - coOrganizers.tsx
   - registrationSettings.tsx
+  - organizerInfo.tsx
+  - coPresenters.tsx
+  - commissionPayout.tsx
 scaffolding_files:
   - page.tsx
-peer_deps: []
+peer_deps:
+  - '@react-types/shared'

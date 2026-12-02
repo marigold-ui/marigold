@@ -56,6 +56,19 @@ describe('queryEvents', () => {
     expect(onSale.items.some(event => event.id === draft.id)).toBe(true);
   });
 
+  it('takes the capacity from the venue a bulk edit moved the event to', () => {
+    const event = events.find(e => e.venue === 'Grand Avenue Ballroom')!;
+    const session: EventsSession = {
+      ...emptySession,
+      overrides: { [event.id]: { venue: 'Oak Ridge Barn' } },
+    };
+
+    const result = queryEvents({ pageSize: 'all', session });
+    const moved = result.items.find(e => e.id === event.id)!;
+    expect(event.capacity).toBe(800);
+    expect(moved.capacity).toBe(150);
+  });
+
   it('removes session-deleted events', () => {
     const id = events[0].id;
     const session: EventsSession = { ...emptySession, deleted: [id] };

@@ -266,7 +266,8 @@ PriorityNavigation.test(
 
     await step('Every hidden link is reachable through the menu', async () => {
       await userEvent.click(canvas.getByRole('button', { name: /more/i }));
-      // Small screens open the menu in a sliding tray.
+      // Small screens open the menu in a sliding tray, so wait for the items
+      // to become visible instead of checking once.
       await waitFor(() => {
         expect(canvas.getByRole('menuitem', { name: 'Team' })).toBeVisible();
         expect(

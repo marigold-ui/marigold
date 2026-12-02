@@ -269,7 +269,7 @@ jobs:
 
       # Post accessibility report link
       - name: Get PR number
-        uses: jwalton/gh-find-current-pr@master
+        uses: jwalton/gh-find-current-pr@f3d61b485d2801773f7a07b2aaa3306bd8f8e653 # v1.3.5
         id: findPr
         with:
           state: open
