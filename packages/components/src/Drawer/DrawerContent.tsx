@@ -55,9 +55,11 @@ export const DrawerContent = ({
         '[grid-area:content]',
         // Bled: drop the padding and re-publish `--ui-surface-px` as `--bleed-px`
         // so edge-aware children inset to align with the title. Non-bled clears
-        // it, as in Panel.Content.
+        // it, as in Panel.Content. `overflow-x-hidden`: with no padding left,
+        // a child that reaches past the edge (the Accordion panel's focus-ring
+        // margin) would otherwise add a horizontal scrollbar.
         bleed
-          ? 'overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)]'
+          ? 'overflow-x-hidden overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)]'
           : cn(classNames.content, '[--bleed-px:initial]')
       )}
       style={{ '--i': 1 } as CSSProperties}
