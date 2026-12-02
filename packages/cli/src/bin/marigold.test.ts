@@ -153,8 +153,8 @@ describe('main() — telemetry on validation failure', () => {
   // A failed run still reports which flags were supplied, but the rejected value
   // is clamped to 'invalid' rather than echoed back — telemetry must never carry
   // raw user input.
-  test('emits exitCode 1 and clamps an invalid --section', async () => {
-    const code = await main(['docs', 'Button', '--section', 'bogus']);
+  test('emits exitCode 1 and clamps an empty --section', async () => {
+    const code = await main(['docs', 'Button', '--section', ' ']);
 
     expect(code).toBe(1);
     expect(emitMock).toHaveBeenCalledTimes(1);
@@ -167,6 +167,28 @@ describe('main() — telemetry on validation failure', () => {
         component: 'unknown',
         section: 'invalid',
       }),
+    });
+  });
+
+  test('reports a padded named section as that section', async () => {
+    await main(['docs', 'Button', '--section', ' props ']);
+
+    expect(runDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ section: 'props' })
+    );
+    expect(emitMock.mock.calls[0][0].args).toMatchObject({ section: 'props' });
+  });
+
+  // A heading name is free text, so it is reported by kind, never verbatim.
+  test('passes a heading name to docs and reports it as "heading"', async () => {
+    const code = await main(['docs', 'Table', '--section', 'Row selection']);
+
+    expect(code).toBe(0);
+    expect(runDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ section: 'Row selection' })
+    );
+    expect(emitMock.mock.calls[0][0].args).toMatchObject({
+      section: 'heading',
     });
   });
 

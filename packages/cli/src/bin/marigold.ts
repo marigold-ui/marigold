@@ -25,7 +25,6 @@ import {
   defaultReportFormat,
   doctorFormatValues,
 } from '../lib/commands-spec.js';
-import type { Section } from '../lib/docs.js';
 import type { OutputFormat } from '../lib/format.js';
 import { nearest } from '../lib/suggest.js';
 import {
@@ -85,7 +84,8 @@ ${pc.bold('Commands:')}
   completion <shell>    Print shell completion script (bash|zsh|fish)
 
 ${pc.bold('Docs options:')}
-  --section <name>    props | usage | examples | all (default: all)
+  --section <name>    props | usage | examples | all (default: all),
+                      or any heading on the page, e.g. "Selection"
   --format  <name>    markdown | json | plain (default: see below)
   --fresh             Bypass the local cache
   --offline           Use only the local cache
@@ -171,8 +171,13 @@ const resolveOutputFormat = (
 const isDoctorFormat = (v: string): v is DoctorFormat =>
   (doctorFormatValues as readonly string[]).includes(v);
 
-const isSection = (v: string): v is Section =>
-  (SECTION_VALUES as readonly string[]).includes(v);
+// `--section` takes a named section or any heading text. A heading is free
+// text, so telemetry records only that one was given, never the text itself.
+const sectionArg = (value: string | undefined): string => {
+  if (value === undefined) return 'all';
+  if ((SECTION_VALUES as readonly string[]).includes(value)) return value;
+  return value.trim() ? 'heading' : 'invalid';
+};
 
 const isTelemetrySub = (v: string): v is TelemetrySubcommand =>
   (TELEMETRY_SUBCOMMANDS as readonly string[]).includes(v);
@@ -348,20 +353,20 @@ export const main = async (
       // which flags were supplied.
       telemetryArgs = {
         component: unresolvedArg(componentInput),
-        section: enumArg(values.section, SECTION_VALUES, 'all'),
+        section: sectionArg(values.section?.trim()),
         format: telemetryFormat,
         ...cacheFlagArgs(values),
       };
 
       if (!componentInput) fail('Usage: marigold docs <name-or-slug>');
-      if (values.section && !isSection(values.section)) {
-        fail(`Invalid --section: ${values.section}`);
+      if (values.section !== undefined && !values.section.trim()) {
+        fail('Invalid --section: pass a section name or a heading');
       }
       if (!format) fail(`Invalid --format: ${values.format}`);
 
       const result = await runDocs({
         component: componentInput,
-        section: (values.section as Section | undefined) ?? 'all',
+        section: values.section?.trim() ?? 'all',
         format,
         fresh: values.fresh,
         offline: values.offline,

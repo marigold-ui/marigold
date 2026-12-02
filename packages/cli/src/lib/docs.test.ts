@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { cachePathFor } from './cache.js';
 import { docsUrl } from './config.js';
-import { getPageDocs, sliceSection } from './docs.js';
+import { getPageDocs, sliceHeading, sliceSection } from './docs.js';
 
 const markdown = `# Button
 
@@ -54,6 +54,113 @@ describe('sliceSection', () => {
     const out = sliceSection('# Thing\n\nNo sections.', 'props');
 
     expect(out).toContain('not found');
+  });
+});
+
+const tablePage = `# Table
+
+## Usage
+
+### Selection
+
+Pick rows.
+
+#### Single
+
+One row.
+
+### Sorting
+
+Sort columns.
+
+### Editable cells \\[#inline-editing]
+
+Edit in place.
+
+## Props
+
+### Table.Row
+
+| Prop | Type |
+| ---- | ---- |
+| \`disabled\` | boolean |
+
+### \`selectableRows\` and \`treeIndent\`
+
+Grouped tables.
+
+\`\`\`bash
+# Selection
+marigold docs Table
+\`\`\`
+
+## Selection
+
+Second heading with the same text.
+`;
+
+describe('sliceHeading', () => {
+  test('returns a heading and its subheadings, up to the next heading of the same level', () => {
+    const out = sliceHeading(tablePage, 'Selection');
+
+    expect(out).toContain('### Selection');
+    expect(out).toContain('#### Single');
+    expect(out).toContain('One row.');
+    expect(out).not.toContain('### Sorting');
+  });
+
+  test('stops at a higher-level heading', () => {
+    const out = sliceHeading(tablePage, 'Sorting');
+
+    expect(out).toContain('Sort columns.');
+    expect(out).not.toContain('## Props');
+  });
+
+  test('matches case-insensitively and ignores inline code marks', () => {
+    expect(sliceHeading(tablePage, 'table.row')).toContain('`disabled`');
+    expect(sliceHeading(tablePage, 'selectableRows and treeIndent')).toContain(
+      'Grouped tables.'
+    );
+  });
+
+  test('ignores a custom anchor on the heading', () => {
+    expect(sliceHeading(tablePage, 'Editable cells')).toContain(
+      'Edit in place.'
+    );
+  });
+
+  test('ignores lines that only look like headings inside code blocks', () => {
+    const out = sliceHeading(tablePage, 'selectableRows and treeIndent');
+
+    expect(out).toContain('# Selection\nmarigold docs Table\n```');
+  });
+
+  test('does not close a fence on a line with an info string', () => {
+    const page = [
+      '# Guide',
+      '',
+      '## Markdown',
+      '',
+      '```md',
+      '```bash',
+      '# Fake',
+      '```',
+    ].join('\n');
+
+    expect(() => sliceHeading(page, 'Fake')).toThrow('No heading "Fake"');
+  });
+
+  test('takes the first match and notes how many more there are', () => {
+    const out = sliceHeading(tablePage, 'Selection');
+
+    expect(out).not.toContain('Second heading with the same text.');
+    expect(out).toContain('"Selection" appears 2 times');
+  });
+
+  test('throws with the page headings when nothing matches', () => {
+    expect(() => sliceHeading(tablePage, 'Pagination')).toThrow(
+      /No heading "Pagination".*Usage, Selection, Single, Sorting, Editable cells, Props, Table\.Row/s
+    );
   });
 });
 
@@ -206,6 +313,22 @@ describe('getPageDocs', () => {
     });
 
     expect(docs.markdown).toContain('component-only section');
+  });
+
+  test('slices a component page by heading name', async () => {
+    const docs = await getPageDocs('Button', {
+      offline: true,
+      section: 'Props',
+    });
+
+    expect(docs.section).toBe('Props');
+    expect(docs.markdown).toBe('## Props\n\nprops here.\n');
+  });
+
+  test('throws when the heading is not on the page', async () => {
+    await expect(
+      getPageDocs('Accessibility', { offline: true, section: 'Keyboard' })
+    ).rejects.toThrow('No heading "Keyboard" on foundations/accessibility.');
   });
 
   test('throws with suggestions for an unknown query', async () => {
