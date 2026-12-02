@@ -3,6 +3,7 @@ title: Table
 description: Display and interact with structured data in rows and columns.
 ---
 
+import { SkeletonIcon } from '@/ui/icons/Skeleton';
 import { TableAnatomy } from './table-anatomy';
 
 The `<Table>` component displays structured data in a grid layout with rows and columns. It provides features for selecting, sorting, editing, and reordering data, making it ideal for applications that need to present and manipulate tabular information.
@@ -436,6 +437,8 @@ Keep it tied to the fetch that feeds this table. A save or an export that leaves
 </Table>
 ```
 
+For the first fetch, when there are no rows to show yet, fill the body with [skeleton rows](/components/content/skeleton#in-a-table) so the header and the column widths stay in place.
+
 Use `loading` instead of passing `aria-busy` to the table. React Aria drops that attribute, so it never reaches the page.
 
 ### Sticky headers and footers
@@ -679,6 +682,12 @@ Is there still not the right alternative for you please [get in touch](/getting-
 
 <TeaserList
   items={[
+    {
+      title: 'Skeleton',
+      href: '/components/content/skeleton',
+      caption: 'Skeleton rows for the first load of a table.',
+      icon: <SkeletonIcon />,
+    },
     {
       title: 'Table record management',
       href: '/patterns/user-input/table-record-management',
