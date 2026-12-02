@@ -268,6 +268,33 @@ InNarrowFormContent.test(
   }
 );
 
+export const InUnstyledFormContent = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <Panel>
+      <Panel.Header>
+        <Title>Unstyled form</Title>
+      </Panel.Header>
+      <Panel.Content>
+        <Form unstyled maxWidth={64}>
+          <Text>An unstyled form ignores its maxWidth</Text>
+          <Divider {...args} />
+        </Form>
+      </Panel.Content>
+    </Panel>
+  ),
+});
+
+InUnstyledFormContent.test(
+  'An unstyled form lets dividers through despite a maxWidth',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const divider = canvas.getByRole('separator');
+
+    await expectEdgeToEdge(divider, parentOf(parentOf(divider)));
+  }
+);
+
 export const InPanelCollapsibleContent = meta.story({
   tags: ['component-test'],
   render: args => (
@@ -399,5 +426,34 @@ InDrawerContent.test(
       divider,
       divider.closest<HTMLElement>('[data-slot=content]')!
     );
+  }
+);
+
+export const InBledDrawerContent = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <OverlayCell id="divider-bled-drawer">
+      <Drawer open>
+        <Drawer.Title>Edit events</Drawer.Title>
+        <Drawer.Content bleed>
+          <Text>Status</Text>
+          <Divider {...args} />
+          <Text>Visibility</Text>
+        </Drawer.Content>
+        <Drawer.Actions>
+          <Button slot="close">Cancel</Button>
+        </Drawer.Actions>
+      </Drawer>
+    </OverlayCell>
+  ),
+});
+
+InBledDrawerContent.test(
+  'A divider in bled drawer content does not overflow',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const divider = await canvas.findByRole('separator');
+
+    await expectEdgeToEdge(divider, parentOf(divider));
   }
 );

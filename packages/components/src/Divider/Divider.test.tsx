@@ -31,10 +31,7 @@ test('default orientation applies horizontal classes', () => {
   render(<Basic.Component data-testid="divider" />);
   const divider = screen.getByTestId('divider');
 
-  expect(divider).toHaveClass(
-    'h-px',
-    'min-w-[calc(100%+2*var(--divider-mx,0px))]'
-  );
+  expect(divider).toHaveClass('h-px');
 });
 
 test('vertical orientation applies vertical classes', () => {
