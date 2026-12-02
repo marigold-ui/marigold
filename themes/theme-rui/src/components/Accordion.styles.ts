@@ -2,17 +2,24 @@ import { ThemeComponent, cva } from '@marigold/system';
 
 export const Accordion: ThemeComponent<'Accordion'> = {
   container: cva({
-    // Sourced from `--bleed-px`, which a bled `Panel.Content` publishes. Inside one,
-    // this keeps item dividers edge-to-edge while header and content align with the
-    // Panel title, mirroring Table. Falls back to `0px`, so standalone Accordions
-    // and those in a non-bled `Panel.Content` are unchanged.
-    // `--accordion-px` is that inset, or two steps unbled, so the focus ring
-    // has room inside the header instead of overhanging the column.
-    base: 'flex-col [--accordion-x-padding:var(--bleed-px,0px)] [--accordion-px:max(var(--accordion-x-padding),calc(var(--spacing)*2))]',
+    // `--accordion-x-padding` is the inset of a bled container (`--bleed-px`,
+    // from a bled `Panel.Content`, `Drawer.Content` or `Card.Content`), or
+    // `0px`. Inside one, item dividers stay edge-to-edge while header and
+    // content align with the container's title, mirroring Table.
+    // `--accordion-px`/`-pt`/`-pb` are the item padding. The `px`, `py` and `p`
+    // props override them inline on this element. Declaring the defaults here
+    // also resets them for a nested Accordion.
+    base: [
+      'flex-col [--accordion-x-padding:var(--bleed-px,0px)]',
+      '[--accordion-pt:calc(var(--spacing)*1)] [--accordion-pb:calc(var(--spacing)*2)]',
+    ],
     variants: {
       variant: {
-        default: '',
-        card: 'space-y-2',
+        // The bleed inset, or two steps unbled, so the focus ring has room
+        // inside the header instead of overhanging the column.
+        default:
+          '[--accordion-px:max(var(--accordion-x-padding),calc(var(--spacing)*2))]',
+        card: 'space-y-2 [--accordion-px:calc(var(--spacing)*4)]',
       },
     },
     defaultVariants: {
@@ -46,12 +53,14 @@ export const Accordion: ThemeComponent<'Accordion'> = {
           'focus-visible:ui-state-focus-item outline-none',
           // In a bled Panel the header spans the full width, so inset it and its focus
           // ring off the Panel border by one spacing step, like `Panel.Collapsible`.
-          '[--accordion-ring-inset:min(var(--accordion-x-padding),var(--spacing))]',
+          // Capped at `--accordion-px`, so a smaller explicit `px` still lines the
+          // title up with the content.
+          '[--accordion-ring-inset:min(var(--accordion-x-padding),var(--spacing),var(--accordion-px))]',
           'mx-(--accordion-ring-inset)',
           'w-[calc(100%-var(--accordion-ring-inset)-var(--accordion-ring-inset))]',
           'px-[calc(var(--accordion-px)-var(--accordion-ring-inset))]',
         ],
-        card: 'px-4 outline-none',
+        card: 'px-(--accordion-px) outline-none',
       },
     },
     defaultVariants: {
@@ -59,31 +68,18 @@ export const Accordion: ThemeComponent<'Accordion'> = {
     },
   }),
   panel: cva({
-    base: 'overflow-clip h-(--disclosure-panel-height) transition-[height,padding] duration-250 px-1 -mx-1',
+    base: [
+      'overflow-clip h-(--disclosure-panel-height) transition-[height,padding] duration-250 px-1 -mx-1',
+      // While a child has keyboard focus, let its ring reach past the clip edge,
+      // so `py="collapsed"` does not cut off the top or bottom of the ring.
+      'data-focus-visible-within:[overflow-clip-margin:calc(var(--spacing)*1)]',
+    ],
   }),
   content: cva({
-    base: 'pt-1 pb-2',
-    variants: {
-      variant: {
-        default: 'px-(--accordion-px)',
-        card: 'px-4',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-    },
+    base: 'pt-(--accordion-pt) pb-(--accordion-pb) px-(--accordion-px)',
   }),
   icon: cva({ base: 'pointer-events-none text-secondary' }),
   actions: cva({
-    base: 'shrink-0',
-    variants: {
-      variant: {
-        default: 'pe-(--accordion-px)',
-        card: 'pe-4',
-      },
-    },
-    defaultVariants: {
-      variant: 'default',
-    },
+    base: 'shrink-0 pe-(--accordion-px)',
   }),
 };

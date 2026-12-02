@@ -75,6 +75,14 @@ The icon position also applied to the whole Accordion: `<Accordion iconPosition=
 
 <ComponentDemo name="accordion-icon-position" />
 
+### Spacing
+
+Set spacing once on the `<Accordion>` with `space`, `p`, `px` and `py` instead of wrapping every panel in `<Inset>` or `<Stack>`. It applies to every item, so all items of one accordion stay consistent, and `px` moves header and content together so the title stays aligned with the content.
+
+Inside a container with `bleed`, such as `<Panel.Content bleed>`, the header and content already align with the container's title. An explicit `px` overrides that inset.
+
+<ComponentDemo name="accordion-spacing" />
+
 ## Props
 
 <StorybookHintMessage component={'Accordion'} />
