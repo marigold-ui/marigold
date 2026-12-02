@@ -20,9 +20,9 @@ interface Event {
 
 const initialEvents: Event[] = [
   { id: '1', name: 'Jazz Night', date: 'Aug 12, 2026', reservations: 47 },
-  { id: '2', name: 'Open Air Kino', date: 'Aug 15, 2026', reservations: 112 },
+  { id: '2', name: 'Film Club', date: 'Aug 15, 2026', reservations: 112 },
   { id: '3', name: 'Poetry Slam', date: 'Aug 21, 2026', reservations: 0 },
-  { id: '4', name: 'Herbstmarkt', date: 'Sep 5, 2026', reservations: 23 },
+  { id: '4', name: "Makers' Market", date: 'Sep 5, 2026', reservations: 23 },
   { id: '5', name: 'Wine Tasting', date: 'Sep 12, 2026', reservations: 65 },
 ];
 
@@ -49,7 +49,7 @@ export default () => {
     const result = await confirm({
       variant: 'destructive',
       title: `Delete ${scope}?`,
-      content: `This will cancel ${reservations} ticket reservations and notify the ticket buyers. This action cannot be undone.`,
+      content: `This will cancel ${reservations} sold ticket${reservations === 1 ? '' : 's'} and notify the ticket buyers. This action cannot be undone.`,
       confirmationLabel: `Delete ${scope}`,
       cancelLabel: 'Cancel',
       autoFocusButton: 'cancel',
@@ -84,7 +84,7 @@ export default () => {
         <Table.Header>
           <Table.Column rowHeader>Event</Table.Column>
           <Table.Column>Date</Table.Column>
-          <Table.Column>Reservations</Table.Column>
+          <Table.Column>Tickets sold</Table.Column>
         </Table.Header>
         <Table.Body>
           {events.map(event => (
