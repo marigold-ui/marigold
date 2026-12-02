@@ -140,6 +140,26 @@ export const WithMultipleParagraphs = meta.story({
   ),
 });
 
+export const WithGermanCopy = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>
+        2 Felder brauchen Ihre Aufmerksamkeit
+      </SectionMessage.Title>
+      <SectionMessage.Content>
+        <Stack space={2}>
+          <Text>
+            Prüfen Sie die rot markierten Felder und klicken Sie auf
+            „Speichern.“
+          </Text>
+          <Text>Ihre Eingaben bleiben erhalten.</Text>
+        </Stack>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
 // Snapshot enabled: this is the only Chromatic-covered story that renders the
 // non-default variants, so the eventual merge-to-`main` VRT run captures the
 // success/warning/error borders (and the no-close-button layout) too.

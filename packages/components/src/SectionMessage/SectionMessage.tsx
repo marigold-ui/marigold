@@ -38,7 +38,7 @@ const icons = {
 // Helpers
 // ---------------
 // Sentence punctuation, optionally followed by closing quotes or brackets.
-const SENTENCE_END = /[.!?…:]["'»«”’)\]]*$/;
+const SENTENCE_END = /[.!?…:]["'»«”’“‘)\]]*$/;
 
 // Every line break becomes a phrase boundary, including a `<br>` inside a paragraph.
 const toAnnouncement = (text: string) =>
@@ -166,7 +166,8 @@ export const SectionMessage = ({
     const shouldAnnounce = announceProp ?? variant === 'error';
     if (!shouldAnnounce) return;
     // Deliberately `innerText`: it breaks lines between rendered blocks where
-    // `textContent` glues them. jsdom lacks it, so fall back there.
+    // `textContent` glues them. It also applies `text-transform` and drops
+    // hidden text. jsdom lacks it, so fall back there.
     const el = containerRef.current;
     const text = toAnnouncement(el?.innerText ?? el?.textContent ?? '');
     if (!text) return;

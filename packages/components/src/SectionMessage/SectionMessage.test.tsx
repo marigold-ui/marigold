@@ -9,6 +9,7 @@ import {
   Basic,
   WithAction,
   WithDescription,
+  WithGermanCopy,
   WithMultipleParagraphs,
   WithoutTitle,
 } from './SectionMessage.stories';
@@ -119,6 +120,15 @@ test('announces a message without a title unchanged', () => {
 
   expect(announce).toHaveBeenCalledWith(
     'Hello, I am a simple message without a title.',
+    'assertive'
+  );
+});
+
+test('does not add a period after punctuation inside German closing quotes', () => {
+  render(<WithGermanCopy.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    '2 Felder brauchen Ihre Aufmerksamkeit. Prüfen Sie die rot markierten Felder und klicken Sie auf „Speichern.“ Ihre Eingaben bleiben erhalten.',
     'assertive'
   );
 });
