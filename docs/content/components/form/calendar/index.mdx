@@ -84,6 +84,8 @@ Always disable dates that cannot be selected, such as past dates for a future bo
 
 The `dateUnavailable` prop accepts a callback function that is called for each date in the calendar. If it returns `true`, the date is marked as unavailable. This is useful for blocking out specific dates like weekends or holidays.
 
+Which days count as the weekend depends on the locale. Read it with `useLocale` from `@marigold/components` and pass it to `isWeekend`, as the demo below does.
+
 <ComponentDemo name="calendar-unavailable-dates" />
 
 ### Multiple Months

@@ -67,6 +67,34 @@ export type {
   DateRangePreset,
 } from './Calendar/presets';
 
+// Date values and helpers for the date components, so an app does not need to
+// install `@internationalized/date` itself. A deliberate list, not `export *`,
+// so a new version of that package cannot add to Marigold's public API.
+export {
+  CalendarDate,
+  CalendarDateTime,
+  Time,
+  ZonedDateTime,
+  fromDate,
+  getLocalTimeZone,
+  isSameDay,
+  isWeekend,
+  maxDate,
+  minDate,
+  now,
+  parseAbsoluteToLocal,
+  parseDate,
+  parseDateTime,
+  parseTime,
+  parseZonedDateTime,
+  toCalendarDate,
+  toCalendarDateTime,
+  toTime,
+  today,
+} from '@internationalized/date';
+export type { DateDuration } from '@internationalized/date';
+export type { DateValue, TimeValue } from 'react-aria-components';
+
 export { Card } from './Card/Card';
 export type { CardProps } from './Card/Card';
 
@@ -269,8 +297,9 @@ export { Provider } from 'react-aria-components/slots';
 // ranges while RAC pins it exactly, so a consumer's lockfile can install two
 // `react-aria` copies — a provider from `@react-aria/i18n` would then set a
 // context RAC never reads and the locale would be silently ignored. Same
-// failure class as DSTSUP-261; see DST-1505.
-export { I18nProvider } from 'react-aria-components';
+// failure class as DSTSUP-261; see DST-1505. `useLocale` reads that same
+// context, for locale-aware helpers such as `isWeekend(date, locale)`.
+export { I18nProvider, useLocale } from 'react-aria-components';
 export { useTheme, ThemeProvider } from '@marigold/system';
 export { MarigoldProvider } from './Provider/MarigoldProvider';
 export type { MarigoldProviderProps } from './Provider/MarigoldProvider';
