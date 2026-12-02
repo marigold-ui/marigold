@@ -13,6 +13,7 @@ describe('intl messages', () => {
       expect(de.showLess).toBe('Weniger anzeigen');
       expect(de.closeNavigation).toBe('Navigation schließen');
       expect(de.sidebar).toBe('Seitenleiste');
+      expect(de.keyboardControl).toBe('Strg');
     });
 
     test('backTo interpolates label', () => {
@@ -52,8 +53,8 @@ describe('intl messages', () => {
       const fn = de.collapseSidebarTooltip as (
         vars: Record<string, string>
       ) => string;
-      expect(fn({ shortcut: 'Ctrl+B' })).toBe(
-        'Seitenleiste einklappen (Ctrl+B)'
+      expect(fn({ shortcut: 'Strg+B' })).toBe(
+        'Seitenleiste einklappen (Strg+B)'
       );
     });
 
@@ -61,8 +62,8 @@ describe('intl messages', () => {
       const fn = de.expandSidebarTooltip as (
         vars: Record<string, string>
       ) => string;
-      expect(fn({ shortcut: 'Ctrl+B' })).toBe(
-        'Seitenleiste ausklappen (Ctrl+B)'
+      expect(fn({ shortcut: 'Strg+B' })).toBe(
+        'Seitenleiste ausklappen (Strg+B)'
       );
     });
 
@@ -103,6 +104,10 @@ describe('intl messages', () => {
   });
 
   describe('en-US', () => {
+    test('keyboardControl is the key label', () => {
+      expect(en.keyboardControl).toBe('Ctrl');
+    });
+
     test('backTo interpolates label', () => {
       const fn = en.backTo as (vars: Record<string, string>) => string;
       expect(fn({ label: 'Home' })).toBe('Back to Home');

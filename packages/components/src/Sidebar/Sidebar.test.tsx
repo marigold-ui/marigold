@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
+import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
@@ -1381,6 +1382,36 @@ describe('mobile drawer', () => {
     );
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+});
+
+// Off Apple devices the tooltip names the Control key as the locale labels
+// it. The `Win32` platform stands in for Windows, so the test passes on a Mac.
+describe('the toggle tooltip off Apple devices', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  test.each([
+    { locale: 'de-DE', name: 'Navigation umschalten', tooltip: 'Strg+B' },
+    { locale: 'en-US', name: 'Toggle navigation', tooltip: 'Ctrl+B' },
+  ])('shows $tooltip in $locale', async ({ locale, name, tooltip }) => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    render(
+      <I18nProvider locale={locale}>
+        <MarigoldProvider theme={theme}>
+          <Sidebar.Provider>
+            <Sidebar.Toggle />
+          </Sidebar.Provider>
+        </MarigoldProvider>
+      </I18nProvider>
+    );
+
+    await user.tab();
+    expect(screen.getByRole('button', { name })).toHaveFocus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      `(${tooltip})`
     );
   });
 });

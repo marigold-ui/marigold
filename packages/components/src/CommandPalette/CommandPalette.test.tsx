@@ -1,5 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { vi } from 'vitest';
 import { isAppleDevice } from '@react-aria/utils';
 import { renderWithOverlay } from '../test.utils';
@@ -39,6 +40,27 @@ test('the trigger hides the hint when the shortcut is disabled', () => {
   expect(trigger).not.toHaveAttribute('aria-keyshortcuts');
   expect(within(trigger).queryByText(/⌘K|Ctrl\+K/)).toBeNull();
 });
+
+// Off Apple devices the hint names the Control key as the locale labels it.
+// The `Win32` platform stands in for Windows, so the test passes on a Mac.
+test.each([
+  { locale: 'de-DE', label: 'Strg+K', name: /gehe zu/i },
+  { locale: 'en-US', label: 'Ctrl+K', name: /go to/i },
+])(
+  'the trigger shows $label in $locale off Apple devices',
+  ({ locale, label, name }) => {
+    vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+    render(
+      <I18nProvider locale={locale}>
+        <Basic.Component />
+      </I18nProvider>
+    );
+
+    const trigger = screen.getByRole('button', { name });
+    expect(within(trigger).getByText(label)).toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Control+K');
+  }
+);
 
 test('warns when a group sets more without a prefix', async () => {
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
