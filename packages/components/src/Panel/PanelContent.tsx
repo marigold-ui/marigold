@@ -30,8 +30,9 @@ export const PanelContent = ({ children, bleed }: PanelContentProps) => {
         // container's value cannot inherit past it — `initial` is the
         // guaranteed-invalid value, so `var(--bleed-px, …)` falls back.
         bleed
-          ? '[--bleed-px:var(--panel-px)]'
-          : 'px-(--panel-px) [--bleed-px:initial]',
+          ? '[--bleed-px:var(--panel-px)] [--content-px:0px]'
+          : 'px-(--panel-px) [--bleed-px:initial] [--content-px:var(--panel-px)]',
+        'ui-content-divider',
         classNames.content
       )}
     >
