@@ -118,6 +118,7 @@ const Shell = (args: TopNavigationProps) => (
 );
 
 export const WithBreadcrumbs = meta.story({
+  tags: ['component-test'],
   render: args => (
     <Sidebar.Provider>
       <div style={{ height: '200vh' }}>
@@ -137,6 +138,26 @@ export const WithBreadcrumbs = meta.story({
     </Sidebar.Provider>
   ),
 });
+
+// Regression guard for DST-2035: `Shell` puts a full-height (`min-h-topbar`)
+// wrapper in the start slot. The bar's bottom line must sit inside
+// `--spacing-topbar`, not add to it, or a SidebarRail
+// (`100dvh - --spacing-topbar`) leaves the page 1px taller than the viewport.
+WithBreadcrumbs.test(
+  'The bar stays --spacing-topbar tall with full-height content',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const bar = canvas.getByRole('banner');
+    const topbar = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(
+        '--spacing-topbar'
+      )
+    );
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+    await expect(bar.getBoundingClientRect().height).toBe(topbar * rem);
+  }
+);
 
 export const OverflowSmallScreen = meta.story({
   tags: ['component-test'],
