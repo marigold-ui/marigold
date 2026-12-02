@@ -35,6 +35,22 @@ const icons = {
   error: TriangleAlert,
 } as const;
 
+// Helpers
+// ---------------
+// Sentence punctuation, optionally followed by closing quotes or brackets.
+const SENTENCE_END = /[.!?…:]["'»«”’)\]]*$/;
+
+// Every line break becomes a phrase boundary, including a `<br>` inside a paragraph.
+const toAnnouncement = (text: string) =>
+  text
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map((line, i, lines) =>
+      i < lines.length - 1 && !SENTENCE_END.test(line) ? `${line}.` : line
+    )
+    .join(' ');
+
 // Props
 // ---------------
 export interface SectionMessageProps {
@@ -149,7 +165,10 @@ export const SectionMessage = ({
   const announceContent = useEffectEvent(() => {
     const shouldAnnounce = announceProp ?? variant === 'error';
     if (!shouldAnnounce) return;
-    const text = containerRef.current?.textContent?.trim();
+    // Deliberately `innerText`: it breaks lines between rendered blocks where
+    // `textContent` glues them. jsdom lacks it, so fall back there.
+    const el = containerRef.current;
+    const text = toAnnouncement(el?.innerText ?? el?.textContent ?? '');
     if (!text) return;
     const priority = variant === 'error' ? 'assertive' : 'polite';
     announce(text, priority);

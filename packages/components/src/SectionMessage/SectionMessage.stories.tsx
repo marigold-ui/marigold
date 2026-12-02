@@ -125,6 +125,21 @@ export const WithAction = meta.story({
   ),
 });
 
+export const WithMultipleParagraphs = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>2 fields need your attention</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Stack space={2}>
+          <Text>Check the fields marked in red.</Text>
+          <Text>Your entries are kept until you leave the page.</Text>
+        </Stack>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
 // Snapshot enabled: this is the only Chromatic-covered story that renders the
 // non-default variants, so the eventual merge-to-`main` VRT run captures the
 // success/warning/error borders (and the no-close-button layout) too.

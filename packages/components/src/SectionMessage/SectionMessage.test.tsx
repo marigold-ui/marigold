@@ -5,7 +5,13 @@ import { Provider } from 'react-aria-components/slots';
 import { afterEach, vi } from 'vitest';
 import { announce } from '@react-aria/live-announcer';
 import { ButtonContext } from '../Button/Context';
-import { Basic, WithAction, WithDescription } from './SectionMessage.stories';
+import {
+  Basic,
+  WithAction,
+  WithDescription,
+  WithMultipleParagraphs,
+  WithoutTitle,
+} from './SectionMessage.stories';
 
 vi.mock('@react-aria/live-announcer', () => ({
   announce: vi.fn(),
@@ -90,15 +96,38 @@ test('announces assertively when variant is "error"', () => {
   expect(announce).toHaveBeenCalledWith(expect.any(String), 'assertive');
 });
 
-test('passes the title and content text to the announcer', () => {
+test('announces the title and content as separate phrases', () => {
   render(<Basic.Component data-testid="messages" variant="error" />);
 
   expect(announce).toHaveBeenCalledWith(
-    expect.stringContaining('Danger Zone!'),
+    'Danger Zone! Hello, I am a simple message.',
     'assertive'
   );
+});
+
+test('adds a period to an unpunctuated title and separates every part', () => {
+  render(<WithDescription.Component variant="error" />);
+
   expect(announce).toHaveBeenCalledWith(
-    expect.stringContaining('Hello, I am a simple message.'),
+    'Backup completed. All files were copied to the archive. The next scheduled backup runs tonight at 2 am.',
+    'assertive'
+  );
+});
+
+test('announces a message without a title unchanged', () => {
+  render(<WithoutTitle.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'Hello, I am a simple message without a title.',
+    'assertive'
+  );
+});
+
+test('separates multiple blocks inside the content', () => {
+  render(<WithMultipleParagraphs.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    '2 fields need your attention. Check the fields marked in red. Your entries are kept until you leave the page.',
     'assertive'
   );
 });
