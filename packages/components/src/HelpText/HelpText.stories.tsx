@@ -183,6 +183,68 @@ FixThenSubmit.test(
 );
 
 FixThenSubmit.test(
+  'holds space again when the error is fixed a second time',
+  async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    const field = canvas.getByLabelText('Code');
+    await userEvent.click(button);
+    await userEvent.type(field, 'ok');
+    await userEvent.click(button);
+    await userEvent.type(field, 'x');
+    await userEvent.click(button);
+    await userEvent.click(field);
+    await userEvent.keyboard('{Backspace}');
+    const top = button.offsetTop;
+
+    await userEvent.pointer({ target: button, keys: '[MouseLeft>]' });
+
+    await expect(button.offsetTop).toBe(top);
+  }
+);
+
+FixThenSubmit.test(
+  'submits on the first tap after the error is fixed',
+  async ({ canvas, userEvent, step }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+
+    await step('Touch keeps the button in place', async () => {
+      await userEvent.pointer({ target: button, keys: '[TouchA>]' });
+
+      await expect(button.offsetTop).toBe(top);
+    });
+
+    await step('Lifting the finger submits and frees the space', async () => {
+      await userEvent.pointer({ target: button, keys: '[/TouchA]' });
+
+      await expect(canvas.getByText('Submitted 1 times')).toBeInTheDocument();
+      await waitFor(() => expect(button.offsetTop).toBeLessThan(top));
+    });
+  }
+);
+
+FixThenSubmit.test(
+  'frees the space when the mouse is released outside the window',
+  async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+    await userEvent.pointer({ target: button, keys: '[MouseLeft>]' });
+
+    // No user-event sequence releases without a click, so dispatch the bare pointerup.
+    button.ownerDocument.dispatchEvent(
+      new PointerEvent('pointerup', { pointerType: 'mouse', bubbles: true })
+    );
+
+    await waitFor(() => expect(button.offsetTop).toBeLessThan(top));
+    await expect(canvas.getByText('Submitted 0 times')).toBeInTheDocument();
+  }
+);
+
+FixThenSubmit.test(
   'does not hold space when the error is fixed with the keyboard',
   async ({ canvas, userEvent, step }) => {
     const button = canvas.getByRole('button', { name: 'Submit' });

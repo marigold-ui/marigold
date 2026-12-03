@@ -70,17 +70,31 @@ export const HelpText = ({
 
     // React Aria decides a press on click and stops it, so capture it.
     // Presses without a click end at the context menu or the next key.
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const release = () => {
+      clearTimeout(timer);
       pressRef.current = undefined;
       if (isInvalid) return;
       setHeldHeight(undefined);
       removeAllGlobalListeners();
     };
+    // One function per type: useGlobalListeners keys listeners by function.
     for (const type of ['click', 'pointercancel', 'contextmenu', 'keydown']) {
-      addGlobalListener(doc, type, release, true);
+      addGlobalListener(doc, type, () => release(), true);
     }
+    // A mouse released outside the window fires no click.
+    // Touch blurs only after pointerup, so it waits for the click.
+    addGlobalListener(
+      doc,
+      'pointerup',
+      e => {
+        if (e.pointerType !== 'touch') timer = setTimeout(release);
+      },
+      true
+    );
 
     return () => {
+      clearTimeout(timer);
       removeAllGlobalListeners();
       setHeldHeight(undefined);
     };
