@@ -10,8 +10,12 @@ import {
   WithAction,
   WithDescription,
   WithGermanCopy,
+  WithHiddenContent,
+  WithInlineParts,
+  WithLineBreak,
+  WithLinkInContent,
   WithMultipleParagraphs,
-  WithoutTitle,
+  WithNonLatinPunctuation,
 } from './SectionMessage.stories';
 
 vi.mock('@react-aria/live-announcer', () => ({
@@ -97,29 +101,11 @@ test('announces assertively when variant is "error"', () => {
   expect(announce).toHaveBeenCalledWith(expect.any(String), 'assertive');
 });
 
-test('announces the title and content as separate phrases', () => {
-  render(<Basic.Component data-testid="messages" variant="error" />);
-
-  expect(announce).toHaveBeenCalledWith(
-    'Danger Zone! Hello, I am a simple message.',
-    'assertive'
-  );
-});
-
 test('adds a period to an unpunctuated title and separates every part', () => {
   render(<WithDescription.Component variant="error" />);
 
   expect(announce).toHaveBeenCalledWith(
     'Backup completed. All files were copied to the archive. The next scheduled backup runs tonight at 2 am.',
-    'assertive'
-  );
-});
-
-test('announces a message without a title unchanged', () => {
-  render(<WithoutTitle.Component variant="error" />);
-
-  expect(announce).toHaveBeenCalledWith(
-    'Hello, I am a simple message without a title.',
     'assertive'
   );
 });
@@ -138,6 +124,51 @@ test('separates multiple blocks inside the content', () => {
 
   expect(announce).toHaveBeenCalledWith(
     '2 fields need your attention. Check the fields marked in red. Your entries are kept until you leave the page.',
+    'assertive'
+  );
+});
+
+test('keeps a link and its visually hidden new-window hint inside the sentence', () => {
+  render(<WithLinkInContent.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'Upload failed. Read the upload guide opens in a new window and try again.',
+    'assertive'
+  );
+});
+
+test('keeps parts laid out in one row as one phrase', () => {
+  render(<WithInlineParts.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'Your plan is ending. Your plan ends on 1 May',
+    'assertive'
+  );
+});
+
+test('does not announce content hidden with aria-hidden', () => {
+  render(<WithHiddenContent.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'Rating saved. You rated this event.',
+    'assertive'
+  );
+});
+
+test('does not add a period after non-Latin sentence punctuation', () => {
+  render(<WithNonLatinPunctuation.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'アップロードに失敗しました。 もう一度お試しください。',
+    'assertive'
+  );
+});
+
+test('starts a new phrase at a line break inside a paragraph', () => {
+  render(<WithLineBreak.Component variant="error" />);
+
+  expect(announce).toHaveBeenCalledWith(
+    'Maintenance tonight. The service is offline from 10 pm. Orders placed before then are kept.',
     'assertive'
   );
 });

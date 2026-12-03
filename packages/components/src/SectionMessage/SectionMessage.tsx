@@ -37,19 +37,58 @@ const icons = {
 
 // Helpers
 // ---------------
-// Sentence punctuation, optionally followed by closing quotes or brackets.
-const SENTENCE_END = /[.!?…:]["'»«”’“‘)\]]*$/;
+// Any punctuation, in any script, already closes a phrase.
+const ENDS_IN_PUNCTUATION = /\p{P}$/u;
 
-// Every line break becomes a phrase boundary, including a `<br>` inside a paragraph.
-const toAnnouncement = (text: string) =>
-  text
-    .split('\n')
-    .map(line => line.trim())
+// A phrase boundary is a block in normal flow. Inline, out-of-flow (visually
+// hidden) and row flex items continue the phrase, unlike with `innerText`.
+// Row flex items are separated by a gap, not by spaces, so they get a space.
+const boundaryOf = (el: Element): 'phrase' | 'word' | 'none' => {
+  if (el.tagName === 'BR') return 'phrase';
+  const style = getComputedStyle(el);
+  if (style.display.startsWith('inline') || style.display === 'contents')
+    return 'none';
+  if (style.position === 'absolute' || style.position === 'fixed')
+    return 'none';
+  const parent = el.parentElement && getComputedStyle(el.parentElement);
+  return parent?.display.endsWith('flex') && parent.flexDirection === 'row'
+    ? 'word'
+    : 'phrase';
+};
+
+const isHidden = (el: Element) =>
+  el.getAttribute('aria-hidden') === 'true' ||
+  getComputedStyle(el).display === 'none';
+
+const collectPhrases = (node: Node, phrases: string[]) => {
+  node.childNodes.forEach(child => {
+    if (child.nodeType === Node.TEXT_NODE) {
+      phrases[phrases.length - 1] += child.textContent ?? '';
+      return;
+    }
+    if (!(child instanceof Element) || isHidden(child)) return;
+    const boundary = boundaryOf(child);
+    if (boundary === 'phrase') phrases.push('');
+    if (boundary === 'word') phrases[phrases.length - 1] += ' ';
+    collectPhrases(child, phrases);
+    if (boundary === 'phrase') phrases.push('');
+    if (boundary === 'word') phrases[phrases.length - 1] += ' ';
+  });
+};
+
+const toAnnouncement = (root: Element) => {
+  const phrases = [''];
+  collectPhrases(root, phrases);
+  return phrases
+    .map(phrase => phrase.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
-    .map((line, i, lines) =>
-      i < lines.length - 1 && !SENTENCE_END.test(line) ? `${line}.` : line
+    .map((phrase, i, all) =>
+      i < all.length - 1 && !ENDS_IN_PUNCTUATION.test(phrase)
+        ? `${phrase}.`
+        : phrase
     )
     .join(' ');
+};
 
 // Props
 // ---------------
@@ -129,8 +168,6 @@ export const SectionMessage = ({
   const titleId = useId();
   const [titleSlotRef, hasTitle] = useSlot(false);
 
-  // Slot configuration for the title (`<SectionMessage.Title>`, a semantic
-  // heading) and an optional description (`<SectionMessage.Description>`).
   const headingProps = useMemo(
     () => ({
       slots: {
@@ -165,11 +202,8 @@ export const SectionMessage = ({
   const announceContent = useEffectEvent(() => {
     const shouldAnnounce = announceProp ?? variant === 'error';
     if (!shouldAnnounce) return;
-    // Deliberately `innerText`: it breaks lines between rendered blocks where
-    // `textContent` glues them. It also applies `text-transform` and drops
-    // hidden text. jsdom lacks it, so fall back there.
     const el = containerRef.current;
-    const text = toAnnouncement(el?.innerText ?? el?.textContent ?? '');
+    const text = el ? toAnnouncement(el) : '';
     if (!text) return;
     const priority = variant === 'error' ? 'assertive' : 'polite';
     announce(text, priority);
