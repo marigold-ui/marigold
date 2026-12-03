@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Form } from 'react-aria-components/Form';
 import { TextField } from 'react-aria-components/TextField';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
 import { Input } from '../Input/Input';
 import { Label } from '../Label/Label';
 import { Stack } from '../Stack/Stack';
+import { TextField as MarigoldTextField } from '../TextField/TextField';
 import { HelpText } from './HelpText';
 
 const meta = preview.meta({
@@ -127,3 +128,141 @@ export const MultipleMessages = meta.story({
     );
   },
 });
+
+export const FixThenSubmit = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: function Render() {
+    const [submitted, setSubmitted] = useState(0);
+
+    return (
+      <Form
+        onSubmit={e => {
+          e.preventDefault();
+          setSubmitted(count => count + 1);
+        }}
+      >
+        <Stack space={4} alignX="left">
+          <MarigoldTextField
+            label="Code"
+            name="code"
+            validate={value => (value === 'ok' ? null : 'Type "ok".')}
+          />
+          <Button variant="primary" type="submit">
+            Submit
+          </Button>
+          <output>Submitted {submitted} times</output>
+        </Stack>
+      </Form>
+    );
+  },
+});
+
+FixThenSubmit.test(
+  'submits on the first click after the error is fixed',
+  async ({ canvas, userEvent, step }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+
+    await step('Press keeps the button in place', async () => {
+      await userEvent.pointer({ target: button, keys: '[MouseLeft>]' });
+
+      await expect(canvas.queryByText('Type "ok".')).not.toBeInTheDocument();
+      await expect(button.offsetTop).toBe(top);
+    });
+
+    await step('Release submits and frees the space', async () => {
+      await userEvent.pointer({ target: button, keys: '[/MouseLeft]' });
+
+      await expect(canvas.getByText('Submitted 1 times')).toBeInTheDocument();
+      await waitFor(() => expect(button.offsetTop).toBeLessThan(top));
+    });
+  }
+);
+
+FixThenSubmit.test(
+  'does not hold space when the error is fixed with the keyboard',
+  async ({ canvas, userEvent, step }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+
+    await step('Tab frees the space at once', async () => {
+      await userEvent.tab();
+
+      await expect(button.offsetTop).toBeLessThan(top);
+    });
+
+    await step('Enter submits', async () => {
+      await userEvent.keyboard('{Enter}');
+
+      await expect(canvas.getByText('Submitted 1 times')).toBeInTheDocument();
+    });
+  }
+);
+
+FixThenSubmit.test(
+  'frees the space when the press opens the context menu',
+  async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+    await userEvent.pointer({ target: button, keys: '[MouseLeft>]' });
+
+    await userEvent.pointer({ target: button, keys: '[MouseRight]' });
+
+    await expect(button.offsetTop).toBeLessThan(top);
+  }
+);
+
+FixThenSubmit.test(
+  'does not hold space for a keyboard fix after a press without a click',
+  async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.pointer({
+      target: canvas.getByLabelText('Code'),
+      keys: '[MouseLeft>]',
+    });
+    await userEvent.keyboard('ok');
+    const top = button.offsetTop;
+
+    await userEvent.tab();
+
+    await expect(button.offsetTop).toBeLessThan(top);
+  }
+);
+
+FixThenSubmit.test(
+  'holds space only under the field that was fixed',
+  {
+    decorators: [
+      Story => (
+        <>
+          <Story />
+          <Story />
+        </>
+      ),
+    ],
+  },
+  async ({ canvas, userEvent }) => {
+    const [first, second] = canvas.getAllByLabelText('Code');
+    const [firstButton, secondButton] = canvas.getAllByRole('button', {
+      name: 'Submit',
+    });
+    await userEvent.click(firstButton);
+    await userEvent.click(secondButton);
+    await userEvent.type(first, 'ok');
+    const top = firstButton.offsetTop;
+
+    await userEvent.pointer({ target: firstButton, keys: '[MouseLeft>]' });
+
+    await expect(firstButton.offsetTop).toBe(top);
+    await expect(canvas.getAllByText('Type "ok".')).toHaveLength(1);
+    await expect(second).toHaveAttribute('aria-invalid', 'true');
+  }
+);

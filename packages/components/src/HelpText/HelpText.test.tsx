@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Input } from 'react-aria-components/Input';
 import { Label } from 'react-aria-components/Label';
 import { TextField } from 'react-aria-components/TextField';
-import { Basic } from './HelpText.stories';
+import { Basic, FixThenSubmit } from './HelpText.stories';
 
 test('render nothing when no props provided', async () => {
   render(<Basic.Component description={undefined} errorMessage={undefined} />);
@@ -59,4 +60,20 @@ test('show multiple error messages when control is invalid', () => {
 
   expect(screen.getByText("This can't be right")).toBeInTheDocument();
   expect(screen.getByText('Oh god, no! What did you do!?')).toBeInTheDocument();
+});
+
+test('unmounts cleanly while holding space', async () => {
+  const user = userEvent.setup();
+  const consoleError = vi.spyOn(console, 'error');
+  const { unmount } = render(<FixThenSubmit.Component />);
+  const button = screen.getByRole('button', { name: 'Submit' });
+  await user.click(button);
+  await user.type(screen.getByLabelText('Code'), 'ok');
+  await user.pointer({ target: button, keys: '[MouseLeft>]' });
+
+  unmount();
+  await user.pointer({ target: document.body, keys: '[/MouseLeft]' });
+
+  expect(consoleError).not.toHaveBeenCalled();
+  consoleError.mockRestore();
 });
