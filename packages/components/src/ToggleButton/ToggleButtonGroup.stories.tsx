@@ -3,6 +3,7 @@ import { Key } from 'react-aria-components/ToggleButtonGroup';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { Bold, Italic, Underline } from '@marigold/icons';
 import preview from '../../../../.storybook/preview';
+import { expectInsetFocusRingContrast } from '../contrast.utils';
 import { ToggleButton } from './ToggleButton';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 
@@ -189,6 +190,28 @@ MultipleSelection.test(
   }
 );
 
+MultipleSelection.test(
+  'focus ring is inset and reaches 3:1 on selected and unselected buttons',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step, userEvent }) => {
+    await step('Selected button', async () => {
+      await userEvent.tab();
+
+      const bold = canvas.getByLabelText('Bold');
+      await expect(bold).toHaveFocus();
+      expectInsetFocusRingContrast(bold);
+    });
+
+    await step('Unselected button', async () => {
+      await userEvent.keyboard('{ArrowRight}');
+
+      const italic = canvas.getByLabelText('Italic');
+      await expect(italic).toHaveFocus();
+      expectInsetFocusRingContrast(italic);
+    });
+  }
+);
+
 export const DisabledButton = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
@@ -240,6 +263,55 @@ DisabledButton.test(
 
       expect(option1).toHaveAttribute('data-selected', 'true');
     });
+  }
+);
+
+// Regression guard for the 320px audit (DST-1615): more buttons than fit must
+// scroll inside the group instead of overflowing the viewport.
+export const OverflowSmallScreen = meta.story({
+  tags: ['component-test'],
+  globals: {
+    viewport: { value: 'extraSmallScreen' },
+  },
+  args: {
+    selectionMode: 'multiple',
+    'aria-label': 'Canvas options',
+  },
+  render: args => (
+    <ToggleButton.Group {...args}>
+      <ToggleButton id="grid">Show grid</ToggleButton>
+      <ToggleButton id="snap">Snap to grid</ToggleButton>
+      <ToggleButton id="ruler">Show ruler</ToggleButton>
+      <ToggleButton id="guides">Guides</ToggleButton>
+      <ToggleButton id="outlines">Outlines</ToggleButton>
+      <ToggleButton id="layers">Layers</ToggleButton>
+    </ToggleButton.Group>
+  ),
+});
+
+OverflowSmallScreen.test(
+  'scrolls inside the group instead of overflowing the viewport',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
+
+    expect(toolbar.getBoundingClientRect().right).toBeLessThanOrEqual(
+      Math.ceil(canvasElement.getBoundingClientRect().right)
+    );
+    expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
+
+    await userEvent.tab();
+    for (let i = 0; i < 5; i++) {
+      await userEvent.keyboard('{ArrowRight}');
+    }
+
+    const layers = canvas.getByRole('button', { name: 'Layers' });
+    await expect(layers).toHaveFocus();
+    await waitFor(() =>
+      expect(layers.getBoundingClientRect().right).toBeLessThanOrEqual(
+        Math.ceil(toolbar.getBoundingClientRect().right)
+      )
+    );
   }
 );
 
