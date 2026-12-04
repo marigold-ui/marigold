@@ -192,6 +192,36 @@ describe('main() — telemetry on validation failure', () => {
     });
   });
 
+  test('matches a named section in any case', async () => {
+    await main(['docs', 'Button', '--section', 'Usage']);
+
+    expect(runDocs).toHaveBeenCalledWith(
+      expect.objectContaining({ section: 'usage' })
+    );
+    expect(emitMock.mock.calls[0][0].args).toMatchObject({ section: 'usage' });
+  });
+
+  // An agent retries from the heading list, so the error must reach stderr
+  // with exit 1, and telemetry still records only the kind of section.
+  test('exits 1 with the heading list when the heading is not on the page', async () => {
+    vi.mocked(runDocs).mockRejectedValueOnce(
+      new Error(
+        'No heading "Pagination" on components/collection/table. Headings on this page: Usage, Selection.'
+      )
+    );
+
+    const code = await main(['docs', 'Table', '--section', 'Pagination']);
+
+    expect(code).toBe(1);
+    expect(stderrSpy.mock.calls.flat().join('')).toContain(
+      'Headings on this page: Usage, Selection.'
+    );
+    expect(emitMock.mock.calls[0][0]).toMatchObject({
+      exitCode: 1,
+      args: expect.objectContaining({ section: 'heading' }),
+    });
+  });
+
   // Guards the identifier-free contract at the point of emit: no field in the
   // payload may single out a machine, user, or session.
   test('emits no identifying field', async () => {

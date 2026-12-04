@@ -157,9 +157,18 @@ describe('sliceHeading', () => {
     expect(out).toContain('"Selection" appears 2 times');
   });
 
+  test('strips an anchor without a space before it', () => {
+    const page = ['# Guide', '', '## Setup\\[#setup]', '', 'Install it.'].join(
+      '\n'
+    );
+
+    expect(sliceHeading(page, 'Setup')).toContain('Install it.');
+  });
+
+  // The page title (h1) is left out: it is the whole page.
   test('throws with the page headings when nothing matches', () => {
     expect(() => sliceHeading(tablePage, 'Pagination')).toThrow(
-      /No heading "Pagination".*Usage, Selection, Single, Sorting, Editable cells, Props, Table\.Row/s
+      'Headings on this page: Usage, Selection, Single, Sorting, Editable cells, Props, Table.Row'
     );
   });
 });

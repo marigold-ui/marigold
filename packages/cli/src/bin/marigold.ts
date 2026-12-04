@@ -17,13 +17,13 @@ import type { ValidateChecks, ValidateFormat } from '../commands/validate.js';
 import {
   type DoctorFormat,
   EXAMPLES_SUBCOMMANDS,
-  SECTION_VALUES,
   type SubcommandName,
   TELEMETRY_SUBCOMMANDS,
   TOP_LEVEL_NAMES,
   defaultOutputFormat,
   defaultReportFormat,
   doctorFormatValues,
+  isNamedSection,
 } from '../lib/commands-spec.js';
 import type { OutputFormat } from '../lib/format.js';
 import { nearest } from '../lib/suggest.js';
@@ -175,8 +175,16 @@ const isDoctorFormat = (v: string): v is DoctorFormat =>
 // text, so telemetry records only that one was given, never the text itself.
 const sectionArg = (value: string | undefined): string => {
   if (value === undefined) return 'all';
-  if ((SECTION_VALUES as readonly string[]).includes(value)) return value;
+  if (isNamedSection(value)) return value;
   return value.trim() ? 'heading' : 'invalid';
+};
+
+// Named sections match in any case, so `--section Usage` keeps the named
+// section's `## Guidelines` fallback instead of becoming a heading lookup.
+const normalizeSection = (value: string | undefined): string | undefined => {
+  const trimmed = value?.trim();
+  const lower = trimmed?.toLowerCase();
+  return lower !== undefined && isNamedSection(lower) ? lower : trimmed;
 };
 
 const isTelemetrySub = (v: string): v is TelemetrySubcommand =>
@@ -353,7 +361,7 @@ export const main = async (
       // which flags were supplied.
       telemetryArgs = {
         component: unresolvedArg(componentInput),
-        section: sectionArg(values.section?.trim()),
+        section: sectionArg(normalizeSection(values.section)),
         format: telemetryFormat,
         ...cacheFlagArgs(values),
       };
@@ -366,7 +374,7 @@ export const main = async (
 
       const result = await runDocs({
         component: componentInput,
-        section: values.section?.trim() ?? 'all',
+        section: normalizeSection(values.section) ?? 'all',
         format,
         fresh: values.fresh,
         offline: values.offline,

@@ -1,5 +1,5 @@
 import { type CacheOptions, fetchWithCache } from './cache.js';
-import { SECTION_VALUES } from './commands-spec.js';
+import { SECTION_VALUES, isNamedSection } from './commands-spec.js';
 import { docsUrl } from './config.js';
 import {
   type Manifest,
@@ -26,7 +26,7 @@ export type Section = NamedSection | (string & {});
 const isSliceableSection = (
   section: string
 ): section is Exclude<NamedSection, 'all'> =>
-  section !== 'all' && (SECTION_VALUES as readonly string[]).includes(section);
+  section !== 'all' && isNamedSection(section);
 
 // Normalized result covering both components and standalone docs pages.
 export interface PageDocs {
@@ -56,8 +56,10 @@ interface Heading {
 
 // A heading with a custom anchor reaches the Markdown as
 // `Editable cells \[#inline-editing]`. The anchor is not part of its name.
+// The match starts only at `\` or `[` and cannot run past another `[`, so it
+// stays linear on long input (CodeQL js/polynomial-redos).
 const stripAnchor = (text: string): string =>
-  text.replace(/\s*\\?\[#[^\]]*\]$/, '');
+  text.replace(/\\?\[#[^\][]*\]$/, '').trimEnd();
 
 // The heading as a reader types it in `--section`: without its anchor or
 // inline code marks.
