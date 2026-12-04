@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { docsUrl } from '../lib/config.js';
 import {
   type MigrateCommandOptions,
   detectMigration,
@@ -272,6 +273,32 @@ describe('runMigrate', () => {
 
     expect(output).toContain('created');
     expect(output).toContain('Run your typechecker');
+  });
+
+  // The codemod leaves manual steps, so a report for a migration with a guide
+  // links it, dry run or not, and even when no file matched.
+  test('links the migration guide when the manifest has one', () => {
+    const root = setupFixture();
+
+    const dry = runMigrate({ version: 'v19', targetPath: root, dryRun: true });
+    const empty = runMigrate({
+      version: 'v19',
+      targetPath: mkdtempSync(path.join(os.tmpdir(), 'migrate-empty-')),
+      dryRun: true,
+    });
+    const v18Report = runMigrate({
+      version: 'v18',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    expect(dry.output).toContain(
+      `Manual steps and what this run leaves to you: ${docsUrl()}/getting-started/migration-v19`
+    );
+    expect(empty.output).toContain(
+      `${docsUrl()}/getting-started/migration-v19`
+    );
+    expect(v18Report.output).not.toContain('Manual steps');
   });
 
   test('is idempotent: a second run changes nothing', () => {

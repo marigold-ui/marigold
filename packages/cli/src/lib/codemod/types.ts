@@ -206,4 +206,10 @@ export interface MigrationManifest {
    * what a slot's styles look like in the target version.
    */
   stylesReferenceUrl?: string;
+  /**
+   * Docs page slug of the migration guide (e.g.
+   * `getting-started/migration-v19`). The report links it, so the manual
+   * steps the codemod leaves are one step away.
+   */
+  guide?: string;
 }

@@ -304,6 +304,8 @@ A finding is an **error** only when it is certain, such as a component that does
 
 Apply codemods for a breaking Marigold release, to your theme files and your application code. Run it after upgrading `@marigold/components`, from the package that declares it.
 
+The codemod does the mechanical part of an upgrade. The [v19 migration guide](/getting-started/migration-v19) lists every change, what the codemod does with it and what is left to you, and the report links it at the end.
+
 ```bash
 marigold migrate v18                          # migrate the current directory
 marigold migrate v18 ./src --dry-run          # report what would change, write nothing

@@ -43,6 +43,7 @@ import {
   reportTokenUsage,
 } from '../lib/codemod/primitives/tokens.js';
 import type { Codemod, MigrationManifest } from '../lib/codemod/types.js';
+import { docsUrl } from '../lib/config.js';
 import {
   declaredVersion,
   installedVersion,
@@ -474,10 +475,15 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
     );
   }
   if (nested?.length) lines.push('');
+  // The codemod leaves manual steps; point at the guide that lists them.
+  const guideLine = manifest.guide
+    ? `Manual steps and what this run leaves to you: ${decorate(`${docsUrl()}/${manifest.guide}`)}`
+    : undefined;
   if (sources.size === 0) {
     lines.push(
       `No files importing @marigold/system or @marigold/components found under ${root}.`
     );
+    if (guideLine) lines.push(guideLine);
     return { output: lines.join('\n'), summary: [] };
   }
   for (const report of reports) {
@@ -515,6 +521,7 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
       )
     );
   }
+  if (guideLine) lines.push(guideLine);
   return { output: lines.join('\n'), summary };
 };
 

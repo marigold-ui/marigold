@@ -205,9 +205,16 @@ export const parseComponentDoc = body => {
   return { headings, sections };
 };
 
+// The search index holds the component pages plus the migration guides
+// (`getting-started/migration-v19`), so `marigold search migrate` finds the
+// guide an agent needs during an upgrade. Other pages stay out of it.
+export const isSearchable = slugs =>
+  slugs[0] === 'components' ||
+  (slugs[0] === 'getting-started' && /^migration-v\d+$/.test(slugs[1] ?? ''));
+
 const buildComponentSearch = files => {
   const components = files
-    .filter(({ slugs }) => !isExcluded(slugs) && slugs[0] === 'components')
+    .filter(({ slugs }) => !isExcluded(slugs) && isSearchable(slugs))
     .map(({ slugs, source, data }) => {
       const { headings, sections } = parseComponentDoc(source);
       return {
