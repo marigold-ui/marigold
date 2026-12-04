@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { expect, fn, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
@@ -5,6 +6,8 @@ import { Copy, Pencil, Trash2 } from '@marigold/icons';
 import { NumericFormat } from '@marigold/system';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
+import { Checkbox } from '../Checkbox/Checkbox';
+import { ListView } from '../ListView/ListView';
 import { Menu } from '../Menu/Menu';
 import { Pagination } from '../Pagination/Pagination';
 import { Panel } from '../Panel/Panel';
@@ -12,8 +15,10 @@ import { Scrollable } from '../Scrollable/Scrollable';
 import { Stack } from '../Stack/Stack';
 import { Table } from '../Table/Table';
 import { Text } from '../Text/Text';
+import { TextValue } from '../TextValue/TextValue';
 import { Title } from '../Title/Title';
 import { expectFocusRingContrast } from '../contrast.utils';
+import type { Selection } from '../types';
 import { ActionBar } from './ActionBar';
 
 const meta = preview.meta({
@@ -570,6 +575,121 @@ export const TablesOnPage = meta.story({
         </Panel>
       ))}
     </Stack>
+  ),
+});
+
+const venues = Array.from({ length: 30 }, (_, i) => ({
+  id: `venue-${i + 1}`,
+  name: `Venue ${i + 1}`,
+}));
+
+// The bar is a sibling the consumer renders, not a prop of the collection.
+const VenuesWithActionBar = () => {
+  const [selected, setSelected] = useState<Selection>(
+    () => new Set(['venue-1', 'venue-2'])
+  );
+  const count = selected === 'all' ? 'all' : selected.size;
+
+  return (
+    <div>
+      <ListView
+        aria-label="Venues"
+        selectionMode="multiple"
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+        items={venues}
+      >
+        {venue => (
+          <ListView.Item id={venue.id} textValue={venue.name}>
+            <TextValue>{venue.name}</TextValue>
+          </ListView.Item>
+        )}
+      </ListView>
+      <ActionBar
+        selectedItemCount={count}
+        onClearSelection={() => setSelected(new Set())}
+      >
+        <Button onPress={() => alert('Delete')}>
+          <Trash2 />
+          Delete
+        </Button>
+      </ActionBar>
+    </div>
+  );
+};
+
+// No snapshot: what these show is focus staying clear of the bar while scrolling.
+export const ListViewInScrollable = meta.story({
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    controls: { exclude: ['selectedItemCount', 'onClearSelection'] },
+  },
+  render: () => (
+    <Scrollable height="300px">
+      <VenuesWithActionBar />
+    </Scrollable>
+  ),
+});
+
+export const ListViewOnPage = meta.story({
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    controls: { exclude: ['selectedItemCount', 'onClearSelection'] },
+  },
+  render: () => <VenuesWithActionBar />,
+});
+
+// A collection with no rows at all: the bar clears whatever has focus.
+const CardsWithActionBar = () => {
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(['venue-1'])
+  );
+  const toggle = (id: string, checked: boolean) =>
+    setSelected(prev => {
+      const next = new Set(prev);
+      if (checked) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
+      return next;
+    });
+
+  return (
+    <div>
+      <div className="grid grid-cols-3 gap-4">
+        {venues.map(venue => (
+          <div key={venue.id} className="rounded-md border p-6">
+            <Checkbox
+              label={venue.name}
+              checked={selected.has(venue.id)}
+              onChange={checked => toggle(venue.id, checked)}
+            />
+          </div>
+        ))}
+      </div>
+      <ActionBar
+        selectedItemCount={selected.size}
+        onClearSelection={() => setSelected(new Set())}
+      >
+        <Button onPress={() => alert('Delete')}>
+          <Trash2 />
+          Delete
+        </Button>
+      </ActionBar>
+    </div>
+  );
+};
+
+export const CardGridInScrollable = meta.story({
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    controls: { exclude: ['selectedItemCount', 'onClearSelection'] },
+  },
+  render: () => (
+    <Scrollable height="300px">
+      <CardsWithActionBar />
+    </Scrollable>
   ),
 });
 

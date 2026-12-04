@@ -89,6 +89,7 @@ The `<ActionBar>` handles the behaviour that bulk-selection patterns are expecte
 
 - The actions sit in a toolbar with a localized `Bulk Actions` label, and the clear button carries its own label, so the bar's purpose is announced.
 - When the bar appears, screen readers announce that actions are available, without focus jumping away from the collection.
+- While the bar is pinned over the collection, it scrolls the focused row or control clear of itself, so keyboard focus is never hidden underneath it.
 - Pressing <kbd>Escape</kbd> clears the selection and dismisses the bar, and focus returns to where it was when the bar closes.
 
 Give every icon-only action a text label as well, either visible next to the icon or through an `aria-label`, so each action is announced clearly.
