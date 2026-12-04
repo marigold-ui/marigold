@@ -38,6 +38,7 @@ import { v18 } from './v18.js';
 export const v19: MigrationManifest = {
   schemaVersion: 1,
   version: 'v19',
+  guide: 'getting-started/migration-v19',
   slots: {
     ...v18.slots,
     Popover: ['container', 'body', 'title', 'description', 'search', 'content'],
