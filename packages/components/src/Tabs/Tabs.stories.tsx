@@ -161,6 +161,22 @@ export const WithDisabledKeys = meta.story({
   },
 });
 
+export const WithDisabledItem = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <Tabs aria-label="Settings" {...args}>
+      <Tabs.List>
+        <Tabs.Item id="profile">Profile</Tabs.Item>
+        <Tabs.Item id="billing" disabled>
+          Billing
+        </Tabs.Item>
+      </Tabs.List>
+      <Tabs.Panel id="profile">Profile panel</Tabs.Panel>
+      <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
+    </Tabs>
+  ),
+});
+
 export const WithSelectedTab = meta.story({
   parameters: { chromatic: { disableSnapshot: true } },
   render: args => {

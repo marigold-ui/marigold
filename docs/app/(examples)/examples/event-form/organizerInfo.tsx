@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Badge,
   Description,
   Inline,
   Panel,
@@ -16,104 +15,97 @@ import {
 export const OrganizerInfo = () => (
   <Panel size="form">
     <Panel.Header>
-      <Title>Organizer information</Title>
+      <Title>Organizer</Title>
       <Description>
-        Contact details for the person or team running this event. Pre-filled
-        from your organization profile. Changes here only apply to this event.
+        Pre-filled from your organization settings. Changes apply to this event
+        only.
       </Description>
     </Panel.Header>
     <Panel.Content>
       <Stack space="regular">
-        <Inline space="related">
-          <TextField
-            label="First Name"
-            description="The primary contact for this event."
-            width={64}
-            required
-            errorMessage="First name is required."
-          />
-          <TextField
-            label="Last Name"
-            width={64}
-            required
-            errorMessage="Last name is required."
-          />
-        </Inline>
         <TextField
           label="Organization"
+          name="organization"
           defaultValue="Riverside Events GmbH"
-          description="Shown on the event page and tickets. Usually your company name."
-        />
-        <TextField
-          label="Job Title"
-          description="Displayed alongside the organizer name, e.g. 'Event Manager' or 'Head of Conferences'."
-          width={64}
+          width={80}
         />
         <Inline space="related">
           <TextField
             label="Email"
+            name="email"
             type="email"
             defaultValue="info@example.com"
-            description="Used for attendee inquiries and order-related communication."
             width={72}
             required
-            errorMessage="A valid email address is required."
+            errorMessage="Enter a valid email address."
           />
           <TextField
             label="Phone"
+            name="phone"
             type="tel"
             // Reserved for fiction by the Bundesnetzagentur (030 23125 000-999).
             defaultValue="+49 30 23125 080"
-            description="Optional. Shown on the event page for urgent questions."
             width={56}
           />
         </Inline>
-        <TextArea
-          label="Bio"
-          defaultValue="Riverside Events produces conferences, workshops, and festivals across the DACH region since 2011."
-          description="Shown on the event page if the organizer profile is public. Keep it short and relevant to attendees."
-          rows={3}
-        />
         <Switch
-          label="Display organizer profile on event page"
-          description="Shows the organizer name, bio, and contact details on the public event page."
+          label="Show the organizer profile on the event page"
+          name="showProfile"
         />
       </Stack>
     </Panel.Content>
     <Panel.Collapsible>
       <Panel.CollapsibleHeader>
+        <Title>Contact person</Title>
+        <Description>Someone attendees can ask on the day.</Description>
+      </Panel.CollapsibleHeader>
+      <Panel.CollapsibleContent>
+        <Stack space="regular">
+          <Inline space="related">
+            <TextField label="First name" name="contactFirstName" width={64} />
+            <TextField label="Last name" name="contactLastName" width={64} />
+          </Inline>
+          <TextField label="Job title" name="contactJobTitle" width={64} />
+          <TextArea
+            label="Bio"
+            name="bio"
+            defaultValue="Riverside Events produces conferences, workshops, and festivals across the DACH region since 2011."
+            description="Shown on the event page when the organizer profile is shown."
+            rows={3}
+          />
+        </Stack>
+      </Panel.CollapsibleContent>
+    </Panel.Collapsible>
+    <Panel.Collapsible>
+      <Panel.CollapsibleHeader>
         <Title>Contact preferences</Title>
-        <Description>
-          Control how attendees can reach the organizer and what contact details
-          appear in emails.
-        </Description>
       </Panel.CollapsibleHeader>
       <Panel.CollapsibleContent>
         <Stack space="regular">
           <Switch
             variant="settings"
-            label="Allow attendees to contact organizer directly"
-            description="Adds a 'Contact organizer' button to the event page. Messages are sent to the organizer email above."
+            name="allowContact"
+            label="Let attendees contact the organizer"
           />
           <Switch
             variant="settings"
-            label="Include organizer contact in confirmation emails"
-            description="Adds the organizer name, email, and phone to every booking confirmation."
+            name="contactInConfirmation"
+            label="Include the organizer's contact details in confirmation emails"
           />
           <Select
             label="Preferred contact method"
-            addon={<Badge variant="admin">Admin</Badge>}
-            placeholder="Select preference"
-            description="Controls which channel attendees see first when reaching out."
-            width={56}
+            name="contactMethod"
+            defaultValue="email"
+            width={48}
           >
             <Select.Option id="email">Email</Select.Option>
             <Select.Option id="phone">Phone</Select.Option>
-            <Select.Option id="both">Both Email and Phone</Select.Option>
+            <Select.Option id="both">Email and phone</Select.Option>
           </Select>
           <TextField
-            label="Alternative Contact"
-            description="Backup person or phone number if the primary organizer is unavailable, e.g. a day-of coordinator."
+            label="Alternative contact"
+            name="alternativeContact"
+            description="Someone to reach if the organizer is not available, such as a day-of coordinator."
           />
         </Stack>
       </Panel.CollapsibleContent>

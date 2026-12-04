@@ -167,7 +167,7 @@ Destructive bulk actions multiply the cost of a mistake by the size of the selec
 
 A bare "Are you sure?" protects nobody. The dialog must restate what is about to happen with the exact count and a summary of the impact, so the user can catch a wrong selection at the last moment:
 
-> Delete 12 events? This will cancel 47 ticket reservations and notify 138 customers.
+> Delete 12 events? This will cancel 47 sold tickets and notify the ticket buyers.
 
 Repeat the action verb and the count in the confirm button, "Delete 12 events" rather than "OK", so the button reads as the decision it is. Focus the cancel button when the dialog opens, so pressing <kbd>Enter</kbd> out of habit chooses the safe path.
 
@@ -199,7 +199,7 @@ The hard problem in a bulk-edit form is that the selected records rarely agree. 
 - **Never pre-fill a field with one record's value when the values differ.** A form that shows the first record's price invites the user to unknowingly overwrite the other eleven.
 - **Show mixed values explicitly.** Leave the field empty with a "Multiple values" placeholder, a convention long established in professional editing tools. When all records agree, pre-filling the shared value is safe and helpful.
 - **Apply only what the user touched.** Untouched fields keep each record's original value. Filling in a field is the opt-in.
-- **Gate high-stakes fields behind an explicit opt-in.** For a field where an accidental overwrite is expensive, such as prices, require a checkbox to enable editing at all. The extra step is the point.
+- **Gate high-stakes fields behind an explicit opt-in.** For a field where an accidental overwrite is expensive, such as prices, show the field only after the user ticks a checkbox. The extra step is the point, and a hidden field cannot be filled in by accident.
 - **Show what will change before it happens.** Indicate the edited fields, and name the submit button after the action and the scope: "Update 12 events". Inside the drawer the action bar's count is out of sight, so the button restates it at the moment of commit.
 - **Keep the submit button enabled.** Check the input when the user presses it, and when nothing has changed, say so at the top of the drawer instead of disabling the button. This is the rule the [Pick](/patterns/user-input/pick#selection-limits) pattern follows for its commit button, for the same reason: a disabled button gives no reason for the block. Screen readers announce the message, and focus stays on the button.
 

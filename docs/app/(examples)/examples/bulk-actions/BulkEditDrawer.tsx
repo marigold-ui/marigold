@@ -24,7 +24,7 @@ import { changesFor, sharedValue, useBulkEdit } from './hooks/useBulkEdit';
 // only when every record shares it, otherwise it stays empty with a
 // "Multiple values" placeholder. Venue and category apply once changed. Price
 // is gated behind an explicit opt-in because an accidental overwrite is
-// expensive.
+// expensive, and its field only appears once the user opts in.
 //
 // The drawer's lifecycle follows the bulk-actions pattern:
 // - It is rendered next to the bar (see page.tsx), and the bar hides while it
@@ -113,6 +113,9 @@ const BulkEditForm = () => {
             <SectionMessage.Title>{problem?.title}</SectionMessage.Title>
             <SectionMessage.Content>{problem?.content}</SectionMessage.Content>
           </SectionMessage>
+          <Text fontSize="sm" variant="muted">
+            Only changed fields are updated.
+          </Text>
           <Select
             label="Venue"
             // `null` is a real agreement here (drafts without a venue), not a
@@ -149,22 +152,23 @@ const BulkEditForm = () => {
               checked={draft.editPrice}
               onChange={editPrice => updateDraft({ editPrice })}
             />
-            <NumberField
-              label="Ticket price"
-              disabled={!draft.editPrice}
-              value={draft.price ?? sharedPrice ?? NaN}
-              onChange={price => updateDraft({ price })}
-              description={
-                sharedPrice === undefined
-                  ? 'Selected events currently have different prices.'
-                  : undefined
-              }
-              formatOptions={{ style: 'currency', currency: 'EUR' }}
-            />
+            {draft.editPrice && (
+              <NumberField
+                label="New ticket price"
+                value={draft.price ?? sharedPrice ?? NaN}
+                onChange={price => updateDraft({ price })}
+                description={
+                  sharedPrice === undefined
+                    ? 'The selected events have different prices today.'
+                    : undefined
+                }
+                formatOptions={{ style: 'currency', currency: 'EUR' }}
+              />
+            )}
           </Stack>
           <Text fontSize="sm" variant="muted" aria-live="polite">
             {changedFields.length === 0
-              ? 'No changes yet. Untouched fields stay as they are.'
+              ? 'No changes yet.'
               : `Will update ${changedFields.join(' and ')} on all selected events.`}
           </Text>
         </Stack>
@@ -216,8 +220,8 @@ export const BulkEditButton = ({ disabled }: { disabled?: boolean }) => {
     >
       <Pencil />
       {staged === 0
-        ? 'Edit'
-        : `Edit (${staged} ${staged === 1 ? 'change' : 'changes'})`}
+        ? 'Edit details'
+        : `Edit details (${staged} ${staged === 1 ? 'change' : 'changes'})`}
     </Button>
   );
 };

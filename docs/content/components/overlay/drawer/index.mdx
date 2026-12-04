@@ -183,7 +183,7 @@ Some content reads best edge to edge: a grouped [Accordion](/components/navigati
 
 Drop an `<Accordion>` into a bled content area and its item dividers span the full width while the header and content stay aligned with the title. No extra prop is needed on the Accordion: it picks up the drawer's horizontal padding automatically, the same way `Table` cells do. This mirrors [`Panel.Content bleed`](/components/layout/panel#full-width-content).
 
-Reach for `bleed` only when the drawer body **is** a set of peer, equally weighted sections, such as grouped filters or a settings breakdown. For ordinary prose, a short form, or detail rows, keep the default padding so the content stays aligned as one column.
+Reach for `bleed` only when the drawer body **is** a set of peer, equally weighted sections, such as grouped filters or a settings breakdown. For ordinary prose, a short form, or detail rows, keep the default padding so the content stays aligned as one column. To separate a few sections with a line, you don't need `bleed`: a [`<Divider>`](/components/content/divider#dividers-inside-surfaces) between them already reaches the drawer edges.
 
 ### Title and description
 

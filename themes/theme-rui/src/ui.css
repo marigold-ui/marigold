@@ -427,12 +427,36 @@
 /*
  * NOTE: Drawer.Content's `bleed` branch (DrawerContent.tsx) hand-copies the
  * non-horizontal parts of this utility (`overflow-y-auto py-4 outline-none`)
- * because it must drop `px-(--ui-surface-px)` while keeping everything else.
- * Only the horizontal axis is shared via the token; if the vertical padding,
+ * because it must drop the horizontal padding while keeping everything else.
+ * It sets `--content-px: 0px` itself, the padding this utility publishes for
+ * `ui-content-divider`. If the vertical padding,
  * scroll or outline here change, update that branch too.
  */
 @utility ui-surface-content {
-  @apply overflow-y-auto px-(--ui-surface-px) py-4 outline-none;
+  @apply overflow-y-auto px-(--content-px) py-4 outline-none [--content-px:var(--ui-surface-px)];
+}
+
+/*
+ * Lets a horizontal Divider in a content part reach the part's edges
+ * (ADR-0011). Applied by the content parts (Dialog, Drawer, Tray, Card,
+ * Panel), next to `--content-px`: their inline padding, `0px` when bled.
+ * Matches a divider that is a direct child, or one in a direct-child
+ * stretched Stack, also through a direct-child full-width form. A form with a
+ * `maxWidth` other than `full` and anything nested deeper keep the inset. The
+ * Divider sizes itself from `--divider-mx`.
+ */
+@utility ui-content-divider {
+  :is(
+      &,
+      & > form:not([data-max-width]:not([data-max-width='full'])),
+      & > [data-stack][data-align-x='stretch'],
+      &
+        > form:not([data-max-width]:not([data-max-width='full']))
+        > [data-stack][data-align-x='stretch']
+    )
+    > [data-divider][data-orientation='horizontal'] {
+    --divider-mx: var(--content-px);
+  }
 }
 
 @utility ui-surface-actions {

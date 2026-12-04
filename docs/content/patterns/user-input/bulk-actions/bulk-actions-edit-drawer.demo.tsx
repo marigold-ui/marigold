@@ -41,7 +41,7 @@ const initialEvents: Event[] = [
   },
   {
     id: '3',
-    name: 'Swing Evening',
+    name: 'Swing Dance Social',
     venue: 'Oak Ridge Barn',
     category: 'Concert',
     price: 24,
@@ -268,18 +268,19 @@ export default () => {
                 checked={draft.editPrice}
                 onChange={editPrice => setDraft({ ...draft, editPrice })}
               />
-              <NumberField
-                label="Ticket price"
-                disabled={!draft.editPrice}
-                value={draft.price ?? sharedPrice ?? NaN}
-                onChange={price => setDraft({ ...draft, price })}
-                description={
-                  sharedPrice === undefined
-                    ? 'Selected events currently have different prices.'
-                    : undefined
-                }
-                formatOptions={{ style: 'currency', currency: 'EUR' }}
-              />
+              {draft.editPrice && (
+                <NumberField
+                  label="New ticket price"
+                  value={draft.price ?? sharedPrice ?? NaN}
+                  onChange={price => setDraft({ ...draft, price })}
+                  description={
+                    sharedPrice === undefined
+                      ? 'The selected events have different prices today.'
+                      : undefined
+                  }
+                  formatOptions={{ style: 'currency', currency: 'EUR' }}
+                />
+              )}
             </Stack>
             <Text fontSize="sm" variant="muted" aria-live="polite">
               {changedFields.length === 0
