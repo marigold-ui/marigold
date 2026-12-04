@@ -1,5 +1,72 @@
 # @marigold/docs
 
+## 18.8.0
+
+### Patch Changes
+
+- 187e222: docs(DST-1859): bulk edit covers many fields, clearing a value and the edit drawer's lifecycle
+
+  The Bulk Actions pattern now covers records with many editable fields, using a field picker and a "Changes (n)" list, and how to clear a value on purpose. It also describes how the edit drawer behaves while the user works. The drawer sits next to the action bar instead of inside it, and the bar hides while it is open. Unsaved edits survive selection changes, and an empty selection is reported on save. The submit button stays enabled and checks the input when pressed. Closing a drawer keeps unsaved input, and only an explicit discard asks for confirmation. The Drawer, ActionBar and Destructive Actions pages give the same advice.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- 8d6ee8a: docs(DST-1990): comment out docs-only imports in the Markdown pages for agents
+
+  Code examples in the `.md` pages imported sample data and helpers from the docs site (`@/lib/data/venues`, `@/ui/Rectangle`), which do not resolve in an app. They are now commented out as `// docs only: …`, so the names stay readable.
+
+- b800aec: docs(DST-2013): bulk actions example as an organiser's events list
+
+  The bulk actions example reads like the product. Status is a scope switch, the table shows tickets sold against the venue's capacity, the row menu offers only what the status allows, and the empty and error states use `EmptyState` and `ErrorState`.
+
+- 1e1a169: docs(DST-2013): shorter event form with a venue picker, draft action and error summary
+
+  The event form example reads like the product and is about a third shorter. Help text stays only where it adds to the label, the venue is a combo box over the mocked venues, start and end get a time each, and the collapsibles say what is inside. "Save as draft" saves without validation, and a failed submit shows a summary of how many fields need attention.
+
+- 6918a75: docs(DST-2013): describe the venue export in the filter example's query string comment
+- d8738b1: docs(DST-2013): filter example as the organiser's venue list
+
+  The filter example reads like the product. The table fits its container with fixed and minimum column widths, export is a view action on the whole filtered result instead of a bulk action, and the applied filter tags use operator wording such as "Capacity at least 300".
+
+- 49e32c7: docs(DST-2013): pick example as a quarterly venue report
+
+  The pick example becomes a quarterly venue report with its own table and totals row. The picker fits the dialog without sideways scrolling, shows how many venues the filters leave, and says "Add 4 venues" or "Update venues" instead of "Save".
+
+- 1148ef3: docs(DST-2013): settings form with a scoped danger zone, auto-save that shows its rollback
+
+  The settings form's danger zone keeps only the action that concerns every tab, labels use sentence case and toasts name their panel. The auto-save example fails the first save of a session, so every visitor sees the setting roll back and can try again.
+
+- 9a89939: docs(DST-2014): trim the Component inventory example to a summary of components
+
+  The Inventory example now shows only sections that put many components side by side: the dense three-column panel, settings tabs, a user table and contact tiles. It helps you get a feel for an app built with Marigold and spot a component that does not fit with the others. The blog, newsletter, mission, contact form and FAQ sections are gone. The panel now also shows `TagField`, `TimeField`, `IconButton`, `Aspect` and a toast, and the section headings start at level 2.
+
+- 99d4a5c: feat(DST-2023): hide content by breakpoint with `hideBelow` and `hideAbove` on layout components
+
+  `Stack`, `Inline`, `Columns`, `Tiles`, `Inset`, `Center`, `Aside`, `Container`, `Grid` and `Scrollable` accept `hideBelow` and `hideAbove`, set to `sm`, `md`, `lg`, `xl` or `2xl`. `hideBelow="sm"` hides the component below 640px, and `hideAbove="sm"` hides it from 640px up. Both props are plain CSS, so the page is correct on the first paint, also when rendered on the server. Until now, hiding content by screen size meant `useSmallScreen`, which flashes before hydration, or a raw Tailwind class.
+
+  Hidden content stays mounted and is hidden from screen readers too. The new "Hiding by breakpoint" section in Foundations › Responsive explains when to use the props and when to use the hooks.
+
+- 3950e5f: fix(DST-2024): `TopNavigation.Middle` no longer overlaps the start content on narrow bars
+
+  `TopNavigation.Middle` keeps at least the width of its content. Before, it could shrink to zero and its content, such as a link, was painted over the breadcrumbs in `TopNavigation.Start`. The start content now gets narrower instead, and long breadcrumbs are cut off with an ellipsis.
+
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+  - @marigold/components@18.8.0
+  - @marigold/theme-rui@6.5.0
+  - @marigold/system@18.8.0
+  - @marigold/icons@2.0.9
+
 ## 18.7.0
 
 ### Patch Changes
