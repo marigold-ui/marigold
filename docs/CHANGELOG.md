@@ -1,5 +1,145 @@
 # @marigold/docs
 
+## 19.0.0-beta.1
+
+### Patch Changes
+
+- 187e222: docs(DST-1859): bulk edit covers many fields, clearing a value and the edit drawer's lifecycle
+
+  The Bulk Actions pattern now covers records with many editable fields, using a field picker and a "Changes (n)" list, and how to clear a value on purpose. It also describes how the edit drawer behaves while the user works. The drawer sits next to the action bar instead of inside it, and the bar hides while it is open. Unsaved edits survive selection changes, and an empty selection is reported on save. The submit button stays enabled and checks the input when pressed. Closing a drawer keeps unsaved input, and only an explicit discard asks for confirmation. The Drawer, ActionBar and Destructive Actions pages give the same advice.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- e1c21d5: feat(DST-1866): open the Drawer as a swipeable bottom sheet on small screens
+
+  On small screens the `Drawer` now rises from the bottom as a sheet, built on the same internal `Sheet` as the tray. It fills almost the full height, leaves a strip of the dimmed page showing above it and has a handle at its top edge. The desktop Drawer looks and behaves as before.
+
+  What changes for users on small screens:
+
+  - A swipe down closes the drawer. When the content scrolls, the first swipe scrolls it back to the top and the next one closes it.
+  - Escape and a press on the dimmed page close it too. Before, only Escape and the close button did.
+  - `keyboardDismissable={false}` now works on small screens and turns off the swipe, Escape and the press outside together. Before, it was ignored there.
+  - The close button always shows, whatever `closeButton` is set to, so there is always a one-tap way out. It has a full touch target there.
+
+  Check two kinds of drawers. A drawer with its own close control in its content now shows two on small screens, so remove one or hide yours there. A drawer with a form now closes on a swipe or a press outside, so set `keyboardDismissable={false}` while the form has unsaved changes.
+
+  The docs describe how to protect unsaved changes: set `keyboardDismissable={false}` while a form is dirty and confirm with `useConfirmation` on the close button and "Cancel".
+
+  **Changed DOM.** On small screens the drawer is a single `dialog` named by its title, as before, but the element carrying `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. Tests that look the drawer up by role and name keep working. Tests or styles that rely on its old full-screen wrapper need updating. On every screen size the drawer's overlay no longer carries `data-testid="drawer-modal"`, so look the drawer up by role and name instead.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  On small screens `Sheet` draws the drawer's surface and its drag handle. The handle of every bottom sheet is now one `Sheet.dragHandle` slot, so the Tray's moves there too.
+
+  1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+  2. Move a customized `Tray.dragHandle` to `Sheet.dragHandle` and remove it from `Tray`. The handle no longer sits in the tray's grid, so give `Tray.container` three rows (title, content, actions), for example `grid-rows-[auto_1fr_auto]`.
+  3. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+  `marigold migrate v19` adds a `Sheet` theme component with theme-rui's handle when your theme has none, and warns about the surface styles and the moved handle. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+- 8d6ee8a: docs(DST-1990): comment out docs-only imports in the Markdown pages for agents
+
+  Code examples in the `.md` pages imported sample data and helpers from the docs site (`@/lib/data/venues`, `@/ui/Rectangle`), which do not resolve in an app. They are now commented out as `// docs only: …`, so the names stay readable.
+
+- adaed2c: feat(DST-1994): import date values and helpers from `@marigold/components`
+
+  To give a value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`, `RangeCalendar` or `TimeField`, you no longer need to install `@internationalized/date` yourself. `@marigold/components` now exports:
+
+  - the date classes `CalendarDate`, `CalendarDateTime`, `ZonedDateTime` and `Time`
+  - the helpers `parseDate`, `parseDateTime`, `parseZonedDateTime`, `parseTime`, `parseAbsoluteToLocal`, `today`, `now`, `getLocalTimeZone`, `fromDate`, `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`, `minDate` and `maxDate`
+  - the types `DateValue`, `TimeValue` and `DateDuration`
+  - `useLocale`, which reads the locale `I18nProvider` sets, for locale-aware helpers such as `isWeekend(date, locale)`
+
+  ```tsx
+  import { DatePicker, type DateValue, parseDate } from '@marigold/components';
+  ```
+
+  The docs no longer call `@internationalized/date` a peer dependency: it has always been a regular dependency of `@marigold/components`.
+
+  ### Migration
+
+  Nothing breaks: imports from `@internationalized/date` keep working, since the values are the same. To drop the extra dependency, import the names above from `@marigold/components` instead and remove `@internationalized/date` from your `package.json` once nothing imports it any more.
+
+  ```tsx
+  // Before
+  import { DatePicker } from '@marigold/components';
+  import { parseDate, type DateValue } from '@internationalized/date';
+
+  // After
+  import { DatePicker, parseDate, type DateValue } from '@marigold/components';
+  ```
+
+  `marigold migrate v19` makes this change for you with the `date-imports` step. It moves the names Marigold re-exports, keeps aliases and `type` imports, and leaves everything else, such as `DateFormatter` or a namespace import, on `@internationalized/date`. It does not remove the dependency from `package.json`.
+
+- b800aec: docs(DST-2013): bulk actions example as an organiser's events list
+
+  The bulk actions example reads like the product. Status is a scope switch, the table shows tickets sold against the venue's capacity, the row menu offers only what the status allows, and the empty and error states use `EmptyState` and `ErrorState`.
+
+- 1e1a169: docs(DST-2013): shorter event form with a venue picker, draft action and error summary
+
+  The event form example reads like the product and is about a third shorter. Help text stays only where it adds to the label, the venue is a combo box over the mocked venues, start and end get a time each, and the collapsibles say what is inside. "Save as draft" saves without validation, and a failed submit shows a summary of how many fields need attention.
+
+- 6918a75: docs(DST-2013): describe the venue export in the filter example's query string comment
+- d8738b1: docs(DST-2013): filter example as the organiser's venue list
+
+  The filter example reads like the product. The table fits its container with fixed and minimum column widths, export is a view action on the whole filtered result instead of a bulk action, and the applied filter tags use operator wording such as "Capacity at least 300".
+
+- 49e32c7: docs(DST-2013): pick example as a quarterly venue report
+
+  The pick example becomes a quarterly venue report with its own table and totals row. The picker fits the dialog without sideways scrolling, shows how many venues the filters leave, and says "Add 4 venues" or "Update venues" instead of "Save".
+
+- 1148ef3: docs(DST-2013): settings form with a scoped danger zone, auto-save that shows its rollback
+
+  The settings form's danger zone keeps only the action that concerns every tab, labels use sentence case and toasts name their panel. The auto-save example fails the first save of a session, so every visitor sees the setting roll back and can try again.
+
+- 9a89939: docs(DST-2014): trim the Component inventory example to a summary of components
+
+  The Inventory example now shows only sections that put many components side by side: the dense three-column panel, settings tabs, a user table and contact tiles. It helps you get a feel for an app built with Marigold and spot a component that does not fit with the others. The blog, newsletter, mission, contact form and FAQ sections are gone. The panel now also shows `TagField`, `TimeField`, `IconButton`, `Aspect` and a toast, and the section headings start at level 2.
+
+- 99d4a5c: feat(DST-2023): hide content by breakpoint with `hideBelow` and `hideAbove` on layout components
+
+  `Stack`, `Inline`, `Columns`, `Tiles`, `Inset`, `Center`, `Aside`, `Container`, `Grid` and `Scrollable` accept `hideBelow` and `hideAbove`, set to `sm`, `md`, `lg`, `xl` or `2xl`. `hideBelow="sm"` hides the component below 640px, and `hideAbove="sm"` hides it from 640px up. Both props are plain CSS, so the page is correct on the first paint, also when rendered on the server. Until now, hiding content by screen size meant `useSmallScreen`, which flashes before hydration, or a raw Tailwind class.
+
+  Hidden content stays mounted and is hidden from screen readers too. The new "Hiding by breakpoint" section in Foundations › Responsive explains when to use the props and when to use the hooks.
+
+- 3950e5f: fix(DST-2024): `TopNavigation.Middle` no longer overlaps the start content on narrow bars
+
+  `TopNavigation.Middle` keeps at least the width of its content. Before, it could shrink to zero and its content, such as a link, was painted over the breadcrumbs in `TopNavigation.Start`. The start content now gets narrower instead, and long breadcrumbs are cut off with an ellipsis.
+
+- a34b275: fix(DST-2025): show the more row of a CommandPalette group without rows
+
+  A `CommandPalette.Group` with `more` and a `prefix` now renders its title and the more row even when it has no rows, for example a group whose rows come from a server search that only runs once people narrow to it. Before, the group rendered nothing until it had rows, so its more row never showed.
+
+  A group whose rows come from your own search now also shows its more row while those rows load and when the search finds nothing, in place of the loading message and the empty state. If the row would mislead there, set `more` only when there are more records to find.
+
+- f51d115: fix(DST-2026): show the Control key in the shortcut hint as the locale labels it
+
+  On Windows and Linux, the shortcut hint on `CommandPalette.Button` and in the tooltip of `Sidebar.Toggle` now names the Control key as the locale labels it, so German apps show "Strg+K" and "Strg+B" instead of "Ctrl+K" and "Ctrl+B". Apple devices keep "⌘K", and `aria-keyshortcuts` keeps the key names from the spec. Nothing to change in your app.
+
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [e1c21d5]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [adaed2c]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [a34b275]
+- Updated dependencies [f51d115]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+  - @marigold/components@19.0.0-beta.1
+  - @marigold/theme-rui@7.0.0-beta.1
+  - @marigold/system@19.0.0-beta.1
+  - @marigold/icons@2.0.7-beta.1
+
 ## 19.0.0-beta.0
 
 ### Patch Changes
