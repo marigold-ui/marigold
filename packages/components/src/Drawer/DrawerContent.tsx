@@ -59,8 +59,9 @@ export const DrawerContent = ({
         // a child that reaches past the edge (the Accordion panel's focus-ring
         // margin) would otherwise add a horizontal scrollbar.
         bleed
-          ? 'overflow-x-hidden overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)]'
-          : cn(classNames.content, '[--bleed-px:initial]')
+          ? 'overflow-x-hidden overflow-y-auto py-4 outline-none [--bleed-px:var(--ui-surface-px)] [--content-px:0px]'
+          : cn(classNames.content, '[--bleed-px:initial]'),
+        'ui-content-divider'
       )}
       style={{ '--i': 1 } as CSSProperties}
     >
