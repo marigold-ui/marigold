@@ -1,3 +1,4 @@
+import type { Decorator } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Form } from 'react-aria-components/Form';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -106,55 +107,56 @@ Basic.test(
 
 // Labels sit on the translucent track (unselected) or the thumb (selected),
 // both siblings or ancestors of the label, so each is measured on its own
-// painted ground (DST-1995).
+// painted ground (DST-1995). Storybook paints no page background, so the track
+// would be measured over bare white. Apps paint `bg-background`, where axe
+// actually failed.
+const appBackground: Decorator = Story => (
+  <div className="bg-background p-4">
+    <Story />
+  </div>
+);
+
+const onAppBackground = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  decorators: [appBackground],
+};
+
 Basic.test(
-  'unselected and selected labels clear 4.5:1 on the track',
-  {
-    parameters: { chromatic: { disableSnapshot: true } },
-    // Storybook paints no page background, so the track would be measured over
-    // bare white. Apps paint `bg-background`, where axe actually failed.
-    decorators: [
-      Story => (
-        <div className="bg-background p-4">
-          <Story />
-        </div>
-      ),
-    ],
-  },
+  'unselected label clears 4.5:1 on the track',
+  onAppBackground,
   async ({ canvas }) => {
-    const upcoming = canvas.getByRole('radio', { name: 'Upcoming' });
-    const past = canvas.getByRole('radio', { name: 'Past' });
+    const label = canvas.getByRole('radio', { name: 'Past' }).closest('label')!;
 
-    await expect(upcoming).toBeChecked();
+    const ground = paintedGround(label);
+    const ratio = contrastOn(ground, getComputedStyle(label).color);
 
-    // An empty ground would measure against bare white and pass silently, so
-    // each one has to paint something.
-    const unselected = past.closest('label')!;
-    const trackGround = paintedGround(unselected);
-    await expect(trackGround.length).toBeGreaterThan(0);
-    const unselectedRatio = contrastOn(
-      trackGround,
-      getComputedStyle(unselected).color
-    );
+    // An empty ground would measure against bare white and pass silently.
+    await expect(ground.length).toBeGreaterThan(0);
     await expect(
-      unselectedRatio,
-      `unselected label is ${unselectedRatio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+      ratio,
+      `unselected label is ${ratio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
     ).toBeGreaterThanOrEqual(WCAG_TEXT);
+  }
+);
 
-    const selected = upcoming.closest('label')!;
+Basic.test(
+  'selected label clears 4.5:1 on the thumb',
+  onAppBackground,
+  async ({ canvas }) => {
+    const radio = canvas.getByRole('radio', { name: 'Upcoming' });
+    const label = radio.closest('label')!;
     // The thumb: a painted sibling, not the label itself.
-    const thumb = selected.previousElementSibling as HTMLElement | null;
-    await expect(thumb).not.toBeNull();
-    await expect(thumb!.tagName).not.toBe('LABEL');
-    const thumbGround = paintedGround(thumb);
-    await expect(thumbGround.length).toBeGreaterThan(0);
-    const selectedRatio = contrastOn(
-      thumbGround,
-      getComputedStyle(selected).color
-    );
+    const thumb = label.previousElementSibling as HTMLElement | null;
+
+    const ground = paintedGround(thumb);
+    const ratio = contrastOn(ground, getComputedStyle(label).color);
+
+    await expect(radio).toBeChecked();
+    await expect(thumb?.tagName).not.toBe('LABEL');
+    await expect(ground.length).toBeGreaterThan(0);
     await expect(
-      selectedRatio,
-      `selected label is ${selectedRatio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+      ratio,
+      `selected label is ${ratio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
     ).toBeGreaterThanOrEqual(WCAG_TEXT);
   }
 );
