@@ -110,7 +110,7 @@ export const HelpText = ({
       ref={containerRef}
       className={cn(
         'in-field:mt-1 wrap-anywhere hyphens-auto',
-        heldHeight !== undefined && 'min-h-(--held-height)',
+        heldHeight !== undefined && 'h-(--held-height)',
         classNames.container
       )}
       style={createVar({
@@ -146,7 +146,8 @@ export const HelpText = ({
           );
         }}
       </FieldError>
-      {isInvalid || !description ? null : (
+      {/* Wait for the click, a taller description would move it too. */}
+      {isInvalid || !description || heldHeight !== undefined ? null : (
         <Description>{description}</Description>
       )}
     </div>

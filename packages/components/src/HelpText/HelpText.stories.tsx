@@ -129,33 +129,36 @@ export const MultipleMessages = meta.story({
   },
 });
 
+const FixThenSubmitForm = ({ description }: { description?: string }) => {
+  const [submitted, setSubmitted] = useState(0);
+
+  return (
+    <Form
+      onSubmit={e => {
+        e.preventDefault();
+        setSubmitted(count => count + 1);
+      }}
+    >
+      <Stack space={4} alignX="left">
+        <MarigoldTextField
+          label="Code"
+          name="code"
+          description={description}
+          validate={value => (value === 'ok' ? null : 'Type "ok".')}
+        />
+        <Button variant="primary" type="submit">
+          Submit
+        </Button>
+        <output>Submitted {submitted} times</output>
+      </Stack>
+    </Form>
+  );
+};
+
 export const FixThenSubmit = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
-  render: function Render() {
-    const [submitted, setSubmitted] = useState(0);
-
-    return (
-      <Form
-        onSubmit={e => {
-          e.preventDefault();
-          setSubmitted(count => count + 1);
-        }}
-      >
-        <Stack space={4} alignX="left">
-          <MarigoldTextField
-            label="Code"
-            name="code"
-            validate={value => (value === 'ok' ? null : 'Type "ok".')}
-          />
-          <Button variant="primary" type="submit">
-            Submit
-          </Button>
-          <output>Submitted {submitted} times</output>
-        </Stack>
-      </Form>
-    );
-  },
+  render: () => <FixThenSubmitForm />,
 });
 
 FixThenSubmit.test(
@@ -326,5 +329,45 @@ FixThenSubmit.test(
     await expect(firstButton.offsetTop).toBe(top);
     await expect(canvas.getAllByText('Type "ok".')).toHaveLength(1);
     await expect(second).toHaveAttribute('aria-invalid', 'true');
+  }
+);
+
+export const FixThenSubmitWithDescription = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  decorators: [
+    Story => (
+      <div className="w-55">
+        <Story />
+      </div>
+    ),
+  ],
+  render: () => (
+    <FixThenSubmitForm description="Enter the code from the confirmation email we sent you after booking." />
+  ),
+});
+
+FixThenSubmitWithDescription.test(
+  'keeps the button in place when the description is taller than the error',
+  async ({ canvas, userEvent, step }) => {
+    const button = canvas.getByRole('button', { name: 'Submit' });
+    await userEvent.click(button);
+    await userEvent.type(canvas.getByLabelText('Code'), 'ok');
+    const top = button.offsetTop;
+
+    await step('Press keeps the button in place', async () => {
+      await userEvent.pointer({ target: button, keys: '[MouseLeft>]' });
+
+      await expect(button.offsetTop).toBe(top);
+    });
+
+    await step('Release submits and shows the description', async () => {
+      await userEvent.pointer({ target: button, keys: '[/MouseLeft]' });
+
+      await expect(canvas.getByText('Submitted 1 times')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(canvas.getByText(/confirmation email/)).toBeInTheDocument()
+      );
+    });
   }
 );
