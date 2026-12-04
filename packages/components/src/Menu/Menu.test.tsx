@@ -1,10 +1,18 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SVGProps } from 'react';
+import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
+import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
-import { AccessSections, Basic, LabelledByActionMenu } from './Menu.stories';
+import { Menu } from './Menu';
+import {
+  AccessSections,
+  Basic,
+  LabelledByActionMenu,
+  WithDisabledItem,
+} from './Menu.stories';
+import type { MenuItemProps } from './MenuItem';
 
 const smallScreenQuery = `(width < ${theme.screens!.sm})`;
 
@@ -126,5 +134,53 @@ describe('tray accessible name (small screen)', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('disabled on Menu.Item', () => {
+  const openMenu = async (ui: ReactElement) => {
+    renderWithOverlay(ui);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    return screen.getByRole('menuitem', { name: 'Delete' });
+  };
+  // `isDisabled` and precedence cannot be set through the story (the item is
+  // fixed), so these render the smallest possible tree.
+  const openItem = (props: Partial<MenuItemProps>) =>
+    openMenu(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Actions">
+          <Menu.Item id="delete" {...props}>
+            Delete
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+
+  test('disabled disables the item', async () => {
+    expect(await openMenu(<WithDisabledItem.Component />)).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  test('isDisabled still disables the item', async () => {
+    expect(await openItem({ isDisabled: true })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  test('disabled wins over isDisabled', async () => {
+    expect(
+      await openItem({ disabled: false, isDisabled: true })
+    ).not.toHaveAttribute('aria-disabled');
+  });
+
+  test('a disabled item does not fire onAction', async () => {
+    const onAction = vi.fn();
+    await user.click(
+      await openMenu(<WithDisabledItem.Component onAction={onAction} />)
+    );
+    expect(onAction).not.toHaveBeenCalled();
   });
 });

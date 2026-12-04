@@ -1,0 +1,93 @@
+---
+title: Marigold v18.5.0
+date: 2026-11-24
+type: Blog
+changed:
+  - components/collection/table
+  - components/collection/listview
+  - components/form/selectlist
+  - components/navigation/pagination
+  - components/navigation/stepper
+  - components/actions/button
+  - components/overlay/contextual-help
+  - components/overlay/menu
+  - getting-started/cli
+---
+
+v18.5.0 lets a grouped `<Table>` select one level of rows and line its children up with the group label. A table whose columns do not fit now scrolls inside its container instead of spilling over it. `<Pagination>` keeps keyboard focus at both ends, the `<Stepper>` shows progress in neutral colors, and focus rings on rows and list items reach 3:1 contrast.
+
+## Components
+
+### Table
+
+**Select one level of a grouped table.** A [`<Table>`](/components/collection/table) with grouped rows (`treeColumn`) takes two new optional props. Nothing changes for tables that do not set them.
+
+`selectableRows` sets which level of rows can be selected: `"all"` (the default, as before), `"top-level"` or `"nested"`. Use it when the bulk actions act on one level only, for example price levels whose articles are only their contents. Rows outside that level show no checkbox, their cell stays empty so the columns do not shift, and they are left out of select-all and range selection. They stay focusable and expandable, keep their row actions, and are not announced as selectable or disabled.
+
+```tsx
+<Table
+  aria-label="Price levels"
+  selectionMode="multiple"
+  treeColumn="name"
+  selectableRows="top-level"
+  treeIndent="aligned"
+>
+  {/* … */}
+</Table>
+```
+
+This replaces putting such rows into `disabledKeys` with `disabledBehavior="selection"`, which showed a checkbox that could never be checked. Keep `disabledKeys` for rows that can be selected in principle but not right now. They keep their disabled checkbox.
+
+After select-all, `onSelectionChange` still receives `'all'`, which now means every row on the selectable level, so resolve it from that level's items rather than from every key. Once a row is deselected after that, the selection lists only rendered rows, so the children of a collapsed group drop out of it.
+
+`treeIndent="aligned"` lines the first nested level up with its group's label instead of indenting it one step further. Deeper levels still indent. Use it when every top-level row is a group. It replaces overriding the indent with a negative margin.
+
+**Tables stay inside their container.** A `<Table>` whose column minimums add up to more than the available width painted outside its container. At 320px, the minimum supported viewport width, that was every table with more than a couple of columns, and the rows ran across the edge of the surrounding `<Panel>`. Now the table scrolls sideways inside its own container, so every column stays reachable. While it scrolls, whichever edge still has columns behind it fades out. A container that can give the columns their minimums is left alone, and the component API does not change.
+
+While a table scrolls sideways, a sticky header or footer and the `actionBar` pin to that scroll area rather than to the page. A table wrapped in a `<Scrollable>` is left alone, because that scroll area already contains the table. Tables that fit keep following the page as before.
+
+### Pagination
+
+**Focus stays at both ends.** "Previous" on the first page, "Next" on the last page and the "1" shown when there are no pages of [`<Pagination>`](/components/navigation/pagination) are no longer natively disabled. They now use `aria-disabled`, ignore presses and stay reachable with <kbd>Tab</kbd>, so focus no longer drops to the page body when you reach either end. When the focused page button is removed, for example because `totalItems` shrank, focus moves to the current page's button.
+
+<Callout title="Update tests for Pagination" type="warning">
+  Tests that check these buttons with `toBeDisabled()` or `be.disabled` need to
+  assert `aria-disabled="true"` instead.
+</Callout>
+
+### Stepper
+
+**Neutral progress.** A completed step of the [`<Stepper>`](/components/navigation/stepper) is now a filled check in the primary color, with a primary connector after it, so plain progress no longer reads as a success message. Connectors are a slightly thicker line with rounded ends. The current step is an outlined marker with a bold label. Disabled steps use the disabled colors, and every step that cannot be clicked shows a not-allowed cursor on hover.
+
+A step in both `completedKeys` and `disabledKeys` used to show its number and was announced only as "not available". It now shows the check and is announced as "completed, not available". It still cannot be clicked and its connector stays unfilled. The multi-step form examples in the Stepper docs now put Back on the far left and Continue on the far right, without icons, and end on a "Place order" button. The [Button](/components/actions/button) page no longer lists wizards under right-to-left button order.
+
+## Design
+
+- **Focus rings on rows and list items.** Focused table rows, cells and column headers, [`<ListView>`](/components/collection/listview) rows, [`<SelectList>`](/components/form/selectlist) options and ghost `<SegmentedControl>` segments used a half-opacity ring that measured about 2:1 against its background. They now use the full-opacity `ui-state-focus-item` ring, which reaches at least 3:1 on rest, hover and selected backgrounds.
+- **Forced colors.** In Windows High Contrast and other forced-colors modes, focused rows, list items, tabs, menu items, table cells and ghost segments show an outline again. Their focus ring had been invisible there since v18.
+- **Styled scrollbars in Safari.** Safari showed the macOS overlay scrollbar, hidden until you scroll, instead of the styled one. Chrome and Safari now both draw the styled 12px scrollbar, which also changes how it looks in `<Dialog>`, `<Drawer>`, `<Sidebar>` and `<ContextualHelp>`.
+
+## Bug fixes
+
+- **ContextualHelp on small screens.** On narrow screens the [`<ContextualHelp>`](/components/overlay/contextual-help) popover could end flush against the screen edge and cut off its corners and shadow. A popover placed `left` or `right` was squeezed into the space beside the button, at 320px only 134px wide. The popover now keeps 12px from both edges and gets narrower when it would not fit. Below the `sm` breakpoint, `left` and `right` placements open at the `bottom` instead.
+- **Menu trays have a name.** On small screens, [`<Menu>`](/components/overlay/menu) and `<ActionMenu>` open their items in a tray that screen readers announced without a name. The tray now takes its name from the menu's `aria-label` or `aria-labelledby`. A `<Menu>` without either is named after the visible text of its trigger.
+
+## CLI
+
+`@marigold/cli` 3.0.2 fixes how [`marigold`](/getting-started/cli) behaves in scripts and AI agent loops.
+
+- **Full output when piped.** Output larger than 64 KB was cut off when it was piped or captured, for example by an AI agent, `$(...)` or `| jq`, so `marigold docs Table --format json` returned JSON that could not be parsed. The CLI now waits until its output has been written.
+- **`validate` accepts `dateStyle`.** In a project without `@types/node`, `marigold validate` reported `dateStyle` and `timeStyle` on `<DateFormat>` as props that do not exist. It now reads the prop types against the same built-in types in every project.
+- **`validate` fails on a directory.** `marigold validate src/` and `marigold validate styles.css` exited `0` with a list of warnings, which reads as a clean result in an automatic fix loop. Both now exit `1` and say what to pass instead: one `.ts`, `.tsx`, `.js` or `.jsx` file per run.
+- **Docs for agents.** The CLI page now documents `marigold search` and `marigold validate` and the loop an agent should follow: search for the component, read its props, write the code, then run `marigold validate --checks technical` until it passes.
+
+## Under the hood
+
+- **Scroll utilities for theme authors.** `ui-scroll-mask-x` no longer hides the native scrollbar. Hiding it is now the separate `ui-scrollbar-none` utility, which `<Tabs>` and `<SegmentedControl>` use so they look as before. If you used `ui-scroll-mask-x` in your own code and want no scrollbar, add `ui-scrollbar-none`. The new optional `Table.container` theme part carries the table's fade. Set `--sc-mask-width` to change how far it reaches. A theme without the part, or a browser without CSS scroll-driven animations, shows a plain scrollbar and no fade.
+- **Real READMEs.** The README of each published package was a single line. It now says what the package is, how to install and set it up, and where the documentation lives. The `@marigold/components` README also lists the conventions that differ from other React libraries, such as `disabled` instead of `isDisabled` and `onPress` instead of `onClick`.
+- **Prop descriptions.** About 160 props had no description, so editor tooltips, the props tables and AI agents saw only a name and a type. This affected `variant` and `size` on most components, `ref`, `children` and a few others. Most of them are described now. About 70 still have none, mostly on building blocks such as `FieldBase`, `Input` and `Popover`. Nothing changes at runtime.
+- **Lint cleanup.** `<Breadcrumbs>` keys its items by their element key instead of their position, and `createFilledIcon` no longer uses `forwardRef`. Custom icons still forward `ref` to the `<svg>`.
+
+---
+
+That's v18.5.0. If you have a grouped table with checkboxes nobody can check, try `selectableRows`.

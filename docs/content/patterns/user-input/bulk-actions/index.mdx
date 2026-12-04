@@ -192,7 +192,7 @@ A select-all makes the largest possible selection the cheapest one to make, and 
 
 ## Editing multiple fields
 
-Some bulk operations need input before they can run, such as moving many events to a new date and venue. A single verb cannot carry that, so the action opens a [`<Drawer>`](/components/overlay/drawer) with a small form that applies to every selected record on submit. The drawer keeps the table and the selected rows visible behind it, so users can verify the selection while they edit. The [drawer pattern](/components/overlay/drawer#multi-field-bulk-edit) covers this use case from the drawer's perspective.
+Some bulk operations need input before they can run, such as moving many events to a new venue and category. A single verb cannot carry that, so the action opens a [`<Drawer>`](/components/overlay/drawer) with a small form that applies to every selected record on submit. The drawer keeps the table and the selected rows visible behind it, so users can verify the selection while they edit. The [drawer pattern](/components/overlay/drawer#multi-field-bulk-edit) covers this use case from the drawer's perspective.
 
 The hard problem in a bulk-edit form is that the selected records rarely agree. Three events may share a venue but differ in price. Be honest about it:
 
@@ -200,11 +200,52 @@ The hard problem in a bulk-edit form is that the selected records rarely agree. 
 - **Show mixed values explicitly.** Leave the field empty with a "Multiple values" placeholder, a convention long established in professional editing tools. When all records agree, pre-filling the shared value is safe and helpful.
 - **Apply only what the user touched.** Untouched fields keep each record's original value. Filling in a field is the opt-in.
 - **Gate high-stakes fields behind an explicit opt-in.** For a field where an accidental overwrite is expensive, such as prices, show the field only after the user ticks a checkbox. The extra step is the point, and a hidden field cannot be filled in by accident.
-- **Show what will change before it happens.** Indicate the edited fields, and label the submit button with the scope: "Apply to 12 events". Inside the drawer the action bar's count is out of sight, so the button restates it at the moment of commit.
+- **Show what will change before it happens.** Indicate the edited fields, and name the submit button after the action and the scope: "Update 12 events". Inside the drawer the action bar's count is out of sight, so the button restates it at the moment of commit.
+- **Keep the submit button enabled.** Check the input when the user presses it, and when nothing has changed, say so at the top of the drawer instead of disabling the button. This is the rule the [Pick](/patterns/user-input/pick#selection-limits) pattern follows for its commit button, for the same reason: a disabled button gives no reason for the block. Screen readers announce the message, and focus stays on the button.
 
 <ComponentDemo name="bulk-actions-edit-drawer" />
 
 A destructive operation configured in a drawer still needs its confirm dialog after the submit, count and impact included. The drawer collects the input but does not replace the confirmation.
+
+### Many fields
+
+The form above shows every field at once. That works for a handful of fields. Once a record has more than about five editable fields, or users usually change one or two fields out of many, the form gets long and the few fields the user changed are hard to find. Switch to a field picker with a list of changes:
+
+- **Pick one field at a time.** A "Field" select chooses what to change, and a "New value" input below it adapts to that field. "Add change" moves the pair into the list.
+- **Collect the changes in a list.** A "Changes (n)" list shows every change as one row, such as "Venue: Oak Ridge Barn". Each row has Edit, which loads it back into the picker, and Remove. Only the listed changes are applied, and the submit button reads "Update 12 events", as in the smaller form.
+- **Show which records are edited.** The drawer header names the selected records, so the user can check the selection without looking past the drawer. Cap the list after a few names, "Jazz Night, Blues Session, Swing Evening and 9 more", so a large selection does not turn the header into a paragraph.
+- **Keep focus in the picker.** Edit and Remove move focus to the "Field" select, so it never lands on a row that just disappeared.
+- **Do not drop a pending change.** When the user presses the submit button while the picker still holds a field that was not added, refuse the commit and say so, instead of saving without it.
+
+<ComponentDemo name="bulk-actions-many-fields" />
+
+The demo has five fields to stay short. Treat it as a stand-in for a record with ten or more. The picker costs an extra step per field, which only pays off when the full form would be too long to scan.
+
+### Clearing a field
+
+In a bulk-edit form an empty field means "leave unchanged", so the user cannot clear a value by deleting it. Make clearing an explicit opt-in instead:
+
+- **Offer a "Clear" option per field**, such as a "Clear subtitle" checkbox in the picker. Checking it disables the value input, so the field cannot both be set and cleared.
+- **Say it in the summary.** The change reads "Subtitle will be cleared", never as an empty value that looks like a mistake.
+- **Explain fields that cannot be cleared.** A required field, such as the venue, shows "Venue is required and cannot be cleared." in place of the option, so its absence does not read as a bug.
+
+### Edit drawer lifecycle
+
+The bulk-edit drawer stays open while the user works, and the selection, the action bar and other drawers keep changing around it. Compose it so none of that loses the user's input:
+
+- **Keep the drawer independent of the action bar.** The bar disappears when the selection is empty. The drawer must not disappear with it, or the user loses everything they entered the moment they untick the last row.
+- **Hide the action bar while the drawer is open.** Otherwise its actions can still run on the selection being edited, and the bar sits underneath the drawer.
+- **Keep the user's edits when the selection changes.** The drawer exists so the selection stays visible and adjustable. When the user ticks or unticks a row, recompute only what derives from the selection: the count in the button and header and, in a form with every field, the shared values and "Multiple values" placeholders. The user's edits stay.
+- **Allow an empty selection.** Keep the drawer open when the selection becomes empty, and report it when the user presses the submit button: "Select the events to update in the table. Your changes are kept."
+- **Return focus to the Edit action.** When the user closes the drawer and the bar comes back, focus goes back to its Edit action, so keyboard users continue where they started. Skip this when the selection is empty, because there is no bar to return to, and when another drawer opened, because focus belongs there.
+
+On small screens the drawer becomes a modal sheet, and the table behind it cannot be used. There the user closes the drawer to adjust the selection, which is safe because closing keeps the edits. Word the empty-selection message for that case, for example "Close this panel and select the events to update. Your changes are kept."
+
+#### Unsaved input
+
+Closing a drawer that holds unsaved input keeps that input. This applies to every way a drawer closes: the close button, <kbd>Escape</kbd> and another drawer opening, which closes the current one. When the user opens the drawer again, the input is still there, and the bar's Edit action says so, for example "Edit (2 changes)".
+
+Only an explicit discard asks for confirmation. A Cancel button in the drawer's footer is that discard. When there are unsaved changes, confirm with "Discard changes?" and let "Keep editing" be the default. Never ask when the drawer simply closes. Another drawer opening closes the current one, and asking at that moment would leave two drawers stacked on top of each other.
 
 ## Showing progress
 
@@ -292,15 +333,34 @@ if (page > lastPage) {
 }
 ```
 
-### Re-key the bulk-edit form
+### Keep unsaved edits outside the drawer
 
-The bulk-edit form derives its initial values, shared or mixed, from the selected records when it mounts. Key the form with the selection so a changed selection produces a freshly derived form instead of stale fields:
+A drawer unmounts its content when it closes, and a drawer nested in `<ActionBar>` unmounts with the bar, which renders nothing once the selection is empty. Render the drawer next to the bar, control it with `open` and `onOpenChange`, and hide the bar with `selectedItemCount={0}` while the drawer is open. Hold the open state and the user's edits in state above both, and derive only the shared values from the current selection:
 
 ```tsx
-<Drawer size="medium">
-  <BulkEditForm key={selectedIds.join('-')} affected={affected} />
-</Drawer>
+const [open, setOpen] = useState(false);
+const [draft, setDraft] = useState<Draft>({});
+
+const sharedVenue = sharedValue(affected, 'venue');
+const venue = draft.venue ?? sharedVenue ?? null;
+
+<>
+  <ActionBar selectedItemCount={open ? 0 : undefined}>
+    <Button onPress={() => setOpen(true)}>Edit</Button>
+  </ActionBar>
+  <Drawer open={open} onOpenChange={setOpen}>
+    …
+  </Drawer>
+</>;
 ```
+
+Do not key the form by the selection. A key that changes with every ticked row remounts the form and throws away what the user has entered.
+
+Three details complete the lifecycle:
+
+- **Focus.** Hiding the bar unmounts the Edit button, so the drawer cannot restore focus to it. Set a flag when the user closes the drawer, put `autoFocus` on the Edit button while it is set, and clear it in `onFocus`.
+- **Discard.** Ask "Discard changes?" from the Cancel button, never from `onOpenChange`. When another drawer opens, it is already on screen by the time the first one's `onOpenChange(false)` runs.
+- **Validation.** Show the message with `<SectionMessage variant="error">` and key it by its reason, so a different reason is announced again.
 
 ## Demo
 

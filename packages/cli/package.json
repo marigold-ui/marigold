@@ -1,6 +1,6 @@
 {
   "name": "@marigold/cli",
-  "version": "3.0.2",
+  "version": "3.0.4",
   "description": "Marigold Design System CLI — component docs, discovery, and project setup.",
   "license": "MIT",
   "keywords": [
@@ -46,13 +46,13 @@
     "ci-info": "4.5.0",
     "magic-string": "0.30.21",
     "picocolors": "1.1.1",
-    "ts-morph": "24.0.0",
+    "ts-morph": "28.0.0",
     "typescript": "6.0.3"
   },
   "peerDependencies": {
     "@axe-core/playwright": ">=4.10.0",
-    "@marigold/components": ">=18.5.0",
-    "@marigold/theme-rui": ">=6.4.0",
+    "@marigold/components": ">=18.7.0",
+    "@marigold/theme-rui": ">=6.4.2",
     "@vitejs/plugin-react": ">=4.0.0",
     "playwright": ">=1.40.0",
     "react": ">=18.0.0",
