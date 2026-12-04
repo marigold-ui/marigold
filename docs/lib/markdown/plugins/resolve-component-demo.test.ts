@@ -30,4 +30,45 @@ describe('markDocsOnlyImports', () => {
 
     expect(markDocsOnlyImports(source)).toBe(source);
   });
+
+  // Prettier wraps an import with many names over several lines.
+  it('comments out every line of a wrapped docs-only import', () => {
+    const source = [
+      'import {',
+      '  venues,',
+      '  organizers,',
+      "} from '@/lib/data/venues';",
+      'import {',
+      '  Button,',
+      '  Table,',
+      "} from '@marigold/components';",
+    ].join('\n');
+
+    expect(markDocsOnlyImports(source)).toBe(
+      [
+        '// docs only: import {',
+        '// docs only:   venues,',
+        '// docs only:   organizers,',
+        "// docs only: } from '@/lib/data/venues';",
+        'import {',
+        '  Button,',
+        '  Table,',
+        "} from '@marigold/components';",
+      ].join('\n')
+    );
+  });
+
+  it('leaves side-effect imports alone and keeps reading after them', () => {
+    const source = [
+      "import '@/styles/demo.css';",
+      "import { venues } from '@/lib/data/venues';",
+    ].join('\n');
+
+    expect(markDocsOnlyImports(source)).toBe(
+      [
+        "import '@/styles/demo.css';",
+        "// docs only: import { venues } from '@/lib/data/venues';",
+      ].join('\n')
+    );
+  });
 });
