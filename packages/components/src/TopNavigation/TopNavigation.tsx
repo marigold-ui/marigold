@@ -52,7 +52,9 @@ const TopNavigationBase = ({
         className={cn(
           "grid grid-cols-[auto_1fr_auto] [grid-template-areas:'start_middle_end']",
           'w-full [grid-area:header]',
-          sticky && 'bg-background sticky top-0 z-1',
+          // Positioned either way: the theme pins the bottom line to the bar
+          // with an absolutely positioned pseudo-element.
+          sticky ? 'bg-background sticky top-0 z-1' : 'relative',
           classNames.container
         )}
         {...props}
