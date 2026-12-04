@@ -101,7 +101,7 @@ jobs:
     steps:
       - name: Generate App token
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
         with:
           app-id: ${{ vars.CLAUDE_APP_ID }}
           private-key: ${{ secrets.CLAUDE_APP_PRIVATE_KEY }}
@@ -134,7 +134,7 @@ jobs:
       # No `ref:`. The action manages the branch itself, and its security guide
       # forbids checking out an untrusted ref ahead of it.
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -142,10 +142,10 @@ jobs:
       # On PATH only. Installing here would resolve the base branch's lockfile,
       # since the action switches to the PR branch afterwards.
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6.1.1 # version comes from package.json#packageManager
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 # version comes from package.json#packageManager
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version-file: '.node-version'
           cache: 'pnpm'
