@@ -41,7 +41,7 @@
     "autoprefixer": "10.7.0",
     "concurrently": "10.0.7",
     "eslint": "10.15.0",
-    "eslint-plugin-storybook": "10.6.7",
+    "eslint-plugin-storybook": "10.6.9",
     "husky": "9.1.7",
     "playwright": "1.65.1",
     "postcss-import": "16.2.0",
