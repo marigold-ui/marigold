@@ -32,7 +32,12 @@ export const TrayContent = ({ children, className }: TrayContentProps) => {
         }
         pinSheetContent(node, node.offsetHeight);
       }}
-      className={cn('[grid-area:content]', classNames.content, className)}
+      className={cn(
+        '[grid-area:content]',
+        'ui-content-divider',
+        classNames.content,
+        className
+      )}
     >
       {children}
     </div>

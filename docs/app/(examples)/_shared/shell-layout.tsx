@@ -295,17 +295,19 @@ export const ShellLayout = ({
                 <div className="min-h-topbar flex items-center">
                   <Inline space="related" alignY="center" noWrap>
                     <Logo className="size-8 shrink-0" />
-                    {/* `max-sm:hidden`, not `hidden sm:block`: the theme's scoped
-                      `.hidden` outranks the docs' unscoped `sm:block`. */}
-                    <div className="max-sm:hidden">
+                    <Inline hideBelow="sm">
                       <Text weight="bold" fontSize="lg">
                         Examples
                       </Text>
-                    </div>
+                    </Inline>
                   </Inline>
                 </div>
                 <Sidebar.Toggle variant="rail" />
-                {/* No room for the trail beside the user section below `sm`. */}
+                {/* No room for the trail beside the user section below `sm`.
+                    A raw class, not `hideBelow`: this wrapper also needs
+                    `w-full min-w-0` to let the trail shrink, which no layout
+                    component sets, and an empty outer wrapper would keep the
+                    Start zone's gap on phones. */}
                 <div className="w-full min-w-0 max-sm:hidden">{trail}</div>
               </TopNavigation.Start>
               <TopNavigation.Middle alignX="center">
@@ -344,7 +346,9 @@ export const ShellLayout = ({
                 <UserSection />
               </TopNavigation.End>
               {/* Relies on TopNavigation's single-row grid: `col-span-full`
-                auto-places this into an implicit second row. */}
+                auto-places this into an implicit second row. A raw class, not
+                `hideAbove`: the element that spans the row must be the one
+                hidden, or the empty row adds the grid's row gap on desktop. */}
               <div className="col-span-full min-w-0 pb-2 sm:hidden">
                 {trail}
               </div>

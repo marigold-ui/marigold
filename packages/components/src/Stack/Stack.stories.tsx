@@ -1,3 +1,4 @@
+import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Headline } from '../Headline/Headline';
 import { Text } from '../Text/Text';
@@ -97,3 +98,71 @@ export const AsList = meta.story({
     </Stack>
   ),
 });
+
+export const HideByBreakpoint = meta.story({
+  tags: ['component-test'],
+  render: () => (
+    <Stack space="regular">
+      <Stack hideBelow="sm">
+        <Block>Hidden below sm</Block>
+      </Stack>
+      <Stack hideAbove="sm">
+        <Block>Hidden from sm up</Block>
+      </Stack>
+      <Stack hideBelow="md" hideAbove="xl">
+        <Block>Only between md and xl</Block>
+      </Stack>
+    </Stack>
+  ),
+});
+
+HideByBreakpoint.test(
+  'hides on the correct side of each breakpoint',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    // Imported here, not at module scope: `vitest/browser` throws on import
+    // outside Browser Mode, and Storybook itself loads this file too.
+    const { page } = await import('vitest/browser');
+    const below = canvas.getByText('Hidden below sm');
+    const above = canvas.getByText('Hidden from sm up');
+    const between = canvas.getByText('Only between md and xl');
+
+    try {
+      await step('639px, just below sm', async () => {
+        await page.viewport(639, 800);
+
+        await waitFor(() => expect(below).not.toBeVisible());
+        await waitFor(() => expect(above).toBeVisible());
+        await waitFor(() => expect(between).not.toBeVisible());
+      });
+
+      await step('640px, sm itself', async () => {
+        await page.viewport(640, 800);
+
+        await waitFor(() => expect(below).toBeVisible());
+        await waitFor(() => expect(above).not.toBeVisible());
+        await waitFor(() => expect(between).not.toBeVisible());
+      });
+
+      await step('768px, md itself', async () => {
+        await page.viewport(768, 800);
+
+        await waitFor(() => expect(between).toBeVisible());
+      });
+
+      await step('1279px, just below xl', async () => {
+        await page.viewport(1279, 800);
+
+        await waitFor(() => expect(between).toBeVisible());
+      });
+
+      await step('1280px, xl itself', async () => {
+        await page.viewport(1280, 800);
+
+        await waitFor(() => expect(between).not.toBeVisible());
+      });
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  }
+);

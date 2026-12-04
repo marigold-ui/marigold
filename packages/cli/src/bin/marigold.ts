@@ -17,15 +17,14 @@ import type { ValidateChecks, ValidateFormat } from '../commands/validate.js';
 import {
   type DoctorFormat,
   EXAMPLES_SUBCOMMANDS,
-  SECTION_VALUES,
   type SubcommandName,
   TELEMETRY_SUBCOMMANDS,
   TOP_LEVEL_NAMES,
   defaultOutputFormat,
   defaultReportFormat,
   doctorFormatValues,
+  isNamedSection,
 } from '../lib/commands-spec.js';
-import type { Section } from '../lib/docs.js';
 import type { OutputFormat } from '../lib/format.js';
 import { nearest } from '../lib/suggest.js';
 import {
@@ -85,7 +84,8 @@ ${pc.bold('Commands:')}
   completion <shell>    Print shell completion script (bash|zsh|fish)
 
 ${pc.bold('Docs options:')}
-  --section <name>    props | usage | examples | all (default: all)
+  --section <name>    props | usage | examples | all (default: all),
+                      or any heading on the page, e.g. "Selection"
   --format  <name>    markdown | json | plain (default: see below)
   --fresh             Bypass the local cache
   --offline           Use only the local cache
@@ -175,8 +175,21 @@ const resolveOutputFormat = (
 const isDoctorFormat = (v: string): v is DoctorFormat =>
   (doctorFormatValues as readonly string[]).includes(v);
 
-const isSection = (v: string): v is Section =>
-  (SECTION_VALUES as readonly string[]).includes(v);
+// `--section` takes a named section or any heading text. A heading is free
+// text, so telemetry records only that one was given, never the text itself.
+const sectionArg = (value: string | undefined): string => {
+  if (value === undefined) return 'all';
+  if (isNamedSection(value)) return value;
+  return value.trim() ? 'heading' : 'invalid';
+};
+
+// Named sections match in any case, so `--section Usage` keeps the named
+// section's `## Guidelines` fallback instead of becoming a heading lookup.
+const normalizeSection = (value: string | undefined): string | undefined => {
+  const trimmed = value?.trim();
+  const lower = trimmed?.toLowerCase();
+  return lower !== undefined && isNamedSection(lower) ? lower : trimmed;
+};
 
 const isTelemetrySub = (v: string): v is TelemetrySubcommand =>
   (TELEMETRY_SUBCOMMANDS as readonly string[]).includes(v);
@@ -352,20 +365,20 @@ export const main = async (
       // which flags were supplied.
       telemetryArgs = {
         component: unresolvedArg(componentInput),
-        section: enumArg(values.section, SECTION_VALUES, 'all'),
+        section: sectionArg(normalizeSection(values.section)),
         format: telemetryFormat,
         ...cacheFlagArgs(values),
       };
 
       if (!componentInput) fail('Usage: marigold docs <name-or-slug>');
-      if (values.section && !isSection(values.section)) {
-        fail(`Invalid --section: ${values.section}`);
+      if (values.section !== undefined && !values.section.trim()) {
+        fail('Invalid --section: pass a section name or a heading');
       }
       if (!format) fail(`Invalid --format: ${values.format}`);
 
       const result = await runDocs({
         component: componentInput,
-        section: (values.section as Section | undefined) ?? 'all',
+        section: normalizeSection(values.section) ?? 'all',
         format,
         fresh: values.fresh,
         offline: values.offline,

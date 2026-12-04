@@ -14,7 +14,8 @@ export interface FetchVenuesResult extends VenueQueryResult {
 }
 
 // Builds the query string for the venues endpoint. Kept separate from the
-// hooks so both the list query and the CSV "select all" export can share it.
+// hooks so the list query and the CSV export of the whole filtered view can
+// share it.
 const toSearchParams = (params: FetchVenuesParams) => {
   const search = new URLSearchParams();
 

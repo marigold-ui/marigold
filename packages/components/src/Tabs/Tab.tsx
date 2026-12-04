@@ -7,16 +7,35 @@ import { useTabContext } from './Context';
 
 // Props
 // ----------------------
-export type TabProps = Omit<RAC.TabProps, 'className' | 'style'>;
+export type TabProps = Omit<
+  RAC.TabProps,
+  'className' | 'style' | 'isDisabled'
+> & {
+  /**
+   * If `true`, the tab is disabled and cannot be selected or pressed.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * @deprecated Use `disabled` instead.
+   */
+  isDisabled?: boolean;
+};
 
 // Component
 // ----------------------
 const Tab = (props: TabProps) => {
   const { classNames } = useTabContext();
-  const { children: content, ...restProps } = props;
+  const {
+    children: content,
+    disabled,
+    isDisabled: isDisabledProp,
+    ...restProps
+  } = props;
   return (
     <RACTab
       {...restProps}
+      isDisabled={disabled ?? isDisabledProp}
       className={({ isDisabled }) =>
         cn(
           'flex cursor-pointer justify-center',

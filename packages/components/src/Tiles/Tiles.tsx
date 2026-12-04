@@ -2,8 +2,10 @@ import { ReactNode } from 'react';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createSpacingVar, createVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
+import { hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
-export interface TilesProps extends AriaRegionProps {
+export interface TilesProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -38,6 +40,8 @@ export const Tiles = ({
   equalHeight = false,
   tilesWidth = '250px',
   children,
+  hideBelow,
+  hideAbove,
   ...props
 }: TilesProps) => {
   let column = `min(${tilesWidth}, 100%)`;
@@ -56,7 +60,8 @@ export const Tiles = ({
       className={cn(
         'grid gap-(--space)',
         'grid-cols-[repeat(auto-fit,var(--column))]',
-        equalHeight && 'auto-rows-[1fr]'
+        equalHeight && 'auto-rows-[1fr]',
+        hideClassNames({ hideBelow, hideAbove })
       )}
       style={{
         ...createVar({ column, tilesWidth }),

@@ -26,7 +26,6 @@ import {
   SearchField,
   Select,
   Slider,
-  Stack,
   Tag,
   TagField,
   Text,
@@ -135,125 +134,124 @@ const FilterForm = ({
    */
   onDraftChange: () => void;
 }) => (
-  <Accordion allowsMultipleExpanded defaultExpandedKeys={['essentials']}>
+  // `py` gives the last field room above the next item's divider, `space`
+  // spaces the fields, so the panels need no wrapper of their own.
+  <Accordion
+    allowsMultipleExpanded
+    defaultExpandedKeys={['essentials']}
+    py="padding-regular"
+    space="regular"
+  >
     <Accordion.Item id="essentials">
       <SectionHeader title="Essentials" count={sectionCounts.essentials} />
       <Accordion.Content>
-        <Stack space="regular">
-          <OptionGroup
-            label="Type"
-            name="types"
-            options={venueTypes}
-            selected={filter.types}
-            counts={facets?.types}
-          />
-          <TagField
-            label="City"
-            name="city"
-            placeholder="Search cities"
-            defaultValue={filter.city}
-            onChange={onDraftChange}
-          >
-            {venueCities.map(city => (
-              <TagField.Option key={city} id={city}>
-                {city}
-              </TagField.Option>
-            ))}
-          </TagField>
-          <DateRangePicker
-            label="Available between"
-            startName="availableStart"
-            endName="availableEnd"
-            defaultValue={toDateRange(filter.available)}
-            onChange={onDraftChange}
-          />
-          <NumberField
-            label="Min. capacity"
-            name="capacity"
-            defaultValue={filter.capacity}
-            minValue={0}
-            maxValue={MAX_CAPACITY}
-            step={100}
-          />
-          {/* Step 500: 100 stops from 0 to MAX_PRICE, so the track and the
-              arrow keys stay usable, with 20 stops below 10,000 where most
-              venues sit. */}
-          <Slider
-            label="Max. price"
-            name="price"
-            defaultValue={filter.price}
-            step={500}
-            maxValue={MAX_PRICE}
-            formatOptions={{
-              style: 'currency',
-              currency: 'EUR',
-              minimumFractionDigits: 0,
-            }}
-          />
-        </Stack>
+        <OptionGroup
+          label="Type"
+          name="types"
+          options={venueTypes}
+          selected={filter.types}
+          counts={facets?.types}
+        />
+        <TagField
+          label="City"
+          name="city"
+          placeholder="Search cities"
+          defaultValue={filter.city}
+          onChange={onDraftChange}
+        >
+          {venueCities.map(city => (
+            <TagField.Option key={city} id={city}>
+              {city}
+            </TagField.Option>
+          ))}
+        </TagField>
+        <DateRangePicker
+          label="Available between"
+          startName="availableStart"
+          endName="availableEnd"
+          defaultValue={toDateRange(filter.available)}
+          onChange={onDraftChange}
+        />
+        <NumberField
+          label="Min. capacity"
+          name="capacity"
+          defaultValue={filter.capacity}
+          minValue={0}
+          maxValue={MAX_CAPACITY}
+          step={100}
+        />
+        {/* Step 500: 100 stops from 0 to MAX_PRICE, so the track and the
+            arrow keys stay usable, with 20 stops below 10,000 where most
+            venues sit. */}
+        <Slider
+          label="Max. price"
+          name="price"
+          defaultValue={filter.price}
+          step={500}
+          maxValue={MAX_PRICE}
+          formatOptions={{
+            style: 'currency',
+            currency: 'EUR',
+            minimumFractionDigits: 0,
+          }}
+        />
       </Accordion.Content>
     </Accordion.Item>
 
     <Accordion.Item id="quality">
       <SectionHeader title="Quality" count={sectionCounts.quality} />
       <Accordion.Content>
-        <Stack space="regular">
-          {/* Same tiers as the quick filter in the bar — both edit the same
+        {/* Same tiers as the quick filter in the bar — both edit the same
               `rating` state, so they always agree. */}
-          <Radio.Group
-            label="Min. rating"
-            name="rating"
-            orientation="horizontal"
-            defaultValue={
-              filter.rating === 0 ? undefined : String(filter.rating)
-            }
-          >
-            <Radio value="3">{withCount('3+ ★', facets?.rating[3])}</Radio>
-            <Radio value="4">{withCount('4+ ★', facets?.rating[4])}</Radio>
-            <Radio value="5">{withCount('5 ★', facets?.rating[5])}</Radio>
-          </Radio.Group>
-          <Tag.Group
-            label="Traits"
-            name="traits"
-            selectionMode="multiple"
-            defaultSelectedKeys={filter.traits}
-          >
-            {venueTraits.map(trait => (
-              <Tag key={trait} id={trait}>
-                {trait}
-              </Tag>
-            ))}
-          </Tag.Group>
-        </Stack>
+        <Radio.Group
+          label="Min. rating"
+          name="rating"
+          orientation="horizontal"
+          defaultValue={filter.rating === 0 ? undefined : String(filter.rating)}
+        >
+          <Radio value="3">{withCount('3+ ★', facets?.rating[3])}</Radio>
+          <Radio value="4">{withCount('4+ ★', facets?.rating[4])}</Radio>
+          <Radio value="5">{withCount('5 ★', facets?.rating[5])}</Radio>
+        </Radio.Group>
+        <Tag.Group
+          label="Traits"
+          name="traits"
+          selectionMode="multiple"
+          defaultSelectedKeys={filter.traits}
+        >
+          {venueTraits.map(trait => (
+            <Tag key={trait} id={trait}>
+              {trait}
+            </Tag>
+          ))}
+        </Tag.Group>
       </Accordion.Content>
     </Accordion.Item>
 
     <Accordion.Item id="facilities">
       <SectionHeader title="Facilities" count={sectionCounts.facilities} />
       <Accordion.Content>
-        <Stack space="regular">
-          <OptionGroup
-            label="Amenities"
-            name="amenities"
-            options={amenitiesOptions}
-            selected={filter.amenities}
-            counts={facets?.amenities}
-          />
-          <OptionGroup
-            label="Parking"
-            name="parking"
-            options={parkingOptions}
-            selected={filter.parking}
-            counts={facets?.parking}
-          />
-          <OptionGroup
-            label="Seating"
-            name="seating"
-            options={seatingTypeOptions}
-            selected={filter.seating}
-            counts={facets?.seating}
-          />
-        </Stack>
+        <OptionGroup
+          label="Amenities"
+          name="amenities"
+          options={amenitiesOptions}
+          selected={filter.amenities}
+          counts={facets?.amenities}
+        />
+        <OptionGroup
+          label="Parking"
+          name="parking"
+          options={parkingOptions}
+          selected={filter.parking}
+          counts={facets?.parking}
+        />
+        <OptionGroup
+          label="Seating"
+          name="seating"
+          options={seatingTypeOptions}
+          selected={filter.seating}
+          counts={facets?.seating}
+        />
       </Accordion.Content>
     </Accordion.Item>
   </Accordion>
@@ -431,7 +429,9 @@ export const FilterBar = () => {
         <Drawer closeButton>
           <Form ref={formRef} onSubmit={onFilterSubmit} unstyled>
             <Drawer.Title>Filter venues</Drawer.Title>
-            <Drawer.Content>
+            {/* Bled so the Accordion's dividers run edge to edge, while its
+                headers stay aligned with the Drawer title. */}
+            <Drawer.Content bleed>
               {/* FilterForm is uncontrolled. Remount on URL state changes
                     so defaultValue picks up the latest filter values. */}
               <div

@@ -186,7 +186,7 @@ test('renders correctly', () => {
         />
       </div>
       <div
-        class="in-field:mt-1 wrap-anywhere hyphens-auto text-xs text-secondary group-disabled/field:text-disabled group-invalid/field:text-destructive-accent has-[+_[aria-hidden=true]]:mb-0"
+        class="in-field:mt-1 max-w-(--field-width) wrap-anywhere hyphens-auto text-xs text-secondary group-disabled/field:text-disabled group-invalid/field:text-destructive-accent has-[+_[aria-hidden=true]]:mb-0"
       >
         <span
           class="react-aria-Text"

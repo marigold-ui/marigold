@@ -17,10 +17,12 @@ import {
   Title,
 } from '@marigold/components';
 import { CalendarPlus } from '@marigold/icons';
+import { BulkEditDrawer } from './BulkEditDrawer';
 import { EventsPagination } from './EventsPagination';
 import { EventsTable } from './EventsTable';
 import { Toolbar } from './Toolbar';
 import { BulkActionsProvider } from './hooks/useBulkActions';
+import { BulkEditProvider } from './hooks/useBulkEdit';
 import { SelectionProvider } from './hooks/useSelection';
 import { SessionProvider } from './hooks/useSession';
 
@@ -50,6 +52,9 @@ const EventsData = () => {
       <Panel.Content>
         <EventsPagination />
       </Panel.Content>
+      {/* Inside the boundary, because the drawer reads the events query. Its
+          staged edits live in useBulkEdit, so they survive a reset here. */}
+      <BulkEditDrawer />
     </ErrorBoundary>
   );
 };
@@ -59,26 +64,30 @@ const BulkActionsPage = () => (
     <SelectionProvider>
       {/* One bulk-actions instance for the whole page (see useBulkActions):
           the bar and the edit drawer share its `busy` state. It sits inside
-          the session and selection providers because it reads both. */}
+          the session and selection providers because it reads both. The
+          bulk-edit state sits beside it, above both the bar and the drawer,
+          so the drawer can live outside the bar (see useBulkEdit). */}
       <BulkActionsProvider>
-        <Page>
-          <Page.Header>
-            <Title>Events</Title>
-            <Description>
-              Publish drafts, change prices and archive events that are over.
-            </Description>
-            <LinkButton variant="primary" href="/examples/event-form">
-              <CalendarPlus />
-              Create event
-            </LinkButton>
-          </Page.Header>
-          <Panel aria-label="Events">
-            <Panel.Content>
-              <Toolbar />
-            </Panel.Content>
-            <EventsData />
-          </Panel>
-        </Page>
+        <BulkEditProvider>
+          <Page>
+            <Page.Header>
+              <Title>Events</Title>
+              <Description>
+                Publish drafts, change prices and archive events that are over.
+              </Description>
+              <LinkButton variant="primary" href="/examples/event-form">
+                <CalendarPlus />
+                Create event
+              </LinkButton>
+            </Page.Header>
+            <Panel aria-label="Events">
+              <Panel.Content>
+                <Toolbar />
+              </Panel.Content>
+              <EventsData />
+            </Panel>
+          </Page>
+        </BulkEditProvider>
       </BulkActionsProvider>
     </SelectionProvider>
   </SessionProvider>

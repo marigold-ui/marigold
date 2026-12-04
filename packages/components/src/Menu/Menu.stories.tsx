@@ -789,6 +789,18 @@ Advanced.test(
   }
 );
 
+export const WithDisabledItem = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <Menu label="Actions" {...args}>
+      <Menu.Item id="edit">Edit</Menu.Item>
+      <Menu.Item id="delete" disabled>
+        Delete
+      </Menu.Item>
+    </Menu>
+  ),
+});
+
 export const LabelledByActionMenu = meta.story({
   parameters: { chromatic: { disableSnapshot: true } },
   args: { 'aria-labelledby': 'offer-label' },
