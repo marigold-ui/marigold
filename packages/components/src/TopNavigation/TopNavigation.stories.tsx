@@ -1,8 +1,14 @@
 import { I18nProvider } from 'react-aria-components';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
-import { EllipsisVertical, LogOut, User } from '@marigold/icons';
+import {
+  EllipsisVertical,
+  LayoutDashboard,
+  LogOut,
+  User,
+} from '@marigold/icons';
 import { useResponsiveValue } from '@marigold/system';
+import { AppShell } from '../AppShell/AppShell';
 import { Badge } from '../Badge/Badge';
 import { Breadcrumbs } from '../Breadcrumbs/Breadcrumbs';
 import { Inline } from '../Inline/Inline';
@@ -139,23 +145,92 @@ export const WithBreadcrumbs = meta.story({
   ),
 });
 
+// Height of `--spacing-topbar`, measured on a probe so the check does not
+// depend on the token's unit.
+const topbarHeight = () => {
+  const probe = document.createElement('div');
+  probe.className = 'h-topbar';
+  document.body.append(probe);
+  const height = probe.getBoundingClientRect().height;
+  probe.remove();
+  return height;
+};
+
 // Regression guard for DST-2035: `Shell` puts a full-height (`min-h-topbar`)
 // wrapper in the start slot. The bar's bottom line must sit inside
 // `--spacing-topbar`, not add to it, or a SidebarRail
 // (`100dvh - --spacing-topbar`) leaves the page 1px taller than the viewport.
 WithBreadcrumbs.test(
-  'The bar stays --spacing-topbar tall with full-height content',
+  'stays --spacing-topbar tall with full-height content',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas }) => {
     const bar = canvas.getByRole('banner');
-    const topbar = parseFloat(
-      getComputedStyle(document.documentElement).getPropertyValue(
-        '--spacing-topbar'
-      )
-    );
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
 
-    await expect(bar.getBoundingClientRect().height).toBe(topbar * rem);
+    await expect(bar.getBoundingClientRect().height).toBe(topbarHeight());
+  }
+);
+
+// Forced-colors mode (Windows High Contrast) drops every `box-shadow`, but
+// keeps borders in a system colour. The line has to be a border to survive.
+WithBreadcrumbs.test(
+  'draws the bottom line as a border, so it stays visible in forced-colors mode',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const bar = canvas.getByRole('banner');
+    const line = getComputedStyle(bar, '::after');
+
+    await expect(line.borderBottomWidth).toBe('1px');
+    await expect(line.borderBottomStyle).toBe('solid');
+    await expect(line.position).toBe('absolute');
+    await expect(getComputedStyle(bar).boxShadow).toBe('none');
+  }
+);
+
+// The line is absolutely positioned, so a non-sticky bar must still be its
+// containing block, or the line would land at the bottom of the page.
+WithBreadcrumbs.test(
+  'keeps the bottom line on the bar when it is not sticky',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { sticky: false },
+  },
+  async ({ canvas }) => {
+    const bar = canvas.getByRole('banner');
+
+    await expect(getComputedStyle(bar).position).toBe('relative');
+  }
+);
+
+export const WithSidebarRail = meta.story({
+  tags: ['component-test'],
+  parameters: { layout: 'fullscreen' },
+  render: args => (
+    <AppShell>
+      <Sidebar>
+        <Sidebar.Rail>
+          <Sidebar.RailItem icon={<LayoutDashboard />} href="#overview">
+            Overview
+          </Sidebar.RailItem>
+        </Sidebar.Rail>
+      </Sidebar>
+      <Shell {...args} />
+    </AppShell>
+  ),
+});
+
+// The symptom DST-2035 was filed for: the rail is the viewport minus
+// `--spacing-topbar` tall, so a bar that grows by its line makes the page
+// scroll by 1px.
+WithSidebarRail.test(
+  'keeps a page with a SidebarRail and short content from scrolling',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const bar = canvas.getByRole('banner');
+
+    await expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(
+      document.documentElement.clientHeight
+    );
+    await expect(bar.getBoundingClientRect().height).toBe(topbarHeight());
   }
 );
 

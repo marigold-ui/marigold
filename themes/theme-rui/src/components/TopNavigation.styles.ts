@@ -5,11 +5,14 @@ export const TopNavigation: ThemeComponent<'TopNavigation'> = {
     base: [
       'w-full min-h-topbar',
       // Bottom edge: the shell's structural line under the sticky bar, always
-      // on (the `border` hue, matching the sidebar's edge). An inset shadow,
-      // not `border-b`: the line sits inside `min-h-topbar`, so full-height
-      // content keeps the bar at `--spacing-topbar`, which the SidebarRail's
-      // height and sticky offset assume.
-      'shadow-[inset_0_-1px_0_var(--color-border)]',
+      // on (the `border` hue, matching the sidebar's edge). A border on a
+      // pseudo-element pinned to the bottom, not `border-b` on the bar: it sits
+      // inside `min-h-topbar`, so full-height content keeps the bar at
+      // `--spacing-topbar`, which the SidebarRail's height and sticky offset
+      // assume. A border, not an inset shadow, because forced-colors mode drops
+      // shadows. The bar is positioned (`sticky`, else `relative`) by the
+      // component.
+      'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-border',
       'gap-4 px-3 sm:gap-6 md:gap-8 lg:gap-12',
     ],
   }),
