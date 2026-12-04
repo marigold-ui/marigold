@@ -10,14 +10,16 @@ export default () => {
       label="Genres"
       value={selected}
       onChange={setSelected}
-      disabledKeys={['classical', 'electronic']}
+      disabledKeys={['classical']}
       width={80}
     >
       <TagField.Option id="rock">Rock</TagField.Option>
       <TagField.Option id="jazz">Jazz</TagField.Option>
       <TagField.Option id="pop">Pop</TagField.Option>
       <TagField.Option id="classical">Classical</TagField.Option>
-      <TagField.Option id="electronic">Electronic</TagField.Option>
+      <TagField.Option id="electronic" disabled>
+        Electronic
+      </TagField.Option>
     </TagField>
   );
 };
