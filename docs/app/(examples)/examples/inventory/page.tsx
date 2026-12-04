@@ -1,40 +1,30 @@
 'use client';
 
-import { Columns, Description, Page, Stack, Title } from '@marigold/components';
-import {
-  EventSetupCard,
-  FilesCard,
-  NotificationsCard,
-  TicketSaleCard,
-  UpcomingEventsCard,
-  VenueCard,
-} from './scenes';
+import { Description, Page, Title } from '@marigold/components';
+import { ContactTiles } from './ContactTiles';
+import { Inventory } from './Inventory';
+import { Settings } from './Settings';
+import { UserTable } from './UserTable';
 
-// Three columns that stack their cards, so each card is only as tall as its
-// content. Below 1000px the columns collapse into one.
-const MoodBoardPage = () => (
+// A summary of components rather than a single pattern: many of them side by
+// side, to get a feel for an app built with Marigold and to spot one that
+// does not fit with the others.
+const InventoryPage = () => (
   <Page>
     <Page.Header>
-      <Title>Mood board</Title>
-      <Description>Components as they appear in Reservix apps.</Description>
+      <Title>Component inventory</Title>
+      <Description>
+        Many Marigold components side by side, to get a feel for an app built
+        with them and to spot any that do not fit with the rest.
+      </Description>
     </Page.Header>
-    <Page.Content>
-      <Columns columns={[1, 1, 1]} space="regular" collapseAt="1000px">
-        <Stack space="regular">
-          <VenueCard />
-          <TicketSaleCard />
-        </Stack>
-        <Stack space="regular">
-          <EventSetupCard />
-        </Stack>
-        <Stack space="regular">
-          <UpcomingEventsCard />
-          <NotificationsCard />
-          <FilesCard />
-        </Stack>
-      </Columns>
+    <Page.Content space="section">
+      <Inventory />
+      <Settings />
+      <UserTable />
+      <ContactTiles />
     </Page.Content>
   </Page>
 );
 
-export default MoodBoardPage;
+export default InventoryPage;
