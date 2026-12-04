@@ -6,7 +6,6 @@ import {
   Description,
   FileField,
   Inline,
-  Link,
   NumberField,
   Panel,
   Select,
@@ -20,65 +19,72 @@ export const RegistrationSettings = () => (
   <>
     <Panel size="form">
       <Panel.Header>
-        <Title>Tickets & pricing</Title>
-        <Description>
-          Set the ticket price and how registration works for this event.
-        </Description>
+        <Title>Tickets and pricing</Title>
+        <Description>The price and how registration works.</Description>
       </Panel.Header>
       <Panel.Content>
         <Stack space="regular">
           <Inline space="related">
             <NumberField
               label="Ticket price"
-              description="Leave empty for free events."
+              name="price"
+              description="Leave empty for a free event."
               hideStepper
+              minValue={0}
               width={32}
             />
-            <Select label="Currency" defaultValue="EUR" width={24}>
+            <Select
+              label="Currency"
+              name="currency"
+              defaultValue="EUR"
+              width={24}
+            >
               <Select.Option id="EUR">EUR</Select.Option>
-              <Select.Option id="CHF">CHF</Select.Option>
-              <Select.Option id="GBP">GBP</Select.Option>
               <Select.Option id="USD">USD</Select.Option>
+              <Select.Option id="GBP">GBP</Select.Option>
+              <Select.Option id="CHF">CHF</Select.Option>
+              <Select.Option id="CAD">CAD</Select.Option>
             </Select>
           </Inline>
           <Checkbox
             label="Enable early bird pricing"
+            name="earlyBird"
             addon={<Badge variant="master">Master</Badge>}
           />
         </Stack>
       </Panel.Content>
       <Panel.Collapsible>
         <Panel.CollapsibleHeader>
-          <Title>Override registration defaults</Title>
+          <Title>Registration overrides</Title>
           <Description>
-            These are inherited from your event settings. Only change them if
-            this event needs different behavior.
+            Inherited from your event settings. Change them only if this event
+            needs something different.
           </Description>
         </Panel.CollapsibleHeader>
         <Panel.CollapsibleContent>
           <Stack space="regular">
             <Switch
               variant="settings"
-              label="Require registration approval"
-              description="Each registration must be manually approved before the attendee is confirmed."
+              name="approval"
+              label="Approve each registration by hand"
             />
             <Switch
               variant="settings"
+              name="confirmationEmails"
               label="Send confirmation emails"
               defaultSelected
-              description="Emails attendees immediately after registration."
             />
             <Switch
               variant="settings"
-              label="Enable waitlist"
-              description="Accepts sign-ups beyond capacity and notifies in order as spots open."
+              name="waitlist"
+              label="Open a waitlist when the event is full"
             />
             <TextField
               label="Contact email"
+              name="registrationEmail"
               type="email"
               defaultValue="info@example.com"
-              description="Shown on the registration page for inquiries."
-              errorMessage="Please enter a valid email address."
+              errorMessage="Enter a valid email address."
               width={80}
             />
           </Stack>
@@ -88,29 +94,36 @@ export const RegistrationSettings = () => (
 
     <Panel size="form">
       <Panel.Header>
-        <Title>Documents & terms</Title>
+        <Title>Documents and terms</Title>
         <Description>
-          Attach the registration document and the legal terms attendees agree
-          to.
+          The terms attendees agree to when they register.
         </Description>
       </Panel.Header>
       <Panel.Content>
-        <Stack space="regular">
-          <Stack space="tight">
-            <FileField label="Registration document" accept={['.pdf']} />
-            <Link href="#" size="small">
-              View uploaded PDF
-            </Link>
-          </Stack>
-          <TextField
-            label="Terms & Conditions URL"
-            type="url"
-            defaultValue="https://example.com/terms"
-            description="Pre-filled from your event settings. Override it if this event needs different terms."
-            errorMessage="Please enter a valid URL (e.g. https://example.com/terms)."
-          />
-        </Stack>
+        <TextField
+          label="Terms and conditions URL"
+          name="termsUrl"
+          type="url"
+          defaultValue="https://example.com/terms"
+          description="From your event settings. Change it if this event has its own terms."
+          errorMessage="Enter a full URL, such as https://example.com/terms."
+        />
       </Panel.Content>
+      <Panel.Collapsible>
+        <Panel.CollapsibleHeader>
+          <Title>Registration document</Title>
+          <Description>
+            A PDF attendees receive with their confirmation.
+          </Description>
+        </Panel.CollapsibleHeader>
+        <Panel.CollapsibleContent>
+          <FileField
+            label="Registration document"
+            name="document"
+            accept={['.pdf']}
+          />
+        </Panel.CollapsibleContent>
+      </Panel.Collapsible>
     </Panel>
   </>
 );

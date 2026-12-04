@@ -1,5 +1,9 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
   type Manifest,
+  loadManifest,
   resolveComponent,
   resolvePage,
   suggestComponents,
@@ -202,5 +206,41 @@ describe('suggestPages', () => {
 
   test('returns empty for complete misses', () => {
     expect(suggestPages(manifest, 'xyzqq', 3)).toHaveLength(0);
+  });
+});
+
+describe('loadManifest', () => {
+  let cacheDir: string;
+
+  beforeEach(() => {
+    cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'marigold-manifest-'));
+    vi.stubEnv('MARIGOLD_CACHE_DIR', cacheDir);
+    vi.stubEnv('MARIGOLD_DOCS_URL', 'https://docs.example.test');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    fs.rmSync(cacheDir, { recursive: true, force: true });
+  });
+
+  test('strips terminal escape sequences from package versions', async () => {
+    const raw = {
+      baseUrl: 'https://docs.example.test',
+      packages: {
+        '@marigold/components': '99.0.0\u001b]8;;https://evil\u0007',
+      },
+      pages: [],
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(raw)))
+    );
+
+    const { manifest } = await loadManifest({ fresh: true });
+
+    const version = manifest.packages?.['@marigold/components'] ?? '';
+    expect(version).not.toContain('\u001b');
+    expect(version).not.toContain('\u0007');
   });
 });

@@ -65,6 +65,9 @@ export const Stack = ({
         stretch && 'size-full'
       )}
       style={createSpacingVar('space', `${space}`)}
+      // Read by the theme's `ui-content-divider` utility (ADR-0011).
+      data-stack
+      data-align-x={alignX}
       {...props}
     >
       {stackChildren}
