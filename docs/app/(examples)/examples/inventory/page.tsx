@@ -1,31 +1,25 @@
 'use client';
 
 import { Description, Page, Title } from '@marigold/components';
-import { Blog } from './Blog';
-import { ContactForm } from './ContactForm';
 import { ContactTiles } from './ContactTiles';
-import { FAQ } from './FAQ';
 import { Inventory } from './Inventory';
-import { Newsletter } from './Newsletter';
-import { OurMission } from './OurMission';
 import { Settings } from './Settings';
 import { UserTable } from './UserTable';
 
+// A summary of components rather than a single pattern: many of them side by
+// side, to get a feel for an app built with Marigold and to spot one that
+// does not fit with the others.
 const InventoryPage = () => (
   <Page>
     <Page.Header>
-      <Title>Component Inventory</Title>
+      <Title>Component inventory</Title>
       <Description>
-        A showcase of Marigold components in real-world layouts.
+        Many Marigold components side by side, to get a feel for an app built
+        with them and to spot any that do not fit with the rest.
       </Description>
     </Page.Header>
     <Page.Content space="section">
       <Inventory />
-      <OurMission />
-      <Newsletter />
-      <Blog />
-      <ContactForm />
-      <FAQ />
       <Settings />
       <UserTable />
       <ContactTiles />
