@@ -10,6 +10,8 @@ refactor(DST-1865): build the mobile tray on React Aria's `Sheet`
 
 The bottom sheet behind Select, ComboBox, Autocomplete, TagField, DatePicker, DateRangePicker, Menu, ActionMenu and the Calendar presets on small screens now runs on React Aria's `Sheet` through a new internal `Sheet` primitive, instead of its own `motion` drag handling. The components and their props are unchanged.
 
+**BREAKING CHANGE:** `Tray` itself no longer has `keyboardDismissable`. Its `dismissable` now turns the swipe, Escape and a press outside on or off together, so `dismissable={false}` also stops Escape from closing it. Replace `keyboardDismissable={false}` with `dismissable={false}`, and give a tray that can't be dismissed a button that closes it.
+
 What changes for users of those components on small screens:
 
 - A downward swipe anywhere on the tray closes it, not only on the drag handle. When the content can scroll, it scrolls first.
