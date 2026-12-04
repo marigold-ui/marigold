@@ -93,6 +93,23 @@ Basic.test(
   }
 );
 
+// With `leading-none` the lines of a wrapping title or description touch.
+Basic.test(
+  'Gives the title and description room between wrapped lines',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { level: 1, name: 'Billing' });
+    const description = canvas.getByText('Manage your plan and invoices.');
+
+    for (const el of [title, description]) {
+      const style = getComputedStyle(el);
+      await expect(parseFloat(style.lineHeight)).toBeGreaterThan(
+        parseFloat(style.fontSize)
+      );
+    }
+  }
+);
+
 /**
  * `<Page.Header>` accepts the same action components as `<Panel.Header>`.
  * Wrap the actions in a `<ButtonGroup>` whenever the header holds more than
