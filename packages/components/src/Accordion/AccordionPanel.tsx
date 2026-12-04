@@ -8,15 +8,15 @@ export interface AccordionPanelProps {
 }
 
 export const AccordionPanel = ({ children }: AccordionPanelProps) => {
-  const { classNames, hasSpace } = useAccordionContext();
+  const { classNames } = useAccordionContext();
   return (
     <DisclosurePanel className={classNames.panel}>
       <div
         className={cn(
-          classNames.content,
-          // Only with `space`, so default content keeps its block flow
-          // (collapsing margins, inline children).
-          hasSpace && 'flex flex-col gap-y-(--accordion-gap)'
+          // `--accordion-display` is `flex` only with `space` (see Accordion).
+          // `flex-col` and the gap do nothing on a block.
+          '[display:var(--accordion-display)] flex-col gap-y-(--accordion-gap)',
+          classNames.content
         )}
       >
         {children}

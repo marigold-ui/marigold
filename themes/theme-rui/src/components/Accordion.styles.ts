@@ -70,9 +70,11 @@ export const Accordion: ThemeComponent<'Accordion'> = {
   panel: cva({
     base: [
       'overflow-clip h-(--disclosure-panel-height) transition-[height,padding] duration-250 px-1 -mx-1',
-      // While a child has keyboard focus, let its ring reach past the clip edge,
-      // so `py="collapsed"` does not cut off the top or bottom of the ring.
-      'data-focus-visible-within:[overflow-clip-margin:calc(var(--spacing)*1)]',
+      // While a child has keyboard focus, stop clipping, so `py="collapsed"`
+      // does not cut off the top or bottom of its ring. Safe: a panel with
+      // focus inside is expanded and not animating. Not `overflow-clip-margin`,
+      // which Safari does not support.
+      'data-focus-visible-within:overflow-visible',
     ],
   }),
   content: cva({

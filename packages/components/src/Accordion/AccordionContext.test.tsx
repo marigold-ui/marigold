@@ -15,7 +15,6 @@ describe('useAccordionContext', () => {
       classNames: { container: 'container' } as any,
       stickyHeader: true,
       iconPosition: 'right' as const,
-      hasSpace: false,
     };
     const wrapper = ({ children }: { children: ReactNode }) => (
       <AccordionProvider value={mockContextValue}>{children}</AccordionProvider>

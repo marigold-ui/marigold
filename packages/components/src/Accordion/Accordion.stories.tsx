@@ -1451,6 +1451,7 @@ SpacingNested.test(
 
 // The panel clips its overflow for the height animation. With no vertical
 // padding, the focus ring of the last field would lose its bottom edge.
+// Firefox runs this test, so it must not count on a property Safari lacks.
 Spacing.test(
   'py="collapsed" keeps the focus ring of the last field visible',
   {
@@ -1479,12 +1480,30 @@ Spacing.test(
         ringed.getBoundingClientRect().bottom +
         parseFloat(ring.outlineOffset) +
         parseFloat(ring.outlineWidth);
-      const clipMargin =
-        parseFloat(getComputedStyle(panel).overflowClipMargin) || 0;
+      // Not clipped at all, without relying on `overflow-clip-margin`, which
+      // Safari does not support.
+      const clips = getComputedStyle(panel).overflowY !== 'visible';
 
-      expect(ringBottom).toBeLessThanOrEqual(
-        panel.getBoundingClientRect().bottom + clipMargin
-      );
+      expect(
+        clips ? ringBottom - panel.getBoundingClientRect().bottom : 0
+      ).toBeLessThanOrEqual(0);
     });
+  }
+);
+
+SpacingNested.test(
+  'A nested Accordion without space keeps block flow',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { space: 'related' },
+  },
+  async ({ canvas }) => {
+    const outer = await canvas.findByRole('button', { name: 'Event' });
+    const inner = canvas.getByRole('button', {
+      name: 'Nested, with its own default padding',
+    });
+
+    await expect(getComputedStyle(contentOf(outer)).display).toBe('flex');
+    await expect(getComputedStyle(contentOf(inner)).display).toBe('block');
   }
 );

@@ -9,6 +9,7 @@ import type {
 } from '@marigold/system';
 import {
   createSpacingVar,
+  createVar,
   resolveInsetAxes,
   useClassNames,
 } from '@marigold/system';
@@ -101,6 +102,12 @@ const spacingVars = ({
       ...createSpacingVar('accordion-pb', `${padding.py}`),
     }),
     ...(space !== undefined && createSpacingVar('accordion-gap', `${space}`)),
+    // Set on every root, so a nested Accordion never inherits it. Only `space`
+    // makes the content a gapped column, default content keeps its block flow
+    // (collapsing margins, inline children).
+    ...createVar({
+      'accordion-display': space === undefined ? 'block' : 'flex',
+    }),
   };
 };
 
@@ -129,7 +136,6 @@ export const Accordion = ({
         classNames,
         stickyHeader,
         iconPosition,
-        hasSpace: space !== undefined,
       }}
     >
       <DisclosureGroup

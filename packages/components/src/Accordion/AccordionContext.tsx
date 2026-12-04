@@ -7,8 +7,6 @@ export interface AccordionContext {
   };
   stickyHeader: boolean;
   iconPosition: 'right' | 'left';
-  /** Whether `space` is set, which turns the content into a gapped column. */
-  hasSpace: boolean;
 }
 
 const Context = createContext<AccordionContext | null>(null);
