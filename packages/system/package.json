@@ -44,7 +44,7 @@
     "@react-aria/i18n": "^3.13.1",
     "cva": "1.0.0-beta.12",
     "deepmerge": "4.3.1",
-    "react-fast-compare": "3.2.3",
+    "react-fast-compare": "3.2.4",
     "tailwind-merge": "3.7.1"
   },
   "peerDependencies": {
