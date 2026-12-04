@@ -28,6 +28,7 @@ Check the action is destructive at all before giving it a recovery path. A confi
 
 - **The platform already asks.** Replacing an uploaded file happens in the operating system's own file dialog, which the user can cancel before anything changes. The confirmation already exists there, and it is the platform's. Putting another one in front of it asks the same question twice, which is the [never use both](#never-use-both) problem wearing a different hat.
 - **Nothing is lost.** Closing a panel, collapsing a section or clearing a filter destroys no data. Let them happen.
+- **Closing a drawer with unsaved input.** Closing keeps the input, so nothing is lost and no confirmation is needed. Only an explicit discard, such as a Cancel button, destroys the input and gets a confirmation. See [unsaved input](/patterns/user-input/bulk-actions#unsaved-input) in the Bulk Actions pattern.
 - **Redoing it costs a click.** Removing a row from a selection, or deselecting a filter value, is recovered by repeating the action.
 
 ## Choosing between confirmation and undo
