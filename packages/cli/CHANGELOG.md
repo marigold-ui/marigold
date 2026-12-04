@@ -1,5 +1,35 @@
 # @marigold/cli
 
+## 3.1.0
+
+### Minor Changes
+
+- 8d6ee8a: feat(DST-1990): `marigold docs --section` takes the text of any heading on the page
+
+  `marigold docs Table --section "Selecting rows"` returns that heading and everything under it, code examples included: 3 KB instead of Table's whole 104 KB page. Case, inline code marks and heading anchors don't matter. When the heading is not on the page, the command exits `1` and lists the headings it has, so an agent can retry with the right one. `props`, `usage`, `examples` and `all` work as before, and the default output is unchanged.
+
+- ed54f38: feat(DST-1999): `marigold docs` and `marigold search` warn when your installed `@marigold/components` is an older minor or major version than the docs
+
+  The docs always describe the latest release, and new components and props ship in minor releases. When the installed minor or major version is older, both commands print a one-line warning naming both versions on stderr, so piped output stays clean. `marigold docs --format json` carries it as a `warning` field instead. When the versions match, nothing changes.
+
+### Patch Changes
+
+- 1844575: chore(ISMS-830): update `ts-morph` to 28
+
+  `marigold validate` now pulls in a `minimatch` without the known denial-of-service advisories (GHSA-g3hv-75wg-m249 and the `brace-expansion` advisories that come with it). No change to the CLI's behaviour or output.
+
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+  - @marigold/components@18.8.0
+  - @marigold/theme-rui@6.5.0
+
 ## 3.0.4
 
 ### Patch Changes
