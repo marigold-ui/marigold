@@ -429,7 +429,9 @@ export const FilterBar = () => {
         <Drawer closeButton>
           <Form ref={formRef} onSubmit={onFilterSubmit} unstyled>
             <Drawer.Title>Filter venues</Drawer.Title>
-            <Drawer.Content>
+            {/* Bled so the Accordion's dividers run edge to edge, while its
+                headers stay aligned with the Drawer title. */}
+            <Drawer.Content bleed>
               {/* FilterForm is uncontrolled. Remount on URL state changes
                     so defaultValue picks up the latest filter values. */}
               <div
