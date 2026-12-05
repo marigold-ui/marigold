@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type RAC from 'react-aria-components';
 import { ToggleButtonGroup as RACToggleButtonGroup } from 'react-aria-components/ToggleButtonGroup';
+import { useEvent } from '@react-aria/utils';
 import { useClassNames } from '@marigold/system';
+import { useWheelScrollX } from '../utils/useWheelScrollX';
 import { ToggleButtonContext } from './Context';
 
 type RemovedProps = 'className' | 'style' | 'isDisabled' | 'orientation';
@@ -44,6 +46,16 @@ const ToggleButtonGroup = ({
     size,
   });
 
+  // The group scrolls its buttons when they don't fit (DST-1615).
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useWheelScrollX(scrollRef);
+  // React Aria focuses without scrolling, so reveal the focused button.
+  useEvent(scrollRef, 'focusin', event => {
+    if (event.target instanceof HTMLElement) {
+      event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
+
   // Warn from an effect: render must stay pure, and the module-level flag is a side effect.
   const hasSelectionMode = 'selectionMode' in props;
   useEffect(() => {
@@ -66,6 +78,7 @@ const ToggleButtonGroup = ({
         className={classNames.group}
         isDisabled={disabled}
         {...props}
+        ref={scrollRef}
       >
         {children}
       </RACToggleButtonGroup>
