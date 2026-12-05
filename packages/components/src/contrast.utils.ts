@@ -15,6 +15,11 @@ import { expect } from 'storybook/test';
 export const WCAG_NON_TEXT = 3;
 
 /**
+ * WCAG 1.4.3: text below 18pt (14pt bold) needs 4.5:1 against its background.
+ */
+export const WCAG_TEXT = 4.5;
+
+/**
  * Agreed weights for the control edge. A floor, not an equality, so the token
  * can be tuned upward and an unresolved relative color still fails at 1:1. The
  * disabled step is a band: gone below it, still live above.

@@ -1,3 +1,4 @@
+import type { Decorator } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Form } from 'react-aria-components/Form';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -7,6 +8,7 @@ import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import {
   WCAG_NON_TEXT,
+  WCAG_TEXT,
   contrastOn,
   expectInsetFocusRingContrast,
   insetFocusRing,
@@ -100,6 +102,62 @@ Basic.test(
     await userEvent.click(past);
 
     await expect(past).toBeChecked();
+  }
+);
+
+// Labels sit on the translucent track (unselected) or the thumb (selected),
+// both siblings or ancestors of the label, so each is measured on its own
+// painted ground (DST-1995). Storybook paints no page background, so the track
+// would be measured over bare white. Apps paint `bg-background`, where axe
+// actually failed.
+const appBackground: Decorator = Story => (
+  <div className="bg-background p-4">
+    <Story />
+  </div>
+);
+
+const onAppBackground = {
+  parameters: { chromatic: { disableSnapshot: true } },
+  decorators: [appBackground],
+};
+
+Basic.test(
+  'unselected label clears 4.5:1 on the track',
+  onAppBackground,
+  async ({ canvas }) => {
+    const label = canvas.getByRole('radio', { name: 'Past' }).closest('label')!;
+
+    const ground = paintedGround(label);
+    const ratio = contrastOn(ground, getComputedStyle(label).color);
+
+    // An empty ground would measure against bare white and pass silently.
+    await expect(ground.length).toBeGreaterThan(0);
+    await expect(
+      ratio,
+      `unselected label is ${ratio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+    ).toBeGreaterThanOrEqual(WCAG_TEXT);
+  }
+);
+
+Basic.test(
+  'selected label clears 4.5:1 on the thumb',
+  onAppBackground,
+  async ({ canvas }) => {
+    const radio = canvas.getByRole('radio', { name: 'Upcoming' });
+    const label = radio.closest('label')!;
+    // The thumb: a painted sibling, not the label itself.
+    const thumb = label.previousElementSibling as HTMLElement | null;
+
+    const ground = paintedGround(thumb);
+    const ratio = contrastOn(ground, getComputedStyle(label).color);
+
+    await expect(radio).toBeChecked();
+    await expect(thumb?.tagName).not.toBe('LABEL');
+    await expect(ground.length).toBeGreaterThan(0);
+    await expect(
+      ratio,
+      `selected label is ${ratio.toFixed(2)}:1, needs ${WCAG_TEXT}:1`
+    ).toBeGreaterThanOrEqual(WCAG_TEXT);
   }
 );
 
