@@ -50,11 +50,11 @@ The `value` and `onChange` props can be used to control the `DatePicker`.
 
 ### Using a Date Object
 
-When using a datepicker, relying on the standard JavaScript `Date` object for its value can result in timezone inconsistencies and incorrect date display. That's why the datepicker uses a specific `DateValue` type from [@internationalized/date](https://react-spectrum.adobe.com/internationalized/date/) instead. This library handles correct international date manipulation across calendars, time zones, and other localization concerns.
+When using a datepicker, relying on the standard JavaScript `Date` object for its value can result in timezone inconsistencies and incorrect date display. That's why the datepicker takes a `DateValue` instead, which you import from `@marigold/components` along with the classes and helpers that create one. They come from [@internationalized/date](https://react-spectrum.adobe.com/internationalized/date/), which Marigold already includes and which handles dates correctly across calendars, time zones and locales.
 
-<Callout title="@internationalized/date" type="info">
-  `@internationalized/date` is a peer dependency. If it's not already in your
-  project, you'll need to install it.
+<Callout title="Date values" type="info">
+  Import `CalendarDate`, `parseDate`, `today` and the other date helpers from
+  `@marigold/components`. There is no extra package to install.
 </Callout>
 
 The simplest way to parse a Date for the datepicker is by using `parseAbsoluteToLocal`. This function converts an absolute date and time into the current user's local time zone.
@@ -87,10 +87,11 @@ For custom presets, pass `value` as a function when the date is relative to now 
 <ComponentDemo name="date-picker-presets" />
 
 <Callout title="Quick select on narrow screens" type="warning">
-  The picker's overlay is already a bottom sheet on small screens, so a "Quick
-  selection" row above the grid switches the sheet to the preset list in place,
-  with a Back row to return to the calendar. Picking a preset applies the date
-  and returns to the calendar, and the overlay stays open.
+  The picker's overlay is already a [bottom
+  sheet](/foundations/responsive#overlays-on-small-screens) on small screens, so
+  a "Quick selection" row above the grid switches the sheet to the preset list
+  in place, with a Back row to return to the calendar. Picking a preset applies
+  the date and returns to the calendar, and the overlay stays open.
 </Callout>
 
 #### Combine with a second field
@@ -117,6 +118,11 @@ A "From" and "To" pair of `<DatePicker>`s can each carry their own `presets`. Fe
   <li>
     [DateField](/components/form/datefield): Allows users to input a date
     directly.
+  </li>
+  <li>
+    [Popover](/components/overlay/popover): Opens the same kind of floating
+    panel, but without a calendar or date handling. Use it only for a custom
+    panel, not to build your own date picker.
   </li>
 </ul>
 

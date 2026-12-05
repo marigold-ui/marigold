@@ -84,6 +84,8 @@ Always disable dates that cannot be selected, such as past dates for a future bo
 
 The `dateUnavailable` prop accepts a callback function that is called for each date in the calendar. If it returns `true`, the date is marked as unavailable. This is useful for blocking out specific dates like weekends or holidays.
 
+Which days count as the weekend depends on the locale. Read it with `useLocale` from `@marigold/components` and pass it to `isWeekend`, as the demo below does.
+
 <ComponentDemo name="calendar-unavailable-dates" />
 
 ### Multiple Months
@@ -121,8 +123,9 @@ For custom presets, pass `value` as a function when the date is relative to now 
 
 <Callout title="Quick select on narrow screens" type="warning">
   On small screens the calendar grid renders first, topped by a "Quick
-  selection" row. Tapping it opens the preset list in a bottom sheet, and
-  picking a preset applies it and closes the sheet.
+  selection" row. Tapping it opens the preset list in a [bottom
+  sheet](/foundations/responsive#overlays-on-small-screens), and picking a
+  preset applies it and closes the sheet.
 </Callout>
 
 ### Accessibility

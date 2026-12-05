@@ -67,6 +67,34 @@ export type {
   DateRangePreset,
 } from './Calendar/presets';
 
+// Date values and helpers for the date components, so an app does not need to
+// install `@internationalized/date` itself. A deliberate list, not `export *`,
+// so a new version of that package cannot add to Marigold's public API.
+export {
+  CalendarDate,
+  CalendarDateTime,
+  Time,
+  ZonedDateTime,
+  fromDate,
+  getLocalTimeZone,
+  isSameDay,
+  isWeekend,
+  maxDate,
+  minDate,
+  now,
+  parseAbsoluteToLocal,
+  parseDate,
+  parseDateTime,
+  parseTime,
+  parseZonedDateTime,
+  toCalendarDate,
+  toCalendarDateTime,
+  toTime,
+  today,
+} from '@internationalized/date';
+export type { DateDuration } from '@internationalized/date';
+export type { DateValue, TimeValue } from 'react-aria-components';
+
 export { Card } from './Card/Card';
 export type { CardProps } from './Card/Card';
 
@@ -91,6 +119,16 @@ export type { ColumnsProps } from './Columns/Columns';
 
 export { ComboBox } from './ComboBox/ComboBox';
 export type { ComboBoxProps } from './ComboBox/ComboBox';
+
+export { CommandPalette } from './CommandPalette/CommandPalette';
+export type {
+  CommandPaletteProps,
+  CommandPaletteSearchState,
+} from './CommandPalette/CommandPalette';
+export type { CommandPaletteButtonProps } from './CommandPalette/CommandPaletteButton';
+export type { CommandPaletteGroupProps } from './CommandPalette/CommandPaletteGroup';
+export type { CommandPaletteItemProps } from './CommandPalette/CommandPaletteItem';
+export type { CommandPaletteTriggerProps } from './CommandPalette/CommandPaletteTrigger';
 
 export { Container } from './Container/Container';
 export type { ContainerProps } from './Container/Container';
@@ -215,10 +253,6 @@ export { NumberField } from './NumberField/NumberField';
 export type { NumberFieldProps } from './NumberField/NumberField';
 
 /** @internal */
-export { Popover } from './Overlay/Popover';
-export type { PopoverProps } from './Overlay/Popover';
-
-/** @internal */
 export { Modal } from './Overlay/Modal';
 export type { ModalProps } from './Overlay/Modal';
 
@@ -242,6 +276,12 @@ export type { PanelProps } from './Panel/Panel';
 export { Pagination } from './Pagination/Pagination';
 export type { PaginationProps } from './Pagination/Pagination';
 
+export { Popover } from './Popover/Popover';
+export type { PopoverProps } from './Popover/Popover';
+export type { PopoverTriggerProps } from './Popover/PopoverTrigger';
+export type { PopoverContentProps } from './Popover/PopoverContent';
+export type { PopoverSearchProps } from './Popover/PopoverSearch';
+
 export { ProgressCircle } from './ProgressCircle/ProgressCircle';
 export type { ProgressCircleProps } from './ProgressCircle/ProgressCircle';
 
@@ -257,8 +297,9 @@ export { Provider } from 'react-aria-components/slots';
 // ranges while RAC pins it exactly, so a consumer's lockfile can install two
 // `react-aria` copies — a provider from `@react-aria/i18n` would then set a
 // context RAC never reads and the locale would be silently ignored. Same
-// failure class as DSTSUP-261; see DST-1505.
-export { I18nProvider } from 'react-aria-components';
+// failure class as DSTSUP-261; see DST-1505. `useLocale` reads that same
+// context, for locale-aware helpers such as `isWeekend(date, locale)`.
+export { I18nProvider, useLocale } from 'react-aria-components';
 export { useTheme, ThemeProvider } from '@marigold/system';
 export { MarigoldProvider } from './Provider/MarigoldProvider';
 export type { MarigoldProviderProps } from './Provider/MarigoldProvider';

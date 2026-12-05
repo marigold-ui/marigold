@@ -1,6 +1,5 @@
 import { people } from '@/lib/data/people';
 import { amenitiesOptions, venueTypes, venues } from '@/lib/data/venues';
-import { CalendarDate, Time } from '@internationalized/date';
 import {
   CalendarPlus,
   CircleQuestionMark,
@@ -15,6 +14,7 @@ import {
   Aspect,
   Badge,
   Button,
+  CalendarDate,
   Card,
   Checkbox,
   Columns,
@@ -44,6 +44,7 @@ import {
   TextArea,
   TextField,
   TextValue,
+  Time,
   TimeField,
   Title,
   useToast,
