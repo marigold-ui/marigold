@@ -9,8 +9,11 @@ import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import {
   Basic,
+  CardGridInScrollable,
   DisabledAndLoading,
   IntegratedWithTable,
+  ListViewInScrollable,
+  ListViewOnPage,
   MenuLocalVariant,
   NoSelection,
   TableWithPagination,
@@ -398,6 +401,83 @@ test('scrolls a focused row clear of the pinned ActionBar', async () => {
     const row = document.activeElement!.closest('[role="row"]')!;
 
     expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      getBar(toolbar).getBoundingClientRect().top
+    );
+  }
+});
+
+test.each([
+  ['in a Scrollable', ListViewInScrollable],
+  ['on a scrolling page', ListViewOnPage],
+])(
+  'scrolls a focused ListView row clear of a sibling ActionBar %s',
+  async (_, Story) => {
+    render(<Story.Component />);
+
+    const toolbar = await waitForBarToSettle();
+    await user.click(screen.getByRole('row', { name: 'Venue 3' }));
+
+    for (let i = 0; i < 15; i++) {
+      await user.keyboard('{ArrowDown}');
+      await nextFrame();
+
+      // eslint-disable-next-line testing-library/no-node-access
+      const row = document.activeElement!.closest('[role="row"]')!;
+
+      expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        getBar(toolbar).getBoundingClientRect().top
+      );
+    }
+  }
+);
+
+// Selecting with Space moves no focus, yet the bar appears over the focused row.
+test('scrolls the focused row clear when its selection brings up the ActionBar', async () => {
+  render(<ListViewInScrollable.Component />);
+
+  await waitForBarToSettle();
+  await user.click(screen.getByRole('button', { name: /clear selection/i }));
+  await waitFor(() => expect(queryToolbar()).not.toBeInTheDocument());
+  // Two clicks leave focus on a row with nothing selected.
+  await user.click(screen.getByRole('row', { name: 'Venue 3' }));
+  await user.click(screen.getByRole('row', { name: 'Venue 3' }));
+  await waitFor(() => expect(queryToolbar()).not.toBeInTheDocument());
+  for (let i = 0; i < 6; i++) {
+    await user.keyboard('{ArrowDown}');
+  }
+  // eslint-disable-next-line testing-library/no-node-access
+  const row = document.activeElement!.closest('[role="row"]')!;
+  const scroller = getScroller(row as HTMLElement);
+  // Park the focused row on the bottom edge, where the bar is about to pin.
+  scroller.scrollTop +=
+    row.getBoundingClientRect().bottom -
+    scroller.getBoundingClientRect().bottom;
+
+  await user.keyboard('[Space]');
+  const toolbar = await waitForBarToSettle();
+  await nextFrame();
+
+  expect(row).toHaveAttribute('aria-selected', 'true');
+  expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+    getBar(toolbar).getBoundingClientRect().top
+  );
+});
+
+// No rows to find: the checkbox's label is what has to stay visible.
+test('scrolls a focused control in a card grid clear of the ActionBar', async () => {
+  render(<CardGridInScrollable.Component />);
+
+  const toolbar = await waitForBarToSettle();
+  await user.click(screen.getByText('Venue 2'));
+
+  for (let i = 0; i < 15; i++) {
+    await user.tab();
+    await nextFrame();
+
+    // eslint-disable-next-line testing-library/no-node-access
+    const label = (document.activeElement as HTMLInputElement).labels![0];
+
+    expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       getBar(toolbar).getBoundingClientRect().top
     );
   }
