@@ -1,13 +1,15 @@
-import type { ReactNode, Ref } from 'react';
+import { Children, type ReactNode, type Ref, isValidElement } from 'react';
 import type RAC from 'react-aria-components';
 import { KeyboardContext } from 'react-aria-components/Keyboard';
 import { MenuItem as RACMenuItem } from 'react-aria-components/Menu';
 import { TextContext } from 'react-aria-components/Text';
 import { Provider } from 'react-aria-components/slots';
 import { useClassNames } from '@marigold/system';
+import { TextValue } from '../TextValue/TextValue';
 import { Check } from '../icons/Check';
 import { AccessIcon } from '../utils/AccessIcon';
 import { AccessLabel } from '../utils/AccessLabel';
+import { ItemLabelContext } from '../utils/ItemLabelContext';
 import { useMergedKeyboardSlot } from '../utils/useMergedKeyboardSlot';
 import { useMergedTextSlots } from '../utils/useMergedTextSlots';
 
@@ -93,6 +95,35 @@ export const getItemText = (children: MenuItemProps['children']) => {
   return text || undefined;
 };
 
+const isText = (part: ReactNode): part is string | number =>
+  typeof part === 'string' || typeof part === 'number';
+
+const isLabel = (part: ReactNode) =>
+  isValidElement<{ slot?: unknown }>(part) &&
+  (part.type === TextValue || part.props.slot === 'label');
+
+// RAC names the item by its label slot. Plain text has none, so the name
+// would be computed from all the content and a description read twice. Wrap
+// the text in a label, like `ListView.Item` does. Only one contiguous run of
+// text, and only without a label of its own: anything else stays as it is.
+export const wrapTextLabel = (children: ReactNode): ReactNode => {
+  const parts = Children.toArray(children);
+  const first = parts.findIndex(isText);
+  if (first === -1 || parts.some(isLabel)) return children;
+
+  let end = first;
+  while (end < parts.length && isText(parts[end])) end++;
+  if (parts.slice(end).some(isText)) return children;
+
+  return [
+    ...parts.slice(0, first),
+    <TextValue key="label">
+      {parts.slice(first, end).join('').trim()}
+    </TextValue>,
+    ...parts.slice(end),
+  ];
+};
+
 export const MenuItemCore = ({
   children,
   variant,
@@ -100,36 +131,64 @@ export const MenuItemCore = ({
   classNames,
   disabled,
   isDisabled,
+  renderLabel,
   ...props
 }: Omit<MenuItemProps, 'size'> & {
   classNames: MenuItemClassNames;
+  /** Changes the label's content, e.g. to mark a search match. */
+  renderLabel?: (children: ReactNode) => ReactNode;
   ref?: Ref<HTMLDivElement>;
-}) => (
-  <RACMenuItem
-    {...props}
-    textValue={textValue ?? getItemText(children)}
-    isDisabled={disabled ?? isDisabled}
-    className={classNames.item}
-  >
-    {renderProps => (
-      <>
-        <AccessIcon variant={variant} />
-        {/* Checkmark only in selection mode; keeps command menus unchanged. */}
-        {renderProps.selectionMode !== 'none' && (
-          <Check size={16} strokeWidth="3" className="selection-indicator" />
-        )}
-        <ItemChildren
-          labelClassName={classNames.label}
-          descriptionClassName={classNames.description}
-          keyboardClassName={classNames.keyboard}
-        >
-          {typeof children === 'function' ? children(renderProps) : children}
-        </ItemChildren>
-        <AccessLabel variant={variant} />
-      </>
-    )}
-  </RACMenuItem>
-);
+}) => {
+  // The access level belongs to the accessible name, which RAC takes from
+  // the label slot alone, so it goes inside the label.
+  const decorateLabel = (label: ReactNode) => (
+    <>
+      {renderLabel ? renderLabel(label) : label}
+      <AccessLabel variant={variant} />
+    </>
+  );
+
+  return (
+    <RACMenuItem
+      {...props}
+      textValue={textValue ?? getItemText(children)}
+      isDisabled={disabled ?? isDisabled}
+      className={classNames.item}
+    >
+      {renderProps => {
+        const content = wrapTextLabel(
+          typeof children === 'function' ? children(renderProps) : children
+        );
+        return (
+          <>
+            <AccessIcon variant={variant} />
+            {/* Checkmark only in selection mode; keeps command menus unchanged. */}
+            {renderProps.selectionMode !== 'none' && (
+              <Check
+                size={16}
+                strokeWidth="3"
+                className="selection-indicator"
+              />
+            )}
+            <ItemChildren
+              labelClassName={classNames.label}
+              descriptionClassName={classNames.description}
+              keyboardClassName={classNames.keyboard}
+            >
+              <ItemLabelContext value={decorateLabel}>
+                {content}
+              </ItemLabelContext>
+            </ItemChildren>
+            {/* Without a label of its own, the name is the whole content. */}
+            {!Children.toArray(content).some(isLabel) && (
+              <AccessLabel variant={variant} />
+            )}
+          </>
+        );
+      }}
+    </RACMenuItem>
+  );
+};
 
 // Component
 // ---------------

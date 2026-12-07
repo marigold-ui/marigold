@@ -1,9 +1,11 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ReactElement, SVGProps } from 'react';
+import { ReactElement, ReactNode, SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
+import { Description } from '../Description/Description';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
+import { TextValue } from '../TextValue/TextValue';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Menu } from './Menu';
 import {
@@ -182,5 +184,61 @@ describe('disabled on Menu.Item', () => {
       await openMenu(<WithDisabledItem.Component onAction={onAction} />)
     );
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+// A plain-text label next to a description: RAC names the item by its label
+// slot. Without one the name is computed from all the content, so the
+// description would be read twice, in the name and in the description.
+describe('plain-text label with a description', () => {
+  const openItem = async (children: ReactNode) => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Actions">
+          <Menu.Item id="duplicate" textValue="Duplicate">
+            {children}
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    return screen.getByRole('menuitem');
+  };
+
+  test('names the item by the label only', async () => {
+    const item = await openItem([
+      'Duplicate',
+      <Description key="d">Creates a copy next to the original.</Description>,
+    ]);
+    expect(item).toHaveAccessibleName('Duplicate');
+    expect(item).toHaveAccessibleDescription(
+      'Creates a copy next to the original.'
+    );
+  });
+
+  test('keeps a label next to a leading icon', async () => {
+    const item = await openItem([
+      <svg key="i" aria-hidden="true" />,
+      'Dupli',
+      'cate',
+      <Description key="d">Creates a copy next to the original.</Description>,
+    ]);
+    expect(item).toHaveAccessibleName('Duplicate');
+    expect(within(item).getByText('Duplicate')).toHaveAttribute(
+      'slot',
+      'label'
+    );
+  });
+
+  test('leaves an existing TextValue alone', async () => {
+    const item = await openItem([
+      <TextValue key="l">Duplicate</TextValue>,
+      <Description key="d">Creates a copy next to the original.</Description>,
+    ]);
+    expect(item).toHaveAccessibleName('Duplicate');
+    expect(within(item).getByText('Duplicate')).toHaveAttribute(
+      'slot',
+      'label'
+    );
   });
 });
