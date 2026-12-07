@@ -22,13 +22,13 @@ const itemActive = [
 ].join(' ');
 const itemBase = `${menuItemBase} ${itemActive}`;
 // Trailing content: whatever else a row shows (a date, an ID, a status), any
-// element without a slot apart from icons. It goes to the end of the row,
-// centred over label and description like the icon, and lays out its own
-// parts in a line. Written out in full: Tailwind only generates classes it
+// element without a slot apart from icons and the shortcut (`<kbd>`, which
+// has no slot either). It goes to the end of the row, centred over label and
+// description like the icon, and lays out its own parts in a line. Written out in full: Tailwind only generates classes it
 // finds as literals.
 const itemTrailing = [
-  '[&>:not([slot]):not(svg)]:col-start-3 [&>:not([slot]):not(svg)]:row-span-full [&>:not([slot]):not(svg)]:self-center [&>:not([slot]):not(svg)]:justify-self-end',
-  '[&>:not([slot]):not(svg)]:flex [&>:not([slot]):not(svg)]:items-center [&>:not([slot]):not(svg)]:gap-1 [&>:not([slot]):not(svg)]:ps-4',
+  '[&>:not([slot]):not(svg,kbd)]:col-start-3 [&>:not([slot]):not(svg,kbd)]:row-span-full [&>:not([slot]):not(svg,kbd)]:self-center [&>:not([slot]):not(svg,kbd)]:justify-self-end',
+  '[&>:not([slot]):not(svg,kbd)]:flex [&>:not([slot]):not(svg,kbd)]:items-center [&>:not([slot]):not(svg,kbd)]:gap-1 [&>:not([slot]):not(svg,kbd)]:ps-4',
 ];
 
 const itemIconMuted = `${menuItemIconMuted} focus:[&_svg]:text-foreground focus:[&_svg]:opacity-100`;

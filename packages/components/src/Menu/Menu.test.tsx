@@ -242,3 +242,35 @@ describe('plain-text label with a description', () => {
     );
   });
 });
+
+describe('access level in a TextValue label', () => {
+  const openItem = async (children: MenuItemProps['children']) => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Actions">
+          <Menu.Item id="move" variant="master" textValue="Move">
+            {children}
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    return screen.getByRole('menuitem');
+  };
+
+  test('names the item by the label and the access level', async () => {
+    const item = await openItem(<TextValue>Move</TextValue>);
+    expect(item).toHaveAccessibleName('Move Master');
+  });
+
+  test('adds the access level once when the label sits in a fragment', async () => {
+    const item = await openItem(() => (
+      <>
+        <TextValue>Move</TextValue>
+        <Description>To another folder</Description>
+      </>
+    ));
+    expect(item).toHaveAccessibleName('Move Master');
+    expect(within(item).getAllByText('Master')).toHaveLength(1);
+  });
+});

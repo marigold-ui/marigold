@@ -1,4 +1,10 @@
-import { Children, type ReactNode, type Ref, isValidElement } from 'react';
+import {
+  Children,
+  Fragment,
+  type ReactNode,
+  type Ref,
+  isValidElement,
+} from 'react';
 import type RAC from 'react-aria-components';
 import { KeyboardContext } from 'react-aria-components/Keyboard';
 import { MenuItem as RACMenuItem } from 'react-aria-components/Menu';
@@ -102,11 +108,20 @@ const isLabel = (part: ReactNode) =>
   isValidElement<{ slot?: unknown }>(part) &&
   (part.type === TextValue || part.props.slot === 'label');
 
+// Children with fragments opened up, e.g. the content a render function
+// returns in one fragment.
+const flatten = (children: ReactNode): ReactNode[] =>
+  Children.toArray(children).flatMap(part =>
+    isValidElement<{ children?: ReactNode }>(part) && part.type === Fragment
+      ? flatten(part.props.children)
+      : [part]
+  );
+
 // RAC names the item by its label slot. Plain text has none, so the name
 // would be computed from all the content and a description read twice. Wrap
 // the text in a label, like `ListView.Item` does. Only one contiguous run of
 // text, and only without a label of its own: anything else stays as it is.
-export const wrapTextLabel = (children: ReactNode): ReactNode => {
+const wrapTextLabel = (children: ReactNode): ReactNode => {
   const parts = Children.toArray(children);
   const first = parts.findIndex(isText);
   if (first === -1 || parts.some(isLabel)) return children;
@@ -180,7 +195,7 @@ export const MenuItemCore = ({
               </ItemLabelContext>
             </ItemChildren>
             {/* Without a label of its own, the name is the whole content. */}
-            {!Children.toArray(content).some(isLabel) && (
+            {!flatten(content).some(isLabel) && (
               <AccessLabel variant={variant} />
             )}
           </>

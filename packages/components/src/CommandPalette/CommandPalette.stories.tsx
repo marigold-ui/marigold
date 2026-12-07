@@ -798,7 +798,8 @@ WithDescriptions.test(
     await expect(badge.getBoundingClientRect().left).toBeGreaterThanOrEqual(
       label.getBoundingClientRect().right
     );
-    await expect(badge.getBoundingClientRect().right).toBeLessThan(
+    // The trailing content's box starts with its padding, so the two may touch.
+    await expect(badge.getBoundingClientRect().right).toBeLessThanOrEqual(
       trailing.left
     );
     await expect(trailing.right).toBeLessThanOrEqual(row.right);
