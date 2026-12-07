@@ -1,6 +1,8 @@
+// `leadId` names the member who runs the team, `null` while it has none.
 export const teams = [
   {
     id: 'programming',
+    leadId: 'headliner',
     name: 'Programming & Booking',
     description:
       'Books the acts and plans the season, from first offer to signed contract.',
@@ -8,6 +10,7 @@ export const teams = [
   },
   {
     id: 'venues',
+    leadId: 'soundcheck',
     name: 'Venue Operations',
     description:
       'Runs the venues on show day: stages, crews, safety and the building itself.',
@@ -15,6 +18,7 @@ export const teams = [
   },
   {
     id: 'ticketing',
+    leadId: 'turnstile',
     name: 'Ticketing & Box Office',
     description:
       'Sells the tickets, builds the seating plans and looks after guests on the night.',
@@ -22,6 +26,7 @@ export const teams = [
   },
   {
     id: 'marketing',
+    leadId: 'sponsor',
     name: 'Marketing & Partnerships',
     description:
       'Fills the seats: campaigns, social media, sponsors and press.',
@@ -30,6 +35,7 @@ export const teams = [
   {
     // No members yet, so the Teams example shows its empty state.
     id: 'finance',
+    leadId: null,
     name: 'Finance',
     description:
       'Pays artists and venues, invoices partners and keeps the books.',
