@@ -315,4 +315,60 @@ OverflowSmallScreen.test(
   }
 );
 
+// `focus({ preventScroll: true })` isolates the group's own focus handler from the
+// browser's native focus scrolling.
+export const OverflowInScrollContainer = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  globals: {
+    viewport: { value: 'extraSmallScreen' },
+  },
+  args: OverflowSmallScreen.input.args,
+  render: args => (
+    <div role="region" aria-label="Page" className="h-24 overflow-y-auto">
+      <div className="h-20" />
+      <ToggleButton.Group {...args}>
+        <ToggleButton id="grid">Show grid</ToggleButton>
+        <ToggleButton id="snap">Snap to grid</ToggleButton>
+        <ToggleButton id="ruler">Show ruler</ToggleButton>
+        <ToggleButton id="guides">Guides</ToggleButton>
+        <ToggleButton id="outlines">Outlines</ToggleButton>
+        <ToggleButton id="layers">Layers</ToggleButton>
+      </ToggleButton.Group>
+      <div className="h-96" />
+    </div>
+  ),
+});
+
+OverflowInScrollContainer.test(
+  'reveals a keyboard-focused button within the group only',
+  async ({ canvas, userEvent }) => {
+    const scroller = canvas.getByRole('region', { name: 'Page' });
+    const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
+    const layers = canvas.getByRole('button', { name: 'Layers' });
+
+    await userEvent.keyboard('{Escape}');
+    layers.focus({ preventScroll: true });
+
+    await waitFor(() => expect(toolbar.scrollLeft).toBeGreaterThan(0));
+    expect(scroller.scrollTop).toBe(0);
+  }
+);
+
+OverflowInScrollContainer.test(
+  'does not scroll the group on pointer focus',
+  async ({ canvas, userEvent }) => {
+    const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
+    const grid = canvas.getByRole('button', { name: 'Show grid' });
+    const layers = canvas.getByRole('button', { name: 'Layers' });
+
+    await userEvent.click(grid);
+    toolbar.scrollLeft = 0;
+    layers.focus({ preventScroll: true });
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    expect(toolbar.scrollLeft).toBe(0);
+  }
+);
+
 export default meta;

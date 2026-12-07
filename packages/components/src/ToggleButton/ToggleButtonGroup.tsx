@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type RAC from 'react-aria-components';
 import { ToggleButtonGroup as RACToggleButtonGroup } from 'react-aria-components/ToggleButtonGroup';
+import { isFocusVisible } from '@react-aria/interactions';
 import { useEvent } from '@react-aria/utils';
 import { useClassNames } from '@marigold/system';
 import { useWheelScrollX } from '../utils/useWheelScrollX';
@@ -49,11 +50,26 @@ const ToggleButtonGroup = ({
   // The group scrolls its buttons when they don't fit (DST-1615).
   const scrollRef = useRef<HTMLDivElement>(null);
   useWheelScrollX(scrollRef);
-  // React Aria focuses without scrolling, so reveal the focused button.
+  // Reveal a keyboard-focused button inside the group only, clear of the edge fade.
   useEvent(scrollRef, 'focusin', event => {
-    if (event.target instanceof HTMLElement) {
-      event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const container = scrollRef.current;
+    if (
+      !container ||
+      !isFocusVisible() ||
+      !(event.target instanceof HTMLElement)
+    ) {
+      return;
     }
+
+    const style = getComputedStyle(container);
+    const view = container.getBoundingClientRect();
+    const target = event.target.getBoundingClientRect();
+    const start = target.left - view.left - parseFloat(style.scrollPaddingLeft);
+    const end =
+      target.right - view.right + parseFloat(style.scrollPaddingRight);
+
+    if (start < 0) container.scrollBy({ left: start });
+    else if (end > 0) container.scrollBy({ left: end });
   });
 
   // Warn from an effect: render must stay pure, and the module-level flag is a side effect.
