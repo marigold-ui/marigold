@@ -11,7 +11,7 @@
   "packageManager": "pnpm@11.29.0",
   "dependencies": {
     "@babel/core": "8.1.4",
-    "@changesets/changelog-git": "0.2.1",
+    "@changesets/changelog-git": "1.0.1",
     "@changesets/cli": "3.1.0",
     "@eslint/eslintrc": "3.3.7",
     "@eslint/js": "10.0.1",
