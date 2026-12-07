@@ -3,7 +3,7 @@ import { Key } from 'react-aria-components/ToggleButtonGroup';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { Bold, Italic, Underline } from '@marigold/icons';
 import preview from '../../../../.storybook/preview';
-import { expectInsetFocusRingContrast } from '../contrast.utils';
+import { expectOutlineFocusRingContrast } from '../contrast.utils';
 import { ToggleButton } from './ToggleButton';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 
@@ -120,6 +120,23 @@ Basic.test(
   }
 );
 
+// Buttons are positioned, and an outline paints under positioned children.
+Basic.test(
+  'keeps the buttons off the group frame',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const group = canvas.getByRole('radiogroup');
+    const frame = parseFloat(getComputedStyle(group).outlineWidth);
+    const outer = group.getBoundingClientRect();
+
+    for (const button of canvas.getAllByRole('radio')) {
+      const inner = button.getBoundingClientRect();
+      expect(inner.top - outer.top).toBeGreaterThanOrEqual(frame);
+      expect(outer.bottom - inner.bottom).toBeGreaterThanOrEqual(frame);
+    }
+  }
+);
+
 export const BothSurfaces = meta.story({
   parameters: {
     chromatic: { disableSnapshot: true },
@@ -191,7 +208,7 @@ MultipleSelection.test(
 );
 
 MultipleSelection.test(
-  'focus ring is inset and reaches 3:1 on selected and unselected buttons',
+  'focus ring reaches 3:1 on selected and unselected buttons',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, step, userEvent }) => {
     await step('Selected button', async () => {
@@ -199,7 +216,7 @@ MultipleSelection.test(
 
       const bold = canvas.getByLabelText('Bold');
       await expect(bold).toHaveFocus();
-      expectInsetFocusRingContrast(bold);
+      expectOutlineFocusRingContrast(bold);
     });
 
     await step('Unselected button', async () => {
@@ -207,7 +224,7 @@ MultipleSelection.test(
 
       const italic = canvas.getByLabelText('Italic');
       await expect(italic).toHaveFocus();
-      expectInsetFocusRingContrast(italic);
+      expectOutlineFocusRingContrast(italic);
     });
   }
 );
@@ -315,33 +332,58 @@ OverflowSmallScreen.test(
   }
 );
 
-// `focus({ preventScroll: true })` isolates the group's own focus handler from the
-// browser's native focus scrolling.
-export const OverflowInScrollContainer = meta.story({
-  tags: ['component-test'],
-  parameters: { chromatic: { disableSnapshot: true } },
-  globals: {
-    viewport: { value: 'extraSmallScreen' },
-  },
-  args: OverflowSmallScreen.input.args,
-  render: args => (
-    <div role="region" aria-label="Page" className="h-24 overflow-y-auto">
-      <div className="h-20" />
-      <ToggleButton.Group {...args}>
-        <ToggleButton id="grid">Show grid</ToggleButton>
-        <ToggleButton id="snap">Snap to grid</ToggleButton>
-        <ToggleButton id="ruler">Show ruler</ToggleButton>
-        <ToggleButton id="guides">Guides</ToggleButton>
-        <ToggleButton id="outlines">Outlines</ToggleButton>
-        <ToggleButton id="layers">Layers</ToggleButton>
-      </ToggleButton.Group>
-      <div className="h-96" />
-    </div>
-  ),
-});
+// Native focus leaves a partly visible button under the edge fade, so the group
+// has to reveal it itself.
+OverflowSmallScreen.test(
+  'reveals a button clear of the edge fade when arrowing through the group',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step, userEvent }) => {
+    const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
+    const ruler = canvas.getByRole('button', { name: 'Show ruler' });
+    const fade = parseFloat(getComputedStyle(toolbar).scrollPaddingRight);
 
-OverflowInScrollContainer.test(
-  'reveals a keyboard-focused button within the group only',
+    await step('moving right', async () => {
+      await userEvent.tab();
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+
+      await expect(ruler).toHaveFocus();
+      await waitFor(() =>
+        expect(ruler.getBoundingClientRect().right).toBeLessThanOrEqual(
+          toolbar.getBoundingClientRect().right - fade + 1
+        )
+      );
+    });
+
+    await step('moving left', async () => {
+      await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+      await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+
+      await expect(ruler).toHaveFocus();
+      await waitFor(() =>
+        expect(ruler.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+          toolbar.getBoundingClientRect().left + fade - 1
+        )
+      );
+    });
+  }
+);
+
+// `focus({ preventScroll: true })` takes the browser's native focus scrolling out,
+// leaving only the group's own handler.
+OverflowSmallScreen.test(
+  'scrolls only the group, not a scrollable ancestor',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    decorators: [
+      Story => (
+        <div role="region" aria-label="Page" className="h-24 overflow-y-auto">
+          <div className="h-20" />
+          <Story />
+          <div className="h-96" />
+        </div>
+      ),
+    ],
+  },
   async ({ canvas, userEvent }) => {
     const scroller = canvas.getByRole('region', { name: 'Page' });
     const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
@@ -355,17 +397,40 @@ OverflowInScrollContainer.test(
   }
 );
 
-OverflowInScrollContainer.test(
-  'does not scroll the group on pointer focus',
+OverflowSmallScreen.test(
+  'reveals a button when the theme sets no scroll padding',
+  { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, userEvent }) => {
     const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
-    const grid = canvas.getByRole('button', { name: 'Show grid' });
     const layers = canvas.getByRole('button', { name: 'Layers' });
+    toolbar.style.scrollPadding = 'auto';
 
-    await userEvent.click(grid);
+    await userEvent.keyboard('{Escape}');
+    layers.focus({ preventScroll: true });
+
+    await waitFor(() =>
+      expect(layers.getBoundingClientRect().right).toBeLessThanOrEqual(
+        toolbar.getBoundingClientRect().right + 1
+      )
+    );
+  }
+);
+
+OverflowSmallScreen.test(
+  'does not scroll the group on pointer focus',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    const toolbar = canvas.getByRole('toolbar', { name: 'Canvas options' });
+    const layers = canvas.getByRole('button', { name: 'Layers' });
+    const nextFrame = () =>
+      new Promise(resolve => requestAnimationFrame(resolve));
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show grid' }));
     toolbar.scrollLeft = 0;
     layers.focus({ preventScroll: true });
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await nextFrame();
+    await nextFrame();
+    await nextFrame();
 
     expect(toolbar.scrollLeft).toBe(0);
   }

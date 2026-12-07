@@ -1,7 +1,7 @@
 import { use } from 'react';
 import type RAC from 'react-aria-components';
 import { ToggleButton as RACToggleButton } from 'react-aria-components/ToggleButton';
-import { useClassNames } from '@marigold/system';
+import { cn, useClassNames } from '@marigold/system';
 import { ToggleButtonContext } from './Context';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 
@@ -51,7 +51,8 @@ const ToggleButton = ({
     <RACToggleButton
       isSelected={selected}
       isDisabled={disabled}
-      className={classNames.button}
+      // Lift the focus ring's outer half above the neighbouring segments.
+      className={cn(classNames.button, 'in-[.group]:focus-visible:z-10')}
       {...props}
     >
       {children}

@@ -64,9 +64,11 @@ const ToggleButtonGroup = ({
     const style = getComputedStyle(container);
     const view = container.getBoundingClientRect();
     const target = event.target.getBoundingClientRect();
-    const start = target.left - view.left - parseFloat(style.scrollPaddingLeft);
-    const end =
-      target.right - view.right + parseFloat(style.scrollPaddingRight);
+    // Computed scroll padding is `auto` (NaN) when a theme sets none.
+    const padLeft = parseFloat(style.scrollPaddingLeft) || 0;
+    const padRight = parseFloat(style.scrollPaddingRight) || 0;
+    const start = target.left - view.left - padLeft;
+    const end = target.right - view.right + padRight;
 
     if (start < 0) container.scrollBy({ left: start });
     else if (end > 0) container.scrollBy({ left: end });
