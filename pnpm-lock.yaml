@@ -251,8 +251,8 @@ importers:
   docs:
     dependencies:
       '@aws-sdk/client-bedrock-runtime':
-        specifier: 3.1180.0
-        version: 3.1180.0
+        specifier: 3.1181.0
+        version: 3.1181.0
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
@@ -759,8 +759,8 @@ packages:
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
 
-  '@aws-sdk/client-bedrock-runtime@3.1180.0':
-    resolution: {integrity: sha512-Kz7aABprSnbPwpLa37enhHMmCFwHH2kvt6aK1QpshooFykw1f+dhr854O3pEL9EBY7jXB8iYtAm1bs7um8djvQ==}
+  '@aws-sdk/client-bedrock-runtime@3.1181.0':
+    resolution: {integrity: sha512-C1CyElqGeFujtYlJHDfNCX1fm55lXF/4euv6qw36NGnL3TlH5O7dS1cVBEwXFq0crrHOSeB20EOBEvIa067l2A==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -823,8 +823,8 @@ packages:
     resolution: {integrity: sha512-KFQ/2YqE7OIGNu05hys6y9ZUyoNxxLJVHM7NCvjfyjV0Mki0u0Euwjduj5M/HMurdbZJfBV0NjMNQQkGlJEQqg==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/token-providers@3.1180.0':
-    resolution: {integrity: sha512-tP/RWP4pJhMmyw1KINAPTVAMOcqHCTBfhM/gBH00W+2sTCPxq5IhjjMs791BG4xWgU4PCpVDuomiLM4PJZQ4iQ==}
+  '@aws-sdk/token-providers@3.1181.0':
+    resolution: {integrity: sha512-6QuAWZQ5g43y4o0Qk+uG2LHldvWHfvGe5hZE/XliihfPxUFpK9wiEVSPVB/52KmJZQ/i7AZSrvp66hm0G5ZCXA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/types@3.975.1':
@@ -8015,14 +8015,14 @@ snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
 
-  '@aws-sdk/client-bedrock-runtime@3.1180.0':
+  '@aws-sdk/client-bedrock-runtime@3.1181.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.99
       '@aws-sdk/eventstream-handler-node': 3.972.43
       '@aws-sdk/middleware-eventstream': 3.972.39
       '@aws-sdk/middleware-websocket': 3.972.68
-      '@aws-sdk/token-providers': 3.1180.0
+      '@aws-sdk/token-providers': 3.1181.0
       '@aws-sdk/types': 3.975.1
       '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.1
@@ -8176,7 +8176,7 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.8.1
 
-  '@aws-sdk/token-providers@3.1180.0':
+  '@aws-sdk/token-providers@3.1181.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/nested-clients': 3.998.5
