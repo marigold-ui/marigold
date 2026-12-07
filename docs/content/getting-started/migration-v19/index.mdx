@@ -105,7 +105,7 @@ The codemod step `combobox-value-props` renames both prop sets on every `ComboBo
 
 ### A2. Overlays
 
-#### A2.1 `Popover` is a new public component, the internal primitive is gone `[manual]`
+#### A2.1 `Popover` is a new public component, the internal primitive is gone `[flagged]` `[manual]`
 
 **What changed.** `Popover` from `@marigold/components` used to be the internal overlay primitive behind `Select`, `ComboBox`, `Menu` and the date pickers. It was marked internal and undocumented. In v19 the name belongs to a new compound component for arbitrary content next to a trigger:
 
@@ -129,11 +129,11 @@ The primitive is no longer exported.
 
 **Gotchas.**
 
-- Code that imported the old primitive no longer compiles. Its props, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, don't exist on the new component. Rebuild that panel with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for. The codemod does not report these imports.
+- Code that imported the old primitive no longer compiles. Its props, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, don't exist on the new component. Rebuild that panel with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for. The codemod warns on every `<Popover>` that sets one of the old props (`open`, `keyboardDismissDisabled`, `matchTriggerWidth`, `isNonModal`, `trigger`, `UNSTABLE_portalContainer`). A `<Popover>` without any of them, used outside a `Popover.Trigger`, compiles and isn't reported: search for it by hand.
 - The new `Popover` is modal by default. Pass `nonModal` for a panel without focusable controls.
 - A custom theme needs real styles in the new `Popover` slots before this component looks right, see [B5](#b5-popover-is-a-set-of-slots-auto-manual).
 
-#### A2.2 `Tray` lost `keyboardDismissable`, `dismissable` covers all ways to close `[manual]`
+#### A2.2 `Tray` lost `keyboardDismissable`, `dismissable` covers all ways to close `[flagged]`
 
 **What changed.** `Tray` now renders on an internal `Sheet`, and its props come from there. `keyboardDismissable` is gone. `dismissable` turns the swipe, Escape and a press outside on or off together. The three can't be set separately any more.
 
@@ -146,11 +146,11 @@ The primitive is no longer exported.
 
 **Gotchas.**
 
-- The typechecker reports `keyboardDismissable` on `Tray`. The codemod does not.
+- The codemod and the typechecker report `keyboardDismissable` on `Tray`. The codemod doesn't rewrite it, because `dismissable={false}` blocks more than `keyboardDismissable={false}` did.
 - `dismissable={false}` used to block only a press outside, and Escape still closed the tray. It now blocks Escape and the swipe too. Make sure a non-dismissable tray has a button that closes it.
 - The release note of DST-1865 says the props are unchanged. That is true for the components that use a tray on small screens (`Select`, `ComboBox`, `Menu` and the others), not for `Tray` itself.
 
-#### A2.3 `Drawer` opens as a bottom sheet on small screens `[manual]`
+#### A2.3 `Drawer` opens as a bottom sheet on small screens `[flagged]` `[manual]`
 
 **What changed.** On small screens the `Drawer` rises from the bottom as a sheet with a handle at its top edge. The desktop Drawer is unchanged. On small screens:
 
@@ -166,9 +166,9 @@ The primitive is no longer exported.
 
 - A drawer with its own close control in its content shows two on small screens. Remove one, or hide yours below `sm`.
 - A drawer with a form now closes on a swipe or a press outside. Set `keyboardDismissable={false}` while the form has unsaved changes, and confirm with `useConfirmation` on the close button and "Cancel".
-- Tests that use `getByTestId('drawer-modal')` fail. Look the drawer up with `getByRole('dialog', { name: '<title>' })`. Tests and styles that rely on the old full-screen wrapper need updating.
+- Tests that use `getByTestId('drawer-modal')` fail. Look the drawer up with `getByRole('dialog', { name: '<title>' })`. The codemod warns on test files (`*.test.*`, `*.spec.*`) that mention `drawer-modal`. Tests and styles that rely on the old full-screen wrapper need updating by hand.
 
-#### A2.4 The mobile `Sidebar` is a dialog, and its shortcut follows the platform `[manual]`
+#### A2.4 The mobile `Sidebar` is a dialog, and its shortcut follows the platform `[flagged]` `[manual]`
 
 **What changed.** On small screens the `Sidebar` (single column and `Sidebar.Rail`) opens as a sheet from the start edge and closes with a swipe toward that edge. The open drawer is a `dialog` named "Sidebar" ("Seitenleiste" in German). The `aside` inside it no longer carries that name, so it isn't announced as a named landmark there. The desktop sidebar keeps its named `aside`.
 
@@ -178,7 +178,7 @@ The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+
 
 **Gotchas.**
 
-- Tests that find the mobile drawer with `getByRole('complementary', { name: 'Sidebar' })` need `getByRole('dialog', { name: 'Sidebar' })`.
+- Tests that find the mobile drawer with `getByRole('complementary', { name: 'Sidebar' })` need `getByRole('dialog', { name: 'Sidebar' })`. The codemod warns on test files that query `complementary` with the name "Sidebar" or "Seitenleiste". A query for the desktop sidebar is still right, so check which one the test means.
 - Tests that press <kbd>Ctrl+B</kbd> to toggle the sidebar on a simulated Mac, or <kbd>Cmd+B</kbd> elsewhere, no longer toggle it.
 
 #### A2.5 Trays on small screens behave differently, with no code change `[manual]`
@@ -361,7 +361,7 @@ export const Popover: ThemeComponent<'Popover'> = {
 **Gotchas.**
 
 - A theme that still defines `Popover` as a single style throws as soon as a page renders a dropdown.
-- Empty slots keep the dropdowns and menus working. The new `<Popover>` component ([A2.1](#a21-popover-is-a-new-public-component-the-internal-primitive-is-gone-manual)) needs real styles in `body`, `title`, `description`, `search` and `content` for its padding, widths and header. Copy them from theme-rui's `Popover.styles.ts` and adjust them.
+- Empty slots keep the dropdowns and menus working. The new `<Popover>` component ([A2.1](#a21-popover-is-a-new-public-component-the-internal-primitive-is-gone-flagged-manual)) needs real styles in `body`, `title`, `description`, `search` and `content` for its padding, widths and header. Copy them from theme-rui's `Popover.styles.ts` and adjust them.
 
 ### B6. `Stepper` has six new slots `[auto]` `[adopt]`
 

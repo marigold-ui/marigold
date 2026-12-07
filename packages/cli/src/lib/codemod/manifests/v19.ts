@@ -3,8 +3,30 @@ import { dateImports } from '../transforms/date-imports.js';
 import { systemSvg } from '../transforms/system-svg.js';
 import { systemTextClassMaps } from '../transforms/system-text-class-maps.js';
 import { trayGroupSelector } from '../transforms/tray-group-selector.js';
-import type { MigrationManifest } from '../types.js';
+import { v19TestQueries } from '../transforms/v19-test-queries.js';
+import type { JsxUsageWarning, MigrationManifest } from '../types.js';
 import { v18 } from './v18.js';
+
+// Props of the v18 internal `Popover` primitive (`Overlay/Popover.tsx`) that
+// the v19 compound `Popover` drops (its `RemovedProps`). The RAC animation
+// flags `isEntering`/`isExiting` are left out: apps don't set them.
+const POPOVER_PRIMITIVE_PROPS: [prop: string, hint: string][] = [
+  ['open', 'The open state moved to `Popover.Trigger`.'],
+  [
+    'keyboardDismissDisabled',
+    'Dismissing moved to `Popover.Trigger` (`dismissable`, `keyboardDismissable`).',
+  ],
+  [
+    'matchTriggerWidth',
+    'The width comes from `size`, `fit` sizes it to its content.',
+  ],
+  ['isNonModal', 'Use `nonModal`.'],
+  ['trigger', 'The trigger is the first child of `Popover.Trigger`.'],
+  [
+    'UNSTABLE_portalContainer',
+    'Set the portal container with `OverlayContainerProvider`.',
+  ],
+];
 
 // Hand-written v19 manifest.
 // - `CommandPalette` is new in v19 (DST-1949). No consumer theme has it yet, so
@@ -143,7 +165,19 @@ export const v19: MigrationManifest = {
     memberRenames: [],
     removals: [],
     importRenames: [],
-    warnings: [],
+    // Not rewritten: each needs a decision, see the guide entries A2.1/A2.2.
+    warnings: [
+      {
+        component: 'Tray',
+        prop: 'keyboardDismissable',
+        text: 'removed in v19, Tray renders on `Sheet` (DST-1865). Use `dismissable`, which turns the swipe, Escape and a press outside on or off together: `dismissable={false}` now also blocks Escape, so keep a button that closes the tray (guide A2.2)',
+      },
+      ...POPOVER_PRIMITIVE_PROPS.map(([prop, hint]): JsxUsageWarning => ({
+        component: 'Popover',
+        prop,
+        text: `the internal overlay primitive \`Popover\` is gone in v19, the name now belongs to a compound component (DST-1485) without this prop. ${hint} Rebuild the panel with \`Popover.Trigger\` and \`Popover\` (guide A2.1)`,
+      })),
+    ],
   },
   tokens: {
     renamed: {},
@@ -158,4 +192,5 @@ export const v19: MigrationManifest = {
     systemSvg,
     dateImports,
   ],
+  reports: [v19TestQueries],
 };

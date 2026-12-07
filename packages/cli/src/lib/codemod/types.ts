@@ -201,6 +201,11 @@ export interface MigrationManifest {
    */
   transforms?: Codemod[];
   /**
+   * One-off report-only codemods (they only return warnings). They run with
+   * the built-in reports, after every edit, and `--only` can't deselect them.
+   */
+  reports?: Codemod[];
+  /**
    * Pinned base URL of the default theme's component style sources
    * (`<url>/<Component>.styles.ts`), used in reports as the reference for
    * what a slot's styles look like in the target version.

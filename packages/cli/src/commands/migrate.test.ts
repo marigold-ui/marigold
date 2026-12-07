@@ -462,6 +462,28 @@ export const ListBox: ThemeComponent<'ListBox'> = {
     );
   });
 
+  test('v19 reports test queries for drawer-modal, also when --only selects other changes', () => {
+    const root = setupFixture();
+    const testFile = path.join(root, 'Filter.test.tsx');
+    const source = `import { render, screen } from '@testing-library/react';
+test('opens', () => {
+  expect(screen.getByTestId('drawer-modal')).toBeVisible();
+});
+`;
+    writeFileSync(testFile, source);
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: false,
+      only: ['date-imports'],
+    });
+
+    expect(output).toContain('Filter.test.tsx');
+    expect(output).toContain('drawer-modal');
+    expect(readFileSync(testFile, 'utf8')).toBe(source);
+  });
+
   test('scans .jsx and .js application files too', () => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'marigold-migrate-'));
     const appFile = path.join(root, 'App.jsx');
