@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { expect, fn, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
@@ -15,6 +16,7 @@ import { Scrollable } from '../Scrollable/Scrollable';
 import { Stack } from '../Stack/Stack';
 import { Table } from '../Table/Table';
 import { Text } from '../Text/Text';
+import { TextField } from '../TextField/TextField';
 import { TextValue } from '../TextValue/TextValue';
 import { Title } from '../Title/Title';
 import { expectFocusRingContrast } from '../contrast.utils';
@@ -584,7 +586,7 @@ const venues = Array.from({ length: 30 }, (_, i) => ({
 }));
 
 // The bar is a sibling the consumer renders, not a prop of the collection.
-const VenuesWithActionBar = () => {
+const VenuesWithActionBar = ({ children }: { children?: ReactNode }) => {
   const [selected, setSelected] = useState<Selection>(
     () => new Set(['venue-1', 'venue-2'])
   );
@@ -614,6 +616,7 @@ const VenuesWithActionBar = () => {
           Delete
         </Button>
       </ActionBar>
+      {children}
     </div>
   );
 };
@@ -637,6 +640,23 @@ export const ListViewOnPage = meta.story({
     controls: { exclude: ['selectedItemCount', 'onClearSelection'] },
   },
   render: () => <VenuesWithActionBar />,
+});
+
+// Content after the bar shares its parent, but the bar never covers it.
+export const ListViewWithFieldAfter = meta.story({
+  parameters: {
+    chromatic: { disableSnapshot: true },
+    controls: { exclude: ['selectedItemCount', 'onClearSelection'] },
+  },
+  render: () => (
+    <Stack space={8}>
+      <VenuesWithActionBar>
+        <TextField label="Note" />
+      </VenuesWithActionBar>
+      <Text>The page goes on, so it could still scroll past the field.</Text>
+      <div className="h-[100vh]" />
+    </Stack>
+  ),
 });
 
 // A collection with no rows at all: the bar clears whatever has focus.

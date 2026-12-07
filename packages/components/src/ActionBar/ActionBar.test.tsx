@@ -14,6 +14,7 @@ import {
   IntegratedWithTable,
   ListViewInScrollable,
   ListViewOnPage,
+  ListViewWithFieldAfter,
   MenuLocalVariant,
   NoSelection,
   TableWithPagination,
@@ -430,6 +431,23 @@ test.each([
     }
   }
 );
+
+// Below the bar in its parent, the field is never under it, pinned or not.
+test('leaves the content after the ActionBar where it is', async () => {
+  render(<ListViewWithFieldAfter.Component />);
+
+  await waitForBarToSettle();
+  const field = screen.getByRole('textbox', { name: 'Note' });
+  field.scrollIntoView({ block: 'center' });
+  await nextFrame();
+  const scrollY = window.scrollY;
+
+  await user.click(field);
+  await nextFrame();
+
+  expect(field).toHaveFocus();
+  expect(window.scrollY).toBe(scrollY);
+});
 
 // Selecting with Space moves no focus, yet the bar appears over the focused row.
 test('scrolls the focused row clear when its selection brings up the ActionBar', async () => {

@@ -130,6 +130,10 @@ const ActionBarInner = ({
 
     let frame = 0;
     const clear = (target: Element) => {
+      // What follows the bar is never under it, pinned or not.
+      const follows =
+        bar.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+      if (follows) return;
       cancelAnimationFrame(frame);
       // After React Aria has scrolled the target into view.
       frame = requestAnimationFrame(() => {
@@ -141,6 +145,7 @@ const ActionBarInner = ({
           getFocusBottom(target) - (bar.getBoundingClientRect().top - gap);
         if (overlap <= 0) return;
 
+        // Known limit: a list scrolling inside a `Scrollable` that pins the bar stays covered.
         getScrollParent(target).scrollBy({ top: overlap });
       });
     };
