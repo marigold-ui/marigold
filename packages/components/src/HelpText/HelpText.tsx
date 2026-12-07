@@ -109,7 +109,8 @@ export const HelpText = ({
     <div
       ref={containerRef}
       className={cn(
-        'in-field:mt-1 wrap-anywhere hyphens-auto',
+        // Wrap at the nearest field's fixed width. Without one this resolves to 100%.
+        'in-field:mt-1 max-w-(--field-width) wrap-anywhere hyphens-auto',
         heldHeight !== undefined && 'h-(--held-height)',
         classNames.container
       )}

@@ -39,7 +39,7 @@ export const Settings = () => (
         </Tabs.Item>
       </Tabs.List>
       <Tabs.Panel id="profile">
-        <Panel size="form">
+        <Panel size="form" headingLevel={3}>
           <Panel.Header>
             <Title>Profile</Title>
             <Description>
@@ -75,7 +75,7 @@ export const Settings = () => (
         </Panel>
       </Tabs.Panel>
       <Tabs.Panel id="security">
-        <Panel size="form">
+        <Panel size="form" headingLevel={3}>
           <Panel.Header>
             <Title>Security</Title>
             <Description>
@@ -97,7 +97,7 @@ export const Settings = () => (
         </Panel>
       </Tabs.Panel>
       <Tabs.Panel id="notifications">
-        <Panel size="form">
+        <Panel size="form" headingLevel={3}>
           <Panel.Header>
             <Title>Notifications</Title>
             <Description>
