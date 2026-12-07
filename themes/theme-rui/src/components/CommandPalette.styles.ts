@@ -120,10 +120,10 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
     base: [
       'group/option relative grid grid-cols-subgrid items-center cursor-pointer rounded-[calc(var(--radius-surface)-3px)] min-h-10 px-2.5 py-2 text-sm outline-hidden select-none text-nowrap max-sm:min-h-touch-target',
       ...menuItemLayout,
-      // Two rows, label and description, so the icon and the trailing content (both
-      // spanning the rows) centre on the whole item. Without a description
-      // the second row is empty and the row keeps its height.
-      'grid-rows-[auto_auto]',
+      // Two rows, label and description, so the icon and the trailing content
+      // (both spanning the rows) centre on the whole item. Only with a
+      // description: an empty second row would still make the row taller.
+      'has-[>[slot=description]]:grid-rows-[auto_auto]',
       ...itemTrailing,
     ],
     variants: {

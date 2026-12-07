@@ -286,6 +286,23 @@ Basic.test('Closes with Escape', noSnapshot, async ({ canvas, userEvent }) => {
 });
 
 Basic.test(
+  'Keeps one-line rows at their minimum height',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    // A row with a description gets a second grid row. Without one, the
+    // row must not grow. Layout sizes, as the palette scales in.
+    const rows = await canvas.findAllByRole('menuitem');
+    for (const row of rows) {
+      await expect(row.offsetHeight).toBe(
+        parseFloat(getComputedStyle(row).minHeight)
+      );
+    }
+  }
+);
+
+Basic.test(
   'Marks the matched part of a label, accent-insensitively',
   snapshot,
   async ({ canvas, userEvent }) => {
