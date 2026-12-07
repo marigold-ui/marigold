@@ -624,6 +624,11 @@ export const WithDescriptions = meta.story({
             <TextValue>Daily report</TextValue>
             <Description>Analytics › Reports</Description>
           </CommandPalette.Item>
+          <CommandPalette.Item id="weekly" href="#weekly">
+            <ChartColumn />
+            Weekly report
+            <Description>Analytics › Weekly</Description>
+          </CommandPalette.Item>
         </CommandPalette.Group>
         <CommandPalette.Group title="Actions">
           <CommandPalette.Item id="export" textValue="Export café sales">
@@ -644,6 +649,36 @@ WithDescriptions.test(
     await openPalette({ canvas, userEvent });
 
     await expectVisible(await canvas.findByText('Analytics › Reports'));
+  }
+);
+
+WithDescriptions.test(
+  'Names a plain-text row by its label, not its description',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Weekly report',
+    });
+    await expect(item).toHaveAccessibleDescription('Analytics › Weekly');
+  }
+);
+
+WithDescriptions.test(
+  'Marks the match inside a TextValue label, read once',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('cafe');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Export café sales',
+    });
+    await expect(item).toHaveAccessibleDescription('CSV, last 30 days');
+    await expect(item.querySelector('[slot=label] mark')).toHaveTextContent(
+      'café'
+    );
   }
 );
 

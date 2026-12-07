@@ -1,4 +1,4 @@
-import { Children, useRef } from 'react';
+import { Children, type ReactNode, useRef } from 'react';
 import { useCollator } from '@react-aria/i18n';
 import { useClassNames } from '@marigold/system';
 import {
@@ -48,21 +48,20 @@ const Highlight = ({ text, query, collator, className }: HighlightProps) => {
   if (!match) return text;
 
   const [start, end] = match;
-  // One element, so the item grid places the label as a single cell.
   return (
-    <span>
+    <>
       {text.slice(0, start)}
       <mark className={className}>{text.slice(start, end)}</mark>
       {text.slice(end)}
-    </span>
+    </>
   );
 };
 
 // Component
 // ---------------
 // Shares the menu item's behaviour, not its styles: the palette's rows are
-// larger than a menu's. On top it marks the part of a plain-text label that
-// matched the query.
+// larger than a menu's. On top it marks the part of the label that matched
+// the query.
 export const CommandPaletteItem = ({
   variant,
   size,
@@ -79,7 +78,7 @@ export const CommandPaletteItem = ({
     size,
   });
 
-  // `MenuItemCore` only sees the highlighted label, so derive it here.
+  // Derived here as well, to warn about rows that can never match.
   const text = textValue ?? getItemText(children);
   useDevWarning(
     text === undefined,
@@ -89,13 +88,12 @@ export const CommandPaletteItem = ({
 
   // Only the default filter has a known matching rule to highlight.
   const query = filter === undefined ? term.trim() : '';
-  // Top-level text is the label, also next to an icon. `Children.map` keys
-  // each part by its position. Without a query there is nothing to mark.
-  const label =
-    typeof children === 'function'
-      ? children
-      : Children.map(children, part =>
-          query && (typeof part === 'string' || typeof part === 'number') ? (
+  // Marks the text of the label, plain text and `<TextValue>` alike: the item
+  // hands every label here. Elements in it, like a Badge, stay as they are.
+  const renderLabel = (label: ReactNode) =>
+    query
+      ? Children.map(label, part =>
+          typeof part === 'string' || typeof part === 'number' ? (
             <Highlight
               text={String(part)}
               query={query}
@@ -105,7 +103,8 @@ export const CommandPaletteItem = ({
           ) : (
             part
           )
-        );
+        )
+      : label;
 
   return (
     <MenuItemCore
@@ -114,13 +113,14 @@ export const CommandPaletteItem = ({
       variant={variant}
       textValue={text}
       classNames={classNames}
+      renderLabel={renderLabel}
     >
-      {renderProps => (
-        <>
-          {typeof label === 'function' ? label(renderProps) : label}
-          <FirstRowRule id={props.id} rowRef={rowRef} />
-        </>
-      )}
+      {/* A list, not a fragment: the item looks into it for plain text to
+          wrap as the label. */}
+      {renderProps => [
+        typeof children === 'function' ? children(renderProps) : children,
+        <FirstRowRule key="first-row-rule" id={props.id} rowRef={rowRef} />,
+      ]}
     </MenuItemCore>
   );
 };
