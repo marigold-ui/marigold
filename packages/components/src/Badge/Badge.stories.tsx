@@ -111,6 +111,37 @@ Inline.test(
   }
 );
 
+// A multi-word label in a container narrower than the label, like a tight
+// table column. The pill keeps its label on one line and overflows the
+// container instead of growing a second line.
+export const NarrowContainer = meta.story({
+  tags: ['component-test'],
+  args: {
+    variant: 'info',
+  },
+  render: args => (
+    <Stack space="related" alignX="left">
+      <Badge {...args}>Status</Badge>
+      <div className="w-10">
+        <Badge {...args}>Bike racks</Badge>
+      </div>
+    </Stack>
+  ),
+});
+
+NarrowContainer.test(
+  'A multi-word label stays on one line in a narrow container',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const single = canvas.getAllByText('Status')[0]!;
+    const multi = canvas.getAllByText('Bike racks')[0]!;
+
+    expect(multi.getBoundingClientRect().height).toBe(
+      single.getBoundingClientRect().height
+    );
+  }
+);
+
 Basic.test(
   'access badges render the icon without an extra access label',
   { parameters: { chromatic: { disableSnapshot: true } } },
