@@ -110,6 +110,28 @@ Basic.test(
   }
 );
 
+// The taller line heights must not widen the gap between a single-line title
+// and description. Measured between the text, without the half-leading.
+Basic.test(
+  'Keeps a 4px gap between the title text and the description text',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { level: 1, name: 'Billing' });
+    const description = canvas.getByText('Manage your plan and invoices.');
+
+    const halfLeading = (el: HTMLElement) => {
+      const style = getComputedStyle(el);
+      return (parseFloat(style.lineHeight) - parseFloat(style.fontSize)) / 2;
+    };
+    const titleTextBottom =
+      title.getBoundingClientRect().bottom - halfLeading(title);
+    const descriptionTextTop =
+      description.getBoundingClientRect().top + halfLeading(description);
+
+    await expect(descriptionTextTop - titleTextBottom).toBeCloseTo(4, 0);
+  }
+);
+
 /**
  * `<Page.Header>` accepts the same action components as `<Panel.Header>`.
  * Wrap the actions in a `<ButtonGroup>` whenever the header holds more than
