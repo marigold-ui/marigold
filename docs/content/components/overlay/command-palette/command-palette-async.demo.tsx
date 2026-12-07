@@ -12,8 +12,9 @@ import {
   Ticket,
 } from 'lucide-react';
 import type { Key } from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import {
+  Badge,
   CommandPalette,
   Description,
   Stack,
@@ -26,7 +27,8 @@ interface Event {
   id: string;
   name: string;
   date: string;
-  venue?: string;
+  venue?: string | null;
+  status?: string;
 }
 
 interface Venue {
@@ -42,7 +44,13 @@ const pages = [
 
 // Shown before people type, so the groups and their prefixes are visible.
 const recentEvents: Event[] = [
-  { id: '1', name: 'Jazz Night', date: '2026-08-12', venue: 'Jazzhaus' },
+  {
+    id: '1',
+    name: 'Jazz Night',
+    date: '2026-08-12',
+    venue: 'Jazzhaus',
+    status: 'Draft',
+  },
   { id: '16', name: 'Comedy Slam', date: '2026-09-13', venue: 'Vorderhaus' },
 ];
 const recentVenues: Venue[] = [
@@ -121,6 +129,38 @@ const formatDate = (date: string) =>
     month: 'short',
   });
 
+// The date goes at the end of the row: any element without a slot does.
+// `aria-describedby` has screen readers read it with the description, after
+// the name. A draft gets a Badge inside the label, so it is part of the name.
+const EventRow = ({ event }: { event: Event }) => {
+  const dateId = useId();
+  return (
+    <CommandPalette.Item
+      id={`event-${event.id}`}
+      textValue={event.name}
+      aria-describedby={dateId}
+    >
+      <Ticket />
+      <TextValue>
+        {event.name}
+        {event.status === 'Draft' && (
+          <>
+            {' '}
+            <Badge size="inline">Draft</Badge>
+          </>
+        )}
+      </TextValue>
+      <Text as="span" id={dateId} size="xs" color="secondary">
+        {formatDate(event.date)}
+      </Text>
+      <Description>
+        #{event.id}
+        {event.venue && `, ${event.venue}`}
+      </Description>
+    </CommandPalette.Item>
+  );
+};
+
 const Palette = () => {
   // The palette hands over the term without the prefix, and the prefix of
   // the group the search is narrowed to, once people pause typing.
@@ -170,18 +210,7 @@ const Palette = () => {
             more={more(events) ? 'More events…' : undefined}
           >
             {(events.searching ? events.items : recentEvents).map(event => (
-              <CommandPalette.Item
-                key={event.id}
-                id={`event-${event.id}`}
-                textValue={event.name}
-              >
-                <Ticket />
-                <TextValue>{event.name}</TextValue>
-                <Description>
-                  #{event.id}, {formatDate(event.date)}
-                  {event.venue && `, ${event.venue}`}
-                </Description>
-              </CommandPalette.Item>
+              <EventRow key={event.id} event={event} />
             ))}
             {prefix && events.total > events.items.length && (
               <AllRecords kind="events" total={events.total} term={term} />
