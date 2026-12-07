@@ -619,6 +619,22 @@ Variants.test(
   }
 );
 
+Variants.test(
+  'Names a restricted row with its access level once, outside the match',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('fees');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Edit fees Master',
+    });
+
+    await expect(within(item).getAllByText('Master')).toHaveLength(1);
+    await expect(item.querySelector('mark')).toHaveTextContent(/^fees$/);
+  }
+);
+
 // With descriptions
 // ---------------
 // A description line tells similar results apart. With `<Text>` slots the
@@ -761,6 +777,25 @@ WithDescriptions.test(
     await expect(item.querySelector('[slot=label] mark')).toHaveTextContent(
       'café'
     );
+  }
+);
+
+WithDescriptions.test(
+  'Marks the match next to a Badge and leaves the Badge whole',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('jazz');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Jazz Night Sold out',
+    });
+    const badge = within(item).getByText('Sold out');
+
+    await expect(item.querySelector('[slot=label] mark')).toHaveTextContent(
+      'Jazz'
+    );
+    await expect(badge.closest('mark')).toBeNull();
   }
 );
 

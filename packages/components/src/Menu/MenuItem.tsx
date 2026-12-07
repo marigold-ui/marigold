@@ -3,6 +3,7 @@ import {
   Fragment,
   type ReactNode,
   type Ref,
+  cloneElement,
   isValidElement,
 } from 'react';
 import type RAC from 'react-aria-components';
@@ -121,8 +122,9 @@ const flatten = (children: ReactNode): ReactNode[] =>
 // would be computed from all the content and a description read twice. Wrap
 // the text in a label, like `ListView.Item` does. Only one contiguous run of
 // text, and only without a label of its own: anything else stays as it is.
+// Fragments are opened up first, so their parts need new keys.
 const wrapTextLabel = (children: ReactNode): ReactNode => {
-  const parts = Children.toArray(children);
+  const parts = flatten(children);
   const first = parts.findIndex(isText);
   if (first === -1 || parts.some(isLabel)) return children;
 
@@ -130,12 +132,15 @@ const wrapTextLabel = (children: ReactNode): ReactNode => {
   while (end < parts.length && isText(parts[end])) end++;
   if (parts.slice(end).some(isText)) return children;
 
+  const keyed = (part: ReactNode, index: number) =>
+    isValidElement(part) ? cloneElement(part, { key: index }) : part;
+
   return [
-    ...parts.slice(0, first),
+    ...parts.slice(0, first).map(keyed),
     <TextValue key="label">
       {parts.slice(first, end).join('').trim()}
     </TextValue>,
-    ...parts.slice(end),
+    ...parts.slice(end).map((part, index) => keyed(part, end + index)),
   ];
 };
 

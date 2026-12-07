@@ -1,16 +1,15 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ReactElement, ReactNode, SVGProps } from 'react';
+import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
-import { Description } from '../Description/Description';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
-import { TextValue } from '../TextValue/TextValue';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Menu } from './Menu';
 import {
   AccessSections,
   Basic,
+  ItemNames,
   LabelledByActionMenu,
   WithDisabledItem,
 } from './Menu.stories';
@@ -187,90 +186,63 @@ describe('disabled on Menu.Item', () => {
   });
 });
 
-// A plain-text label next to a description: RAC names the item by its label
-// slot. Without one the name is computed from all the content, so the
-// description would be read twice, in the name and in the description.
-describe('plain-text label with a description', () => {
-  const openItem = async (children: ReactNode) => {
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <Menu label="Actions">
-          <Menu.Item id="duplicate" textValue="Duplicate">
-            {children}
-          </Menu.Item>
-        </Menu>
-      </MarigoldProvider>
-    );
+// RAC names an item by its label slot. Plain text has none, so without a
+// wrapper the name would be all the content and a description read twice.
+describe('item names', () => {
+  const openMenu = async () => {
+    renderWithOverlay(<ItemNames.Component />);
     await user.click(screen.getByRole('button', { name: 'Actions' }));
-    return screen.getByRole('menuitem');
+
+    return screen.findAllByRole('menuitem');
   };
 
-  test('names the item by the label only', async () => {
-    const item = await openItem([
-      'Duplicate',
-      <Description key="d">Creates a copy next to the original.</Description>,
-    ]);
-    expect(item).toHaveAccessibleName('Duplicate');
+  test('names a plain-text item by its label only', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Duplicate' });
+
     expect(item).toHaveAccessibleDescription(
       'Creates a copy next to the original.'
     );
   });
 
-  test('keeps a label next to a leading icon', async () => {
-    const item = await openItem([
-      <svg key="i" aria-hidden="true" />,
-      'Dupli',
-      'cate',
-      <Description key="d">Creates a copy next to the original.</Description>,
-    ]);
-    expect(item).toHaveAccessibleName('Duplicate');
-    expect(within(item).getByText('Duplicate')).toHaveAttribute(
-      'slot',
-      'label'
-    );
+  test('keeps a split label next to a leading icon', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Copy' });
+
+    expect(within(item).getByText('Copy')).toHaveAttribute('slot', 'label');
   });
 
   test('leaves an existing TextValue alone', async () => {
-    const item = await openItem([
-      <TextValue key="l">Duplicate</TextValue>,
-      <Description key="d">Creates a copy next to the original.</Description>,
-    ]);
-    expect(item).toHaveAccessibleName('Duplicate');
-    expect(within(item).getByText('Duplicate')).toHaveAttribute(
-      'slot',
-      'label'
-    );
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Paste' });
+
+    expect(within(item).getByText('Paste')).toHaveAttribute('slot', 'label');
   });
-});
 
-describe('access level in a TextValue label', () => {
-  const openItem = async (children: MenuItemProps['children']) => {
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <Menu label="Actions">
-          <Menu.Item id="move" variant="master" textValue="Move">
-            {children}
-          </Menu.Item>
-        </Menu>
-      </MarigoldProvider>
-    );
-    await user.click(screen.getByRole('button', { name: 'Actions' }));
-    return screen.getByRole('menuitem');
-  };
+  test('names an item by its label when a render function returns a fragment', async () => {
+    await openMenu();
 
-  test('names the item by the label and the access level', async () => {
-    const item = await openItem(<TextValue>Move</TextValue>);
-    expect(item).toHaveAccessibleName('Move Master');
+    const item = screen.getByRole('menuitem', { name: 'Rename' });
+
+    expect(item).toHaveAccessibleDescription('Changes the name.');
+  });
+
+  test('adds the access level to a TextValue label', async () => {
+    await openMenu();
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Move Master' })
+    ).toBeInTheDocument();
   });
 
   test('adds the access level once when the label sits in a fragment', async () => {
-    const item = await openItem(() => (
-      <>
-        <TextValue>Move</TextValue>
-        <Description>To another folder</Description>
-      </>
-    ));
-    expect(item).toHaveAccessibleName('Move Master');
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Archive Master' });
+
     expect(within(item).getAllByText('Master')).toHaveLength(1);
   });
 });

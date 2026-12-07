@@ -125,7 +125,9 @@ export const CommandPaletteItem = ({
       {/* A list, not a fragment: the item looks into it for plain text to
           wrap as the label. */}
       {renderProps => [
-        typeof children === 'function' ? children(renderProps) : children,
+        ...Children.toArray(
+          typeof children === 'function' ? children(renderProps) : children
+        ),
         <FirstRowRule key="first-row-rule" id={props.id} rowRef={rowRef} />,
       ]}
     </MenuItemCore>
