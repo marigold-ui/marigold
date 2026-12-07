@@ -838,10 +838,15 @@ WithDescriptions.test(
       trailing.left
     );
     await expect(trailing.right).toBeLessThanOrEqual(row.right);
-    // Centred over label and description, like the icon.
-    await expect(
-      Math.abs(trailing.top + trailing.height / 2 - (row.top + row.height / 2))
-    ).toBeLessThanOrEqual(1);
+    // The icon and the trailing content sit on the label's line, not centred
+    // over label and description.
+    const line = item.querySelector('[slot=label]')!.getBoundingClientRect();
+    const icon = item.querySelector(':scope > svg')!.getBoundingClientRect();
+    const middle = (box: DOMRect) => box.top + box.height / 2;
+    await expect(Math.abs(middle(trailing) - middle(line))).toBeLessThanOrEqual(
+      1
+    );
+    await expect(Math.abs(middle(icon) - middle(line))).toBeLessThanOrEqual(1);
   }
 );
 

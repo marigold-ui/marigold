@@ -16,10 +16,11 @@ const itemActive = [
 ].join(' ');
 const itemBase = `${menuItemBase} ${itemActive}`;
 // Trailing content (a date, an ID, a status): any child without a slot,
-// except icons and the shortcut's `<kbd>`. It sits at the end of the row,
-// centred like the icon. Written out in full so Tailwind finds the classes.
+// except icons and the shortcut's `<kbd>`. It sits at the end of the
+// label's line, like the icon. Written out in full so Tailwind finds the
+// classes.
 const itemTrailing = [
-  '[&>:not([slot]):not(svg,kbd)]:col-start-3 [&>:not([slot]):not(svg,kbd)]:row-span-full [&>:not([slot]):not(svg,kbd)]:self-center [&>:not([slot]):not(svg,kbd)]:justify-self-end',
+  '[&>:not([slot]):not(svg,kbd)]:col-start-3 [&>:not([slot]):not(svg,kbd)]:row-start-1 [&>:not([slot]):not(svg,kbd)]:self-center [&>:not([slot]):not(svg,kbd)]:justify-self-end',
   '[&>:not([slot]):not(svg,kbd)]:flex [&>:not([slot]):not(svg,kbd)]:items-center [&>:not([slot]):not(svg,kbd)]:gap-1 [&>:not([slot]):not(svg,kbd)]:ps-4',
 ];
 
@@ -104,10 +105,9 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
   item: cva({
     base: [
       'group/option relative grid grid-cols-subgrid items-center cursor-pointer rounded-[calc(var(--radius-surface)-3px)] min-h-10 px-2.5 py-2 text-sm outline-hidden select-none text-nowrap max-sm:min-h-touch-target',
+      // The icon spans the explicit rows only. There are none, so it stays
+      // on the label's line, and the description gets a row of its own.
       ...menuItemLayout,
-      // A second row only with a description, so the icon and trailing
-      // content centre on both lines and one-line rows keep their height.
-      'has-[>[slot=description]]:grid-rows-[auto_auto]',
       ...itemTrailing,
     ],
     variants: {
