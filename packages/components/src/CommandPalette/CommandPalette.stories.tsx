@@ -3,23 +3,26 @@ import {
   CalendarDays,
   ChartColumn,
   Download,
+  ExternalLink,
   MapPin,
   Plus,
   Search,
   ShoppingCart,
   Ticket,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { expect, fn, screen, waitFor, within } from 'storybook/test';
 import preview from '.storybook/preview';
 import { clearAnnouncer } from '@react-aria/live-announcer';
 import { isAppleDevice } from '@react-aria/utils';
+import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
 import { Description } from '../Description/Description';
 import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
 import { TextValue } from '../TextValue/TextValue';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import { useAsyncList } from '../hooks';
 import { CommandPalette, SEARCH_DELAY } from './CommandPalette';
 import type {
@@ -281,6 +284,23 @@ Basic.test('Closes with Escape', noSnapshot, async ({ canvas, userEvent }) => {
 
   await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
 });
+
+Basic.test(
+  'Keeps one-line rows at their minimum height',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    // A row with a description gets a second grid row. Without one, the
+    // row must not grow. Layout sizes, as the palette scales in.
+    const rows = await canvas.findAllByRole('menuitem');
+    for (const row of rows) {
+      await expect(row.offsetHeight).toBe(
+        parseFloat(getComputedStyle(row).minHeight)
+      );
+    }
+  }
+);
 
 Basic.test(
   'Marks the matched part of a label, accent-insensitively',
@@ -599,10 +619,72 @@ Variants.test(
   }
 );
 
+Variants.test(
+  'Names a restricted row with its access level once, outside the match',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('fees');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Edit fees Master',
+    });
+
+    await expect(within(item).getAllByText('Master')).toHaveLength(1);
+    await expect(item.querySelector('mark')).toHaveTextContent(/^fees$/);
+  }
+);
+
 // With descriptions
 // ---------------
 // A description line tells similar results apart. With `<Text>` slots the
 // children are not plain text, so pass `textValue` for filtering.
+// A row with everything a result can have: icon, label with a Badge,
+// description and trailing content, here a date. `aria-describedby` makes
+// screen readers read it with the description; the label alone names the row.
+const EventRow = ({
+  id,
+  name,
+  badge,
+  date,
+  venue,
+}: {
+  id: string;
+  name: string;
+  badge?: string;
+  date: string;
+  venue: string;
+}) => {
+  const trailingId = useId();
+  return (
+    <CommandPalette.Item
+      id={id}
+      href={`#${id}`}
+      target="_blank"
+      textValue={name}
+      aria-describedby={trailingId}
+    >
+      <Ticket />
+      <TextValue>
+        {name}
+        {badge && (
+          <>
+            {' '}
+            <Badge size="inline">{badge}</Badge>
+          </>
+        )}
+      </TextValue>
+      <Text as="span" id={trailingId} size="xs" color="secondary">
+        {date}
+        <ExternalLink aria-hidden />
+        {/* An svg's aria-label is not part of the description, text is. */}
+        <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
+      </Text>
+      <Description>{venue}</Description>
+    </CommandPalette.Item>
+  );
+};
+
 export const WithDescriptions = meta.story({
   ...noSnapshot,
   render: args => (
@@ -624,6 +706,27 @@ export const WithDescriptions = meta.story({
             <TextValue>Daily report</TextValue>
             <Description>Analytics › Reports</Description>
           </CommandPalette.Item>
+          <CommandPalette.Item id="weekly" href="#weekly">
+            <ChartColumn />
+            Weekly report
+            <Description>Analytics › Weekly</Description>
+          </CommandPalette.Item>
+        </CommandPalette.Group>
+        <CommandPalette.Group title="Events">
+          <EventRow
+            id="event-17"
+            name="Jazz Night"
+            badge="Sold out"
+            date="Thu 17.12.2026"
+            venue="Stadthalle"
+          />
+          <EventRow
+            id="event-18"
+            name="New Year's Eve Gala with the Philharmonic Orchestra and Special Guests from Vienna"
+            badge="Few left"
+            date="Thu 31.12.2026"
+            venue="Konzerthaus, Großer Saal"
+          />
         </CommandPalette.Group>
         <CommandPalette.Group title="Actions">
           <CommandPalette.Item id="export" textValue="Export café sales">
@@ -644,6 +747,106 @@ WithDescriptions.test(
     await openPalette({ canvas, userEvent });
 
     await expectVisible(await canvas.findByText('Analytics › Reports'));
+  }
+);
+
+WithDescriptions.test(
+  'Names a plain-text row by its label, not its description',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Weekly report',
+    });
+    await expect(item).toHaveAccessibleDescription('Analytics › Weekly');
+  }
+);
+
+WithDescriptions.test(
+  'Marks the match inside a TextValue label, read once',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('cafe');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Export café sales',
+    });
+    await expect(item).toHaveAccessibleDescription('CSV, last 30 days');
+    await expect(item.querySelector('[slot=label] mark')).toHaveTextContent(
+      'café'
+    );
+  }
+);
+
+WithDescriptions.test(
+  'Marks the match next to a Badge and leaves the Badge whole',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+    await userEvent.keyboard('jazz');
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Jazz Night Sold out',
+    });
+    const badge = within(item).getByText('Sold out');
+
+    await expect(item.querySelector('[slot=label] mark')).toHaveTextContent(
+      'Jazz'
+    );
+    await expect(badge.closest('mark')).toBeNull();
+  }
+);
+
+WithDescriptions.test(
+  'Reads the trailing content with the description, not the name',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    const item = await canvas.findByRole('menuitem', {
+      name: 'Jazz Night Sold out',
+    });
+    await expect(item).toHaveAccessibleDescription(
+      'Thu 17.12.2026 (opens in a new tab) Stadthalle'
+    );
+  }
+);
+
+WithDescriptions.test(
+  'Truncates a long label and keeps its badge and the trailing content in the row',
+  noSnapshot,
+  async ({ canvas, userEvent }) => {
+    await openPalette({ canvas, userEvent });
+
+    const item = await canvas.findByRole('menuitem', { name: /^New Year/ });
+    const date = await within(item).findByText('Thu 31.12.2026');
+    const label = within(item).getByText(/^New Year/);
+    const badge = within(item).getByText('Few left');
+    const row = item.getBoundingClientRect();
+    const trailing = date.getBoundingClientRect();
+
+    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    // The badge stays whole, after the cut text.
+    await expect(badge.scrollWidth).toBe(badge.clientWidth);
+    await expect(badge.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      label.getBoundingClientRect().right
+    );
+    // The trailing content's box starts with its padding, so the two may touch.
+    await expect(badge.getBoundingClientRect().right).toBeLessThanOrEqual(
+      trailing.left
+    );
+    await expect(trailing.right).toBeLessThanOrEqual(row.right);
+    // The icon and the trailing content sit on the label's line, not centred
+    // over label and description.
+    const line = item.querySelector('[slot=label]')!.getBoundingClientRect();
+    const icon = item.querySelector(':scope > svg')!.getBoundingClientRect();
+    const middle = (box: DOMRect) => box.top + box.height / 2;
+    await expect(Math.abs(middle(trailing) - middle(line))).toBeLessThanOrEqual(
+      1
+    );
+    await expect(Math.abs(middle(icon) - middle(line))).toBeLessThanOrEqual(1);
   }
 );
 
