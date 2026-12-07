@@ -665,10 +665,10 @@ RailOverflow.test(
   }
 );
 
-// The resting story sits at scrollTop 0, where the top fade is still 0. This
-// one scrolls to the middle, the only position with both fades at full width.
+// Snapshots the rail scrolled to the middle of its list. Chromatic shows no
+// edge fades: they are off there, see .storybook/styles.css.
 RailOverflow.test(
-  'scrolls clear of both ends, the frame where both fades are at full width',
+  'scrolls to the middle of the item list',
   { parameters: { chromatic: { disableSnapshot: false } } },
   async ({ canvas }) => {
     const rail = canvas.getByRole('navigation', { name: 'Hauptnavigation' });
@@ -683,7 +683,7 @@ RailOverflow.test(
     scroller!.scrollTop = middle;
 
     // scroll-smooth animates the assignment, so wait for the target itself:
-    // "moved at all" would snapshot a frame short of both fades being full.
+    // "moved at all" would snapshot a frame short of the middle.
     await waitFor(() =>
       expect(Math.abs(scroller!.scrollTop - middle)).toBeLessThan(2)
     );
