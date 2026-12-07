@@ -113,16 +113,24 @@ Inline.test(
 
 // A multi-word label in a container narrower than the label, like a tight
 // table column. The pill keeps its label on one line and overflows the
-// container instead of growing a second line.
+// dashed box instead of growing a second line.
 export const NarrowContainer = meta.story({
   tags: ['component-test'],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '"Bike racks" sits in a 40px box (dashed). It stays on one line and runs past the box instead of wrapping to two lines.',
+      },
+    },
+  },
   args: {
     variant: 'info',
   },
   render: args => (
     <Stack space="related" alignX="left">
       <Badge {...args}>Status</Badge>
-      <div className="w-10">
+      <div className="outline-border w-10 outline outline-dashed">
         <Badge {...args}>Bike racks</Badge>
       </div>
     </Stack>
