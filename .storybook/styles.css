@@ -25,3 +25,10 @@
       var(--seam-fallback-color, var(--seam-color, var(--color-border))) !important;
   }
 }
+
+/* In Chromatic, scroll fades stay off. Frozen at their last frame, they fade
+   the leading edge of every row and list, also ones that fit. Story tests
+   cover the scrolling. See preview.tsx. */
+[data-chromatic] :is(.ui-scroll-mask-x, .ui-scroll-mask-y) {
+  animation: none !important;
+}
