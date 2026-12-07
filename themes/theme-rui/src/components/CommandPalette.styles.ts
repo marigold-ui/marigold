@@ -140,7 +140,13 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
   }),
   // The middle column can shrink (`minmax(0,1fr)` on the list), so a long
   // label truncates instead of pushing the trailing content out of the row.
-  label: cva({ base: 'col-start-2 row-start-1 min-w-0 truncate' }),
+  // Only its text (`data-text`) gives way: a Badge next to it stays whole.
+  label: cva({
+    base: [
+      'col-start-2 row-start-1 flex min-w-0 items-center gap-1 overflow-hidden',
+      '[&>[data-text]]:min-w-0 [&>[data-text]]:truncate [&>:not([data-text])]:shrink-0',
+    ],
+  }),
   description: Menu.description,
   keyboard: Menu.keyboard,
   // The part of a label that matched the query.

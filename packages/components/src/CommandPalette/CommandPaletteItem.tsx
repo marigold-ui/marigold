@@ -88,12 +88,16 @@ export const CommandPaletteItem = ({
 
   // Only the default filter has a known matching rule to highlight.
   const query = filter === undefined ? term.trim() : '';
-  // Marks the text of the label, plain text and `<TextValue>` alike: the item
-  // hands every label here. Elements in it, like a Badge, stay as they are.
+  // Every label passes through here, plain text and `<TextValue>` alike. Its
+  // text goes in a span of its own, which the theme lets truncate while
+  // elements next to it, like a Badge, keep their width. The span also keeps
+  // a match inline: as a flex item, a bare <mark> would be read as a word of
+  // its own.
   const renderLabel = (label: ReactNode) =>
-    query
-      ? Children.map(label, part =>
-          typeof part === 'string' || typeof part === 'number' ? (
+    Children.map(label, part =>
+      typeof part === 'string' || typeof part === 'number' ? (
+        <span data-text="">
+          {query ? (
             <Highlight
               text={String(part)}
               query={query}
@@ -102,9 +106,12 @@ export const CommandPaletteItem = ({
             />
           ) : (
             part
-          )
-        )
-      : label;
+          )}
+        </span>
+      ) : (
+        part
+      )
+    );
 
   return (
     <MenuItemCore

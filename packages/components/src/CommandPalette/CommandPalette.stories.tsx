@@ -707,6 +707,7 @@ export const WithDescriptions = meta.story({
           <EventRow
             id="event-18"
             name="New Year's Eve Gala with the Philharmonic Orchestra and Special Guests from Vienna"
+            badge="Few left"
             date="Thu 31.12.2026"
             venue="Konzerthaus, Großer Saal"
           />
@@ -779,7 +780,7 @@ WithDescriptions.test(
 );
 
 WithDescriptions.test(
-  'Truncates a long label and keeps the trailing content in the row',
+  'Truncates a long label and keeps its badge and the trailing content in the row',
   noSnapshot,
   async ({ canvas, userEvent }) => {
     await openPalette({ canvas, userEvent });
@@ -787,10 +788,19 @@ WithDescriptions.test(
     const item = await canvas.findByRole('menuitem', { name: /^New Year/ });
     const date = await within(item).findByText('Thu 31.12.2026');
     const label = within(item).getByText(/^New Year/);
+    const badge = within(item).getByText('Few left');
     const row = item.getBoundingClientRect();
     const trailing = date.getBoundingClientRect();
 
     await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    // The badge stays whole, after the cut text.
+    await expect(badge.scrollWidth).toBe(badge.clientWidth);
+    await expect(badge.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      label.getBoundingClientRect().right
+    );
+    await expect(badge.getBoundingClientRect().right).toBeLessThan(
+      trailing.left
+    );
     await expect(trailing.right).toBeLessThanOrEqual(row.right);
     // Centred over label and description, like the icon.
     await expect(
