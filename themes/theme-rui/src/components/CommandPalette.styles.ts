@@ -21,6 +21,16 @@ const itemActive = [
   '[&_[slot=description]]:[-webkit-text-stroke:0] [&_kbd]:[-webkit-text-stroke:0]',
 ].join(' ');
 const itemBase = `${menuItemBase} ${itemActive}`;
+// Trailing content: whatever else a row shows (a date, an ID, a status), any
+// element without a slot apart from icons. It goes to the end of the row,
+// centred over label and description like the icon, and lays out its own
+// parts in a line. Written out in full: Tailwind only generates classes it
+// finds as literals.
+const itemTrailing = [
+  '[&>:not([slot]):not(svg)]:col-start-3 [&>:not([slot]):not(svg)]:row-span-full [&>:not([slot]):not(svg)]:self-center [&>:not([slot]):not(svg)]:justify-self-end',
+  '[&>:not([slot]):not(svg)]:flex [&>:not([slot]):not(svg)]:items-center [&>:not([slot]):not(svg)]:gap-1 [&>:not([slot]):not(svg)]:ps-4',
+];
+
 const itemIconMuted = `${menuItemIconMuted} focus:[&_svg]:text-foreground focus:[&_svg]:opacity-100`;
 
 // A row of key caps with labels, used by the legend and the prefixes.
@@ -95,7 +105,7 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
   list: cva({
     base: [
       'ui-scrollbar ui-scroll-mask-y min-h-0 flex-1 overflow-x-hidden p-1.5 outline-none sm:h-[min(360px,55vh)] sm:flex-none',
-      'grid grid-cols-[auto_1fr_auto] content-start gap-y-0.5 *:col-span-full data-empty:content-center',
+      'grid grid-cols-[auto_minmax(0,1fr)_auto] content-start gap-y-0.5 *:col-span-full data-empty:content-center',
       '[&>section]:grid [&>section]:grid-cols-subgrid [&>section]:gap-y-0.5 [&>section>*]:col-span-full',
       '[&>section+section]:mt-3',
     ],
@@ -110,6 +120,11 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
     base: [
       'group/option relative grid grid-cols-subgrid items-center cursor-pointer rounded-[calc(var(--radius-surface)-3px)] min-h-10 px-2.5 py-2 text-sm outline-hidden select-none text-nowrap max-sm:min-h-touch-target',
       ...menuItemLayout,
+      // Two rows, label and description, so the icon and the trailing content (both
+      // spanning the rows) centre on the whole item. Without a description
+      // the second row is empty and the row keeps its height.
+      'grid-rows-[auto_auto]',
+      ...itemTrailing,
     ],
     variants: {
       variant: {
@@ -123,7 +138,9 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
       variant: 'default',
     },
   }),
-  label: Menu.label,
+  // The middle column can shrink (`minmax(0,1fr)` on the list), so a long
+  // label truncates instead of pushing the trailing content out of the row.
+  label: cva({ base: 'col-start-2 row-start-1 min-w-0 truncate' }),
   description: Menu.description,
   keyboard: Menu.keyboard,
   // The part of a label that matched the query.
