@@ -67,8 +67,41 @@ export const ticketsSoldByVenue: Record<string, number> = {
   '9': 50,
 };
 
+// Events held this month per venue, same keys.
+export const eventsByVenue: Record<string, number> = {
+  '4': 3,
+  '10': 4,
+  '1': 3,
+  '6': 5,
+  '5': 6,
+  '8': 2,
+  '2': 4,
+  '7': 3,
+  '3': 1,
+  '9': 1,
+};
+
+// Ticket revenue this month per venue in EUR, same keys. Each is the venue's
+// tickets times a typical price there, so the per-ticket price varies. The
+// values add up to `revenue` below.
+export const revenueByVenue: Record<string, number> = {
+  '4': 69_440,
+  '10': 47_040,
+  '1': 28_820,
+  '6': 39_200,
+  '5': 13_320,
+  '8': 6_240,
+  '2': 3_200,
+  '7': 3_600,
+  '3': 1_200,
+  '9': 700,
+};
+
+const sum = (values: Record<string, number>) =>
+  Object.values(values).reduce((a, b) => a + b, 0);
+
 export const businessNumbers = {
-  ticketsSold: Object.values(ticketsSoldByVenue).reduce((a, b) => a + b, 0),
-  revenue: 214_300,
+  ticketsSold: sum(ticketsSoldByVenue),
+  revenue: sum(revenueByVenue),
   eventsOnSale: 24,
 } as const;
