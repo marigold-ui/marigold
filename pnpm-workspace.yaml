@@ -20,7 +20,7 @@ overrides:
   # `glob` crosses a major (13 -> 14) because no 13.x is clear of the
   # `minimatch` advisory. Drop an entry once every parent in the lockfile
   # already resolves past it.
-  'brace-expansion@<1.1.21': ^1.1.21
+  'brace-expansion@<1.1.21': ^5.0.0
   # Storybook still pins @joshwooding/vite-plugin-react-docgen-typescript@^0.7.0 (glob 13).
   'glob@>=9.0.0 <14.0.6': ^14.0.6
   # Docs only: @vercel/blob > @vercel/oidc@3 > @vercel/cli-config@0.2 (zod 4.1).
