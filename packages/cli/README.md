@@ -86,6 +86,7 @@ Fetch and print the documentation for a component or a docs page.
 ```sh
 marigold docs Button
 marigold docs button --section props
+marigold docs Table --section "Selecting rows"
 marigold docs TextField --section props --format json
 marigold docs select --format plain
 marigold docs foundations/spacing
@@ -94,7 +95,7 @@ marigold docs getting-started/installation
 
 Flags:
 
-- `--section <name>`: `props`, `usage`, `examples`, or `all` (default: `all`)
+- `--section <name>`: `props`, `usage`, `examples`, `all` (default: `all`), or the text of any heading on the page, such as `"Selecting rows"`. A heading that isn't on the page exits `1` and lists the page's headings.
 - `--format <name>`: `markdown`, `json`, or `plain` (default: [auto](#output-format))
 - `--fresh`: bypass the local cache
 - `--offline`: use only the local cache, failing if it is missing

@@ -22,9 +22,32 @@ Because the scale is mobile-first, the range below `sm` (0 to 639px) is the unpr
 
 The scale comes from your theme's `screens` object (for example `{ sm: '40rem', md: '48rem', ... }`), which matches Tailwind v4's responsive modifiers like `sm:text-sm`. When a theme does not define `screens`, Marigold falls back to reading Tailwind v4's `--breakpoint-*` CSS custom properties.
 
+## Hiding by breakpoint
+
+To show or hide part of a layout by screen size, set `hideBelow` or `hideAbove` on a layout component: `Stack`, `Inline`, `Columns`, `Tiles`, `Inset`, `Center`, `Aside`, `Container`, `Grid` or `Scrollable`. Both props are plain CSS, so the server-rendered HTML is already correct and nothing flashes before the page hydrates.
+
+```tsx
+import { Inline, Stack } from '@marigold/components';
+
+<Inline hideBelow="sm">…</Inline>; // hidden below 640px
+<Stack hideAbove="sm">…</Stack>; // hidden from 640px up
+```
+
+| Prop             | Hidden at                       | Tailwind equivalent |
+| ---------------- | ------------------------------- | ------------------- |
+| `hideBelow="sm"` | below 640px                     | `max-sm:hidden`     |
+| `hideAbove="sm"` | 640px and wider (`sm` included) | `sm:hidden`         |
+
+Both props take any breakpoint from the scale above, read from the theme's `--breakpoint-*` CSS variables, and you can set them together. `hideBelow="md" hideAbove="xl"` shows the content only from 768px up to 1279px. `hideAbove` must name a larger breakpoint than `hideBelow`, otherwise the content is hidden at every width.
+
+Keep two things in mind:
+
+- **Hidden content stays mounted.** Its effects and requests still run. When content should not load at all on some screens, use the hooks below instead.
+- **Hidden content is hidden from screen readers too.** The props set `display: none`. To hide something visually but keep it for screen readers, use [`VisuallyHidden`](/components/hooks-and-utils/visually-hidden) instead.
+
 ## Reacting to breakpoints
 
-Marigold's components already adapt to screen size on their own, so you rarely need to handle it yourself. When you do need a value or behavior to change with the breakpoint in code, Marigold provides two client-side hooks: [`useResponsiveValue`](#useresponsivevalue) and [`useSmallScreen`](#usesmallscreen). Both read the breakpoints from `theme.screens`, so they stay in sync with the scale above.
+Marigold's components already adapt to screen size on their own, so you rarely need to handle it yourself. When you do need a value or behavior to change with the breakpoint in code, rather than show or hide content, Marigold provides two client-side hooks: [`useResponsiveValue`](#useresponsivevalue) and [`useSmallScreen`](#usesmallscreen). Both read the breakpoints from `theme.screens`, so they stay in sync with the scale above.
 
 As a rule of thumb, reach for `useSmallScreen` when you only need a single mobile-versus-desktop split at `sm` (640px), and for `useResponsiveValue` when a value should change across several breakpoints.
 

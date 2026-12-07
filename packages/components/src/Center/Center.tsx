@@ -2,8 +2,10 @@ import { ReactNode } from 'react';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createSpacingVar, createVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
+import { hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
-export interface CenterProps extends AriaRegionProps {
+export interface CenterProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -22,6 +24,8 @@ export const Center = ({
   maxWidth = '100%',
   space = 0,
   children,
+  hideBelow,
+  hideAbove,
   ...props
 }: CenterProps) => {
   return (
@@ -29,7 +33,8 @@ export const Center = ({
       {...props}
       className={cn(
         'mx-auto box-content flex flex-col items-center justify-center gap-y-(--space)',
-        'max-w-(--maxWidth)'
+        'max-w-(--maxWidth)',
+        hideClassNames({ hideBelow, hideAbove })
       )}
       style={{
         ...createVar({ maxWidth }),

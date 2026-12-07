@@ -3,12 +3,14 @@ import { Select } from '@marigold/components';
 export default () => (
   <Select
     label="Shipping direction"
-    disabledKeys={['germany', 'elsalvador', 'poland']}
+    disabledKeys={['germany', 'poland']}
     description="Please select the shipping direction, not every country can be available."
   >
     <Select.Option id="czechrepublic">Czech Republic</Select.Option>
     <Select.Option id="egypt">Egypt</Select.Option>
-    <Select.Option id="elsalvador">El Salvador</Select.Option>
+    <Select.Option id="elsalvador" disabled>
+      El Salvador
+    </Select.Option>
     <Select.Option id="germany">Germany</Select.Option>
     <Select.Option id="hungary">Hungary</Select.Option>
     <Select.Option id="india">India</Select.Option>
