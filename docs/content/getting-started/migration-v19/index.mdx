@@ -129,13 +129,15 @@ The primitive is no longer exported.
 
 **Gotchas.**
 
-- Code that imported the old primitive no longer compiles. Its props, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, don't exist on the new component. Rebuild that panel with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for. The codemod warns on every `<Popover>` that sets one of the old props (`open`, `keyboardDismissDisabled`, `matchTriggerWidth`, `isNonModal`, `trigger`, `UNSTABLE_portalContainer`). A `<Popover>` without any of them, used outside a `Popover.Trigger`, compiles and isn't reported: search for it by hand.
+- Rebuild a panel that used the old primitive with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for.
+- A `<Popover>` that sets one of the old props (`open`, `keyboardDismissDisabled`, `matchTriggerWidth`, `isNonModal`, `trigger`, `UNSTABLE_portalContainer`, `render`) no longer compiles, and the codemod warns on it. It also warns on a `<Popover>` with its own `triggerRef`, which still compiles.
+- A `<Popover>` that sets none of these, or passes them through a spread, still compiles and isn't reported. It now renders the new component: a modal dialog, a tray on small screens, no longer as wide as its trigger. Search by hand for a `<Popover` that isn't a child of `<Popover.Trigger>`.
 - The new `Popover` is modal by default. Pass `nonModal` for a panel without focusable controls.
 - A custom theme needs real styles in the new `Popover` slots before this component looks right, see [B5](#b5-popover-is-a-set-of-slots-auto-manual).
 
-#### A2.2 `Tray` lost `keyboardDismissable`, `dismissable` covers all ways to close `[flagged]`
+#### A2.2 `Tray` lost `keyboardDismissable`, `dismissable` covers all ways to close `[flagged]` `[manual]`
 
-**What changed.** `Tray` now renders on an internal `Sheet`, and its props come from there. `keyboardDismissable` is gone. `dismissable` turns the swipe, Escape and a press outside on or off together. The three can't be set separately any more.
+**What changed.** `Tray` now renders on an internal `Sheet`, and its props come from there. `keyboardDismissable` is gone. `dismissable` turns the swipe, Escape and a press outside on or off together. Escape and a press outside can't be set separately any more.
 
 ```diff
 - <Tray keyboardDismissable={false}>
@@ -146,7 +148,7 @@ The primitive is no longer exported.
 
 **Gotchas.**
 
-- The codemod and the typechecker report `keyboardDismissable` on `Tray`. The codemod doesn't rewrite it, because `dismissable={false}` blocks more than `keyboardDismissable={false}` did.
+- The codemod and the typechecker report `keyboardDismissable` on `Tray`. The codemod doesn't rewrite it, because `dismissable={false}` blocks more than `keyboardDismissable={false}` did. Drop `keyboardDismissable={true}`, it was the default. Passed through a spread, the prop reaches neither: it compiles and is ignored, so Escape closes that tray again.
 - `dismissable={false}` used to block only a press outside, and Escape still closed the tray. It now blocks Escape and the swipe too. Make sure a non-dismissable tray has a button that closes it.
 - The release note of DST-1865 says the props are unchanged. That is true for the components that use a tray on small screens (`Select`, `ComboBox`, `Menu` and the others), not for `Tray` itself.
 
@@ -166,7 +168,7 @@ The primitive is no longer exported.
 
 - A drawer with its own close control in its content shows two on small screens. Remove one, or hide yours below `sm`.
 - A drawer with a form now closes on a swipe or a press outside. Set `keyboardDismissable={false}` while the form has unsaved changes, and confirm with `useConfirmation` on the close button and "Cancel".
-- Tests that use `getByTestId('drawer-modal')` fail. Look the drawer up with `getByRole('dialog', { name: '<title>' })`. The codemod warns on test files (`*.test.*`, `*.spec.*`) that mention `drawer-modal`. Tests and styles that rely on the old full-screen wrapper need updating by hand.
+- Tests that use `getByTestId('drawer-modal')` fail. Look the drawer up with `getByRole('dialog', { name: '<title>' })`. The codemod warns on test files that mention `drawer-modal`: `*.test.*`, `*.spec.*`, Cypress `*.cy.*` and files in `__tests__`, inside the folder it migrates. Search shared helpers, page objects and a separate end-to-end package by hand. Tests and styles that rely on the old full-screen wrapper need updating by hand too.
 
 #### A2.4 The mobile `Sidebar` is a dialog, and its shortcut follows the platform `[flagged]` `[manual]`
 
@@ -178,7 +180,7 @@ The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+
 
 **Gotchas.**
 
-- Tests that find the mobile drawer with `getByRole('complementary', { name: 'Sidebar' })` need `getByRole('dialog', { name: 'Sidebar' })`. The codemod warns on test files that query `complementary` with the name "Sidebar" or "Seitenleiste". A query for the desktop sidebar is still right, so check which one the test means.
+- Tests that find the mobile drawer with `getByRole('complementary', { name: 'Sidebar' })` need `getByRole('dialog', { name: 'Sidebar' })`. The codemod warns on the same test files as in [A2.3](#a23-drawer-opens-as-a-bottom-sheet-on-small-screens-flagged-manual) when they query `complementary` with the name "Sidebar" or "Seitenleiste". A name from a variable isn't recognized. A query for the desktop sidebar is still right, so check which one the test means.
 - Tests that press <kbd>Ctrl+B</kbd> to toggle the sidebar on a simulated Mac, or <kbd>Cmd+B</kbd> elsewhere, no longer toggle it.
 
 #### A2.5 Trays on small screens behave differently, with no code change `[manual]`

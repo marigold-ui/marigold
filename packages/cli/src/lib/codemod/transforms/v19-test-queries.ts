@@ -1,4 +1,4 @@
-import type { Codemod } from '../types.js';
+import type { ReportCodemod } from '../types.js';
 
 // v19 changed two DOM contracts that app tests query and no typechecker sees:
 // - `Drawer` lost `data-testid="drawer-modal"` (DST-1866).
@@ -8,9 +8,13 @@ import type { Codemod } from '../types.js';
 // String-level on purpose: tests build queries in too many ways (Testing
 // Library, Playwright, helpers) for an AST match to be worth it.
 
-const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/;
+// `*.test.*`, `*.spec.*`, Cypress `*.cy.*`, and anything in `__tests__`.
+// Helpers and page objects elsewhere are not scanned, see guide A2.3.
+const TEST_FILE = /(\.(test|spec|cy)\.[jt]sx?$)|(^|[\\/])__tests__[\\/]/;
 
-const DRAWER_MODAL = /(['"`])drawer-modal\1/;
+// The id on its own, quoted or not (`[data-testid=drawer-modal]`, a regex),
+// but not as part of a longer id such as `drawer-modal-footer`.
+const DRAWER_MODAL = /(?<![\w-])drawer-modal(?![\w-])/;
 
 // `'complementary'`, then within the same call a name of "Sidebar" or its
 // German "Seitenleiste", as a string or a regex. The gap is bounded and
@@ -18,7 +22,7 @@ const DRAWER_MODAL = /(['"`])drawer-modal\1/;
 const SIDEBAR_LANDMARK =
   /(['"`])complementary\1[^)]{0,200}?(sidebar|seitenleiste)/i;
 
-export const v19TestQueries: Codemod = {
+export const v19TestQueries: ReportCodemod = {
   name: 'v19-test-queries',
   description:
     'report test queries for the drawer-modal test id and the mobile Sidebar landmark',

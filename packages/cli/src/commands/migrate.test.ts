@@ -484,6 +484,29 @@ test('opens', () => {
     expect(readFileSync(testFile, 'utf8')).toBe(source);
   });
 
+  test('v19 reports a test file that imports @marigold/ once, from the pipeline', () => {
+    const root = setupFixture();
+    writeFileSync(
+      path.join(root, 'Nav.test.tsx'),
+      `import { Sidebar } from '@marigold/components';
+test('opens', () => {
+  screen.getByRole('complementary', { name: 'Sidebar' });
+});
+`
+    );
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    expect(output.match(/Nav\.test\.tsx/g)).toHaveLength(1);
+    expect(
+      output.match(/no longer a `'complementary'` landmark/g)
+    ).toHaveLength(1);
+  });
+
   test('scans .jsx and .js application files too', () => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'marigold-migrate-'));
     const appFile = path.join(root, 'App.jsx');
