@@ -1,4 +1,5 @@
 import { v18 } from './manifests/v18.js';
+import { v19 } from './manifests/v19.js';
 import {
   definedTokensIn,
   reportTokenDependencies,
@@ -221,5 +222,33 @@ export const App = () => <SelectList aria-label="x" />;
     );
 
     expect(warnings).toEqual([]);
+  });
+});
+
+describe('report-token-usage, v19', () => {
+  test('points disabled-border at control-edge-disabled, utility and var()', () => {
+    const source = `const box = 'border-disabled-border';
+.legacy { border-color: var(--color-disabled-border); }`;
+
+    const warnings = warningsOf(reportTokenUsage(v19, NONE).apply(source));
+
+    expect(warnings).toEqual([
+      expect.stringContaining(
+        '`border-disabled-border` (line 1): the `disabled-border` token was renamed in v19 — use `border-control-edge-disabled`'
+      ),
+      expect.stringContaining(
+        '`--color-disabled-border` (line 2): the `disabled-border` token was renamed in v19 — use `--color-control-edge-disabled`'
+      ),
+    ]);
+  });
+
+  test('stays quiet when the consumer defines disabled-border itself', () => {
+    const source = `const box = 'border-disabled-border';`;
+
+    expect(
+      warningsOf(
+        reportTokenUsage(v19, new Set(['disabled-border'])).apply(source)
+      )
+    ).toEqual([]);
   });
 });

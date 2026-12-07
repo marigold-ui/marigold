@@ -146,7 +146,9 @@ export const v19: MigrationManifest = {
     warnings: [],
   },
   tokens: {
-    renamed: {},
+    // The opaque charcoal-300 edge vanished on the `selected` fill and nothing
+    // read it any more (DST-1828). Its job is `control-edge-disabled`'s.
+    renamed: { 'disabled-border': 'control-edge-disabled' },
     added: [],
     repurposed: {},
     componentDependencies: {},
