@@ -1,5 +1,94 @@
 # @marigold/theme-rui
 
+## 7.0.0-beta.1
+
+### Major Changes
+
+- e1c21d5: feat(DST-1866): open the Drawer as a swipeable bottom sheet on small screens
+
+  On small screens the `Drawer` now rises from the bottom as a sheet, built on the same internal `Sheet` as the tray. It fills almost the full height, leaves a strip of the dimmed page showing above it and has a handle at its top edge. The desktop Drawer looks and behaves as before.
+
+  What changes for users on small screens:
+
+  - A swipe down closes the drawer. When the content scrolls, the first swipe scrolls it back to the top and the next one closes it.
+  - Escape and a press on the dimmed page close it too. Before, only Escape and the close button did.
+  - `keyboardDismissable={false}` now works on small screens and turns off the swipe, Escape and the press outside together. Before, it was ignored there.
+  - The close button always shows, whatever `closeButton` is set to, so there is always a one-tap way out. It has a full touch target there.
+
+  Check two kinds of drawers. A drawer with its own close control in its content now shows two on small screens, so remove one or hide yours there. A drawer with a form now closes on a swipe or a press outside, so set `keyboardDismissable={false}` while the form has unsaved changes.
+
+  The docs describe how to protect unsaved changes: set `keyboardDismissable={false}` while a form is dirty and confirm with `useConfirmation` on the close button and "Cancel".
+
+  **Changed DOM.** On small screens the drawer is a single `dialog` named by its title, as before, but the element carrying `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. Tests that look the drawer up by role and name keep working. Tests or styles that rely on its old full-screen wrapper need updating. On every screen size the drawer's overlay no longer carries `data-testid="drawer-modal"`, so look the drawer up by role and name instead.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  On small screens `Sheet` draws the drawer's surface and its drag handle. The handle of every bottom sheet is now one `Sheet.dragHandle` slot, so the Tray's moves there too.
+
+  1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+  2. Move a customized `Tray.dragHandle` to `Sheet.dragHandle` and remove it from `Tray`. The handle no longer sits in the tray's grid, so give `Tray.container` three rows (title, content, actions), for example `grid-rows-[auto_1fr_auto]`.
+  3. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+  `marigold migrate v19` adds a `Sheet` theme component with theme-rui's handle when your theme has none, and warns about the surface styles and the moved handle. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+### Minor Changes
+
+- 3f1fdd1: feat(DST-1801): `Accordion` takes `space`, `p`, `px` and `py` for the spacing of every item
+
+  Set spacing once on the root instead of wrapping each panel's children in `Inset` or `Stack`. `space` sets the gap between the children of each `Accordion.Content`, `py` the content's vertical padding, and `px` the horizontal padding of header and content together, so the title stays aligned with the content. `p` takes an inset token and cannot be combined with `px` or `py`. An explicit `px` wins over the inset of a bled container. Without the props, Accordions render as before. The props need this version of `@marigold/theme-rui`, so update both packages together.
+
+  `AccordionProps` is now a type alias instead of an interface, as `CardProps` is, because `p` and `px`/`py` are mutually exclusive. Using it as a type, or spreading it into `<Accordion>`, works as before. Code that declares `interface MyProps extends AccordionProps` needs `type MyProps = AccordionProps & { … }` instead.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- 080a4d4: feat(DST-2041): lay out two-line CommandPalette rows with trailing content
+
+  A long label in a CommandPalette row now truncates at the end of its text instead of pushing the row out of the palette. A Badge in the label stays whole. Trailing content, any element in a row without a slot, sits at the end of the row. The icon and the trailing content line up with the label, and the description goes below them. Rows without a description keep their height.
+
+### Patch Changes
+
+- 2aef241: fix(DST-1615): scroll a `ToggleButton.Group` instead of overflowing narrow screens
+
+  When the buttons of a `ToggleButton.Group` don't fit, the group stays as wide as its container and the buttons scroll horizontally inside it, with a fade at the edge that has more buttons. Moving focus with the arrow keys scrolls the focused button into view, and a vertical mouse wheel scrolls the row. Groups that fit look the same as before.
+
+  The keyboard focus ring of a button inside a group now lines up with the group's border, so the scrolling group can't cut it off. A standalone `ToggleButton` keeps its current focus ring. Nothing changes in the component API or the rendered markup.
+
+- 027dae8: style(DST-1995): unselected `SegmentedControl` options meet WCAG AA contrast
+
+  Unselected options on the default track now use `text-secondary-bold`, so their labels reach at least 4.7:1 on every page background instead of 3.1–3.9:1. The ghost variant has no track and keeps `text-secondary`.
+
+- 0ebd73f: fix(DST-2035): TopNavigation draws its bottom line inside the bar, so the bar stays `--spacing-topbar` tall
+
+  The line was a `border-b`, which added 1px on top of full-height content. With a `SidebarRail`, whose height is the viewport minus `--spacing-topbar`, the page then scrolled by 1px and the rail sat 1px under the line. The line is now a border on a pseudo-element pinned to the bottom of the bar, so it looks the same as before and stays visible in forced-colors mode (Windows High Contrast). For that, a non-sticky TopNavigation (`sticky={false}`) is now `position: relative`.
+
+- Updated dependencies [2aef241]
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [e1c21d5]
+- Updated dependencies [fb444fc]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [adaed2c]
+- Updated dependencies [52a8d98]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [a34b275]
+- Updated dependencies [f51d115]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [297b4ac]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+- Updated dependencies [080a4d4]
+- Updated dependencies [080a4d4]
+  - @marigold/components@19.0.0-beta.1
+  - @marigold/system@19.0.0-beta.1
+
 ## 7.0.0-beta.0
 
 ### Major Changes
