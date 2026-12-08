@@ -1,5 +1,6 @@
 ---
 '@marigold/theme-rui': major
+'@marigold/docs': patch
 ---
 
 refactor(DST-1828): remove the `disabled-border` token

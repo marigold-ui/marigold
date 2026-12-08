@@ -181,8 +181,8 @@
     from var(--color-control-border) l c h / calc(alpha + 0.18)
   );
 
-  /* Disabled step, -0.06 (1.57:1), and the edge of anything disabled that
-     draws its own boundary. Translucent because each solid rung matches one of
+  /* Disabled step, -0.06 (1.57:1), and the edge to use when you draw a
+     disabled control's boundary yourself. Translucent because each solid rung matches one of
      the three grounds exactly: charcoal-100 is the page ground, charcoal-300
      the `selected` fill, so each hits 1.00:1 somewhere a Checkbox renders. At
      -0.06 it holds 1.53:1 to 1.57:1 on all three. It replaced the opaque

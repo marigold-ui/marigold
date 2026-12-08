@@ -602,7 +602,7 @@ Every boundary token in one place. Marigold draws element edges with seven token
       name: 'control-edge-disabled',
       value: 'control-border -0.06 alpha',
       useFor:
-        'That edge dimmed, 1.53:1 to 1.57:1, and the edge for any disabled control that draws its own boundary. Translucent rather than a palette rung because a disabled mark lands on surface, on the page ground and on the selected fill of a picked row, and an opaque value matches one of those exactly and disappears into it',
+        "That edge dimmed, 1.53:1 to 1.57:1, and the edge to use when you draw a disabled control's boundary yourself. Translucent rather than a palette rung because a disabled mark lands on surface, on the page ground and on the selected fill of a picked row, and an opaque value matches one of those exactly and disappears into it",
     },
     {
       name: 'border',
@@ -630,12 +630,12 @@ Every boundary token in one place. Marigold draws element edges with seven token
   control**, where the box is tiny and the edge is the whole affordance: they
   stay translucent in every state, including disabled, because such a mark also
   has to hold its weight on the `selected` fill of a picked row.
-  `control-edge-disabled` is also the edge for any other disabled control that
-  draws its own boundary. `border` draws **structural lines** such as dividers,
-  grid lines, and section rules. It is translucent for the same reason, so a
-  divider carries the same weight on a white surface as it does on the page
-  ground. `ring` is the **focus** outline, the perceivable affordance for
-  keyboard users.
+  `control-edge-disabled` is also the edge to use when you draw a disabled
+  control's boundary yourself. `border` draws **structural lines** such as
+  dividers, grid lines, and section rules. It is translucent for the same
+  reason, so a divider carries the same weight on a white surface as it does on
+  the page ground. `ring` is the **focus** outline, the perceivable affordance
+  for keyboard users.
 </Callout>
 
 ### Status colors
