@@ -488,8 +488,11 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
   }
   if (nested?.length) lines.push('');
   // The codemod leaves manual steps; point at the guide that lists them.
-  const guideLine = manifest.guide
-    ? `Manual steps and what this run leaves to you: ${decorate(`${docsUrl()}/${manifest.guide}`)}`
+  const guideUrl =
+    manifest.prereleaseGuideUrl ??
+    (manifest.guide ? `${docsUrl()}/${manifest.guide}` : undefined);
+  const guideLine = guideUrl
+    ? `Manual steps and what this run leaves to you: ${decorate(guideUrl)}`
     : undefined;
   if (sources.size === 0) {
     lines.push(

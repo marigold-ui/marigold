@@ -65,6 +65,10 @@ export const v19: MigrationManifest = {
   schemaVersion: 1,
   version: 'v19',
   guide: 'getting-started/migration-v19',
+  // The docs site serves the guide from 19.0.0 on. Until then link its
+  // source, so beta testers don't land on a 404. Remove with the release.
+  prereleaseGuideUrl:
+    'https://github.com/marigold-ui/marigold/blob/v19/docs/content/getting-started/migration-v19/index.mdx',
   slots: {
     ...v18.slots,
     Popover: ['container', 'body', 'title', 'description', 'search', 'content'],

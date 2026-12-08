@@ -27,7 +27,7 @@ Point your agent at this page, `marigold docs migration-v19` from the CLI, toget
 | **`[manual]`**  | Neither the codemod nor, in most cases, the typechecker sees this. You find and change it by hand.     |
 | **`[adopt]`**   | Not required. Guidance for taking on something new in v19.                                             |
 
-Run in a terminal, the codemod lists the steps that would change something and lets you pick. To apply only some of them in a script, pass their names to `--only`. The v19 steps for application code are `date-imports`, `combobox-value-props`, `system-svg` and `system-text-class-maps`, and `tray-group-selector` rewrites theme selectors.
+Run in a terminal, the codemod lists the steps that would change something and lets you pick. To apply only some of them in a script, pass their names to `--only`. The v19 steps for application code are `date-imports`, `combobox-value-props`, `system-svg` and `system-text-class-maps`. A theme package needs `scaffold-components` (adds the `Sheet` styles), `restructure-to-slots` (moves the `Popover` styles into slots), `stub-missing-slots` (adds the slots that are new in v19, such as those of `Stepper` and `NumberField`) and `tray-group-selector` (rewrites theme selectors). A run that leaves any of these out is still recorded as done.
 
 ## Section A: App developers
 

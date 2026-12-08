@@ -292,10 +292,15 @@ describe('runMigrate', () => {
       dryRun: true,
     });
 
+    // v19 is in prerelease and the docs site serves the guide only from
+    // 19.0.0 on, so the report links the guide's source instead.
+    const guide =
+      'https://github.com/marigold-ui/marigold/blob/v19/docs/content/getting-started/migration-v19/index.mdx';
     expect(dry.output).toContain(
-      `Manual steps and what this run leaves to you: ${docsUrl()}/getting-started/migration-v19`
+      `Manual steps and what this run leaves to you: ${guide}`
     );
-    expect(empty.output).toContain(
+    expect(empty.output).toContain(guide);
+    expect(dry.output).not.toContain(
       `${docsUrl()}/getting-started/migration-v19`
     );
     expect(v18Report.output).not.toContain('Manual steps');

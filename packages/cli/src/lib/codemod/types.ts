@@ -231,4 +231,10 @@ export interface MigrationManifest {
    * steps the codemod leaves are one step away.
    */
   guide?: string;
+  /**
+   * Full URL of the migration guide while the target version is in
+   * prerelease and the docs site doesn't serve `guide` yet. The report links
+   * this instead of `guide`. Remove it with the release.
+   */
+  prereleaseGuideUrl?: string;
 }
