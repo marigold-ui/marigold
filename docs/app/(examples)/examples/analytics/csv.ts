@@ -1,5 +1,11 @@
 const escapeCsv = (value: unknown) => {
-  const str = String(value ?? '');
+  const raw = String(value ?? '');
+  // Neutralize spreadsheet formula injection: a leading =, +, -, or @ makes
+  // Excel/Sheets evaluate the cell as a formula. Prefix text with a single
+  // quote so it stays literal. Numbers are left alone, so a negative change
+  // still opens as a number.
+  const str =
+    typeof value === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 };
 

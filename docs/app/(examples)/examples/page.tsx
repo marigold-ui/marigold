@@ -4,6 +4,7 @@ import { asOfToday, events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import { venues } from '@/lib/data/venues';
 import { CalendarPlus } from 'lucide-react';
+import { useLocale } from '@react-aria/i18n';
 import {
   Badge,
   Columns,
@@ -38,12 +39,16 @@ const stats: StatProps[] = [
   {
     label: 'Events on sale',
     value: <NumericFormat value={businessNumbers.eventsOnSale} />,
-    change: { label: '+3', variant: 'success' },
+    change: { label: '+3', variant: 'success', against: 'vs previous 30 days' },
   },
   {
     label: 'Tickets sold',
     value: <NumericFormat value={businessNumbers.ticketsSold} />,
-    change: { label: '+5.2%', variant: 'success' },
+    change: {
+      label: '+5.2%',
+      variant: 'success',
+      against: 'vs previous 30 days',
+    },
   },
   {
     label: 'Active venues',
@@ -63,7 +68,11 @@ const stats: StatProps[] = [
     ),
     // Compact, so the figure fits a tile two to a row on a phone. Analytics
     // shows the exact amounts.
-    change: { label: '+8.1%', variant: 'success' },
+    change: {
+      label: '+8.1%',
+      variant: 'success',
+      against: 'vs previous 30 days',
+    },
   },
 ];
 
@@ -104,10 +113,17 @@ const getAttention = () => {
           {
             id: 'invoice',
             badge: { label: 'Failed', variant: 'error' },
-            text: `We could not charge the ${failedInvoice.date.toLocaleDateString(
-              'en-US',
-              { month: 'long', timeZone: 'UTC' }
-            )} invoice`,
+            text: (
+              <>
+                We could not charge the{' '}
+                <DateFormat
+                  value={failedInvoice.date}
+                  month="long"
+                  timeZone="UTC"
+                />{' '}
+                invoice
+              </>
+            ),
             link: { label: 'View billing', href: '/examples/billing' },
           },
         ]
@@ -152,7 +168,14 @@ const getActivity = () => [
   { id: 'a6', who: 'cue', text: 'signed off 7 stage plans', days: 6 },
 ];
 
-const relativeDay = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+// "yesterday", "4 days ago", in the locale of the surrounding provider.
+const RelativeDay = ({ days }: { days: number }) => {
+  const { locale } = useLocale();
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(
+    -days,
+    'day'
+  );
+};
 
 // "Sandy 'Soundcheck' Vega" -> "Sandy Vega"
 const plainName = (name: string) => name.replace(/ '.*?'/, '');
@@ -208,7 +231,13 @@ const DashboardPage = () => (
           <Panel.Header>
             <Title>Upcoming events</Title>
             <Description>The next five events on sale.</Description>
-            <LinkButton href="/examples/bulk-actions">View all</LinkButton>
+            <LinkButton
+              variant="ghost"
+              size="small"
+              href="/examples/bulk-actions"
+            >
+              View all
+            </LinkButton>
           </Panel.Header>
           <Panel.Content bleed>
             <Scrollable>
@@ -237,7 +266,7 @@ const DashboardPage = () => (
                         />
                       </Table.Cell>
                       <Table.Cell>{event.venue}</Table.Cell>
-                      <Table.Cell alignX="right">
+                      <Table.Cell>
                         <NumericFormat value={event.reservations} /> /{' '}
                         <NumericFormat value={event.capacity} />
                       </Table.Cell>
@@ -271,7 +300,7 @@ const DashboardPage = () => (
                       {plainName(person.name)} {entry.text}
                     </Text>
                     <Text variant="muted" fontSize="xs">
-                      {relativeDay.format(-entry.days, 'day')}
+                      <RelativeDay days={entry.days} />
                     </Text>
                   </Stack>
                 </Inline>

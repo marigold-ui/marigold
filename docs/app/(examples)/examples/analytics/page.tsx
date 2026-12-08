@@ -44,14 +44,22 @@ const stats: StatProps[] = [
   {
     label: 'Sessions',
     value: <NumericFormat value={totalSessions} />,
-    change: { label: '+9.4%', variant: 'success' },
+    change: {
+      label: '+9.4%',
+      variant: 'success',
+      against: 'vs previous 30 days',
+    },
   },
   {
     label: 'Conversion rate',
     value: (
       <NumericFormat value={0.038} style="percent" minimumFractionDigits={1} />
     ),
-    change: { label: '+0.5pt', variant: 'success' },
+    change: {
+      label: '+0.5pt',
+      variant: 'success',
+      against: 'vs previous 30 days',
+    },
   },
   {
     label: 'Avg. rating',
@@ -70,7 +78,11 @@ const stats: StatProps[] = [
       <NumericFormat value={0.012} style="percent" minimumFractionDigits={1} />
     ),
     // Fewer refunds is good news, so the falling rate is a success.
-    change: { label: '-0.3pt', variant: 'success' },
+    change: {
+      label: '-0.3pt',
+      variant: 'success',
+      against: 'vs previous 30 days',
+    },
   },
 ];
 
