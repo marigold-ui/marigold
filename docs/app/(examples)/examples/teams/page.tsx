@@ -78,21 +78,16 @@ const TeamsPage = () => (
               <Card.Content>
                 <Stack space="regular" alignX="left">
                   {lead ? (
-                    <Inline space="related" alignY="center" noWrap>
-                      <img
-                        src={lead.avatar}
-                        alt=""
-                        className="block size-10 shrink-0 rounded-full"
-                      />
-                      <Stack>
-                        <Link href={`/examples/users/${lead.id}`}>
-                          {lead.name}
-                        </Link>
-                        <Text variant="muted" fontSize="sm">
-                          Team lead
-                        </Text>
-                      </Stack>
-                    </Inline>
+                    // The lead's avatar is already in the member row below,
+                    // so the lead is named here without a second picture.
+                    <Stack>
+                      <Link href={`/examples/users/${lead.id}`}>
+                        {lead.name}
+                      </Link>
+                      <Text variant="muted" fontSize="sm">
+                        Team lead
+                      </Text>
+                    </Stack>
                   ) : null}
                   <Inline space="related" alignY="center">
                     <Inline space="tight" alignY="center" noWrap>
