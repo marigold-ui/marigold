@@ -15,6 +15,14 @@ export type CodemodOutcome =
   | { kind: 'unchanged'; warnings: string[] }
   | { kind: 'skipped'; reason: string };
 
+/** a codemod that only reports: it can never edit a file */
+export interface ReportCodemod extends Codemod {
+  apply: (
+    source: string,
+    path?: string
+  ) => Exclude<CodemodOutcome, { kind: 'edited' }>;
+}
+
 export interface RestructureEntry {
   component: string;
   /** slot that receives the consumer's existing single-cva styles */
@@ -200,6 +208,11 @@ export interface MigrationManifest {
    * the JSX primitives and are selectable like any other edit codemod.
    */
   transforms?: Codemod[];
+  /**
+   * One-off report-only codemods (they only return warnings). They run with
+   * the built-in reports, after every edit, and `--only` can't deselect them.
+   */
+  reports?: ReportCodemod[];
   /**
    * Pinned base URL of the default theme's component style sources
    * (`<url>/<Component>.styles.ts`), used in reports as the reference for

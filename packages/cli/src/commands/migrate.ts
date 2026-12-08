@@ -319,6 +319,7 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
     reportDeadKeys(manifest),
     reportStructure(manifest),
     reportJsxUsage(manifest),
+    ...(manifest.reports ?? []),
     reportNamespaceImports(manifest),
     reportTokenDependencies(manifest, definedTokens),
     tokenUsage,
@@ -345,14 +346,25 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
   // and can never narrow token coverage. The scan stays inside the pipeline
   // for the files it does cover, because there it runs on the post-edit text
   // and so sees classes `swap-exact-classes` just introduced.
+  // The manifest's reports run here too: a test that queries a changed DOM
+  // contract rarely imports `@marigold/` itself. Each filters its own files.
   for (const [file, text] of texts) {
     if (sources.has(file)) continue;
-    const outcome = tokenUsage.apply(text);
-    if (outcome.kind !== 'skipped' && outcome.warnings.length > 0) {
+    const warnings: string[] = [];
+    const outcomes = [
+      tokenUsage.apply(text),
+      ...(file.endsWith('.css') ? [] : (manifest.reports ?? [])).map(report =>
+        report.apply(text, file)
+      ),
+    ];
+    for (const outcome of outcomes) {
+      if (outcome.kind !== 'skipped') warnings.push(...outcome.warnings);
+    }
+    if (warnings.length > 0) {
       reports.push({
         file,
         changes: [],
-        warnings: outcome.warnings,
+        warnings,
         skips: [],
         output: text,
         perCodemod: {},

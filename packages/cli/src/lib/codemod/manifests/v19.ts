@@ -3,8 +3,34 @@ import { dateImports } from '../transforms/date-imports.js';
 import { systemSvg } from '../transforms/system-svg.js';
 import { systemTextClassMaps } from '../transforms/system-text-class-maps.js';
 import { trayGroupSelector } from '../transforms/tray-group-selector.js';
-import type { MigrationManifest } from '../types.js';
+import { v19TestQueries } from '../transforms/v19-test-queries.js';
+import type { JsxUsageWarning, MigrationManifest } from '../types.js';
 import { v18 } from './v18.js';
+
+// Props of the v18 internal `Popover` primitive (`Overlay/Popover.tsx`) that
+// the v19 compound `Popover` drops (its `RemovedProps`). The RAC animation
+// flags `isEntering`/`isExiting` are left out: apps don't set them.
+const POPOVER_PRIMITIVE_PROPS: [prop: string, hint: string][] = [
+  ['open', 'The open state moved to `<Popover.Trigger open>`.'],
+  [
+    'keyboardDismissDisabled',
+    'It becomes `keyboardDismissable={false}` on `Popover.Trigger`.',
+  ],
+  [
+    'matchTriggerWidth',
+    "Matching the trigger's width is gone. Pick a `size`, `fit` sizes it to its content.",
+  ],
+  ['isNonModal', 'Use `nonModal`.'],
+  [
+    'trigger',
+    'It only set `data-trigger` for styling. Inside `Popover.Trigger` React Aria sets it to `DialogTrigger`, so update selectors that rely on it.',
+  ],
+  [
+    'UNSTABLE_portalContainer',
+    'Set the portal container for a subtree with `<OverlayContainerProvider container="<element id>">`.',
+  ],
+  ['render', 'The component renders its own dialog.'],
+];
 
 // Hand-written v19 manifest.
 // - `CommandPalette` is new in v19 (DST-1949). No consumer theme has it yet, so
@@ -143,7 +169,26 @@ export const v19: MigrationManifest = {
     memberRenames: [],
     removals: [],
     importRenames: [],
-    warnings: [],
+    // Not rewritten: each needs a decision, see the guide entries A2.1/A2.2.
+    warnings: [
+      {
+        component: 'Tray',
+        prop: 'keyboardDismissable',
+        text: 'removed in v19, Tray renders on `Sheet` (DST-1865). Drop it if it was `true`, the default. Otherwise use `dismissable`, which turns the swipe, Escape and a press outside on or off together: `dismissable={false}` now also blocks Escape, so keep a button that closes the tray (guide A2.2)',
+      },
+      // Still accepted by the compound, so a type error doesn't catch it, but
+      // a `<Popover>` with its own `triggerRef` is the primitive used standalone.
+      {
+        component: 'Popover',
+        prop: 'triggerRef',
+        text: 'looks like the old internal `Popover` primitive used without a trigger. In v19 `<Popover>` is a compound component (DST-1485): it renders a modal dialog, a tray on small screens, and is no longer as wide as its trigger. Rebuild the panel with `Popover.Trigger` and `Popover` (guide A2.1)',
+      },
+      ...POPOVER_PRIMITIVE_PROPS.map(([prop, hint]): JsxUsageWarning => ({
+        component: 'Popover',
+        prop,
+        text: `the internal overlay primitive \`Popover\` is gone in v19, the name now belongs to a compound component (DST-1485) without this prop. ${hint} Rebuild the panel with \`Popover.Trigger\` and \`Popover\` (guide A2.1)`,
+      })),
+    ],
   },
   tokens: {
     renamed: {},
@@ -158,4 +203,5 @@ export const v19: MigrationManifest = {
     systemSvg,
     dateImports,
   ],
+  reports: [v19TestQueries],
 };

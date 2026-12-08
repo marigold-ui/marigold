@@ -462,6 +462,51 @@ export const ListBox: ThemeComponent<'ListBox'> = {
     );
   });
 
+  test('v19 reports test queries for drawer-modal, also when --only selects other changes', () => {
+    const root = setupFixture();
+    const testFile = path.join(root, 'Filter.test.tsx');
+    const source = `import { render, screen } from '@testing-library/react';
+test('opens', () => {
+  expect(screen.getByTestId('drawer-modal')).toBeVisible();
+});
+`;
+    writeFileSync(testFile, source);
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: false,
+      only: ['date-imports'],
+    });
+
+    expect(output).toContain('Filter.test.tsx');
+    expect(output).toContain('drawer-modal');
+    expect(readFileSync(testFile, 'utf8')).toBe(source);
+  });
+
+  test('v19 reports a test file that imports @marigold/ once, from the pipeline', () => {
+    const root = setupFixture();
+    writeFileSync(
+      path.join(root, 'Nav.test.tsx'),
+      `import { Sidebar } from '@marigold/components';
+test('opens', () => {
+  screen.getByRole('complementary', { name: 'Sidebar' });
+});
+`
+    );
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    expect(output.match(/Nav\.test\.tsx/g)).toHaveLength(1);
+    expect(
+      output.match(/no longer a `'complementary'` landmark/g)
+    ).toHaveLength(1);
+  });
+
   test('scans .jsx and .js application files too', () => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'marigold-migrate-'));
     const appFile = path.join(root, 'App.jsx');
