@@ -512,6 +512,25 @@ test('opens', () => {
     ).toHaveLength(1);
   });
 
+  test('v19 reports a Popover outside a Popover.Trigger once, next to its prop warning', () => {
+    const root = setupFixture();
+    writeFileSync(
+      path.join(root, 'Panel.tsx'),
+      `import { Popover } from '@marigold/components';
+export const Panel = () => <Popover open>Hi</Popover>;
+`
+    );
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    expect(output.match(/Popover \(line 2\): not inside/g)).toHaveLength(1);
+    expect(output).toContain('Popover[open]');
+  });
+
   test('scans .jsx and .js application files too', () => {
     const root = mkdtempSync(path.join(os.tmpdir(), 'marigold-migrate-'));
     const appFile = path.join(root, 'App.jsx');

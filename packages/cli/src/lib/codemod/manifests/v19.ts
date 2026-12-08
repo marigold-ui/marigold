@@ -3,6 +3,7 @@ import { dateImports } from '../transforms/date-imports.js';
 import { systemSvg } from '../transforms/system-svg.js';
 import { systemTextClassMaps } from '../transforms/system-text-class-maps.js';
 import { trayGroupSelector } from '../transforms/tray-group-selector.js';
+import { v19PopoverOutsideTrigger } from '../transforms/v19-popover-outside-trigger.js';
 import { v19TestQueries } from '../transforms/v19-test-queries.js';
 import type { JsxUsageWarning, MigrationManifest } from '../types.js';
 import { v18 } from './v18.js';
@@ -211,5 +212,5 @@ export const v19: MigrationManifest = {
     systemSvg,
     dateImports,
   ],
-  reports: [v19TestQueries],
+  reports: [v19PopoverOutsideTrigger, v19TestQueries],
 };
