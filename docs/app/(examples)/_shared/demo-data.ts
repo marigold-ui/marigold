@@ -55,7 +55,12 @@ export const userStatus = {
 // The helpers live in `lib/data/dates.ts`, shared with the events fixture. Call
 // them while rendering, not at module level: the examples layout renders per
 // request (`dynamic = 'force-dynamic'`), so "today" is never the build day.
-export { daysAgo, daysFromNow, monthsAgo } from '@/lib/data/dates';
+export {
+  daysAgo,
+  daysFromNow,
+  monthsAgo,
+  monthsFromNow,
+} from '@/lib/data/dates';
 
 // Business figures
 // ---------------

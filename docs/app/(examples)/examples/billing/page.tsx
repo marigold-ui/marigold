@@ -18,23 +18,21 @@ import {
   Stack,
   Table,
   Text,
+  Tiles,
   Title,
   Tooltip,
-  VisuallyHidden,
 } from '@marigold/components';
-import { daysFromNow, monthsAgo, organisation } from '../../_shared/demo-data';
-import { getInvoices } from './invoices';
+import {
+  daysFromNow,
+  monthsFromNow,
+  organisation,
+} from '../../_shared/demo-data';
+import { getInvoices, invoiceStatus } from './invoices';
 
 // The "Settings / form" layout with two fact panels side by side and the
-// invoice table below. The failed payment is the one thing to act on, so its
-// button is the only primary on the page.
-
-// Most invoices are paid, so their badge stays neutral and only the failed one
-// has colour.
-const invoiceStatus = {
-  paid: { label: 'Paid', variant: 'default' },
-  failed: { label: 'Failed', variant: 'error' },
-} as const;
+// invoice table below. The panels sit in `Tiles`, so they end at the same
+// height and stack once there is no room for two. The failed payment is the one
+// thing to act on, so its button is the only primary on the page.
 
 const Money = ({ value }: { value: number }) => (
   <NumericFormat value={value} style="currency" currency="EUR" />
@@ -86,13 +84,11 @@ const BillingPage = () => {
         </SectionMessage>
       )}
 
-      <Columns columns={[1, 1]} space="regular" collapseAt="48rem">
+      <Tiles stretch tilesWidth="24rem" space="regular">
         <Panel>
           <Panel.Header>
             <Title>Plan</Title>
-            <Button variant="ghost" size="small">
-              Change plan
-            </Button>
+            <Button>Change plan</Button>
           </Panel.Header>
           <Panel.Content>
             <Stack space="regular">
@@ -113,14 +109,15 @@ const BillingPage = () => {
                 </Fact>
                 <Fact label="Users">
                   <Text weight="medium">
-                    {people.length} of {organisation.seats}
+                    <NumericFormat value={people.length} /> of{' '}
+                    <NumericFormat value={organisation.seats} />
                   </Text>
                 </Fact>
               </Columns>
               <Columns columns={[1, 1]} space="regular" collapseAt="24rem">
                 <Fact label="Next invoice">
                   <Text weight="medium">
-                    <DateFormat value={monthsAgo(-1)} dateStyle="medium" />
+                    <DateFormat value={monthsFromNow(1)} dateStyle="medium" />
                   </Text>
                 </Fact>
                 <Fact label="Support">
@@ -134,9 +131,7 @@ const BillingPage = () => {
         <Panel>
           <Panel.Header>
             <Title>Payment</Title>
-            <Button variant="ghost" size="small">
-              Update
-            </Button>
+            <Button>Update</Button>
           </Panel.Header>
           <Panel.Content>
             <Stack space="regular">
@@ -146,7 +141,7 @@ const BillingPage = () => {
                   <Text variant="muted" fontSize="sm">
                     Expires{' '}
                     <DateFormat
-                      value={monthsAgo(-20)}
+                      value={monthsFromNow(20)}
                       month="2-digit"
                       year="numeric"
                     />
@@ -175,7 +170,7 @@ const BillingPage = () => {
             </Stack>
           </Panel.Content>
         </Panel>
-      </Columns>
+      </Tiles>
 
       <Panel>
         <Panel.Header>
@@ -199,7 +194,7 @@ const BillingPage = () => {
                   Amount
                 </Table.Column>
                 <Table.Column width={190} alignX="right">
-                  <VisuallyHidden>Actions</VisuallyHidden>
+                  Actions
                 </Table.Column>
               </Table.Header>
               <Table.Body>

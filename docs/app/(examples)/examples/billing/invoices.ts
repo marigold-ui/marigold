@@ -14,6 +14,13 @@ const history = [
   { amount: 420, status: 'paid' },
 ] as const;
 
+// Most invoices are paid, so their badge stays neutral and only the failed one
+// has colour.
+export const invoiceStatus = {
+  paid: { label: 'Paid', variant: 'default' },
+  failed: { label: 'Failed', variant: 'error' },
+} as const;
+
 export const getInvoices = () =>
   history.map((invoice, index) => {
     const date = monthsAgo(index);
