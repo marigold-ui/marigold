@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Input } from 'react-aria-components/Input';
 import { Label } from 'react-aria-components/Label';
 import { TextField } from 'react-aria-components/TextField';
-import { Basic } from './HelpText.stories';
+import { Basic, FixThenSubmit } from './HelpText.stories';
 
 test('render nothing when no props provided', async () => {
   render(<Basic.Component description={undefined} errorMessage={undefined} />);
@@ -59,4 +60,27 @@ test('show multiple error messages when control is invalid', () => {
 
   expect(screen.getByText("This can't be right")).toBeInTheDocument();
   expect(screen.getByText('Oh god, no! What did you do!?')).toBeInTheDocument();
+});
+
+test('removes its document listeners when unmounted while holding space', async () => {
+  const user = userEvent.setup();
+  const { unmount } = render(<FixThenSubmit.Component />);
+  const button = screen.getByRole('button', { name: 'Submit' });
+  await user.click(button);
+  await user.type(screen.getByLabelText('Code'), 'ok');
+  const add = vi.spyOn(document, 'addEventListener');
+  const remove = vi.spyOn(document, 'removeEventListener');
+  onTestFinished(() => {
+    add.mockRestore();
+    remove.mockRestore();
+  });
+  await user.pointer({ target: button, keys: '[MouseLeft>]' });
+
+  unmount();
+
+  const removed = remove.mock.calls.map(([type, listener]) => [type, listener]);
+  expect(add.mock.calls.length).toBeGreaterThan(0);
+  for (const [type, listener] of add.mock.calls) {
+    expect(removed).toContainEqual([type, listener]);
+  }
 });

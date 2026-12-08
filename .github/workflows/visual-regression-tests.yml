@@ -91,7 +91,7 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v6.1.1 # Uses version from package.json#packageManager
       - name: Setup Node (using .node-version)
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version-file: '.node-version'
           cache: 'pnpm'
@@ -101,7 +101,7 @@ jobs:
         run: pnpm build:sb
       - name: Run visual regression tests on chromatic
         id: chromatic
-        uses: chromaui/action@25d2d37fcbe164dfbf5479a432fbd73d03bae733 # v18.15.2
+        uses: chromaui/action@0a7067e5ffc663a631b14db505d8a94b26e1bf2f # v18.15.3
         env:
           # Force Chromatic to record the build against the real checked-out
           # commit instead of GITHUB_SHA, which on pull_request events is an
@@ -143,7 +143,7 @@ jobs:
 
       - name: Upload Chromatic diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: chromatic-diagnostics-${{ github.run_id }}
           path: |

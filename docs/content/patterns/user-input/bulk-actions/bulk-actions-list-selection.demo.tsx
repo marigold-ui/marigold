@@ -55,15 +55,12 @@ export default () => {
       },
     });
 
-  const room = actionBarHeight
-    ? `calc(${actionBarHeight}px + var(--actionbar-offset, 8px))`
-    : undefined;
+  // The bar pins at its offset above the bottom, so leave that much room
+  // below it or it covers the last row.
+  const room = actionBarHeight ? 'var(--actionbar-offset, 8px)' : undefined;
 
   return (
-    <div
-      className="max-h-72 overflow-y-auto"
-      style={{ scrollPaddingBottom: room }}
-    >
+    <div className="max-h-72 overflow-y-auto">
       <div style={{ paddingBottom: room }}>
         <ListView
           aria-label="Events"

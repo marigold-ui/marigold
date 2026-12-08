@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-const VERSION = '3.28.1';
+const VERSION = '3.29.0';
 const REPO = 'https://github.com/vale-cli/vale/releases/download';
 
 const ROOT = path.join(import.meta.dirname, '..');

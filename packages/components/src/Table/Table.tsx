@@ -1,4 +1,4 @@
-import type { ComponentProps, FocusEvent, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import {
   use,
   useCallback,
@@ -125,31 +125,6 @@ const staticSize = (size: unknown) => {
   if (typeof size === 'string' && /^\d+(\.\d+)?$/.test(size))
     return Number(size);
   return 0;
-};
-
-/**
- * Scrolls a focused row clear of the pinned ActionBar. The bar pins to the
- * page or a `Scrollable`, so `scroll-padding` on the table can't do it.
- */
-const scrollFocusedRowClearOfActionBar = (e: FocusEvent<HTMLElement>) => {
-  const row = (e.target as Element).closest('[role=row]');
-  const bar = e.currentTarget.querySelector<HTMLElement>('[data-actionbar]');
-  if (!row || !bar) return;
-
-  // After React Aria has scrolled the row into view.
-  requestAnimationFrame(() => {
-    // The bar may have closed, or the table unmounted, within the frame.
-    if (!row.isConnected || !bar.isConnected) return;
-
-    // The bar's own pin offset doubles as the gap to keep above it.
-    const gap = parseFloat(getComputedStyle(bar).bottom) || 0;
-    const overlap =
-      row.getBoundingClientRect().bottom -
-      (bar.getBoundingClientRect().top - gap);
-    if (overlap <= 0) return;
-
-    getScrollParent(row).scrollBy({ top: overlap });
-  });
 };
 
 interface TableElementProps extends ComponentProps<'table'> {
@@ -386,7 +361,6 @@ const TableRoot = ({
           // too, so don't "clean up" the duplicate.
           scrolls && ['overflow-x-auto', classNames.container]
         )}
-        onFocus={actionBarHeight ? scrollFocusedRowClearOfActionBar : undefined}
       >
         <ResizableTableContainer
           // Containment keeps the measured width from following the table (DST-1836).
