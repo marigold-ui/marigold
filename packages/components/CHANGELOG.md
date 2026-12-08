@@ -1,5 +1,162 @@
 # @marigold/components
 
+## 19.0.0-beta.1
+
+### Major Changes
+
+- e1c21d5: feat(DST-1866): open the Drawer as a swipeable bottom sheet on small screens
+
+  On small screens the `Drawer` now rises from the bottom as a sheet, built on the same internal `Sheet` as the tray. It fills almost the full height, leaves a strip of the dimmed page showing above it and has a handle at its top edge. The desktop Drawer looks and behaves as before.
+
+  What changes for users on small screens:
+
+  - A swipe down closes the drawer. When the content scrolls, the first swipe scrolls it back to the top and the next one closes it.
+  - Escape and a press on the dimmed page close it too. Before, only Escape and the close button did.
+  - `keyboardDismissable={false}` now works on small screens and turns off the swipe, Escape and the press outside together. Before, it was ignored there.
+  - The close button always shows, whatever `closeButton` is set to, so there is always a one-tap way out. It has a full touch target there.
+
+  Check two kinds of drawers. A drawer with its own close control in its content now shows two on small screens, so remove one or hide yours there. A drawer with a form now closes on a swipe or a press outside, so set `keyboardDismissable={false}` while the form has unsaved changes.
+
+  The docs describe how to protect unsaved changes: set `keyboardDismissable={false}` while a form is dirty and confirm with `useConfirmation` on the close button and "Cancel".
+
+  **Changed DOM.** On small screens the drawer is a single `dialog` named by its title, as before, but the element carrying `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. Tests that look the drawer up by role and name keep working. Tests or styles that rely on its old full-screen wrapper need updating. On every screen size the drawer's overlay no longer carries `data-testid="drawer-modal"`, so look the drawer up by role and name instead.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  On small screens `Sheet` draws the drawer's surface and its drag handle. The handle of every bottom sheet is now one `Sheet.dragHandle` slot, so the Tray's moves there too.
+
+  1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+  2. Move a customized `Tray.dragHandle` to `Sheet.dragHandle` and remove it from `Tray`. The handle no longer sits in the tray's grid, so give `Tray.container` three rows (title, content, actions), for example `grid-rows-[auto_1fr_auto]`.
+  3. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+  `marigold migrate v19` adds a `Sheet` theme component with theme-rui's handle when your theme has none, and warns about the surface styles and the moved handle. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+### Minor Changes
+
+- 3f1fdd1: feat(DST-1801): `Accordion` takes `space`, `p`, `px` and `py` for the spacing of every item
+
+  Set spacing once on the root instead of wrapping each panel's children in `Inset` or `Stack`. `space` sets the gap between the children of each `Accordion.Content`, `py` the content's vertical padding, and `px` the horizontal padding of header and content together, so the title stays aligned with the content. `p` takes an inset token and cannot be combined with `px` or `py`. An explicit `px` wins over the inset of a bled container. Without the props, Accordions render as before. The props need this version of `@marigold/theme-rui`, so update both packages together.
+
+  `AccordionProps` is now a type alias instead of an interface, as `CardProps` is, because `p` and `px`/`py` are mutually exclusive. Using it as a type, or spreading it into `<Accordion>`, works as before. Code that declares `interface MyProps extends AccordionProps` needs `type MyProps = AccordionProps & { … }` instead.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- fb444fc: feat(DST-1936): the ActionBar keeps keyboard focus clear of itself
+
+  While an `<ActionBar>` is pinned over a collection, it now scrolls the focused row or control clear of itself, so keyboard navigation never parks focus underneath the bar. This works for a `<ListView>`, a card grid or any other collection the bar sits beside, on a scrolling page and inside a `Scrollable`. If you set `scroll-padding-bottom` on a list's scroll container to keep rows clear of the bar, you can remove it.
+
+- 3c3b37e: feat(DST-1985): accept `disabled`, `readOnly` and `required` where only React Aria's names worked
+
+  `Tabs.Item`, `Menu.Item`, `ActionMenu.Item`, `Table.Row` and `ListBox.Item` (and with it `Select.Option`, `ComboBox.Option`, `Autocomplete.Option` and `TagField.Option`) now take `disabled`. `IconButton` takes `disabled` and `loading`. `Switch` takes `required`. `RadioGroup`'s existing `readOnly` now wins over `isReadOnly`.
+
+  If you pass both `readOnly` and `isReadOnly` to a `RadioGroup` with different values, `readOnly` now decides. Before, `isReadOnly` did, even when it was `undefined`.
+
+  The React Aria names `isDisabled`, `isPending`, `isRequired` and `isReadOnly` on these components keep working but are deprecated. When both are passed, the Marigold name wins.
+
+- adaed2c: feat(DST-1994): import date values and helpers from `@marigold/components`
+
+  To give a value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`, `RangeCalendar` or `TimeField`, you no longer need to install `@internationalized/date` yourself. `@marigold/components` now exports:
+
+  - the date classes `CalendarDate`, `CalendarDateTime`, `ZonedDateTime` and `Time`
+  - the helpers `parseDate`, `parseDateTime`, `parseZonedDateTime`, `parseTime`, `parseAbsoluteToLocal`, `today`, `now`, `getLocalTimeZone`, `fromDate`, `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`, `minDate` and `maxDate`
+  - the types `DateValue`, `TimeValue` and `DateDuration`
+  - `useLocale`, which reads the locale `I18nProvider` sets, for locale-aware helpers such as `isWeekend(date, locale)`
+
+  ```tsx
+  import { DatePicker, type DateValue, parseDate } from '@marigold/components';
+  ```
+
+  The docs no longer call `@internationalized/date` a peer dependency: it has always been a regular dependency of `@marigold/components`.
+
+  ### Migration
+
+  Nothing breaks: imports from `@internationalized/date` keep working, since the values are the same. To drop the extra dependency, import the names above from `@marigold/components` instead and remove `@internationalized/date` from your `package.json` once nothing imports it any more.
+
+  ```tsx
+  // Before
+  import { DatePicker } from '@marigold/components';
+  import { parseDate, type DateValue } from '@internationalized/date';
+
+  // After
+  import { DatePicker, parseDate, type DateValue } from '@marigold/components';
+  ```
+
+  `marigold migrate v19` makes this change for you with the `date-imports` step. It moves the names Marigold re-exports, keeps aliases and `type` imports, and leaves everything else, such as `DateFormatter` or a namespace import, on `@internationalized/date`. It does not remove the dependency from `package.json`.
+
+- 99d4a5c: feat(DST-2023): hide content by breakpoint with `hideBelow` and `hideAbove` on layout components
+
+  `Stack`, `Inline`, `Columns`, `Tiles`, `Inset`, `Center`, `Aside`, `Container`, `Grid` and `Scrollable` accept `hideBelow` and `hideAbove`, set to `sm`, `md`, `lg`, `xl` or `2xl`. `hideBelow="sm"` hides the component below 640px, and `hideAbove="sm"` hides it from 640px up. Both props are plain CSS, so the page is correct on the first paint, also when rendered on the server. Until now, hiding content by screen size meant `useSmallScreen`, which flashes before hydration, or a raw Tailwind class.
+
+  Hidden content stays mounted and is hidden from screen readers too. The new "Hiding by breakpoint" section in Foundations › Responsive explains when to use the props and when to use the hooks.
+
+- 080a4d4: feat(DST-2041): highlight the match inside `TextValue` labels and add trailing content to CommandPalette rows
+
+  The palette now marks the part of the label that matches the query when the label is a `<TextValue>`, not only when it is plain text. Text next to a `<Badge>` inside the `<TextValue>` is marked too.
+
+  A row can show trailing content, like a date or a status, at its end: render it as an element without a slot, give it an `id` and pass that as `aria-describedby` to the item, so screen readers read it with the description.
+
+  The label's text is now rendered in a span of its own, inside the label. Tests that find a row by its text keep working.
+
+### Patch Changes
+
+- 2aef241: fix(DST-1615): scroll a `ToggleButton.Group` instead of overflowing narrow screens
+
+  When the buttons of a `ToggleButton.Group` don't fit, the group stays as wide as its container and the buttons scroll horizontally inside it, with a fade at the edge that has more buttons. Moving focus with the arrow keys scrolls the focused button into view, and a vertical mouse wheel scrolls the row. Groups that fit look the same as before.
+
+  The keyboard focus ring of a button inside a group now lines up with the group's border, so the scrolling group can't cut it off. A standalone `ToggleButton` keeps its current focus ring. Nothing changes in the component API or the rendered markup.
+
+- 52a8d98: fix(DST-2020): submit on the first click after fixing a field error
+
+  A field error clears when the field loses focus. Clicking a button below the field takes the focus, so the error disappeared mid-click and the button moved out from under the pointer. The click was lost and users had to click again. The space of a cleared error now stays until the click lands, for mouse and touch, so the first click counts. Keyboard behaves as before.
+
+- 3950e5f: fix(DST-2024): `TopNavigation.Middle` no longer overlaps the start content on narrow bars
+
+  `TopNavigation.Middle` keeps at least the width of its content. Before, it could shrink to zero and its content, such as a link, was painted over the breadcrumbs in `TopNavigation.Start`. The start content now gets narrower instead, and long breadcrumbs are cut off with an ellipsis.
+
+- a34b275: fix(DST-2025): show the more row of a CommandPalette group without rows
+
+  A `CommandPalette.Group` with `more` and a `prefix` now renders its title and the more row even when it has no rows, for example a group whose rows come from a server search that only runs once people narrow to it. Before, the group rendered nothing until it had rows, so its more row never showed.
+
+  A group whose rows come from your own search now also shows its more row while those rows load and when the search finds nothing, in place of the loading message and the empty state. If the row would mislead there, set `more` only when there are more records to find.
+
+- f51d115: fix(DST-2026): show the Control key in the shortcut hint as the locale labels it
+
+  On Windows and Linux, the shortcut hint on `CommandPalette.Button` and in the tooltip of `Sidebar.Toggle` now names the Control key as the locale labels it, so German apps show "Strg+K" and "Strg+B" instead of "Ctrl+K" and "Ctrl+B". Apple devices keep "⌘K", and `aria-keyshortcuts` keeps the key names from the spec. Nothing to change in your app.
+
+- 45f5af0: fix(DST-2029): mark the preset you picked when two presets cover the same dates
+
+  On a Sunday in `en-US`, "This week" and "Next 7 days" are the same range, and picking "Next 7 days" marked "This week" as selected. The calendar keeps the preset you picked marked, and in `DatePicker` and `DateRangePicker` it stays marked after the picker closes and reopens. When the range was set another way, the first matching preset is marked as before.
+
+- 8648034: fix(DST-2032): wrap help text inside a fixed-width field instead of widening it
+
+  A field with a fixed `width` now stays that wide when its description or error message is longer. The text wraps under the field, so a field next to it in an `Inline` no longer shifts sideways.
+
+  This deliberately reverses part of the v17 change from DST-974, which let help text grow wider than a fixed-width field. In a row of fields that made the neighbours move whenever a description or error appeared. Labels keep the v17 behaviour and can still be wider than the field, since a wrapped label is harder to scan.
+
+- 297b4ac: fix(DST-2033): `SectionMessage` announces its title, description and content as separate phrases
+
+  An announced `SectionMessage` (every `variant="error"`, or any message with `announce`) read its parts as one string, so a screen reader heard "2 fields need your attentionCheck the fields marked in red". The title, description and each block of the content are now announced as separate phrases, with a period added where a part does not already end in punctuation. A line break inside a paragraph also starts a new phrase. Inline content stays in its sentence, so a `Link` that opens a new window is announced with its hint in place, and parts laid out in one row, such as an `Inline`, read as one phrase. Content marked `aria-hidden` is no longer announced. In test environments without stylesheets, such as jsdom, the items of an `Inline` are announced as separate phrases.
+
+- ca67814: fix(DST-2034): `Drawer.Content bleed` no longer scrolls sideways when an `Accordion` sits inside it. The Accordion panel's room for focus rings reached past the bled edge and added a horizontal scrollbar.
+- 0ebd73f: fix(DST-2035): TopNavigation draws its bottom line inside the bar, so the bar stays `--spacing-topbar` tall
+
+  The line was a `border-b`, which added 1px on top of full-height content. With a `SidebarRail`, whose height is the viewport minus `--spacing-topbar`, the page then scrolled by 1px and the rail sat 1px under the line. The line is now a border on a pseudo-element pinned to the bottom of the bar, so it looks the same as before and stays visible in forced-colors mode (Windows High Contrast). For that, a non-sticky TopNavigation (`sticky={false}`) is now `position: relative`.
+
+- 080a4d4: fix(DST-2041): name menu items by their label only
+
+  A `Menu.Item` or `CommandPalette.Item` with a plain-text label and a `<Description>` read the description twice to screen readers, once in the item's name and once as its description. The plain-text label is now wrapped in `<TextValue>`, so the name is the label alone. This also works when a render function returns the label and description in a fragment.
+
+  Items with a `master` or `admin` variant whose label is a `<TextValue>` lost the hidden "Master" or "Admin" from their accessible name. It is now part of the label again. Nothing to change in your app.
+
+- Updated dependencies [e1c21d5]
+  - @marigold/system@19.0.0-beta.1
+
 ## 19.0.0-beta.0
 
 ### Major Changes

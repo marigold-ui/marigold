@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
@@ -9,6 +9,7 @@ import { Menu } from './Menu';
 import {
   AccessSections,
   Basic,
+  ItemNames,
   LabelledByActionMenu,
   WithDisabledItem,
 } from './Menu.stories';
@@ -182,5 +183,66 @@ describe('disabled on Menu.Item', () => {
       await openMenu(<WithDisabledItem.Component onAction={onAction} />)
     );
     expect(onAction).not.toHaveBeenCalled();
+  });
+});
+
+// RAC names an item by its label slot. Plain text has none, so without a
+// wrapper the name would be all the content and a description read twice.
+describe('item names', () => {
+  const openMenu = async () => {
+    renderWithOverlay(<ItemNames.Component />);
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    return screen.findAllByRole('menuitem');
+  };
+
+  test('names a plain-text item by its label only', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Duplicate' });
+
+    expect(item).toHaveAccessibleDescription(
+      'Creates a copy next to the original.'
+    );
+  });
+
+  test('keeps a split label next to a leading icon', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Copy' });
+
+    expect(within(item).getByText('Copy')).toHaveAttribute('slot', 'label');
+  });
+
+  test('leaves an existing TextValue alone', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Paste' });
+
+    expect(within(item).getByText('Paste')).toHaveAttribute('slot', 'label');
+  });
+
+  test('names an item by its label when a render function returns a fragment', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Rename' });
+
+    expect(item).toHaveAccessibleDescription('Changes the name.');
+  });
+
+  test('adds the access level to a TextValue label', async () => {
+    await openMenu();
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Move Master' })
+    ).toBeInTheDocument();
+  });
+
+  test('adds the access level once when the label sits in a fragment', async () => {
+    await openMenu();
+
+    const item = screen.getByRole('menuitem', { name: 'Archive Master' });
+
+    expect(within(item).getAllByText('Master')).toHaveLength(1);
   });
 });

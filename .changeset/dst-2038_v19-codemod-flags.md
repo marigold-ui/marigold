@@ -1,5 +1,6 @@
 ---
 '@marigold/cli': minor
+'@marigold/docs': patch
 ---
 
 feat(DST-2038): `marigold migrate v19` warns on three changes it used to miss

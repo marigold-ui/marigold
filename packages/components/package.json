@@ -1,6 +1,6 @@
 {
   "name": "@marigold/components",
-  "version": "19.0.0-beta.0",
+  "version": "19.0.0-beta.1",
   "description": "Components for the Marigold Design System",
   "license": "MIT",
   "keywords": [
@@ -87,7 +87,7 @@
     "@marigold/icons": "workspace:*",
     "@marigold/tsconfig": "workspace:*",
     "@size-limit/preset-small-lib": "^12.1.0",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

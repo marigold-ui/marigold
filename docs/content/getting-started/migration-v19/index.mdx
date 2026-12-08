@@ -27,7 +27,7 @@ Point your agent at this page, `marigold docs migration-v19` from the CLI, toget
 | **`[manual]`**  | Neither the codemod nor, in most cases, the typechecker sees this. You find and change it by hand.     |
 | **`[adopt]`**   | Not required. Guidance for taking on something new in v19.                                             |
 
-Run in a terminal, the codemod lists the steps that would change something and lets you pick. To apply only some of them in a script, pass their names to `--only`. The v19 steps for application code are `date-imports`, `combobox-value-props`, `system-svg` and `system-text-class-maps`, and `tray-group-selector` rewrites theme selectors.
+Run in a terminal, the codemod lists the steps that would change something and lets you pick. To apply only some of them in a script, pass their names to `--only`. The v19 steps for application code are `date-imports`, `combobox-value-props`, `system-svg` and `system-text-class-maps`. A theme package needs `scaffold-components` (adds the `Sheet` styles), `restructure-to-slots` (moves the `Popover` styles into slots), `stub-missing-slots` (adds the slots that are new in v19, such as those of `Stepper` and `NumberField`) and `tray-group-selector` (rewrites theme selectors). A run that leaves any of these out is still recorded as done.
 
 ## Section A: App developers
 
@@ -238,6 +238,23 @@ The codemod step `system-text-class-maps` keeps your app building: it replaces t
 
 - A re-export such as `export { fontWeight } from '@marigold/system'` and namespace access such as `system.fontWeight` get a warning and need a manual change.
 
+#### A3.3 The `disabled-border` token is removed `[flagged]` `[manual]`
+
+**What changed.** `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are gone. Use `control-edge-disabled`, the translucent disabled edge that Checkbox and Radio draw:
+
+```diff
+- <div className="border border-disabled-border">
++ <div className="border border-control-edge-disabled">
+```
+
+**Why.** The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+**Gotchas.**
+
+- The codemod reports every `disabled-border` utility and `var(--color-disabled-border)` with its replacement, and doesn't rewrite them. A class name built from parts, such as `` `border-${tone}-border` ``, isn't found.
+- A utility for a token that doesn't exist draws nothing and raises no error, so a missed usage shows up as a missing edge, not a build failure.
+- A theme or app that defines `--color-disabled-border` itself keeps it, and the codemod doesn't report its usages.
+
 ### A4. Layout and navigation, no code change
 
 #### A4.1 `Stepper` on small screens `[manual]`
@@ -413,5 +430,6 @@ currentIndicator: cva({}),
 - [ ] Theme: `Sheet` exists, `Tray.overlay`, `Tray.dragHandle`, `Sidebar.overlay` and `Sidebar.modal` removed, `Tray.container` layout only, `Drawer.container` surface behind `sm:`
 - [ ] Theme: `group-[[role=dialog]]/tray:` gone from TypeScript and CSS files
 - [ ] Theme: `Popover` slots styled if the app uses the new `<Popover>`
+- [ ] No `disabled-border` utility or `var(--color-disabled-border)` left, replaced with `control-edge-disabled`. A leftover draws no edge and the build stays green
 - [ ] The typechecker passes. The slot records are exhaustive, so a clean run means no slot is missing or left over.
 - [ ] The app builds, and the overlays work on a phone-sized viewport

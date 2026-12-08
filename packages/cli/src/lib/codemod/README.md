@@ -264,10 +264,11 @@ general abstraction from a single example is how wrong abstractions happen.
 A one-off check that only warns goes in the manifest's `reports` instead.
 These run on every script file, including ones that don't import from
 `@marigold/`, and `--only` can't deselect them. Each filters its own files
-(`v19-test-queries` by `path`, `v19-popover-outside-trigger` by its import). v19's `v19-test-queries` is one: it reports test
-queries for DOM contracts that changed, which no typechecker sees.
-`v19-popover-outside-trigger` is another: it parses the file itself and
-reports a `<Popover>` with no `Popover.Trigger` among its JSX ancestors.
+(`v19-test-queries` by `path`, `v19-popover-outside-trigger` by its import).
+v19's `v19-test-queries` is one: it reports test queries for DOM contracts
+that changed, which no typechecker sees. `v19-popover-outside-trigger` is
+another: it parses the file itself and reports a `<Popover>` with no
+`Popover.Trigger` among its JSX ancestors.
 
 ## Adding or changing a primitive
 

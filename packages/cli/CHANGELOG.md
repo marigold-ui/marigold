@@ -1,5 +1,106 @@
 # @marigold/cli
 
+## 4.0.0-beta.1
+
+### Minor Changes
+
+- 8d6ee8a: feat(DST-1990): `marigold docs --section` takes the text of any heading on the page
+
+  `marigold docs Table --section "Selecting rows"` returns that heading and everything under it, code examples included: 3 KB instead of Table's whole 104 KB page. Case, inline code marks and heading anchors don't matter. When the heading is not on the page, the command exits `1` and lists the headings it has, so an agent can retry with the right one. `props`, `usage`, `examples` and `all` work as before, and the default output is unchanged.
+
+- adaed2c: feat(DST-1994): import date values and helpers from `@marigold/components`
+
+  To give a value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`, `RangeCalendar` or `TimeField`, you no longer need to install `@internationalized/date` yourself. `@marigold/components` now exports:
+
+  - the date classes `CalendarDate`, `CalendarDateTime`, `ZonedDateTime` and `Time`
+  - the helpers `parseDate`, `parseDateTime`, `parseZonedDateTime`, `parseTime`, `parseAbsoluteToLocal`, `today`, `now`, `getLocalTimeZone`, `fromDate`, `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`, `minDate` and `maxDate`
+  - the types `DateValue`, `TimeValue` and `DateDuration`
+  - `useLocale`, which reads the locale `I18nProvider` sets, for locale-aware helpers such as `isWeekend(date, locale)`
+
+  ```tsx
+  import { DatePicker, type DateValue, parseDate } from '@marigold/components';
+  ```
+
+  The docs no longer call `@internationalized/date` a peer dependency: it has always been a regular dependency of `@marigold/components`.
+
+  ### Migration
+
+  Nothing breaks: imports from `@internationalized/date` keep working, since the values are the same. To drop the extra dependency, import the names above from `@marigold/components` instead and remove `@internationalized/date` from your `package.json` once nothing imports it any more.
+
+  ```tsx
+  // Before
+  import { DatePicker } from '@marigold/components';
+  import { parseDate, type DateValue } from '@internationalized/date';
+
+  // After
+  import { DatePicker, parseDate, type DateValue } from '@marigold/components';
+  ```
+
+  `marigold migrate v19` makes this change for you with the `date-imports` step. It moves the names Marigold re-exports, keeps aliases and `type` imports, and leaves everything else, such as `DateFormatter` or a namespace import, on `@internationalized/date`. It does not remove the dependency from `package.json`.
+
+- ed54f38: feat(DST-1999): `marigold docs` and `marigold search` warn when your installed `@marigold/components` is an older minor or major version than the docs
+
+  The docs always describe the latest release, and new components and props ship in minor releases. When the installed minor or major version is older, both commands print a one-line warning naming both versions on stderr, so piped output stays clean. `marigold docs --format json` carries it as a `warning` field instead. When the versions match, nothing changes.
+
+### Patch Changes
+
+- e1c21d5: feat(DST-1866): open the Drawer as a swipeable bottom sheet on small screens
+
+  On small screens the `Drawer` now rises from the bottom as a sheet, built on the same internal `Sheet` as the tray. It fills almost the full height, leaves a strip of the dimmed page showing above it and has a handle at its top edge. The desktop Drawer looks and behaves as before.
+
+  What changes for users on small screens:
+
+  - A swipe down closes the drawer. When the content scrolls, the first swipe scrolls it back to the top and the next one closes it.
+  - Escape and a press on the dimmed page close it too. Before, only Escape and the close button did.
+  - `keyboardDismissable={false}` now works on small screens and turns off the swipe, Escape and the press outside together. Before, it was ignored there.
+  - The close button always shows, whatever `closeButton` is set to, so there is always a one-tap way out. It has a full touch target there.
+
+  Check two kinds of drawers. A drawer with its own close control in its content now shows two on small screens, so remove one or hide yours there. A drawer with a form now closes on a swipe or a press outside, so set `keyboardDismissable={false}` while the form has unsaved changes.
+
+  The docs describe how to protect unsaved changes: set `keyboardDismissable={false}` while a form is dirty and confirm with `useConfirmation` on the close button and "Cancel".
+
+  **Changed DOM.** On small screens the drawer is a single `dialog` named by its title, as before, but the element carrying `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. Tests that look the drawer up by role and name keep working. Tests or styles that rely on its old full-screen wrapper need updating. On every screen size the drawer's overlay no longer carries `data-testid="drawer-modal"`, so look the drawer up by role and name instead.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  On small screens `Sheet` draws the drawer's surface and its drag handle. The handle of every bottom sheet is now one `Sheet.dragHandle` slot, so the Tray's moves there too.
+
+  1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+  2. Move a customized `Tray.dragHandle` to `Sheet.dragHandle` and remove it from `Tray`. The handle no longer sits in the tray's grid, so give `Tray.container` three rows (title, content, actions), for example `grid-rows-[auto_1fr_auto]`.
+  3. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+  `marigold migrate v19` adds a `Sheet` theme component with theme-rui's handle when your theme has none, and warns about the surface styles and the moved handle. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+- 1844575: chore(ISMS-830): update `ts-morph` to 28
+
+  `marigold validate` now pulls in a `minimatch` without the known denial-of-service advisories (GHSA-g3hv-75wg-m249 and the `brace-expansion` advisories that come with it). No change to the CLI's behaviour or output.
+
+- Updated dependencies [2aef241]
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [e1c21d5]
+- Updated dependencies [fb444fc]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [adaed2c]
+- Updated dependencies [027dae8]
+- Updated dependencies [52a8d98]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [a34b275]
+- Updated dependencies [f51d115]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [297b4ac]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+- Updated dependencies [080a4d4]
+- Updated dependencies [080a4d4]
+- Updated dependencies [080a4d4]
+  - @marigold/components@19.0.0-beta.1
+  - @marigold/theme-rui@7.0.0-beta.1
+
 ## 4.0.0-beta.0
 
 ### Major Changes

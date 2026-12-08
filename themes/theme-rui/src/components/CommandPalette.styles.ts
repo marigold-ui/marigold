@@ -6,21 +6,24 @@ import {
   menuItemLayout,
 } from './Menu.styles';
 
-// Rows share Menu's layout, icon treatment, variants and active fill
-// (`focus-highlight`). A palette always has one active row and is mostly
-// used by keyboard, so instead of Menu's keyboard ring the row adds a heavier
-// label and its icon at full ink. The legend explains ↵, so the row needs no
-// hint of its own.
-// The heavier label is a hairline text stroke, not `font-medium`: a real
-// weight change widens the glyphs, so the label jumped whenever the active
-// row followed the pointer. The stroke keeps every advance width. Inter has
-// no grade axis that could do this natively. Description and key caps keep
-// their own weight.
+// Rows share Menu's layout, variants and active fill. Instead of Menu's
+// focus ring, the active row gets a heavier label and a full-ink icon.
+// The heavier label is a hairline text stroke, not `font-medium`, which
+// widens the glyphs and made the label jump as the pointer moved.
 const itemActive = [
   'focus:[-webkit-text-stroke:0.02em_currentColor]',
   '[&_[slot=description]]:[-webkit-text-stroke:0] [&_kbd]:[-webkit-text-stroke:0]',
 ].join(' ');
 const itemBase = `${menuItemBase} ${itemActive}`;
+// Trailing content (a date, an ID, a status): any child without a slot,
+// except icons and the shortcut's `<kbd>`. It sits at the end of the
+// label's line, like the icon. Written out in full so Tailwind finds the
+// classes.
+const itemTrailing = [
+  '[&>:not([slot]):not(svg,kbd)]:col-start-3 [&>:not([slot]):not(svg,kbd)]:row-start-1 [&>:not([slot]):not(svg,kbd)]:self-center [&>:not([slot]):not(svg,kbd)]:justify-self-end',
+  '[&>:not([slot]):not(svg,kbd)]:flex [&>:not([slot]):not(svg,kbd)]:items-center [&>:not([slot]):not(svg,kbd)]:gap-1 [&>:not([slot]):not(svg,kbd)]:ps-4',
+];
+
 const itemIconMuted = `${menuItemIconMuted} focus:[&_svg]:text-foreground focus:[&_svg]:opacity-100`;
 
 // A row of key caps with labels, used by the legend and the prefixes.
@@ -31,11 +34,8 @@ const keyList = [
 ];
 
 export const CommandPalette: ThemeComponent<'CommandPalette'> = {
-  // Looks like an Input with a leading icon: the same `ui-control ui-input`
-  // frame, and the icon and text at Input's offsets (icon at `left-2.5`,
-  // text at `pl-8`). It is a button that opens the palette, but without a
-  // press scale or button weight, so it doesn't read as an action.
-  // The shortcut hint is hidden on touch screens, where there is no keyboard.
+  // Looks like an Input with a leading icon, without a button's press scale.
+  // The shortcut hint is hidden on touch screens.
   button: cva({
     base: [
       'ui-control ui-input flex max-w-72 items-center gap-1.5 ps-2.5 text-start text-placeholder cursor-text outline-none',
@@ -81,21 +81,17 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
       '[&::-webkit-search-cancel-button]:hidden',
     ],
   }),
-  // The Tray's content on small screens: edge to edge, so the search divider
-  // spans the tray, and a fixed height, so the search field stays put while
-  // the results change. Capped by the sheet's room (`--sheet-available`, which
-  // follows the on-screen keyboard) minus its drag handle and Close row.
+  // Small screens: edge to edge, with a fixed height so the search field
+  // stays put. Capped by the room above the on-screen keyboard.
   tray: cva({
     base: 'flex flex-col p-0 h-[min(70svh,calc(var(--sheet-available)-5.25rem))]',
   }),
-  // Same column layout as Menu (icon, label, keyboard; groups subgrid into
-  // it), owned here so the palette's density can differ from a menu's. On
-  // desktop the list keeps a fixed height, so the input and footer stay put
-  // while typing.
+  // Menu's column layout (icon, label, trailing), with the palette's own
+  // density. A fixed height on desktop keeps the input and footer still.
   list: cva({
     base: [
       'ui-scrollbar ui-scroll-mask-y min-h-0 flex-1 overflow-x-hidden p-1.5 outline-none sm:h-[min(360px,55vh)] sm:flex-none',
-      'grid grid-cols-[auto_1fr_auto] content-start gap-y-0.5 *:col-span-full data-empty:content-center',
+      'grid grid-cols-[auto_minmax(0,1fr)_auto] content-start gap-y-0.5 *:col-span-full data-empty:content-center',
       '[&>section]:grid [&>section]:grid-cols-subgrid [&>section]:gap-y-0.5 [&>section>*]:col-span-full',
       '[&>section+section]:mt-3',
     ],
@@ -109,7 +105,10 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
   item: cva({
     base: [
       'group/option relative grid grid-cols-subgrid items-center cursor-pointer rounded-[calc(var(--radius-surface)-3px)] min-h-10 px-2.5 py-2 text-sm outline-hidden select-none text-nowrap max-sm:min-h-touch-target',
+      // The icon spans the explicit rows only. There are none, so it stays
+      // on the label's line, and the description gets a row of its own.
       ...menuItemLayout,
+      ...itemTrailing,
     ],
     variants: {
       variant: {
@@ -123,7 +122,13 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
       variant: 'default',
     },
   }),
-  label: Menu.label,
+  // A long label truncates its text (`data-text`); a Badge stays whole.
+  label: cva({
+    base: [
+      'col-start-2 row-start-1 flex min-w-0 items-center gap-1 overflow-hidden',
+      '[&>[data-text]]:min-w-0 [&>[data-text]]:truncate [&>:not([data-text])]:shrink-0',
+    ],
+  }),
   description: Menu.description,
   keyboard: Menu.keyboard,
   // The part of a label that matched the query.
@@ -136,8 +141,7 @@ export const CommandPalette: ThemeComponent<'CommandPalette'> = {
       '[&_strong]:font-medium [&_strong]:text-foreground',
     ],
   }),
-  // Same divider as Dialog and Drawer footers, no fill of its own. The legend
-  // uses compact key caps with 12px secondary labels (5.7:1 on the surface).
+  // Same divider as Dialog and Drawer footers.
   footer: cva({
     base: [
       'flex h-10 shrink-0 items-center justify-between gap-3 px-4',

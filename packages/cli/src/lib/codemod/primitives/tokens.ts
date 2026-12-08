@@ -110,8 +110,11 @@ export const reportTokenUsage = (
   defined: ReadonlySet<string>
 ): Codemod => {
   const { renamed, added, repurposed, referenceUrl } = manifest.tokens;
+  const replaced = manifest.tokens.replaced ?? {};
   const see = referenceUrl ? ` See ${referenceUrl}` : '';
-  const gone = Object.keys(renamed).filter(t => !defined.has(t));
+  const gone = [...Object.keys(renamed), ...Object.keys(replaced)].filter(
+    t => !defined.has(t)
+  );
   const missing = added.filter(t => !defined.has(t));
   const oldPatterns = gone.length > 0 ? referencePatterns(gone) : [];
   const newPatterns = missing.length > 0 ? referencePatterns(missing) : [];
@@ -163,11 +166,15 @@ export const reportTokenUsage = (
     apply: source => {
       const warnings: string[] = [];
       for (const [ref, finding] of collectFindings(source, oldPatterns)) {
+        const prefix = ref.slice(0, ref.length - finding.token.length);
+        const successor = replaced[finding.token];
         const replacement = renamed[finding.token];
         warnings.push(
-          replacement
-            ? `\`${ref}\` (${lineList(finding)}): the \`${finding.token}\` token was renamed in ${manifest.version} — use \`${ref.slice(0, ref.length - finding.token.length)}${replacement}\`.${see}`
-            : `\`${ref}\` (${lineList(finding)}): the \`${finding.token}\` token was removed in ${manifest.version} without a 1:1 replacement.${see}`
+          successor
+            ? `\`${ref}\` (${lineList(finding)}): the \`${finding.token}\` token was removed in ${manifest.version} — use \`${prefix}${successor}\` instead. It is not a drop-in: its value differs, so check the result.${see}`
+            : replacement
+              ? `\`${ref}\` (${lineList(finding)}): the \`${finding.token}\` token was renamed in ${manifest.version} — use \`${prefix}${replacement}\`.${see}`
+              : `\`${ref}\` (${lineList(finding)}): the \`${finding.token}\` token was removed in ${manifest.version} without a 1:1 replacement.${see}`
         );
       }
       for (const [ref, finding] of collectFindings(source, newPatterns)) {
