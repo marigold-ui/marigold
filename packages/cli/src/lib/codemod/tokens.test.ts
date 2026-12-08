@@ -234,10 +234,10 @@ describe('report-token-usage, v19', () => {
 
     expect(warnings).toEqual([
       expect.stringContaining(
-        '`border-disabled-border` (line 1): the `disabled-border` token was renamed in v19 — use `border-control-edge-disabled`'
+        '`border-disabled-border` (line 1): the `disabled-border` token was removed in v19 — use `border-control-edge-disabled` instead. It is not a drop-in: its value differs, so check the result'
       ),
       expect.stringContaining(
-        '`--color-disabled-border` (line 2): the `disabled-border` token was renamed in v19 — use `--color-control-edge-disabled`'
+        '`--color-disabled-border` (line 2): the `disabled-border` token was removed in v19 — use `--color-control-edge-disabled` instead. It is not a drop-in: its value differs, so check the result'
       ),
     ]);
   });
