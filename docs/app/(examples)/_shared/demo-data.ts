@@ -12,9 +12,19 @@ export const organisation = {
   name: 'Riverside Events GmbH',
   plan: 'Team',
   seats: 25,
+  /** The Team plan's price per month, in EUR. */
+  monthlyPrice: 480,
   // A demo value in the German format, not a real VAT ID.
   vatId: 'DE 123 456 789',
   domain: 'example.com',
+  billingEmail: 'billing@example.com',
+  // An invented street in an invented town.
+  address: {
+    street: 'Uferweg 12',
+    postcode: '12345',
+    city: 'Riverside',
+    country: 'Germany',
+  },
 } as const;
 
 // Signed-in user
