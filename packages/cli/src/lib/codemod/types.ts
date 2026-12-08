@@ -165,6 +165,12 @@ export interface TokenChanges {
    * without a 1:1 replacement. Source of truth: the release notes.
    */
   renamed: Record<string, string | null>;
+  /**
+   * Removed token -> the token that takes over its job but carries a
+   * different value. Reported as a removal with a successor, so the
+   * message does not read as a drop-in rename.
+   */
+  replaced?: Record<string, string>;
   /** token names the target version introduced */
   added: readonly string[];
   /** tokens that kept their name but changed meaning */
