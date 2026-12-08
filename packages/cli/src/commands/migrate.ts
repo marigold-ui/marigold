@@ -43,6 +43,7 @@ import {
   reportTokenUsage,
 } from '../lib/codemod/primitives/tokens.js';
 import type { Codemod, MigrationManifest } from '../lib/codemod/types.js';
+import { docsUrl } from '../lib/config.js';
 import {
   declaredVersion,
   installedVersion,
@@ -318,6 +319,7 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
     reportDeadKeys(manifest),
     reportStructure(manifest),
     reportJsxUsage(manifest),
+    ...(manifest.reports ?? []),
     reportNamespaceImports(manifest),
     reportTokenDependencies(manifest, definedTokens),
     tokenUsage,
@@ -344,14 +346,25 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
   // and can never narrow token coverage. The scan stays inside the pipeline
   // for the files it does cover, because there it runs on the post-edit text
   // and so sees classes `swap-exact-classes` just introduced.
+  // The manifest's reports run here too: a test that queries a changed DOM
+  // contract rarely imports `@marigold/` itself. Each filters its own files.
   for (const [file, text] of texts) {
     if (sources.has(file)) continue;
-    const outcome = tokenUsage.apply(text);
-    if (outcome.kind !== 'skipped' && outcome.warnings.length > 0) {
+    const warnings: string[] = [];
+    const outcomes = [
+      tokenUsage.apply(text),
+      ...(file.endsWith('.css') ? [] : (manifest.reports ?? [])).map(report =>
+        report.apply(text, file)
+      ),
+    ];
+    for (const outcome of outcomes) {
+      if (outcome.kind !== 'skipped') warnings.push(...outcome.warnings);
+    }
+    if (warnings.length > 0) {
       reports.push({
         file,
         changes: [],
-        warnings: outcome.warnings,
+        warnings,
         skips: [],
         output: text,
         perCodemod: {},
@@ -474,10 +487,18 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
     );
   }
   if (nested?.length) lines.push('');
+  // The codemod leaves manual steps; point at the guide that lists them.
+  const guideUrl =
+    manifest.prereleaseGuideUrl ??
+    (manifest.guide ? `${docsUrl()}/${manifest.guide}` : undefined);
+  const guideLine = guideUrl
+    ? `Manual steps and what this run leaves to you: ${decorate(guideUrl)}`
+    : undefined;
   if (sources.size === 0) {
     lines.push(
       `No files importing @marigold/system or @marigold/components found under ${root}.`
     );
+    if (guideLine) lines.push(guideLine);
     return { output: lines.join('\n'), summary: [] };
   }
   for (const report of reports) {
@@ -515,6 +536,7 @@ export const runMigrate = (options: MigrateOptions): MigrateResult => {
       )
     );
   }
+  if (guideLine) lines.push(guideLine);
   return { output: lines.join('\n'), summary };
 };
 

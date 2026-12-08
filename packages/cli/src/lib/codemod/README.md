@@ -93,7 +93,9 @@ The pipeline order matters and is fixed in `commands/migrate.ts`:
    `transforms`.
 5. `report-dead-keys` / `report-structure` / `report-jsx-usage` /
    `report-namespace-imports` / `report-token-dependencies` /
-   `report-token-usage`: report-only passes.
+   `report-token-usage`: report-only passes, with the manifest's one-off
+   `reports` after `report-jsx-usage`. The token scan and the one-off
+   `reports` also run on the files without a `@marigold/` import.
 
 Scaffolding (new components like `BooleanField`) runs last, per manifest
 entry, next to the theme file of a component that requires it, and registers
@@ -258,6 +260,12 @@ again. The applied-migrations marker is what keeps that second run from
 happening, so a transform needs no flag of its own. Promote it to a
 primitive only when the same shape shows up in a second major; designing a
 general abstraction from a single example is how wrong abstractions happen.
+
+A one-off check that only warns goes in the manifest's `reports` instead.
+These run on every script file, including ones that don't import from
+`@marigold/`, and `--only` can't deselect them. Each filters its own files
+through the `path` argument. v19's `v19-test-queries` is one: it reports test
+queries for DOM contracts that changed, which no typechecker sees.
 
 ## Adding or changing a primitive
 

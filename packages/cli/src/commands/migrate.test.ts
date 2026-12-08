@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { docsUrl } from '../lib/config.js';
 import {
   type MigrateCommandOptions,
   detectMigration,
@@ -274,6 +275,37 @@ describe('runMigrate', () => {
     expect(output).toContain('Run your typechecker');
   });
 
+  // The codemod leaves manual steps, so a report for a migration with a guide
+  // links it, dry run or not, and even when no file matched.
+  test('links the migration guide when the manifest has one', () => {
+    const root = setupFixture();
+
+    const dry = runMigrate({ version: 'v19', targetPath: root, dryRun: true });
+    const empty = runMigrate({
+      version: 'v19',
+      targetPath: mkdtempSync(path.join(os.tmpdir(), 'migrate-empty-')),
+      dryRun: true,
+    });
+    const v18Report = runMigrate({
+      version: 'v18',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    // v19 is in prerelease and the docs site serves the guide only from
+    // 19.0.0 on, so the report links the guide's source instead.
+    const guide =
+      'https://github.com/marigold-ui/marigold/blob/v19/docs/content/getting-started/migration-v19/index.mdx';
+    expect(dry.output).toContain(
+      `Manual steps and what this run leaves to you: ${guide}`
+    );
+    expect(empty.output).toContain(guide);
+    expect(dry.output).not.toContain(
+      `${docsUrl()}/getting-started/migration-v19`
+    );
+    expect(v18Report.output).not.toContain('Manual steps');
+  });
+
   test('is idempotent: a second run changes nothing', () => {
     const root = setupFixture();
     runMigrate({ version: 'v18', targetPath: root, dryRun: false });
@@ -433,6 +465,51 @@ export const ListBox: ThemeComponent<'ListBox'> = {
     expect(readFileSync(listBox, 'utf8')).toContain(
       "'ring-1 group-data-tray/tray:ring-0'"
     );
+  });
+
+  test('v19 reports test queries for drawer-modal, also when --only selects other changes', () => {
+    const root = setupFixture();
+    const testFile = path.join(root, 'Filter.test.tsx');
+    const source = `import { render, screen } from '@testing-library/react';
+test('opens', () => {
+  expect(screen.getByTestId('drawer-modal')).toBeVisible();
+});
+`;
+    writeFileSync(testFile, source);
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: false,
+      only: ['date-imports'],
+    });
+
+    expect(output).toContain('Filter.test.tsx');
+    expect(output).toContain('drawer-modal');
+    expect(readFileSync(testFile, 'utf8')).toBe(source);
+  });
+
+  test('v19 reports a test file that imports @marigold/ once, from the pipeline', () => {
+    const root = setupFixture();
+    writeFileSync(
+      path.join(root, 'Nav.test.tsx'),
+      `import { Sidebar } from '@marigold/components';
+test('opens', () => {
+  screen.getByRole('complementary', { name: 'Sidebar' });
+});
+`
+    );
+
+    const { output } = runMigrate({
+      version: 'v19',
+      targetPath: root,
+      dryRun: true,
+    });
+
+    expect(output.match(/Nav\.test\.tsx/g)).toHaveLength(1);
+    expect(
+      output.match(/no longer a `'complementary'` landmark/g)
+    ).toHaveLength(1);
   });
 
   test('scans .jsx and .js application files too', () => {

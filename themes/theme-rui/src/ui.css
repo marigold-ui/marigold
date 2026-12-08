@@ -325,7 +325,7 @@
   background-clip: border-box;
   /* Dim the boundary rather than remove it: a borderless input reads as broken.
      Derived from the faded label like the fill (0.45 × 0.45 ≈ 0.2, the
-     charcoal-300 disabled-border step on white), so it recedes on a dark ground
+     charcoal-300 step on white), so it recedes on a dark ground
      instead of drawing a light outline. Chroma lifted the same way (c 0.025 at
      0.2 ≈ charcoal-300's c 0.005).
      A custom property is never validated, so a duplicated declaration cannot

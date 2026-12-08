@@ -1,4 +1,5 @@
 import { v18 } from './manifests/v18.js';
+import { v19 } from './manifests/v19.js';
 import {
   removeJsxProps,
   renameImports,
@@ -369,5 +370,71 @@ export const App = () => <Tooltip open>hint</Tooltip>;
     const warnings = warningsOf(reportJsxUsage(v18).apply(source));
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('Tooltip.Trigger');
+  });
+});
+
+describe('report-jsx-usage, v19', () => {
+  test('warns on keyboardDismissable on Tray, whatever its value', () => {
+    const source = `import { Tray } from '@marigold/components';
+export const A = () => <Tray keyboardDismissable={false}>…</Tray>;
+export const B = ({ k }: { k: boolean }) => <Tray keyboardDismissable={k}>…</Tray>;
+export const C = () => <Tray dismissable={false}>…</Tray>;
+`;
+    const warnings = warningsOf(reportJsxUsage(v19).apply(source));
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain('Tray[keyboardDismissable]');
+    expect(warnings[0]).toContain('dismissable={false}');
+    expect(warnings[0]).toContain('Escape');
+  });
+
+  test('does not warn on keyboardDismissable on a Tray from another package', () => {
+    const source = `import { Tray } from './my-tray';
+export const App = () => <Tray keyboardDismissable={false}>…</Tray>;
+`;
+    expect(warningsOf(reportJsxUsage(v19).apply(source))).toEqual([]);
+  });
+
+  test.each([
+    'open',
+    'keyboardDismissDisabled',
+    'matchTriggerWidth',
+    'isNonModal',
+    'trigger',
+    'UNSTABLE_portalContainer',
+    'render',
+  ])('warns on the old Popover primitive prop %s', prop => {
+    const source = `import { Popover } from '@marigold/components';
+export const App = () => <Popover ${prop}={x}>…</Popover>;
+`;
+    const warnings = warningsOf(reportJsxUsage(v19).apply(source));
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain(`Popover[${prop}]`);
+    expect(warnings[0]).toContain('Popover.Trigger');
+  });
+
+  test('warns on a Popover with its own triggerRef, the primitive used standalone', () => {
+    const source = `import { Popover } from '@marigold/components';
+export const App = ({ anchor }) => (
+  <Popover triggerRef={anchor} placement="bottom start">…</Popover>
+);
+`;
+    const warnings = warningsOf(reportJsxUsage(v19).apply(source));
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('Popover[triggerRef]');
+    expect(warnings[0]).toContain('without a trigger');
+  });
+
+  test('does not warn on the new compound Popover', () => {
+    const source = `import { Button, Popover } from '@marigold/components';
+export const App = () => (
+  <Popover.Trigger open>
+    <Button>Open</Button>
+    <Popover placement="bottom end" size="large" nonModal>
+      <Popover.Content>…</Popover.Content>
+    </Popover>
+  </Popover.Trigger>
+);
+`;
+    expect(warningsOf(reportJsxUsage(v19).apply(source))).toEqual([]);
   });
 });
