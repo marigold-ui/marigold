@@ -5,6 +5,7 @@ import type { AriaLabelingProps } from '@marigold/types';
 import { Button } from '../Button/Button';
 import { Upload } from '../icons/Upload';
 import { joinIds } from '../utils/useLabelAddon';
+import type { FileFieldSizes } from '../variants';
 
 type RemovedProps = 'className' | 'style';
 
@@ -18,7 +19,7 @@ export interface FileTriggerProps
    */
   label: string;
   disabled?: boolean;
-  size?: 'default' | 'small' | (string & {});
+  size?: keyof FileFieldSizes | (string & {});
   /**
    * If true, the button stretches to fill the available width.
    */

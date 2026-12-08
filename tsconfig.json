@@ -17,6 +17,7 @@
     "**/dist/**/*",
     "**/scripts/template/*",
     "vitest.config.shared.ts",
-    "vite.config.ts"
+    "vite.config.ts",
+    "themes/theme-rui/test/variant-types/**/*"
   ]
 }

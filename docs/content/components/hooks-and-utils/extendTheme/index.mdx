@@ -35,3 +35,46 @@ In this example we will style component with slots like `Tabs` component which c
 In this example we are adding a new size `medium` and variant `tertiary` to a component
 
 <ComponentDemo name="button-variant" />
+
+## Autocomplete for your own variants and sizes
+
+Each component's `variant` and `size` props list the values the theme defines, so your editor suggests them. When you import `@marigold/theme-rui`, its values load automatically. A value the theme does not know still typechecks, it just isn't suggested.
+
+Values you add with `extendTheme` are not suggested until you declare them. Put a declaration like this in a `.ts` file your TypeScript project includes, next to the `extendTheme` call for example:
+
+```ts
+export {};
+
+declare module '@marigold/components' {
+  interface ButtonVariants {
+    tertiary: true;
+  }
+  interface ButtonSizes {
+    medium: true;
+  }
+}
+```
+
+The interface is usually the component's name followed by `Variants` or `Sizes`, and it is exported from `@marigold/components`. Parts and components that share another component's styles use that component's interfaces:
+
+| Prop                                                         | Interface                       |
+| ------------------------------------------------------------ | ------------------------------- |
+| `LinkButton`, `ActionMenu` trigger                           | `ButtonVariants`, `ButtonSizes` |
+| `ButtonGroup` `size`                                         | `ButtonSizes`                   |
+| `Menu.Item` `variant`                                        | `MenuItemVariants`              |
+| `Table.Row`                                                  | `TableVariants`, `TableSizes`   |
+| `Table` and `Table.Row` from `@marigold/components/legacy`   | `LegacyTableVariants`           |
+| `ToggleButton.Group` `size`                                  | `ToggleButtonSizes`             |
+| `Breadcrumbs.Item`, `Collapsible.Trigger`, `FileField` items | the parent's interfaces         |
+
+The file needs at least one `import` or `export`, which is what the `export {}` is for. In a file without one, `declare module` replaces `@marigold/components` instead of adding to it, and every import from it fails.
+
+Always declare the values on `'@marigold/components'`, never on `@marigold/system` or a file inside a package. A declaration on any other module never reaches the props.
+
+### Themes outside this repository
+
+A theme maintained outside Marigold declares its values the same way. Without a declaration every `variant` and `size` is a plain `string`, so nothing breaks. You only miss the suggestions.
+
+### One TypeScript project per theme
+
+A declaration applies to the whole TypeScript project it is part of. If one `tsconfig.json` covers apps that use different themes, every app sees the values of all of them as suggestions. That never causes a type error, because the props accept any string. To keep the suggestions accurate, give each app its own `tsconfig.json`.

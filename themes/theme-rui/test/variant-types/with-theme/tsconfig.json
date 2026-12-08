@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // The theme as it ships (`pnpm build`), so the test goes through the
+    // `/// <reference>` its declarations carry, like an app does.
+    "paths": {
+      "@marigold/theme-rui": ["../../../dist/index.d.mts"],
+      "@marigold/*": [
+        "../../../../../packages/*/src/index.ts",
+        "../../../../../themes/*/src/index.ts"
+      ],
+      "class-variance-authority/dist/types": [
+        "../../../../../packages/system/node_modules/class-variance-authority/dist/types"
+      ]
+    }
+  },
+  "include": ["*.tsx"]
+}

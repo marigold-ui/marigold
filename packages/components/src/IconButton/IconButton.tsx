@@ -1,13 +1,14 @@
 import type RAC from 'react-aria-components';
 import { Button } from 'react-aria-components/Button';
 import { cn, useClassNames } from '@marigold/system';
+import type { IconButtonVariants } from '../variants';
 
 interface IconButtonProps extends Omit<
   RAC.ButtonProps,
   'isDisabled' | 'isPending'
 > {
   className?: string;
-  variant?: 'navigation' | (string & {});
+  variant?: keyof IconButtonVariants | (string & {});
   size?: string;
   /**
    * Disables the button.

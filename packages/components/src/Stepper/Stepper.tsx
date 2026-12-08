@@ -9,6 +9,7 @@ import { useClassNames } from '@marigold/system';
 import { Check } from '../icons/Check';
 import { TriangleAlert } from '../icons/TriangleAlert';
 import { intlMessages } from '../intl/messages';
+import type { StepperSizes, StepperVariants } from '../variants';
 import { StepperItem, type StepperItemProps } from './StepperItem';
 
 type StepState = 'completed' | 'current' | 'error' | 'disabled' | 'upcoming';
@@ -78,13 +79,13 @@ export interface StepperProps {
    * Selects a themed appearance.
    * @default 'default'
    */
-  variant?: 'default' | (string & {});
+  variant?: keyof StepperVariants | (string & {});
 
   /**
    * Selects a themed size.
    * @default 'default'
    */
-  size?: 'default' | (string & {});
+  size?: keyof StepperSizes | (string & {});
 
   /**
    * Labels the navigation landmark.

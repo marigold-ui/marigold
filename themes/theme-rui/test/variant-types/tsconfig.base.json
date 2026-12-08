@@ -1,0 +1,27 @@
+/*
+ * Shared by the two type-test programs next to this file. Each is a program of
+ * its own because a module augmentation applies to the whole program: the
+ * repo's own typecheck always sees theme-rui's values, and the app values
+ * declared in `with-theme` must not leak into it (or into the docs).
+ */
+{
+  "extends": "../../../../tsconfig.check.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Entry files rather than the repo's directory mapping: the theme's
+    // `augmentation.d.mts` resolves `@marigold/components` as ESM, which does
+    // not resolve a directory, and an augmentation of a module that does not
+    // resolve silently turns into an unrelated ambient declaration.
+    "paths": {
+      "@marigold/*": [
+        "../../../../packages/*/src/index.ts",
+        "../../../../themes/*/src/index.ts"
+      ],
+      "class-variance-authority/dist/types": [
+        "../../../../packages/system/node_modules/class-variance-authority/dist/types"
+      ]
+    }
+  },
+  // The repo config excludes this folder, so its exclude list is replaced.
+  "exclude": ["**/node_modules/*", "**/dist/*"]
+}

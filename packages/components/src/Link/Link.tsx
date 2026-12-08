@@ -9,6 +9,7 @@ import { ExternalLink } from '../icons/ExternalLink';
 import { intlMessages } from '../intl/messages';
 import { AccessIcon } from '../utils/AccessIcon';
 import { getAccessLabel } from '../utils/AccessLabel';
+import type { LinkSizes, LinkVariants } from '../variants';
 
 type RemovedProps = 'className' | 'isDisabled' | 'slot';
 
@@ -24,12 +25,12 @@ export interface LinkProps extends Omit<RAC.LinkProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | 'secondary' | 'master' | 'admin' | (string & {});
+  variant?: keyof LinkVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: string;
+  size?: keyof LinkSizes | (string & {});
   /**
    * The link can't be clicked
    * @default false

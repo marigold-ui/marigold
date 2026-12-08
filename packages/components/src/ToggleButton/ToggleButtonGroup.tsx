@@ -5,6 +5,7 @@ import { isFocusVisible } from '@react-aria/interactions';
 import { useEvent } from '@react-aria/utils';
 import { useClassNames } from '@marigold/system';
 import { useWheelScrollX } from '../utils/useWheelScrollX';
+import type { ToggleButtonSizes } from '../variants';
 import { ToggleButtonContext } from './Context';
 
 type RemovedProps = 'className' | 'style' | 'isDisabled' | 'orientation';
@@ -31,7 +32,7 @@ export interface ToggleButtonGroupProps extends Omit<
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'small' | 'default' | 'icon' | (string & {});
+  size?: keyof ToggleButtonSizes | (string & {});
 }
 
 const ToggleButtonGroup = ({

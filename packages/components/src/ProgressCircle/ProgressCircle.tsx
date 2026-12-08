@@ -3,14 +3,15 @@ import { ProgressBar } from 'react-aria-components/ProgressBar';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { SVG, cn, useClassNames } from '@marigold/system';
 import { intlMessages } from '../intl/messages';
+import type { ProgressCircleSizes, ProgressCircleVariants } from '../variants';
 
 export interface ProgressCircleProps extends RAC.ProgressBarProps {
   /**
    * Defines the height and width of the component
    * @default 16
    */
-  size?: 'default' | 'large' | 'fit' | (string & {});
-  variant?: 'default' | 'inverted' | (string & {});
+  size?: keyof ProgressCircleSizes | (string & {});
+  variant?: keyof ProgressCircleVariants | (string & {});
 }
 
 export const ProgressCircleSvg = ({

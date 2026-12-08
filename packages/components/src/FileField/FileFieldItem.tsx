@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { cn, useClassNames } from '@marigold/system';
 import { intlMessages } from '../intl/messages';
+import type { FileFieldSizes } from '../variants';
 import { CloseButton } from './../CloseButton/CloseButton';
 
 export interface FileFieldItemProps {
@@ -23,7 +24,7 @@ export interface FileFieldItemProps {
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'default' | 'small' | (string & {});
+  size?: keyof FileFieldSizes | (string & {});
 }
 
 export const FileFieldItem = ({

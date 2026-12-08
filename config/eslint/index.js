@@ -64,7 +64,11 @@ export default [
         ecmaVersion: 2024,
         sourceType: 'module',
         ecmaFeatures: { jsx: true },
-        project: ['./../../tsconfig.json'],
+        project: [
+          './../../tsconfig.json',
+          // Type tests that need programs of their own (the repo one excludes them).
+          './../../themes/theme-rui/test/variant-types/*/tsconfig.json',
+        ],
         tsconfigRootDir: __dirname,
       },
     },
