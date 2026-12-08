@@ -41,7 +41,7 @@
     "@vercel/blob": "2.9.0",
     "class-variance-authority": "^0.7.1",
     "dayjs": "^1.11.13",
-    "dotenv": "17.4.2",
+    "dotenv": "18.0.10",
     "fumadocs-core": "16.19.8",
     "fumadocs-mdx": "15.6.4",
     "fumadocs-ui": "16.19.8",
