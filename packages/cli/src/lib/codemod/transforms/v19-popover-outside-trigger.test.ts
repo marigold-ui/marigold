@@ -53,6 +53,25 @@ export const Panel = () => (
     ).toEqual([]);
   });
 
+  test('warns on a Popover held in a variable, and names that case', () => {
+    const warnings =
+      run(`import { Button, Popover } from '@marigold/components';
+
+export const Panel = () => {
+  const panel = <Popover>Hello</Popover>;
+  return (
+    <Popover.Trigger>
+      <Button>Open</Button>
+      {panel}
+    </Popover.Trigger>
+  );
+};
+`);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/^Popover \(line 4\): /);
+    expect(warnings[0]).toContain('a variable');
+  });
+
   test('follows an aliased import', () => {
     const source = (body: string) =>
       `import { Popover as Pop } from '@marigold/components';\n${body}\n`;

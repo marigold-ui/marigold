@@ -131,7 +131,7 @@ The primitive is no longer exported.
 
 - Rebuild a panel that used the old primitive with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for.
 - A `<Popover>` that sets one of the old props (`open`, `keyboardDismissDisabled`, `matchTriggerWidth`, `isNonModal`, `trigger`, `UNSTABLE_portalContainer`, `render`) no longer compiles, and the codemod warns on it. It also warns on a `<Popover>` with its own `triggerRef`, which still compiles.
-- A `<Popover>` that sets none of these, or passes them through a spread, still compiles. It now renders the new component: a modal dialog, a tray on small screens, no longer as wide as its trigger. The codemod warns on every `<Popover>` that isn't inside a `<Popover.Trigger>` in the same file, with its line. When another component places it inside a trigger, the warning is a false alarm, and the run can't tell.
+- A `<Popover>` that sets none of these, or passes them through a spread, still compiles. It now renders the new component: a modal dialog, a tray on small screens, no longer as wide as its trigger. The codemod warns on every `<Popover>` that isn't inside a `<Popover.Trigger>` in the same file, with its line. When it ends up inside a trigger some other way, through another component or a variable, the warning is a false alarm, and the run can't tell.
 - The new `Popover` is modal by default. Pass `nonModal` for a panel without focusable controls.
 - A custom theme needs real styles in the new `Popover` slots before this component looks right, see [B5](#b5-popover-is-a-set-of-slots-auto-manual).
 

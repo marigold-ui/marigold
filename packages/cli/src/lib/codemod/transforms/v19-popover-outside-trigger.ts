@@ -8,8 +8,9 @@ import type { ReportCodemod } from '../types.js';
 // `<Popover.Trigger>` (DST-1485). A `<Popover>` outside one is most likely the
 // old internal primitive, which compiles but renders differently. Only the
 // JSX ancestors in the same file count: a `<Popover>` rendered by one
-// component and placed inside a trigger by another can't be told apart, so
-// the warning says so and leaves the decision to the reader (DST-2044).
+// component, or held in a variable, and placed inside a trigger elsewhere
+// can't be told apart, so the warning says so and leaves the decision to the
+// reader (DST-2044).
 
 /** `<P.Trigger>`, where `P` is a local name of Marigold's `Popover` */
 const isPopoverTrigger = (el: AnyNode, popovers: Set<string>): boolean => {
@@ -54,7 +55,7 @@ export const v19PopoverOutsideTrigger: ReportCodemod = {
         }
         const line = lineOf(el);
         warnings.push(
-          `Popover${line ? ` (line ${line})` : ''}: not inside a \`Popover.Trigger\` in this file. In v19 \`<Popover>\` is a compound component (DST-1485) that only works inside a \`Popover.Trigger\`; used on its own it is most likely the old internal primitive, which still compiles but renders differently. If another component places it inside a \`Popover.Trigger\`, nothing to do. Otherwise rebuild the panel with \`Popover.Trigger\` and \`Popover\` (guide A2.1)`
+          `Popover${line ? ` (line ${line})` : ''}: not inside a \`Popover.Trigger\` in this file. In v19 \`<Popover>\` is a compound component (DST-1485) that only works inside a \`Popover.Trigger\`; used on its own it is most likely the old internal primitive, which still compiles but renders differently. If it ends up inside a \`Popover.Trigger\` some other way (another component, a variable), nothing to do. Otherwise rebuild the panel with \`Popover.Trigger\` and \`Popover\` (guide A2.1)`
         );
       }
       return { kind: 'unchanged', warnings: [] };
