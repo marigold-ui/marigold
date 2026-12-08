@@ -143,7 +143,7 @@ const getActivity = () => [
   {
     id: 'a1',
     who: 'headliner',
-    text: 'published "Summer Sound Festival"',
+    text: 'published "Swing Dance Social"',
     days: 0,
   },
   {
