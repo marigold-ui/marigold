@@ -19,12 +19,12 @@ const teamActions: Record<Person['team'], string[]> = {
     'Published "Jazz Night"',
     'Moved "Improv Jam" to Shakytown Comedy Club',
     'Uploaded the artist contract for "An Evening of Schubert"',
-    'Created the draft "Summer Sound Festival"',
+    'Created the draft "Craft Beer Festival"',
     'Changed the start of "Poetry Slam" to 20:00',
     'Added 2 performers to "Nosferatu with Live Score"',
   ],
   venues: [
-    'Changed the capacity of Cellar Lounge to 120',
+    'Changed the capacity of Cellar Lounge to 250',
     'Booked Maple Court Theatre for "An Evening of Schubert"',
     'Uploaded the safety plan for Harborfront Promenade',
     'Added Bloomfield Garden Lawn to venues',
@@ -43,7 +43,7 @@ const teamActions: Record<Person['team'], string[]> = {
     'Scheduled the newsletter for "Jazz Night"',
     'Created the discount code WINTER15',
     'Uploaded the poster for "An Evening of Schubert"',
-    'Added a sponsor to "Summer Sound Festival"',
+    'Added a sponsor to "Craft Beer Festival"',
     'Sent press passes for "Nosferatu with Live Score"',
     'Published the event page for "Improv Jam"',
   ],
@@ -93,7 +93,12 @@ export const getActivity = (person: Person): ActivityEntry[] => {
   // Rotate the list per person, so two people in one team do not share a log.
   const pool =
     person.role === 'Viewer' ? viewerActions : teamActions[person.team];
-  const offset = person.id.length % pool.length;
+  // Hash the whole id: its length alone gives most people the same offset.
+  const hash = [...person.id].reduce(
+    (sum, char) => (sum * 31 + char.charCodeAt(0)) % 1_000_003,
+    0
+  );
+  const offset = hash % pool.length;
   let next = 0;
 
   const entries: ActivityEntry[] = rhythm.map((step, i) => ({

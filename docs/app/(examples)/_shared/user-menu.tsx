@@ -1,10 +1,10 @@
 'use client';
 
-import { ActionMenu, Menu } from '@marigold/components';
+import { ActionMenu, Divider, Menu } from '@marigold/components';
 import { currentUser } from './demo-data';
 
 // Profile and Settings navigate, so they are links. Sign out ends the session,
-// so it sits in a section of its own, away from the navigation items.
+// so a divider sets it apart from the navigation items. It needs no heading.
 export const UserMenu = () => (
   <ActionMenu aria-label="User menu" variant="ghost">
     <Menu.Section title="Account">
@@ -19,10 +19,9 @@ export const UserMenu = () => (
         Settings
       </Menu.Item>
     </Menu.Section>
-    <Menu.Section aria-label="Session">
-      <Menu.Item id="sign-out" textValue="Sign out">
-        Sign out
-      </Menu.Item>
-    </Menu.Section>
+    <Divider />
+    <Menu.Item id="sign-out" textValue="Sign out">
+      Sign out
+    </Menu.Item>
   </ActionMenu>
 );

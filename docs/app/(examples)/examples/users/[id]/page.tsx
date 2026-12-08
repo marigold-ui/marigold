@@ -35,7 +35,8 @@ import { getActivity } from './activity';
 // Overview panel ends up last. The status badge is therefore shown beside the
 // portrait as well, where it is near the top of the page.
 
-// The row menu offers what makes sense for the user's current status.
+// The "More actions" menu in the header offers what makes sense for the
+// user's current status.
 const getStatusActions = (status: Person['status']) => {
   switch (status) {
     case 'invited':
@@ -162,7 +163,9 @@ const UserDetailPage = () => {
                 <Fact label="Team">
                   <Text weight="medium">{teamName(person.team)}</Text>
                 </Fact>
-                <Fact label="Joined">
+                <Fact
+                  label={person.status === 'invited' ? 'Invited' : 'Joined'}
+                >
                   <Text weight="medium">
                     <DateFormat
                       value={personDate(person.joined)}
