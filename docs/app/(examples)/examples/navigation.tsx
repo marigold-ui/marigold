@@ -1,3 +1,4 @@
+import { events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import {
   ClipboardList,
@@ -19,6 +20,7 @@ const appShellDocs = {
 const appShellItems: NavNode[] = [
   { kind: 'Item', slug: '', label: 'Dashboard', ...appShellDocs },
   { kind: 'Item', slug: 'analytics', label: 'Analytics', ...appShellDocs },
+  { kind: 'Item', slug: 'events', label: 'Events', ...appShellDocs },
   {
     kind: 'Item',
     label: 'Management',
@@ -103,8 +105,14 @@ const tiles: RailTile[] = [
 export const config: ShellConfig = {
   base: '/examples',
   tiles,
-  // Label the dynamic `users/[id]` segment with the member's name.
-  resolveLabel: id => people.find(person => person.id === id)?.name,
+  // Label the dynamic `users/[id]` and `events/[id]` segments with the
+  // user's or the event's name.
+  resolveLabel: (id, parent) => {
+    if (parent === 'users')
+      return people.find(person => person.id === id)?.name;
+    if (parent === 'events') return events.find(event => event.id === id)?.name;
+    return undefined;
+  },
 };
 
 // Flatten a section's nav tree into demo entries. Plain groupings ("Management")

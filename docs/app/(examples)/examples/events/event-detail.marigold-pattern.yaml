@@ -1,0 +1,69 @@
+title: Event detail page
+brief: >-
+  The detail page of one event inside the App Frame: a page header with the
+  event name, date and venue, one primary action and a "More actions" menu
+  whose destructive item depends on the event's status. Below it a two-column
+  layout that collapses on narrow screens: ticket categories as a table and the
+  venue with photo and facts in the primary column, an overview of status,
+  date, capacity, sales, organiser and contact in the secondary column. A draft
+  without a venue shows an empty state with the next step. It is the second
+  reference for the detail layout next to the user detail, reached from an
+  events list.
+patterns:
+  - layout/app-frame
+mock_data:
+  - alias: '@/lib/data/events'
+    shape: |
+      // Replace with the consumer's own data source. `venue: null` marks a
+      // draft that has no venue yet.
+      export type EventStatus = 'Draft' | 'On sale' | 'Archived';
+      export interface Event {
+        id: string;
+        name: string;
+        date: string;
+        time: string;
+        venue: string | null;
+        category: string;
+        price: number;
+        status: EventStatus;
+        reservations: number;
+        capacity: number;
+      }
+      export const events: Event[];
+      // Moves a fixture date so the list looks ahead from today.
+      export const asOfToday: (event: Event, now?: Date) => Event;
+  - alias: '@/lib/data/venues'
+    shape: |
+      // `type` indexes into `venueTypes`.
+      export const venueTypes: readonly string[];
+      export const venues: Array<{
+        id: string;
+        name: string;
+        type: number;
+        image: string;
+        description: string;
+        street: string;
+        postcode: string;
+        city: string;
+        capacity: number;
+        publicTransitMinutes: number;
+      }>;
+  - alias: '@/lib/data/people'
+    shape: |
+      export const people: Array<{
+        id: string;
+        name: string;
+        team: string;
+        status: 'active' | 'invited' | 'suspended';
+      }>;
+  - alias: '../../../_shared/demo-data'
+    shape: |
+      // The organisation the example app belongs to, shown as the organiser.
+      export const organisation: { name: string };
+key_files:
+  - '[id]/page.tsx'
+  - data.ts
+scaffolding_files:
+  - page.tsx
+peer_deps:
+  - lucide-react
