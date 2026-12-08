@@ -29,7 +29,7 @@ import {
   userStatus,
 } from '../_shared/demo-data';
 import { Stat, type StatProps } from '../_shared/stat';
-import { getInvoices } from './billing/invoices';
+import { getInvoices, invoiceStatus } from './billing/invoices';
 
 // The landing screen of the example app: what an organiser looks at first.
 // The figures come from `_shared/demo-data.ts`, so they match Analytics, and
@@ -112,7 +112,7 @@ const getAttention = () => {
       ? [
           {
             id: 'invoice',
-            badge: { label: 'Failed', variant: 'error' },
+            badge: invoiceStatus.failed,
             text: (
               <>
                 We could not charge the{' '}
