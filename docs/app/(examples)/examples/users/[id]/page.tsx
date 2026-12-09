@@ -190,7 +190,11 @@ const UserDetailPage = () => {
           <Panel>
             <Panel.Header>
               <Title>Teammates</Title>
-              <Description>{teamName(person.team)}</Description>
+              <Description>
+                {teammates.length === 0
+                  ? 'No teammates'
+                  : `${teammates.length} ${teammates.length === 1 ? 'teammate' : 'teammates'}`}
+              </Description>
             </Panel.Header>
             <Panel.Content>
               {teammates.length > 0 ? (
