@@ -1139,9 +1139,9 @@ const ComposedSkeletonTable = ({
 };
 
 /**
- * Starts with data. The button swaps the rows for skeleton rows and back, so
- * you can compare both: the skeleton rows take the real rows' average height.
- * Cells of two and three lines make the real rows differ.
+ * The button swaps the rows for skeleton rows and back, so you can compare
+ * both: the skeleton rows take the real rows' average height. Cells of two and
+ * three lines make the real rows differ.
  */
 // A wrapper of the kind apps write around the body.
 const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
@@ -1150,9 +1150,10 @@ const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
 
 const SkeletonRowsToggleTable = ({
   Body = Table.Body,
+  initialLoading = false,
   ...args
-}: TableProps & { Body?: typeof Table.Body }) => {
-  const [loading, setLoading] = useState(false);
+}: TableProps & { Body?: typeof Table.Body; initialLoading?: boolean }) => {
+  const [loading, setLoading] = useState(initialLoading);
 
   return (
     <Stack space={4} alignX="left">
@@ -1216,16 +1217,34 @@ const SkeletonRowsToggleTable = ({
   );
 };
 
+/**
+ * Starts loading, so it shows both loads in turn: the first with one line per
+ * cell, as nothing was measured yet, and every later one with the lines and
+ * height of the real rows.
+ */
 export const SkeletonRowsToggleMultiLine = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
   args: { selectionMode: 'multiple' },
-  render: args => <SkeletonRowsToggleTable {...args} />,
+  render: args => <SkeletonRowsToggleTable {...args} initialLoading />,
 });
+
+SkeletonRowsToggleMultiLine.test(
+  'Gives each skeleton cell one line on the first load',
+  async ({ canvas }) => {
+    const row = within(canvas.getAllByRole('row')[1]);
+    const user = row.getByRole('rowheader');
+    const [, contact] = row.getAllByRole('gridcell');
+
+    await expect(skeletonsIn(user)).toHaveLength(1);
+    await expect(skeletonsIn(contact)).toHaveLength(1);
+  }
+);
 
 SkeletonRowsToggleMultiLine.test(
   'Gives each skeleton cell as many lines as its column had',
   async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
     await userEvent.click(
       canvas.getByRole('button', { name: 'Show skeleton' })
     );
@@ -1244,6 +1263,7 @@ SkeletonRowsToggleMultiLine.test(
   async ({ canvas, userEvent }) => {
     const bodyHeight = () =>
       canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
     const loaded = bodyHeight();
 
     await userEvent.click(
@@ -1259,6 +1279,7 @@ SkeletonRowsToggleMultiLine.test(
   async ({ canvas, canvasElement, userEvent }) => {
     const bodyHeight = () =>
       canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
     const wide = bodyHeight();
 
     try {
