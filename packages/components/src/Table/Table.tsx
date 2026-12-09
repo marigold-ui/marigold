@@ -31,9 +31,10 @@ import { flattenChildren } from '../utils/children.utils';
 import { useDevWarning } from '../utils/useDevWarning';
 import type { StickyEdge } from './Context';
 import {
+  type SkeletonShape,
   TableContext,
   TableSkeletonContext,
-  TableSkeletonLinesContext,
+  TableSkeletonShapesContext,
   TableStickyContext,
   isSkeletonRowKey,
   noStickyColumns,
@@ -178,20 +179,54 @@ const average = (values: number[]) =>
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
-/** Each column's median lines of text. A control, short of two lines, is one. */
-const measureLines = (
+/** Fully rounded ends. Firefox reports `rounded-full` as `calc(infinity * 1px)`. */
+const isPill = (style: CSSStyleDeclaration, height: number) =>
+  /infinity/i.test(style.borderTopLeftRadius) ||
+  parseFloat(style.borderTopLeftRadius) >= height / 2 - 0.5;
+
+/**
+ * The size of one line of content: a boxed element's own box, so a badge or
+ * button keeps its padding and shape, or else the extent of the text.
+ */
+const contentBox = (content: HTMLElement) => {
+  let el = content;
+  // Descend through single wrappers, such as a Stack around one Text, and stop
+  // at the first element with a box of its own.
+  while (
+    el.children.length === 1 &&
+    !Array.from(el.childNodes).some(
+      node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+    )
+  ) {
+    el = el.children[0] as HTMLElement;
+    const style = getComputedStyle(el);
+    if (/^inline-/.test(style.display)) {
+      const { width, height } = el.getBoundingClientRect();
+      return { width, height, rounded: isPill(style, height) };
+    }
+  }
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return { width: range.getBoundingClientRect().width };
+};
+
+/**
+ * Each column's median lines of text. A control, short of two lines, is one.
+ * A one-line column also keeps the median size of its content.
+ */
+const measureShapes = (
   rows: HTMLTableRowElement[],
   columnCount: number,
   injected: number
 ) =>
-  Array.from({ length: columnCount }, (_, index) => {
+  Array.from({ length: columnCount }, (_, index): SkeletonShape => {
     const contents = rows.map(row =>
       row.cells[injected + index]?.querySelector<HTMLElement>(
         '[data-cell-content]'
       )
     );
     const first = contents.find(Boolean);
-    if (!first) return 1;
+    if (!first) return { lines: 1 };
     // A column's cells share their styles, so read them once.
     const style = getComputedStyle(first);
     const padding =
@@ -208,20 +243,43 @@ const measureLines = (
       )
     );
     // `line-height: normal` gives NaN.
-    return Number.isFinite(lines) ? Math.max(1, lines) : 1;
+    if (!Number.isFinite(lines) || lines <= 1) {
+      const boxes = contents.flatMap(content =>
+        content ? [contentBox(content)] : []
+      );
+      const width = median(boxes.map(box => box.width));
+      if (!width) return { lines: 1 };
+      const heights = boxes.flatMap(box => (box.height ? [box.height] : []));
+      return {
+        lines: 1,
+        width: Math.round(width),
+        // An element, not text, in most cells keeps its height and shape.
+        ...(heights.length > boxes.length / 2 && {
+          height: Math.round(median(heights)),
+          rounded: boxes.filter(box => box.rounded).length > boxes.length / 2,
+        }),
+      };
+    }
+    return { lines };
   });
 
 interface SkeletonMeasure {
   rowHeight?: number;
-  lines: readonly number[];
+  shapes: readonly SkeletonShape[];
 }
+
+const sameShape = (a: SkeletonShape, b: SkeletonShape) =>
+  a.lines === b.lines &&
+  a.width === b.width &&
+  a.height === b.height &&
+  a.rounded === b.rounded;
 
 const sameMeasure = (a: SkeletonMeasure, b: SkeletonMeasure) =>
   a.rowHeight === b.rowHeight &&
-  a.lines.length === b.lines.length &&
-  a.lines.every((lines, index) => lines === b.lines[index]);
+  a.shapes.length === b.shapes.length &&
+  a.shapes.every((shape, index) => sameShape(shape, b.shapes[index]));
 
-const notMeasured: SkeletonMeasure = { lines: [] };
+const notMeasured: SkeletonMeasure = { shapes: [] };
 
 interface TableElementProps extends ComponentProps<'table'> {
   loading: boolean;
@@ -295,7 +353,7 @@ const TableElement = ({
   }, [showsSkeletons, onShowsSkeletonsChange]);
 
   // The next skeleton rows match the real ones: their average height and each
-  // column's line count. Read after paint, since only the next load needs them.
+  // column's line count, or for one line the content's size. Read after paint, since only the next load needs them.
   const tableRef = useObjectRef(props.ref);
   const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
   useEffect(() => {
@@ -315,7 +373,7 @@ const TableElement = ({
         rowHeight: average(
           domRows.map(row => row.getBoundingClientRect().height)
         ),
-        lines: measureLines(domRows, consumerColumnCount, injected),
+        shapes: measureShapes(domRows, consumerColumnCount, injected),
       };
       setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
     };
@@ -385,7 +443,7 @@ const TableElement = ({
 
   return (
     <TableStickyContext value={stickyColumns}>
-      <TableSkeletonLinesContext value={skeletonMeasure.lines}>
+      <TableSkeletonShapesContext value={skeletonMeasure.shapes}>
         <table
           {...props}
           ref={tableRef}
@@ -403,7 +461,7 @@ const TableElement = ({
           }}
           aria-busy={loading || undefined}
         />
-      </TableSkeletonLinesContext>
+      </TableSkeletonShapesContext>
     </TableStickyContext>
   );
 };

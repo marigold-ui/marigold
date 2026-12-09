@@ -40,8 +40,21 @@ export interface TableSkeletonContextProps {
   onSkeletonRowCountChange: (rows: number | undefined) => void;
 }
 
-/** Lines of text per consumer column, by index, measured from the last real rows. */
-export const TableSkeletonLinesContext = createContext<readonly number[]>([]);
+/**
+ * The skeleton for a consumer column, measured from the last real rows. A
+ * one-line column also keeps its content's size, and whether it was a pill.
+ */
+export interface SkeletonShape {
+  lines: number;
+  width?: number;
+  height?: number;
+  rounded?: boolean;
+}
+
+/** Skeleton shape per consumer column, by index. */
+export const TableSkeletonShapesContext = createContext<
+  readonly SkeletonShape[]
+>([]);
 
 const skeletonPrefix = 'marigold-skeleton-row-';
 export const skeletonRowKey = (index: number) => `${skeletonPrefix}${index}`;

@@ -932,6 +932,15 @@ Loading.test(
 );
 
 // Rendered skeletons: decorative, so hidden, and sized through `--width`.
+// Firefox reports `rounded-full` as `calc(infinity * 1px)`.
+const isPill = (el: HTMLElement) => {
+  const radius = getComputedStyle(el).borderTopLeftRadius;
+  return (
+    /infinity/i.test(radius) ||
+    parseFloat(radius) >= el.getBoundingClientRect().height / 2
+  );
+};
+
 const skeletonsIn = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
     el => el.style.getPropertyValue('--width') !== ''
@@ -1255,6 +1264,59 @@ SkeletonRowsToggleMultiLine.test(
     await expect(skeletonsIn(user)).toHaveLength(2);
     await expect(skeletonsIn(contact)).toHaveLength(2);
     await expect(skeletonsIn(status)).toHaveLength(1);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the size and shape of one-line content',
+  async ({ canvas, userEvent }) => {
+    // The first gridcell holds the checkbox.
+    const cellsOf = (row: HTMLElement) => within(row).getAllByRole('gridcell');
+    const contentOf = (cell: HTMLElement) =>
+      cell.querySelector<HTMLElement>('[data-cell-content]')!;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const rows = canvas.getAllByRole('row').slice(1);
+    const badgeWidths = rows.map(
+      row =>
+        contentOf(cellsOf(row)[2]).firstElementChild!.getBoundingClientRect()
+          .width
+    );
+    const menuWidth = contentOf(
+      cellsOf(rows[0])[4]
+    ).firstElementChild!.getBoundingClientRect().width;
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    const [, , status, balance, actions] = cellsOf(
+      canvas.getAllByRole('row')[1]
+    );
+    const [pill] = skeletonsIn(status);
+    const pillWidth = pill.getBoundingClientRect().width;
+    await expect(pillWidth).toBeGreaterThanOrEqual(
+      Math.floor(Math.min(...badgeWidths))
+    );
+    await expect(pillWidth).toBeLessThanOrEqual(
+      Math.ceil(Math.max(...badgeWidths))
+    );
+    await expect(isPill(pill)).toBe(true);
+    const [button] = skeletonsIn(actions);
+    await expect(button.getBoundingClientRect().width).toBeCloseTo(
+      menuWidth,
+      0
+    );
+    // The amount is short and stays right-aligned, as the text was.
+    const [amount] = skeletonsIn(balance);
+    const content = contentOf(balance);
+    await expect(amount.getBoundingClientRect().right).toBeCloseTo(
+      content.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(content).paddingRight),
+      0
+    );
+    await expect(amount.getBoundingClientRect().width).toBeLessThan(
+      content.getBoundingClientRect().width / 2
+    );
   }
 );
 

@@ -1,10 +1,10 @@
-import { Children, use, useLayoutEffect } from 'react';
+import { type CSSProperties, Children, use, useLayoutEffect } from 'react';
 import type RAC from 'react-aria-components';
 import { TableBody as RACTableBody } from 'react-aria-components/Table';
 import { cn } from '@marigold/system';
 import { Skeleton } from '../Skeleton/Skeleton';
 import {
-  TableSkeletonLinesContext,
+  TableSkeletonShapesContext,
   skeletonRowKey,
   useTableContext,
   useTableSkeletonContext,
@@ -27,7 +27,8 @@ export interface TableBodyProps<T extends object = object> extends Omit<
    * has no rows yet, for the first load. Each row holds a skeleton per column
    * and none of them can be selected. Before the first load a cell holds one
    * line, after that as many lines as its column's real cells had, and a row
-   * is as tall as the real rows were on average.
+   * is as tall as the real rows were on average. A column of one line also
+   * keeps the size of its content, so a badge stays a short pill.
    * Without it, a loading table with no rows shows its `emptyState`.
    */
   skeletonRowCount?: number;
@@ -48,7 +49,39 @@ export const isEmptyBody = <T extends object>({
 // One line box per bar, so stacked bars are spaced like the text. The last of
 // several ends shorter, like a paragraph.
 const SkeletonLines = ({ column }: { column: number }) => {
-  const count = use(TableSkeletonLinesContext)[column] ?? 1;
+  const {
+    lines: count = 1,
+    width,
+    height,
+    rounded,
+  } = use(TableSkeletonShapesContext)[column] ?? {};
+  // One line of measured content keeps its size, so a badge stays a short pill.
+  if (count === 1 && width) {
+    return (
+      <div className={lineBox}>
+        <div
+          className={cn(
+            'h-4 w-(--skeleton-width) max-w-full shrink-0',
+            height && 'h-(--skeleton-height)',
+            // Follows an aligned cell, as the content did.
+            '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto'
+          )}
+          style={
+            {
+              '--skeleton-width': `${width}px`,
+              ...(height && { '--skeleton-height': `${height}px` }),
+            } as CSSProperties
+          }
+        >
+          <Skeleton
+            width="full"
+            height="full"
+            variant={rounded ? 'rounded' : undefined}
+          />
+        </div>
+      </div>
+    );
+  }
   return Array.from({ length: count }, (_, line) => (
     <div key={line} className={lineBox}>
       <Skeleton width={line > 0 && line === count - 1 ? '2/3' : 'full'} />
