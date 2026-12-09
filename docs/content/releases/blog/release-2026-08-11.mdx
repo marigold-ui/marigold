@@ -550,7 +550,7 @@ The message's visual treatment also changed: it now sits on a neutral surface wi
 
 ### `<Dialog.Trigger>` no longer traps Escape
 
-An unset `keyboardDismissable` was inverted into "keyboard dismiss disabled", so every dialog opened from a `<Dialog.Trigger>` trapped the keyboard unless the prop was passed explicitly, contradicting both the documentation and the defaults in `<Tray>` and `<Drawer>`. Escape now closes a triggered dialog. Pass `keyboardDismissable={false}` to opt out, which is what a dialog holding unsaved work or a required decision should do.
+An unset `keyboardDismissable` was inverted into "keyboard dismiss disabled", so every dialog opened from a `<Dialog.Trigger>` trapped the keyboard unless the prop was passed explicitly, contradicting both the documentation and the defaults in `<Tray>` and `<Drawer>`. Escape now closes a triggered dialog. Pass `keyboardDismissable={false}` to opt out, which is what a dialog holding unsaved work or a required decision should do. This applies to dialogs only. A drawer holding unsaved work closes on <kbd>Escape</kbd> and keeps the work for later, as the [Drawer](/components/overlay/drawer#drawer-vs-dialog) docs describe.
 
 `<ConfirmationDialog>`'s action buttons changed their order of operations in the same pass: they call their handler before closing the dialog, so an owner watching `onOpenChange` sees the decision before it sees the close. They are still called with no arguments. Neither change has a type-level signal, so audit dialogs that relied on Escape being inert or on the previous ordering.
 

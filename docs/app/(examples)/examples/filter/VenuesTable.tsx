@@ -1,19 +1,13 @@
 'use client';
 
-import {
-  amenitiesOptions,
-  parkingOptions,
-  venueTypes,
-} from '@/lib/data/venues';
+import { amenitiesOptions, venueTypes } from '@/lib/data/venues';
 import type { Venue } from '@/lib/data/venues';
-import { useState } from 'react';
 import {
-  ActionBar,
   Badge,
   Button,
-  Center,
+  EmptyState,
   Inline,
-  type Selection,
+  Scrollable,
   Skeleton,
   type SkeletonProps,
   Stack,
@@ -21,15 +15,13 @@ import {
   Text,
   VisuallyHidden,
 } from '@marigold/components';
-import { Download, Star, Trash2 } from '@marigold/icons';
+import { Star, Trash2 } from '@marigold/icons';
 import { DateFormat, NumericFormat } from '@marigold/system';
-import { exportVenuesToCsv } from './csv';
 import { useDeleteVenue } from './hooks/useDeleteVenue';
 import { useFilter } from './hooks/useFilter';
 import { useSearch } from './hooks/useSearch';
 import { type VenueSortDescriptor, useSort } from './hooks/useSort';
 import { useVenues } from './hooks/useVenues';
-import { fetchVenues } from './hooks/venuesApi';
 
 // Anchor that VenuesPagination scrolls back to so users land on the first
 // row of the new page.
@@ -45,29 +37,20 @@ const FilterEmptyState = () => {
   };
 
   return (
-    <div className="grid min-w-xl place-items-center py-10">
-      <Center>
-        <Text fontSize="lg" weight="bold">
-          No venues match your criteria
-        </Text>
-        <Text variant="muted">Try adjusting your filters or search terms.</Text>
-        <Button variant="ghost" onPress={clearAll}>
-          Clear all filters
-        </Button>
-      </Center>
-    </div>
+    <EmptyState
+      title="No venues match your filters"
+      description="Try fewer filters or another search term."
+      action={<Button onPress={clearAll}>Clear all filters</Button>}
+    />
   );
 };
 
 const NoDataEmptyState = () => (
-  <div className="grid min-w-xl place-items-center py-10">
-    <Center>
-      <Text fontSize="lg" weight="bold">
-        No venues available
-      </Text>
-      <Text variant="muted">Add a venue to get started.</Text>
-    </Center>
-  </div>
+  <EmptyState
+    title="No venues yet"
+    description="Add a venue to start planning events there."
+    action={<Button>Add venue</Button>}
+  />
 );
 
 // Placeholder rows for the initial fetch (`isLoading`), rendered inside the
@@ -79,16 +62,14 @@ type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant'>;
 const skeletonCells: ReadonlyArray<
   { column: string; secondLine?: Placeholder } & Placeholder
 > = [
-  { column: 'name', width: '3/4' },
+  { column: 'name', width: '3/4', secondLine: { width: '1/2' } },
   { column: 'type', width: '2/3' },
-  { column: 'address', width: '3/4', secondLine: { width: '1/2' } },
+  { column: 'city', width: '2/3', secondLine: { width: '1/2' } },
   { column: 'capacity', width: '1/2' },
-  { column: 'price', width: '1/2' },
-  { column: 'traits', width: 16, height: 5, variant: 'rounded' },
-  { column: 'amenities', width: 16, height: 5, variant: 'rounded' },
-  { column: 'parking', width: 16, height: 5, variant: 'rounded' },
+  { column: 'price', width: '3/4' },
   { column: 'rating', width: '1/2' },
   { column: 'available', width: '3/4' },
+  { column: 'amenities', width: 16, height: 5, variant: 'rounded' },
   { column: 'actions', width: 8, height: 8 }, // Small button
 ];
 
@@ -101,7 +82,7 @@ const VenueSkeletonRow = ({ id }: { id: string }) => (
       // The row header needs a text value for type-to-select, and there is none yet.
       <Table.Cell key={column} textValue={i === 0 ? '' : undefined}>
         {secondLine ? (
-          <Stack space={2}>
+          <Stack space="tight">
             <Skeleton {...cell} />
             <Skeleton {...secondLine} />
           </Stack>
@@ -120,7 +101,7 @@ const VenueSkeletonRow = ({ id }: { id: string }) => (
 // collapsed values stay reachable via hover and screen readers.
 const BadgeList = ({
   items,
-  max = 3,
+  max = 2,
 }: {
   items: readonly string[];
   max?: number;
@@ -128,7 +109,7 @@ const BadgeList = ({
   const hidden = items.slice(max);
 
   return (
-    <Inline space="0.5">
+    <Inline space="tight">
       {items.slice(0, max).map(item => (
         <Badge key={item}>{item}</Badge>
       ))}
@@ -142,6 +123,15 @@ const BadgeList = ({
   );
 };
 
+const Euro = ({ value }: { value: number }) => (
+  <NumericFormat
+    style="currency"
+    value={value}
+    currency="EUR"
+    maximumFractionDigits={0}
+  />
+);
+
 const VenueRow = ({
   venue,
   onDelete,
@@ -153,14 +143,19 @@ const VenueRow = ({
 }) => (
   <Table.Row id={venue.id}>
     <Table.Cell textValue={venue.name}>
-      <Text weight="medium">{venue.name}</Text>
+      <Stack>
+        <Text weight="medium">{venue.name}</Text>
+        <Text variant="muted" fontSize="sm">
+          {venue.street}
+        </Text>
+      </Stack>
     </Table.Cell>
     <Table.Cell>{venueTypes[venue.type] ?? 'Unknown'}</Table.Cell>
     <Table.Cell>
       <Stack>
-        <Text>{venue.street}</Text>
+        <Text>{venue.city}</Text>
         <Text variant="muted" fontSize="sm">
-          {venue.city}, {venue.country}
+          {venue.country}
         </Text>
       </Stack>
     </Table.Cell>
@@ -168,26 +163,12 @@ const VenueRow = ({
       <NumericFormat value={venue.capacity} />
     </Table.Cell>
     <Table.Cell>
-      <NumericFormat
-        style="currency"
-        value={venue.price.to}
-        currency="EUR"
-        maximumFractionDigits={0}
-      />
+      <Euro value={venue.price.from} /> to <Euro value={venue.price.to} />
     </Table.Cell>
-    <Table.Cell>
-      <BadgeList items={venue.traits} />
-    </Table.Cell>
-    <Table.Cell>
-      <BadgeList items={venue.amenities.map(a => amenitiesOptions[a])} />
-    </Table.Cell>
-    <Table.Cell>
-      <BadgeList items={venue.parking.map(p => parkingOptions[p])} />
-    </Table.Cell>
-    <Table.Cell>
-      <Inline space="0.5" alignX="right">
-        <NumericFormat value={venue.rating} minimumFractionDigits={1} />{' '}
-        <Star className="self-center" size={14} />
+    <Table.Cell textValue={`${venue.rating} stars`}>
+      <Inline space="tight" alignX="right" alignY="center" noWrap>
+        <NumericFormat value={venue.rating} minimumFractionDigits={1} />
+        <Star size={14} aria-hidden />
       </Inline>
     </Table.Cell>
     <Table.Cell>
@@ -196,6 +177,9 @@ const VenueRow = ({
         value={new Date(`${venue.nextAvailable}T00:00:00`)}
         dateStyle="medium"
       />
+    </Table.Cell>
+    <Table.Cell>
+      <BadgeList items={venue.amenities.map(a => amenitiesOptions[a])} />
     </Table.Cell>
     <Table.Cell>
       <Button
@@ -215,11 +199,9 @@ const VenueRow = ({
 // region id so VenuesPagination can scroll back to it on page change, plus
 // the single live region (role="status" implies aria-live="polite").
 export const VenuesTable = () => {
-  const { items, params, totalItems, pageSize, isFiltered, isLoading } =
-    useVenues();
+  const { items, totalItems, pageSize, isFiltered, isLoading } = useVenues();
   const [sort, setSort] = useSort();
   const { deleteVenue, isDeleting } = useDeleteVenue();
-  const [selected, setSelected] = useState<Selection>(() => new Set());
 
   // The table announces the load itself (`loading`). This region announces the
   // result. A live region is announced when the text inside an already present
@@ -235,96 +217,79 @@ export const VenuesTable = () => {
   return (
     <div id={VENUES_REGION_ID} className="scroll-mt-4">
       <VisuallyHidden role="status">{status}</VisuallyHidden>
-      <Table
-        aria-label="Venue list"
-        loading={isLoading}
-        selectionMode="multiple"
-        // Placeholder rows can't be selected, but the checkbox column stays.
-        disabledKeys={skeletonIds}
-        selectedKeys={selected}
-        // "Select all" ignores disabled rows, so drop it while the placeholders show.
-        onSelectionChange={keys => {
-          if (!isLoading) setSelected(keys);
-        }}
-        sortDescriptor={sort}
-        onSortChange={d =>
-          setSort({
-            // RAC types `column` as `Key` (string | number); the cast is
-            // safe because the value can only be one of our Table.Column ids.
-            column: d.column as VenueSortDescriptor['column'],
-            direction: d.direction,
-          })
-        }
-        actionBar={selectedKeys => (
-          <ActionBar>
-            <Button
-              onPress={async () => {
-                // "Select all" can span pages, so fetch the full matching set
-                // (same query, no pagination) before exporting.
-                const selected =
-                  selectedKeys === 'all'
-                    ? (await fetchVenues({ ...params, pageSize: 'all' })).items
-                    : items.filter(v => selectedKeys.has(v.id));
-                exportVenuesToCsv(selected);
-              }}
-            >
-              <Download /> Export CSV
-            </Button>
-          </ActionBar>
-        )}
-      >
-        <Table.Header>
-          <Table.Column id="name" rowHeader allowsSorting width="2fr">
-            Name
-          </Table.Column>
-          <Table.Column id="type" width="1fr">
-            Type
-          </Table.Column>
-          <Table.Column id="address" width="2fr">
-            Address
-          </Table.Column>
-          <Table.Column id="capacity" alignX="right" allowsSorting width="1fr">
-            Capacity
-          </Table.Column>
-          <Table.Column id="price" alignX="right" allowsSorting width="1fr">
-            Max. Price
-          </Table.Column>
-          <Table.Column id="traits" width="1.5fr">
-            Traits
-          </Table.Column>
-          <Table.Column id="amenities" width="1.5fr">
-            Amenities
-          </Table.Column>
-          <Table.Column id="parking" width="1fr">
-            Parking
-          </Table.Column>
-          <Table.Column id="rating" alignX="right" width="1fr">
-            Rating
-          </Table.Column>
-          <Table.Column id="available" width="1fr">
-            Available
-          </Table.Column>
-          <Table.Column id="actions" width="1fr">
-            <VisuallyHidden>Actions</VisuallyHidden>
-          </Table.Column>
-        </Table.Header>
-        <Table.Body
-          emptyState={() =>
-            isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
+      <Scrollable>
+        <Table
+          aria-label="Venue list"
+          loading={isLoading}
+          sortDescriptor={sort}
+          onSortChange={d =>
+            setSort({
+              // RAC types `column` as `Key` (string | number); the cast is
+              // safe because the value can only be one of our Table.Column ids.
+              column: d.column as VenueSortDescriptor['column'],
+              direction: d.direction,
+            })
           }
         >
-          {isLoading
-            ? skeletonIds.map(id => <VenueSkeletonRow key={id} id={id} />)
-            : items.map(venue => (
-                <VenueRow
-                  key={venue.id}
-                  venue={venue}
-                  onDelete={deleteVenue}
-                  deleteDisabled={isDeleting}
-                />
-              ))}
-        </Table.Body>
-      </Table>
+          <Table.Header>
+            <Table.Column
+              id="name"
+              rowHeader
+              sticky="start"
+              allowsSorting
+              width="2fr"
+              minWidth={240}
+            >
+              Venue
+            </Table.Column>
+            <Table.Column id="type" width={190}>
+              Type
+            </Table.Column>
+            <Table.Column id="city" width="1fr" minWidth={130}>
+              City
+            </Table.Column>
+            <Table.Column
+              id="capacity"
+              alignX="right"
+              allowsSorting
+              width={100}
+            >
+              Capacity
+            </Table.Column>
+            <Table.Column id="price" alignX="right" allowsSorting width={160}>
+              Price
+            </Table.Column>
+            <Table.Column id="rating" alignX="right" allowsSorting width={90}>
+              Rating
+            </Table.Column>
+            <Table.Column id="available" allowsSorting width={130}>
+              Available
+            </Table.Column>
+            <Table.Column id="amenities" width={200}>
+              Amenities
+            </Table.Column>
+            <Table.Column id="actions" width={56}>
+              <VisuallyHidden>Actions</VisuallyHidden>
+            </Table.Column>
+          </Table.Header>
+          <Table.Body
+            emptyState={() =>
+              isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
+            }
+          >
+            {isLoading
+              ? skeletonIds.map(id => <VenueSkeletonRow key={id} id={id} />)
+              : items.map(venue => (
+                  <VenueRow
+                    key={venue.id}
+                    venue={venue}
+                    onDelete={deleteVenue}
+                    deleteDisabled={isDeleting}
+                  />
+                ))}
+          </Table.Body>
+        </Table>
+      </Scrollable>
     </div>
   );
 };

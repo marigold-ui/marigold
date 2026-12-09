@@ -2,8 +2,10 @@ import { ReactNode } from 'react';
 import type { WidthProp } from '@marigold/system';
 import { cn, createVar, createWidthVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
+import { hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
-export interface ScrollableProps extends AriaRegionProps {
+export interface ScrollableProps extends AriaRegionProps, HideProp {
   /**
    * Set the width of the container.
    */
@@ -22,6 +24,8 @@ export const Scrollable = ({
   children,
   width = 'full',
   height,
+  hideBelow,
+  hideAbove,
   ...props
 }: ScrollableProps) => (
   <div
@@ -31,7 +35,8 @@ export const Scrollable = ({
     // so a child cannot tell that from a vertical-only scroller by style.
     data-scrollable
     className={cn(
-      'sticky h-(--height) w-(--width) overflow-auto overscroll-auto'
+      'sticky h-(--height) w-(--width) overflow-auto overscroll-auto',
+      hideClassNames({ hideBelow, hideAbove })
     )}
     style={{
       ...createVar({ height }),

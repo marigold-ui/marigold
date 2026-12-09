@@ -15,8 +15,32 @@ overrides:
   sharp: ^0.35.0
   valibot: ^1.4.2
   '@hono/node-server': ^2.0.5
+  # ISMS-830: transitive findings Renovate cannot lift on its own. Each entry
+  # targets only the vulnerable range and pins it to the first patched version.
+  # `glob` crosses a major (13 -> 14) because no 13.x is clear of the
+  # `minimatch` advisory. Drop an entry once every parent in the lockfile
+  # already resolves past it.
+  'brace-expansion@<1.1.21': ^1.1.21
+  # Storybook still pins @joshwooding/vite-plugin-react-docgen-typescript@^0.7.0 (glob 13).
+  'glob@>=9.0.0 <14.0.6': ^15.0.0
+  # Docs only: @vercel/blob > @vercel/oidc@3 > @vercel/cli-config@0.2 (zod 4.1).
+  'zod@<4.6.6': ^4.6.6
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
   sharp: true
   unrs-resolver: true
+
+# Refuse package versions younger than 7 days (in minutes), as a guard against
+# hijacked releases. It has to live here: pnpm 11 silently ignores
+# `minimum-release-age` in .npmrc, so from the pnpm 11 upgrade (May 2026)
+# until ISMS-843 the floor had no effect. `pnpm config get minimumReleaseAge`
+# must print 10080.
+minimumReleaseAge: 10080
+# The documented way past the floor: one exact package@version per entry, each
+# with a reason and a date to drop it. Use it for a security fix that affects
+# us and cannot wait (Renovate raises those immediately, but pnpm still applies
+# the floor), never to speed up a routine update.
+minimumReleaseAgeExclude:
+  # Already on main via Renovate's old 3-day wait. Drop after 02.12.2026.
+  - '@trivago/prettier-plugin-sort-imports@6.0.3'

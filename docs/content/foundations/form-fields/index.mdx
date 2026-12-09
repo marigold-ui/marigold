@@ -113,7 +113,7 @@ Numeric values map to the spacing scale, **not** pixels: `width={64}` resolves t
 </Select>
 ```
 
-When using fixed/keywords widths the `label` and `description` won't be included in the width calculation and won't adapt to the width of the field. The text will not shrink if the field is too small to fit the text.
+With a scale width, the field is exactly that wide. The `description` and the error message wrap at the field's width, so a field next to it in an `<Inline>` doesn't move. The `label` is not capped and can be wider than the field, because a wrapped label is harder to scan. Keep labels short on narrow fields.
 
 For fraction values, the field will take up the specified fraction of the width of its parent container. This is particularly useful for creating responsive layouts where fields need to adjust based on the available space.
 

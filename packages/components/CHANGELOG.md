@@ -1,5 +1,17 @@
 # @marigold/components
 
+## 18.7.0
+
+### Minor Changes
+
+- aa416f0: feat(DST-1984): `ListView` infers the item type from `items`
+
+  The render function now receives the type of your items, so `{venue => <ListView.Item id={venue.id}>…</ListView.Item>}` needs no cast. `ListViewProps` takes the item type as an optional argument, `ListViewProps<Venue>`. Without one it stays `object`, so existing code compiles unchanged.
+
+### Patch Changes
+
+- @marigold/system@18.7.0
+
 ## 18.6.0
 
 ### Minor Changes

@@ -1,4 +1,5 @@
 import { type CacheOptions, fetchWithCache } from './cache.js';
+import { SECTION_VALUES, isNamedSection } from './commands-spec.js';
 import { docsUrl } from './config.js';
 import {
   type Manifest,
@@ -12,7 +13,20 @@ import {
 } from './manifest.js';
 import { sanitizeRemote } from './strip-ansi.js';
 
-export type Section = 'props' | 'usage' | 'examples' | 'all';
+/** The sections `--section` names directly. */
+export type NamedSection = (typeof SECTION_VALUES)[number];
+
+/**
+ * A named section, or the text of any heading on the page. The `string & {}`
+ * keeps the named values visible to autocompletion.
+ */
+export type Section = NamedSection | (string & {});
+
+// A named section other than `all`, which `sliceSection` can cut out.
+const isSliceableSection = (
+  section: string
+): section is Exclude<NamedSection, 'all'> =>
+  section !== 'all' && isNamedSection(section);
 
 // Normalized result covering both components and standalone docs pages.
 export interface PageDocs {
@@ -27,15 +41,116 @@ export interface PageDocs {
   cacheHit: boolean;
 }
 
-const sectionHeadings: Record<Exclude<Section, 'all'>, RegExp[]> = {
+const sectionHeadings: Record<Exclude<NamedSection, 'all'>, RegExp[]> = {
   props: [/^##\s+Props\b/im, /^##\s+API\b/im],
   usage: [/^##\s+Usage\b/im, /^##\s+Guidelines\b/im],
   examples: [/^##\s+Examples?\b/im, /^##\s+Appearance\b/im],
 };
 
+interface Heading {
+  level: number;
+  text: string;
+  /** index of the heading's first character in the markdown */
+  start: number;
+}
+
+// A heading with a custom anchor reaches the Markdown as
+// `Editable cells \[#inline-editing]`. The anchor is not part of its name.
+// The match starts only at `\` or `[` and cannot run past another `[`, so it
+// stays linear on long input (CodeQL js/polynomial-redos).
+const stripAnchor = (text: string): string =>
+  text.replace(/\\?\[#[^\][]*\]$/, '').trimEnd();
+
+// The heading as a reader types it in `--section`: without its anchor or
+// inline code marks.
+const headingName = (text: string): string =>
+  stripAnchor(text).replace(/`/g, '').trim();
+
+// Compare headings the way an agent types them: case-insensitive, without
+// inline code or emphasis marks.
+const normalizeHeading = (text: string): string =>
+  stripAnchor(text)
+    .replace(/[`*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+// ATX headings outside fenced code blocks. A `# comment` in a bash block is
+// not a heading.
+const findHeadings = (markdown: string): Heading[] => {
+  const headings: Heading[] = [];
+  let fence: string | null = null;
+  let offset = 0;
+  for (const line of markdown.split('\n')) {
+    // CommonMark: a fence is indented at most 3 spaces, and only a fence
+    // without an info string, at least as long as the opener, closes it.
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence === null && fenceMatch) {
+      fence = fenceMatch[1];
+    } else if (fence !== null) {
+      const marker = fenceMatch?.[1];
+      if (
+        marker &&
+        !fenceMatch[2].trim() &&
+        marker[0] === fence[0] &&
+        marker.length >= fence.length
+      )
+        fence = null;
+    } else {
+      const heading = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
+      if (heading) {
+        headings.push({
+          level: heading[1].length,
+          text: heading[2],
+          start: offset,
+        });
+      }
+    }
+    offset += line.length + 1;
+  }
+  return headings;
+};
+
+/**
+ * The content under the first heading whose text matches `heading`, up to the
+ * next heading of the same or a higher level. Throws, listing the page's
+ * headings, when nothing matches; `page` names the page in that message.
+ */
+export const sliceHeading = (
+  markdown: string,
+  heading: string,
+  page?: string
+): string => {
+  const headings = findHeadings(markdown);
+  const wanted = normalizeHeading(heading);
+  const matches = headings.filter(h => normalizeHeading(h.text) === wanted);
+
+  if (matches.length === 0) {
+    // The page title (h1) is the whole page, so it is not worth offering.
+    const available = headings
+      .filter(h => h.level > 1)
+      .map(h => headingName(h.text));
+    throw new Error(
+      `No heading "${heading}"${page ? ` on ${page}` : ''}. ` +
+        `Headings on this page: ${available.join(', ')}.`
+    );
+  }
+
+  const [match] = matches;
+  const next = headings.find(
+    h => h.start > match.start && h.level <= match.level
+  );
+  const body = markdown.slice(match.start, next?.start ?? markdown.length);
+  const note =
+    matches.length > 1
+      ? `\n_"${heading}" appears ${matches.length} times on this page. This is the first; use \`--section all\` to read the others._\n`
+      : '';
+  return body.trim() + '\n' + note;
+};
+
 export const sliceSection = (
   markdown: string,
-  section: Exclude<Section, 'all'>
+  section: Exclude<NamedSection, 'all'>
 ): string => {
   const patterns = sectionHeadings[section];
   for (const pattern of patterns) {
@@ -131,8 +246,10 @@ export const getPageDocs = async (
     // "props" is meaningless for non-component pages; emit a page-aware note
     // instead of a generic "section not found" placeholder.
     sliced = `_"props" is a component-only section._\n`;
-  } else {
+  } else if (isSliceableSection(section)) {
     sliced = sliceSection(markdown, section);
+  } else {
+    sliced = sliceHeading(markdown, section, resolved.slug);
   }
 
   return {

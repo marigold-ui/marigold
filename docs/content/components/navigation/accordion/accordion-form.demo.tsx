@@ -2,7 +2,7 @@ import { Accordion, TextField } from '@marigold/components';
 
 export default function FormAccordion() {
   return (
-    <Accordion>
+    <Accordion space="regular">
       <Accordion.Item>
         <Accordion.Header>Personal Information</Accordion.Header>
         <Accordion.Content>

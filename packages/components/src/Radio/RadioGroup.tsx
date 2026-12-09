@@ -44,6 +44,7 @@ type RemovedProps =
   | 'style'
   | 'isDisabled'
   | 'isInvalid'
+  | 'isReadOnly'
   | 'isRequired'
   | 'isSelected';
 
@@ -122,6 +123,11 @@ export interface RadioGroupProps extends Omit<
   readOnly?: boolean;
 
   /**
+   * @deprecated Use `readOnly` instead.
+   */
+  isReadOnly?: boolean;
+
+  /**
    * The selected value of the radio group.
    */
   value?: string;
@@ -153,6 +159,7 @@ const RadioGroup = ({
   disabled,
   required,
   readOnly,
+  isReadOnly,
   description,
   errorMessage,
   orientation = 'vertical',
@@ -165,7 +172,7 @@ const RadioGroup = ({
 
   const props: RAC.RadioGroupProps = {
     isDisabled: disabled,
-    isReadOnly: readOnly,
+    isReadOnly: readOnly ?? isReadOnly,
     isRequired: required,
     isInvalid: error,
     ...rest,

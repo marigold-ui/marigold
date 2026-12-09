@@ -24,11 +24,16 @@ const Divider = ({ variant, size, orientation, ...props }: DividerProps) => {
   });
 
   const orientationStyles =
-    orientation === 'vertical' ? 'min-h-8 w-px' : 'h-px min-w-full';
+    orientation === 'vertical'
+      ? 'min-h-8 w-px'
+      : // A content part sets `--divider-mx` to reach its edges.
+        'mx-[calc(-1*var(--divider-mx,0px))] h-px min-w-[calc(100%+2*var(--divider-mx,0px))]';
 
   return (
     <Separator
       orientation={orientation}
+      data-divider
+      data-orientation={orientation ?? 'horizontal'}
       className={cn('border-none', orientationStyles, classNames)}
       {...props}
     />

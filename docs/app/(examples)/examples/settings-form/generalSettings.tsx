@@ -6,7 +6,6 @@ import {
   Checkbox,
   Description,
   Form,
-  Inline,
   Panel,
   Radio,
   Select,
@@ -25,105 +24,90 @@ export const GeneralSettings = () => {
     <Form
       onSubmit={e => {
         e.preventDefault();
-        showSavedToast('General information updated.');
+        showSavedToast('Event defaults');
       }}
     >
       <Panel size="form">
         <Panel.Header>
-          <Title>General information</Title>
-          <Description>
-            Defaults applied when creating new events. Existing events keep
-            their current values.
-          </Description>
+          <Title>Event defaults</Title>
         </Panel.Header>
         <Panel.Content>
           <Stack space="regular">
             <TextField
-              label="Organization Name"
+              label="Organization name"
               defaultValue="Riverside Events GmbH"
-              description="Shown on tickets, invoices, and public event pages."
+              description="Shown on tickets, invoices and event pages."
               width={80}
             />
             <TextField
-              label="Event Name Prefix"
+              label="Event name prefix"
               defaultValue="Riverside"
-              description="Prepended to every new event title, e.g. 'Riverside Summer Fest'."
+              description="Added in front of every new event name."
               width={56}
             />
-            <Inline space="related">
-              <Select
-                label="Default Event Type"
-                defaultValue="conference"
-                width={64}
-              >
-                {eventTypes.map(type => (
-                  <Select.Option
-                    key={type.id}
-                    id={type.id}
-                    textValue={type.label}
-                  >
-                    <TextValue>{type.label}</TextValue>
-                    <Description>{type.description}</Description>
-                  </Select.Option>
-                ))}
-              </Select>
-              <Select label="Default Language" defaultValue="de" width={32}>
-                <Select.Option id="de">German</Select.Option>
-                <Select.Option id="en">English</Select.Option>
-                <Select.Option id="fr">French</Select.Option>
-              </Select>
-            </Inline>
-            <Select
-              label="Default Timezone"
-              defaultValue="europe-berlin"
-              width={44}
-            >
+            <Select label="Event type" defaultValue="conference" width={64}>
+              {eventTypes.map(type => (
+                <Select.Option
+                  key={type.id}
+                  id={type.id}
+                  textValue={type.label}
+                >
+                  <TextValue>{type.label}</TextValue>
+                  <Description>{type.description}</Description>
+                </Select.Option>
+              ))}
+            </Select>
+            <Select label="Language" defaultValue="de" width={44}>
+              <Select.Option id="de">German</Select.Option>
+              <Select.Option id="en">English</Select.Option>
+              <Select.Option id="fr">French</Select.Option>
+            </Select>
+            <Select label="Time zone" defaultValue="europe-berlin" width={44}>
               <Select.Option id="europe-berlin">Europe/Berlin</Select.Option>
               <Select.Option id="europe-zurich">Europe/Zurich</Select.Option>
               <Select.Option id="europe-vienna">Europe/Vienna</Select.Option>
               <Select.Option id="europe-london">Europe/London</Select.Option>
             </Select>
             <TextArea
-              label="Default Footer Text"
+              label="Footer text"
               defaultValue="Powered by Riverside Events. For questions, contact info@example.com."
-              description="Appears at the bottom of every event page and confirmation email."
+              description="Shown at the bottom of event pages and confirmation emails."
               rows={2}
             />
           </Stack>
         </Panel.Content>
         <Panel.Collapsible>
           <Panel.CollapsibleHeader>
-            <Title>Advanced defaults</Title>
+            <Title>Visibility and links</Title>
             <Description>
-              Date formatting, visibility, and SEO settings.
+              Date format, visibility and search engines.
             </Description>
           </Panel.CollapsibleHeader>
           <Panel.CollapsibleContent>
             <Stack space="regular">
-              <Select label="Date Format" defaultValue="dd-mm-yyyy" width={40}>
+              <Select label="Date format" defaultValue="dd-mm-yyyy" width={44}>
                 <Select.Option id="dd-mm-yyyy">DD.MM.YYYY</Select.Option>
                 <Select.Option id="mm-dd-yyyy">MM/DD/YYYY</Select.Option>
                 <Select.Option id="yyyy-mm-dd">YYYY-MM-DD</Select.Option>
               </Select>
               <Radio.Group
-                label="Default Event Visibility"
+                label="Visibility"
                 defaultValue="public"
-                description="Controls who can discover newly created events. Public events appear in search and on your organization page, private events require a direct link, and unlisted events are accessible via link but hidden from listings."
+                description="Private events need a direct link. Unlisted events open from a link but stay out of search and listings."
               >
                 <Radio value="public">Public</Radio>
                 <Radio value="private">Private</Radio>
                 <Radio value="unlisted">Unlisted</Radio>
               </Radio.Group>
               <TextField
-                label="URL Slug Prefix"
+                label="URL prefix"
                 defaultValue="riverside"
-                description="Used in event URLs, e.g. example.com/riverside-summer-fest."
+                description="Used in event links, e.g. example.com/riverside-summer-fest."
                 width={56}
               />
               <Checkbox
-                label="Enable search engine indexing"
+                label="Let search engines list public events"
                 defaultChecked
-                description="Allows search engines to index and display your public event pages in search results. Disable this for internal company events or if attendees should only register through direct links."
               />
             </Stack>
           </Panel.CollapsibleContent>

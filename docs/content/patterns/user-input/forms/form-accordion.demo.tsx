@@ -59,34 +59,32 @@ export default () => {
             {showSpacing && (
               <VisualSpacing orientation="vertical" space="regular" />
             )}
-            <Accordion variant="card">
+            <Accordion variant="card" space="regular">
               <Accordion.Item id="advanced-settings">
                 <Accordion.Header>Advanced Event Settings</Accordion.Header>
                 <Accordion.Content>
-                  <Stack space="regular">
-                    <Select
-                      label="Event Category"
-                      placeholder="Select category"
-                      width="1/2"
-                    >
-                      <Select.Option id="conference">Conference</Select.Option>
-                      <Select.Option id="workshop">Workshop</Select.Option>
-                      <Select.Option id="meetup">Meetup</Select.Option>
-                      <Select.Option id="webinar">Webinar</Select.Option>
-                    </Select>
-                    <NumberField
-                      label="Maximum Attendees"
-                      description="Leave empty for unlimited"
-                      width={44}
-                    />
-                    <TextField
-                      label="Event Code"
-                      description="Used for registration"
-                      width="fit"
-                    />
-                    <Checkbox label="Require registration approval" />
-                    <Checkbox label="Send confirmation emails" />
-                  </Stack>
+                  <Select
+                    label="Event Category"
+                    placeholder="Select category"
+                    width="1/2"
+                  >
+                    <Select.Option id="conference">Conference</Select.Option>
+                    <Select.Option id="workshop">Workshop</Select.Option>
+                    <Select.Option id="meetup">Meetup</Select.Option>
+                    <Select.Option id="webinar">Webinar</Select.Option>
+                  </Select>
+                  <NumberField
+                    label="Maximum Attendees"
+                    description="Leave empty for unlimited"
+                    width={44}
+                  />
+                  <TextField
+                    label="Event Code"
+                    description="Used for registration"
+                    width="fit"
+                  />
+                  <Checkbox label="Require registration approval" />
+                  <Checkbox label="Send confirmation emails" />
                 </Accordion.Content>
               </Accordion.Item>
             </Accordion>
@@ -119,23 +117,21 @@ export default () => {
             {showSpacing && (
               <VisualSpacing orientation="vertical" space="regular" />
             )}
-            <Accordion variant="card">
+            <Accordion variant="card" space="regular">
               <Accordion.Item id="location-details">
                 <Accordion.Header>Additional Location Details</Accordion.Header>
                 <Accordion.Content>
-                  <Stack space="regular">
-                    <Inline space="related" alignY="input">
-                      <TextField label="Floor" width={10} />
-                      <TextField label="Room Number" width={16} />
-                    </Inline>
-                    <TextArea
-                      label="Directions"
-                      description="How to find the venue"
-                      rows={3}
-                    />
-                    <Checkbox label="Wheelchair accessible" />
-                    <Checkbox label="Parking available" />
-                  </Stack>
+                  <Inline space="related" alignY="input">
+                    <TextField label="Floor" width={10} />
+                    <TextField label="Room Number" width={16} />
+                  </Inline>
+                  <TextArea
+                    label="Directions"
+                    description="How to find the venue"
+                    rows={3}
+                  />
+                  <Checkbox label="Wheelchair accessible" />
+                  <Checkbox label="Parking available" />
                 </Accordion.Content>
               </Accordion.Item>
             </Accordion>
@@ -144,32 +140,28 @@ export default () => {
             <VisualSpacing orientation="vertical" space="section" />
           )}
           <Stack space="regular">
-            <Accordion variant="card">
+            <Accordion variant="card" space="regular">
               <Accordion.Item id="contact-info">
                 <Accordion.Header>Contact Information</Accordion.Header>
                 <Accordion.Content>
-                  <Stack space="regular">
-                    <TextField label="Organizer Name" width="fit" />
-                    <TextField label="Email" type="email" width="fit" />
-                    <TextField label="Phone" type="tel" width="fit" />
-                    <Checkbox label="Display contact info publicly" />
-                  </Stack>
+                  <TextField label="Organizer Name" width="fit" />
+                  <TextField label="Email" type="email" width="fit" />
+                  <TextField label="Phone" type="tel" width="fit" />
+                  <Checkbox label="Display contact info publicly" />
                 </Accordion.Content>
               </Accordion.Item>
             </Accordion>
             {showSpacing && (
               <VisualSpacing orientation="vertical" space="regular" />
             )}
-            <Accordion variant="card">
+            <Accordion variant="card" space="regular">
               <Accordion.Item id="special-requirements">
                 <Accordion.Header>Special Requirements</Accordion.Header>
                 <Accordion.Content>
-                  <Stack space="regular">
-                    <Checkbox label="Catering required" />
-                    <Checkbox label="Audio/Visual equipment needed" />
-                    <Checkbox label="Security required" />
-                    <TextArea label="Additional Notes" rows={3} />
-                  </Stack>
+                  <Checkbox label="Catering required" />
+                  <Checkbox label="Audio/Visual equipment needed" />
+                  <Checkbox label="Security required" />
+                  <TextArea label="Additional Notes" rows={3} />
                 </Accordion.Content>
               </Accordion.Item>
             </Accordion>

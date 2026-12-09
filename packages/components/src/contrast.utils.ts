@@ -15,6 +15,11 @@ import { expect } from 'storybook/test';
 export const WCAG_NON_TEXT = 3;
 
 /**
+ * WCAG 1.4.3: text below 18pt (14pt bold) needs 4.5:1 against its background.
+ */
+export const WCAG_TEXT = 4.5;
+
+/**
  * Agreed weights for the control edge. A floor, not an equality, so the token
  * can be tuned upward and an unresolved relative color still fails at 1:1. The
  * disabled step is a band: gone below it, still live above.
@@ -183,6 +188,26 @@ export const expectInsetFocusRingContrast = (element: HTMLElement) => {
     expect(
       ratio,
       `focus ring vs ${side} is ${ratio.toFixed(2)}:1, needs ${WCAG_NON_TEXT}:1`
+    ).toBeGreaterThanOrEqual(WCAG_NON_TEXT);
+  }
+};
+
+/** Asserts a focus outline clears 3:1 against the ground inside and outside it. */
+export const expectOutlineFocusRingContrast = (element: HTMLElement) => {
+  const { outlineStyle, outlineColor } = getComputedStyle(element);
+  expect(outlineStyle, 'no focus outline').not.toBe('none');
+
+  const outside = paintedGround(element.parentElement);
+  expect(outside.length).toBeGreaterThan(0);
+
+  for (const [side, ground] of [
+    ['inside', paintedGround(element)],
+    ['outside', outside],
+  ] as const) {
+    const ratio = contrastOn(ground, outlineColor);
+    expect(
+      ratio,
+      `focus outline vs ${side} is ${ratio.toFixed(2)}:1, needs ${WCAG_NON_TEXT}:1`
     ).toBeGreaterThanOrEqual(WCAG_NON_TEXT);
   }
 };
