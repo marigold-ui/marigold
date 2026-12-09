@@ -39,13 +39,14 @@ const stats: StatProps[] = [
   {
     label: 'Events on sale',
     value: <NumericFormat value={businessNumbers.eventsOnSale} />,
-    change: { label: '+3', variant: 'success', against: 'vs previous 30 days' },
+    change: { value: 3, variant: 'success', against: 'vs previous 30 days' },
   },
   {
     label: 'Tickets sold',
     value: <NumericFormat value={businessNumbers.ticketsSold} />,
     change: {
-      label: '+5.2%',
+      value: 0.052,
+      format: { style: 'percent', minimumFractionDigits: 1 },
       variant: 'success',
       against: 'vs previous 30 days',
     },
@@ -69,7 +70,8 @@ const stats: StatProps[] = [
     // Compact, so the figure fits a tile two to a row on a phone. Analytics
     // shows the exact amounts.
     change: {
-      label: '+8.1%',
+      value: 0.081,
+      format: { style: 'percent', minimumFractionDigits: 1 },
       variant: 'success',
       against: 'vs previous 30 days',
     },
@@ -104,8 +106,15 @@ const getAttention = () => {
   return [
     {
       id: 'drafts',
-      badge: { label: 'Draft', variant: 'warning' },
-      text: `${draftsWithoutVenue} drafts have no venue yet`,
+      // Not the Draft status, which the events list shows as `info`: what
+      // needs attention here is the missing venue.
+      badge: { label: 'No venue', variant: 'warning' },
+      text: (
+        <>
+          <NumericFormat value={draftsWithoutVenue} />{' '}
+          {draftsWithoutVenue === 1 ? 'draft has' : 'drafts have'} no venue yet
+        </>
+      ),
       link: { label: 'View events', href: '/examples/bulk-actions' },
     },
     ...(failedInvoice
@@ -131,7 +140,12 @@ const getAttention = () => {
     {
       id: 'invitations',
       badge: userStatus.invited,
-      text: `${invited} invitations are pending`,
+      text: (
+        <>
+          <NumericFormat value={invited} />{' '}
+          {invited === 1 ? 'invitation is' : 'invitations are'} pending
+        </>
+      ),
       link: { label: 'View users', href: '/examples/users' },
     },
   ];

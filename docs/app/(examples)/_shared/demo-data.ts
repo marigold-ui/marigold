@@ -1,3 +1,4 @@
+import { events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import type { Person } from '@/lib/data/people';
 
@@ -118,5 +119,6 @@ const sum = (values: Record<string, number>) =>
 export const businessNumbers = {
   ticketsSold: sum(ticketsSoldByVenue),
   revenue: sum(revenueByVenue),
-  eventsOnSale: 24,
+  // Counted from the events fixture, so it matches the events list.
+  eventsOnSale: events.filter(event => event.status === 'On sale').length,
 } as const;

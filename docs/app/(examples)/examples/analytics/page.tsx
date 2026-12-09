@@ -16,6 +16,7 @@ import {
   Tiles,
   Title,
 } from '@marigold/components';
+import { downloadCsv } from '../../_shared/csv';
 import {
   eventsByVenue,
   organisation,
@@ -23,7 +24,6 @@ import {
   ticketsSoldByVenue,
 } from '../../_shared/demo-data';
 import { Stat, type StatProps } from '../../_shared/stat';
-import { downloadCsv } from './csv';
 
 // Sales and traffic for the last 30 days. The venue figures come from
 // `_shared/demo-data.ts`, the same ones the Dashboard adds up, so the two pages
@@ -45,7 +45,8 @@ const stats: StatProps[] = [
     label: 'Sessions',
     value: <NumericFormat value={totalSessions} />,
     change: {
-      label: '+9.4%',
+      value: 0.094,
+      format: { style: 'percent', minimumFractionDigits: 1 },
       variant: 'success',
       against: 'vs previous 30 days',
     },
@@ -56,7 +57,9 @@ const stats: StatProps[] = [
       <NumericFormat value={0.038} style="percent" minimumFractionDigits={1} />
     ),
     change: {
-      label: '+0.5pt',
+      value: 0.5,
+      format: { minimumFractionDigits: 1 },
+      suffix: 'pt',
       variant: 'success',
       against: 'vs previous 30 days',
     },
@@ -79,7 +82,9 @@ const stats: StatProps[] = [
     ),
     // Fewer refunds is good news, so the falling rate is a success.
     change: {
-      label: '-0.3pt',
+      value: -0.3,
+      format: { minimumFractionDigits: 1 },
+      suffix: 'pt',
       variant: 'success',
       against: 'vs previous 30 days',
     },
