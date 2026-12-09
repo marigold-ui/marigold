@@ -146,7 +146,11 @@ const PasswordPanel = () => {
 // An example key in the Base32 format authenticator apps expect.
 const setupKey = 'JBSW Y3DP EHPK 3PXP';
 
-const TwoFactorSetupDialog = ({ onEnabled }: { onEnabled: () => void }) => (
+interface TwoFactorSetupDialogProps {
+  onEnabled: () => void;
+}
+
+const TwoFactorSetupDialog = ({ onEnabled }: TwoFactorSetupDialogProps) => (
   <Dialog size="xsmall">
     {({ close }) => (
       <Form
@@ -288,7 +292,11 @@ const TwoFactorPanel = () => {
   );
 };
 
-const LastActive = ({ session }: { session: Session }) =>
+interface LastActiveProps {
+  session: Session;
+}
+
+const LastActive = ({ session }: LastActiveProps) =>
   session.current ? (
     <Text>Active now</Text>
   ) : (
