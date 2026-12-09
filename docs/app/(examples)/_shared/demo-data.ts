@@ -1,3 +1,4 @@
+import { daysAgo, daysBetween } from '@/lib/data/dates';
 import { events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import type { Person } from '@/lib/data/people';
@@ -44,9 +45,10 @@ export const currentUser = findCurrentUser();
 // User status
 // ---------------
 // One label and badge variant per status, so no page prints the raw lowercase
-// value. Colour only where it carries meaning (ADR-0009).
+// value. Colour only where it carries meaning (ADR-0009): most users are active,
+// so Active stays neutral and the states that need a look have colour.
 export const userStatus = {
-  active: { label: 'Active', variant: 'success' },
+  active: { label: 'Active', variant: 'default' },
   invited: { label: 'Invited', variant: 'info' },
   suspended: { label: 'Suspended', variant: 'error' },
 } as const;
@@ -62,6 +64,18 @@ export {
   monthsAgo,
   monthsFromNow,
 } from '@/lib/data/dates';
+
+// `people.ts` stores fixed dates, and the docs demos that read it expect them
+// as they are. The examples move every person's dates forward by the same
+// number of days, so the most recent sign-in is today and the gaps between
+// dates stay as written.
+const peopleAnchor = new Date(
+  Math.max(...people.map(({ lastActive }) => Date.parse(lastActive)))
+);
+
+/** A date from `people.ts`, moved forward so the newest one is today. */
+export const personDate = (isoDate: string) =>
+  daysAgo(daysBetween(new Date(isoDate), peopleAnchor));
 
 // Business figures
 // ---------------
