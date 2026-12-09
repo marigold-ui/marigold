@@ -1,7 +1,6 @@
-import { cn } from '@marigold/system';
-
-// Three placeholder bars, for teasers that link to the Skeleton page.
-export const SkeletonIcon = ({ className }: { className?: string }) => (
+// Three placeholder bars, for teasers that link to the Skeleton page. No
+// `@marigold/system` import, so MDX server components can render it.
+export const SkeletonIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
@@ -10,7 +9,7 @@ export const SkeletonIcon = ({ className }: { className?: string }) => (
     strokeWidth={2}
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={cn('size-5', className)}
+    className="size-5"
   >
     <rect width="18" height="4" x="3" y="4" rx="1" />
     <rect width="12" height="4" x="3" y="11" rx="1" />
