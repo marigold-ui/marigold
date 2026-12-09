@@ -1,3 +1,4 @@
+import { daysAgo, daysBetween } from '@/lib/data/dates';
 import { people } from '@/lib/data/people';
 import type { Person } from '@/lib/data/people';
 
@@ -61,6 +62,18 @@ export {
   monthsAgo,
   monthsFromNow,
 } from '@/lib/data/dates';
+
+// `people.ts` stores fixed dates, and the docs demos that read it expect them
+// as they are. The examples move every person's dates forward by the same
+// number of days, so the most recent sign-in is today and the gaps between
+// dates stay as written.
+const peopleAnchor = new Date(
+  Math.max(...people.map(({ lastActive }) => Date.parse(lastActive)))
+);
+
+/** A date from `people.ts`, moved forward so the newest one is today. */
+export const personDate = (isoDate: string) =>
+  daysAgo(daysBetween(new Date(isoDate), peopleAnchor));
 
 // Business figures
 // ---------------
