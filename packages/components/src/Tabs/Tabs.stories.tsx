@@ -1,5 +1,7 @@
 import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
+import { Stack } from '../Stack/Stack';
+import { Text } from '../Text/Text';
 import { expectInsetFocusRingContrast } from '../contrast.utils';
 import { Tabs } from './Tabs';
 
@@ -128,6 +130,33 @@ Basic.test(
   }
 );
 
+// The panel keeps its top padding, so content clears the tab list, but has no
+// bottom padding: the gap to the next block is the layout's, not 16px more.
+Basic.test(
+  'Leaves the space below the panel to the surrounding layout',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    decorators: [
+      Story => (
+        <Stack space="regular">
+          <Story />
+          <Text>After the tabs</Text>
+        </Stack>
+      ),
+    ],
+  },
+  async ({ canvas }) => {
+    const panel = await waitFor(() => canvas.getAllByRole('tabpanel')[0]!);
+    const after = canvas.getAllByText('After the tabs')[0]!;
+
+    await expect(getComputedStyle(panel).paddingTop).toBe('16px');
+    await expect(getComputedStyle(panel).paddingBottom).toBe('0px');
+    await expect(
+      after.getBoundingClientRect().top - panel.getBoundingClientRect().bottom
+    ).toBe(24);
+  }
+);
+
 export const WithDisabledKeys = meta.story({
   render: args => {
     return (
@@ -159,6 +188,22 @@ export const WithDisabledKeys = meta.story({
       </Tabs>
     );
   },
+});
+
+export const WithDisabledItem = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <Tabs aria-label="Settings" {...args}>
+      <Tabs.List>
+        <Tabs.Item id="profile">Profile</Tabs.Item>
+        <Tabs.Item id="billing" disabled>
+          Billing
+        </Tabs.Item>
+      </Tabs.List>
+      <Tabs.Panel id="profile">Profile panel</Tabs.Panel>
+      <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
+    </Tabs>
+  ),
 });
 
 export const WithSelectedTab = meta.story({

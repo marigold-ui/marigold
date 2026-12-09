@@ -38,7 +38,7 @@ export const Tabs: ThemeComponent<'Tabs'> = {
   }),
   tabpanel: cva({
     base: [
-      '-mx-1 px-1 py-4 rounded-sm',
+      '-mx-1 px-1 pt-4 rounded-sm',
       'focus-visible:ui-state-focus-item outline-none',
     ],
   }),

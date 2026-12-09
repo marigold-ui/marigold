@@ -3,6 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
 import { Form } from '../Form/Form';
+import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
 import { TextField } from './TextField';
 
@@ -244,6 +245,103 @@ FixedWidth.test(
 
       expect(width).toBeGreaterThan(rem * 12);
       expect(Math.abs(width - expected)).toBeLessThanOrEqual(1);
+    });
+  }
+);
+
+/**
+ * The help text of the first field wraps inside the field's width and does
+ * not widen it.
+ */
+const expectHelpTextInsideField = (
+  input: HTMLElement,
+  helpText: HTMLElement
+) => {
+  const inputWidth = input.getBoundingClientRect().width;
+  const fieldWidth = input
+    .closest('.group\\/field')!
+    .getBoundingClientRect().width;
+  expect(Math.abs(fieldWidth - inputWidth)).toBeLessThanOrEqual(1);
+  expect(helpText.getBoundingClientRect().width).toBeLessThanOrEqual(
+    inputWidth + 1
+  );
+};
+
+/**
+ * The next field in an `Inline space="related"` starts right after the
+ * input, so the help text did not push it.
+ */
+const expectNextFieldRightAfter = (input: HTMLElement, next: HTMLElement) => {
+  const gap =
+    next.getBoundingClientRect().left - input.getBoundingClientRect().right;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  // `related` is `--spacing(2)`, half a rem (8px). Allow 1px for rounding.
+  expect(gap).toBeLessThanOrEqual(rem / 2 + 1);
+};
+
+/**
+ * Regression guard for DST-2032: help text longer than a fixed-width field
+ * wraps inside the field instead of widening it, so the next field in the row
+ * keeps its place.
+ */
+export const FixedWidthLongDescription = meta.story({
+  tags: ['component-test'],
+  render: () => (
+    <Inline space="related" alignY="top">
+      <TextField
+        label="End date"
+        width={44}
+        description="Leave empty for a one-day event that ends the same day."
+      />
+      <TextField label="End time" width={32} />
+    </Inline>
+  ),
+});
+
+FixedWidthLongDescription.test(
+  'Wraps the help text inside the field width',
+  async ({ canvas, step }) => {
+    const [dateInput, timeInput] = canvas.getAllByRole('textbox');
+
+    await step('The field is as wide as its input', async () => {
+      expectHelpTextInsideField(dateInput, canvas.getByText(/one-day event/));
+    });
+
+    await step('The next field starts right after the input', async () => {
+      expectNextFieldRightAfter(dateInput, timeInput);
+    });
+  }
+);
+
+/**
+ * Same guard for an error message, which adds the icon row.
+ */
+export const FixedWidthLongErrorMessage = meta.story({
+  tags: ['component-test'],
+  render: () => (
+    <Inline space="related" alignY="top">
+      <TextField
+        label="End date"
+        width={44}
+        error
+        errorMessage="Choose an end date on or after the start date of the event."
+      />
+      <TextField label="End time" width={32} />
+    </Inline>
+  ),
+});
+
+FixedWidthLongErrorMessage.test(
+  'Wraps the error message inside the field width',
+  async ({ canvas, step }) => {
+    const [dateInput, timeInput] = canvas.getAllByRole('textbox');
+
+    await step('The field is as wide as its input', async () => {
+      expectHelpTextInsideField(dateInput, canvas.getByText(/on or after/));
+    });
+
+    await step('The next field starts right after the input', async () => {
+      expectNextFieldRightAfter(dateInput, timeInput);
     });
   }
 );

@@ -10,30 +10,28 @@ import {
   Text,
 } from '@marigold/components';
 import { CircleCheck, Download, Trash2 } from '@marigold/icons';
-import { BulkEditDrawer } from './BulkEditDrawer';
+import { BulkEditButton } from './BulkEditDrawer';
+import { useAffectedEvents } from './hooks/useAffectedEvents';
 import { useBulkActions } from './hooks/useBulkActions';
-import { useEvents } from './hooks/useEvents';
-import { useSelection } from './hooks/useSelection';
+import { useBulkEdit } from './hooks/useBulkEdit';
 
 // The floating toolbar for the current selection. Actions are ordered from
 // safe to consequential: the routine verbs first, the long tail in the
 // overflow menu, and Delete last, visually separated. While a longer
 // operation runs, a running count replaces the actions in place.
+//
+// While the edit drawer is open the bar hides: its actions would otherwise
+// run on the selection the user is still editing, and the bar would sit under
+// the drawer. A count of 0 hides it the same way an empty selection does.
 export const BulkActionBar = () => {
-  const { items } = useEvents();
-  const { selected } = useSelection();
+  const affected = useAffectedEvents();
   const actions = useBulkActions();
-
-  // Resolve the selection to concrete records once — every count, message,
-  // and operation derives from this list. The selection is page-bounded, so
-  // 'all' means exactly the rows on this page.
-  const affected =
-    selected === 'all' ? items : items.filter(event => selected.has(event.id));
+  const edit = useBulkEdit();
 
   return (
-    <ActionBar>
+    <ActionBar selectedItemCount={edit.isOpen ? 0 : undefined}>
       {actions.sending ? (
-        <Inline space={2} alignY="center">
+        <Inline space="related" alignY="center">
           <ProgressCircle />
           <Text aria-live="polite">
             Sending {actions.sending.done + 1} of {actions.sending.total}…
@@ -48,7 +46,7 @@ export const BulkActionBar = () => {
             <CircleCheck />
             Publish
           </Button>
-          <BulkEditDrawer affected={affected} disabled={actions.busy} />
+          <BulkEditButton disabled={actions.busy} />
           <Button
             loading={actions.exporting}
             disabled={actions.busy && !actions.exporting}

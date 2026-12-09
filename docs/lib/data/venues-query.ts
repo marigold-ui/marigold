@@ -16,8 +16,17 @@ import {
 // query keys. Keeping it pure (no React, no I/O) means the same code can run on
 // the server and be unit-tested in isolation.
 
-export type VenueSortColumn = 'name' | 'capacity' | 'price';
-export type VenueSortDirection = 'ascending' | 'descending';
+export const venueSortColumns = [
+  'name',
+  'capacity',
+  'price',
+  'rating',
+  'available',
+] as const;
+export const venueSortDirections = ['ascending', 'descending'] as const;
+
+export type VenueSortColumn = (typeof venueSortColumns)[number];
+export type VenueSortDirection = (typeof venueSortDirections)[number];
 
 export interface VenueQueryParams {
   /** Free-text search, matched against the venue name. */
@@ -74,8 +83,15 @@ const compareVenues = (
   direction: VenueSortDirection
 ) => {
   const dir = direction === 'ascending' ? 1 : -1;
+  // A venue's price is a range. It sorts by the upper end, the figure the
+  // max. price filter compares against.
   if (column === 'price') return dir * (a.price.to - b.price.to);
   if (column === 'capacity') return dir * (a.capacity - b.capacity);
+  if (column === 'rating') return dir * (a.rating - b.rating);
+  // ISO dates compare correctly as strings.
+  if (column === 'available') {
+    return dir * a.nextAvailable.localeCompare(b.nextAvailable);
+  }
   return dir * a.name.localeCompare(b.name);
 };
 

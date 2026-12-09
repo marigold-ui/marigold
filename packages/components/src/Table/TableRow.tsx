@@ -27,7 +27,7 @@ export const lineBox = String.raw`flex h-lh items-center before:content-['\200b'
 
 export interface TableRowProps<T extends object = object> extends Omit<
   RAC.RowProps<T>,
-  RemovedProps | 'hasChildItems'
+  RemovedProps | 'hasChildItems' | 'isDisabled'
 > {
   /**
    * Visual variant of the component. Which values exist is defined by the theme
@@ -46,6 +46,16 @@ export interface TableRowProps<T extends object = object> extends Omit<
    * rows and `Table.ExpandableRows` are detected automatically.
    */
   expandable?: boolean;
+  /**
+   * If `true`, the row is disabled. What that blocks follows the table's
+   * `disabledBehavior`.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * @deprecated Use `disabled` instead.
+   */
+  isDisabled?: boolean;
 }
 
 // RAC's selection checkbox only toggles, so extend on Shift like a row click (adobe/react-spectrum#8662).
@@ -109,8 +119,11 @@ const TableRow = <T extends object>({
   size: sizeProp,
   expandable,
   render,
+  disabled: disabledProp,
+  isDisabled,
   ...otherProps
 }: TableRowProps<T>) => {
+  const disabled = disabledProp ?? isDisabled;
   let { selectionBehavior, allowsDragging } = useTableOptions();
   const context = useTableContext();
   const level = use(TableRowLevelContext);
@@ -123,7 +136,7 @@ const TableRow = <T extends object>({
   // Only read for rows outside the level, so tables without `selectableRows`
   // never build the Set.
   const consumerDisabled = () =>
-    !!otherProps.isDisabled ||
+    !!disabled ||
     (id != null &&
       context.disabledKeys != null &&
       new Set(context.disabledKeys).has(id));
@@ -160,6 +173,7 @@ const TableRow = <T extends object>({
       className={cn('group/row', classNames.row)}
       {...expandableProps}
       {...otherProps}
+      isDisabled={disabled}
       {...levelProps}
       // React Aria marks every row `aria-selected` once selection is on, which
       // tells assistive technology the row is selectable. A row outside the
