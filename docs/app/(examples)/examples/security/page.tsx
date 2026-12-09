@@ -352,7 +352,12 @@ const SessionsPanel = () => {
               title="Sign out all other devices?"
               confirmationLabel="Sign out"
               onConfirm={() => {
-                setSessions(all => all.filter(session => session.current));
+                // Rows waiting on an undo toast stay, so their Undo still works.
+                setSessions(all =>
+                  all.filter(
+                    session => session.current || hidden.includes(session.id)
+                  )
+                );
                 addToast({
                   title: 'Other devices signed out',
                   variant: 'success',
