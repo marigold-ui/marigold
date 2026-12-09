@@ -63,7 +63,6 @@ mock_data:
 key_files:
   - '[id]/page.tsx'
   - data.ts
-scaffolding_files:
   - page.tsx
 peer_deps:
   - lucide-react

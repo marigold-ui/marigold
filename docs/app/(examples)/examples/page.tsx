@@ -115,7 +115,7 @@ const getAttention = () => {
           {draftsWithoutVenue === 1 ? 'draft has' : 'drafts have'} no venue yet
         </>
       ),
-      link: { label: 'View events', href: '/examples/bulk-actions' },
+      link: { label: 'View events', href: '/examples/events' },
     },
     ...(failedInvoice
       ? [

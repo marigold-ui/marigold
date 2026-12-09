@@ -52,4 +52,5 @@ Marigold app, so they follow one set of rules. They all belong to one invented c
     children. `group` (48px) is for sub-groups inside one surface. Use spacing tokens, never
     numeric `space` values.
 13. **No new raw `className`.** One avatar `<img>` per place is tolerated until Marigold has
-    an Avatar.
+    an Avatar, and so is a media `<img>` filling an `Aspect` until Marigold has an image
+    component.
