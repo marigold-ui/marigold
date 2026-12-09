@@ -18,6 +18,7 @@ import {
   Text,
   TextField,
   Title,
+  VisuallyHidden,
   useToast,
 } from '@marigold/components';
 import { currentUser, daysAgo } from '../../_shared/demo-data';
@@ -25,8 +26,9 @@ import { currentUser, daysAgo } from '../../_shared/demo-data';
 // The "Settings / form" layout for account security. All three panels share
 // `size="form"`, so their right edges line up. Changes that are costly to
 // reverse (turning off two-factor, signing out every other device) ask first.
-// Revoking one session does not: it affects a single device and the user can
-// sign in there again.
+// Revoking one session offers undo instead: it is a single row that vanishes
+// where the user is looking, and signing in there again takes a password and
+// a second factor.
 
 const HOUR = 60 * 60 * 1000;
 
@@ -89,7 +91,6 @@ const PasswordPanel = () => {
       <Panel size="form">
         <Panel.Header>
           <Title>Password</Title>
-          <Description>Change the password you use to sign in.</Description>
         </Panel.Header>
         <Panel.Content>
           <Stack space="regular">
@@ -203,9 +204,18 @@ const TwoFactorSetupDialog = ({ onEnabled }: TwoFactorSetupDialogProps) => (
   </Dialog>
 );
 
+const twoFactorStatus = {
+  enabled: { label: 'Enabled', variant: 'success' },
+  disabled: { label: 'Disabled', variant: 'warning' },
+} as const;
+
 const TwoFactorPanel = () => {
   const { addToast } = useToast();
   const [enabled, setEnabled] = useState(true);
+  // Worked out while rendering (house rule 1), then moved to today when the
+  // user sets two-factor up again.
+  const [configuredOn, setConfiguredOn] = useState(() => daysAgo(212));
+  const status = twoFactorStatus[enabled ? 'enabled' : 'disabled'];
   // The button that opened the dialog goes away when the status changes, so
   // the dialog cannot return focus to it. Focus moves to the button that takes
   // its place. A ref, not state, marks that the change came from a dialog, so
@@ -224,6 +234,7 @@ const TwoFactorPanel = () => {
   const changeStatus = (next: boolean) => {
     pendingFocusRef.current = true;
     setEnabled(next);
+    if (next) setConfiguredOn(daysAgo(0));
     addToast({
       title: next
         ? 'Two-factor authentication enabled'
@@ -246,17 +257,13 @@ const TwoFactorPanel = () => {
           <Stack space="tight">
             <Inline space="related" alignY="center">
               <Text weight="medium">Authenticator app</Text>
-              {enabled ? (
-                <Badge variant="success">Enabled</Badge>
-              ) : (
-                <Badge variant="warning">Off</Badge>
-              )}
+              <Badge variant={status.variant}>{status.label}</Badge>
             </Inline>
             <Text variant="muted" fontSize="sm">
               {enabled ? (
                 <>
                   Configured on{' '}
-                  <DateFormat value={daysAgo(212)} dateStyle="medium" />
+                  <DateFormat value={configuredOn} dateStyle="medium" />
                 </>
               ) : (
                 'Only your password protects this account.'
@@ -309,13 +316,23 @@ const LastActive = ({ session }: LastActiveProps) =>
   );
 
 const SessionsPanel = () => {
-  const { addToast } = useToast();
+  const { addToast, addUndoToast } = useToast();
   const [sessions, setSessions] = useState(getSessions);
-  const others = sessions.filter(session => !session.current);
+  // Revoked rows are hidden at once and only signed out when the undo window
+  // closes, so undo just shows them again.
+  const [hidden, setHidden] = useState<string[]>([]);
+  const visible = sessions.filter(({ id }) => !hidden.includes(id));
+  const others = visible.filter(session => !session.current);
 
   const revoke = (session: Session) => {
-    setSessions(current => current.filter(({ id }) => id !== session.id));
-    addToast({ title: `Signed out of ${session.device}`, variant: 'success' });
+    setHidden(current => [...current, session.id]);
+    addUndoToast({
+      title: `Signed out of ${session.device}`,
+      onUndo: () =>
+        setHidden(current => current.filter(id => id !== session.id)),
+      onCommit: () =>
+        setSessions(current => current.filter(({ id }) => id !== session.id)),
+    });
   };
 
   return (
@@ -363,11 +380,11 @@ const SessionsPanel = () => {
               <Table.Column width={130}>IP address</Table.Column>
               <Table.Column width={190}>Last active</Table.Column>
               <Table.Column width={110} alignX="right">
-                Actions
+                <VisuallyHidden>Actions</VisuallyHidden>
               </Table.Column>
             </Table.Header>
             <Table.Body>
-              {sessions.map(session => (
+              {visible.map(session => (
                 <Table.Row key={session.id} id={session.id}>
                   <Table.Cell textValue={session.device}>
                     <Stack>

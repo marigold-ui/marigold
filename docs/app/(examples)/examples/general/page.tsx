@@ -3,12 +3,14 @@
 import type { ReactNode } from 'react';
 import {
   Button,
+  ComboBox,
   Description,
   FileField,
   Form,
   Inline,
   Page,
   Panel,
+  Radio,
   Select,
   Stack,
   TextField,
@@ -99,20 +101,20 @@ const GeneralPage = () => {
           name="logo"
           accept={['.png', '.svg']}
           description="PNG or SVG. Shown in the sidebar and on invoices."
+          size="small"
           width={80}
         />
-        {/* Data residency is fixed by contract, so it is shown, not edited. */}
-        <Select
+        {/* Data residency is fixed by contract, so it is read-only rather than
+            disabled: the field stays in the tab order and its description is
+            read out. Select has no read-only state, so this is a TextField. */}
+        <TextField
           label="Data region"
           name="region"
-          defaultValue="eu"
+          value="Europe"
           description="Where your data is stored. Contact support to change it."
-          disabled
+          readOnly
           width={44}
-        >
-          <Select.Option id="eu">Europe</Select.Option>
-          <Select.Option id="us">United States</Select.Option>
-        </Select>
+        />
       </SettingsPanel>
 
       <SettingsPanel
@@ -154,64 +156,65 @@ const GeneralPage = () => {
             width={48}
           />
         </Inline>
-        <Inline space="regular">
-          <Select label="Country" name="country" defaultValue="de" width={44}>
-            <Select.Option id="de">Germany</Select.Option>
-            <Select.Option id="at">Austria</Select.Option>
-            <Select.Option id="ch">Switzerland</Select.Option>
-          </Select>
-          <TextField
-            label="VAT ID"
-            name="vatId"
-            defaultValue={organisation.vatId}
-            width={56}
-          />
-        </Inline>
+        {/* A real country list is long, so it is a ComboBox the user can type
+            into rather than a Select. */}
+        <ComboBox
+          label="Country"
+          name="country"
+          defaultSelectedKey="de"
+          width={44}
+        >
+          <ComboBox.Option id="de">Germany</ComboBox.Option>
+          <ComboBox.Option id="at">Austria</ComboBox.Option>
+          <ComboBox.Option id="ch">Switzerland</ComboBox.Option>
+        </ComboBox>
+        <TextField
+          label="VAT ID"
+          name="vatId"
+          defaultValue={organisation.vatId}
+          width={56}
+        />
       </SettingsPanel>
 
       <SettingsPanel
         title="Regional defaults"
         description="Used for new events and for everyone who has not set their own."
       >
-        <Inline space="regular">
-          <Select label="Language" name="language" defaultValue="en" width={44}>
-            <Select.Option id="en">English</Select.Option>
-            <Select.Option id="de">German</Select.Option>
-            <Select.Option id="fr">French</Select.Option>
-          </Select>
-          <Select
-            label="Time zone"
-            name="timeZone"
-            defaultValue="europe-berlin"
-            width={64}
-          >
-            <Select.Option id="europe-london">London (GMT+0)</Select.Option>
-            <Select.Option id="europe-berlin">Berlin (GMT+1)</Select.Option>
-            <Select.Option id="europe-helsinki">Helsinki (GMT+2)</Select.Option>
-          </Select>
-        </Inline>
-        <Inline space="regular">
-          <Select
-            label="Currency"
-            name="currency"
-            defaultValue="eur"
-            width={44}
-          >
-            <Select.Option id="eur">Euro (EUR)</Select.Option>
-            <Select.Option id="chf">Swiss franc (CHF)</Select.Option>
-            <Select.Option id="gbp">Pound sterling (GBP)</Select.Option>
-          </Select>
-          <Select
-            label="Date format"
-            name="dateFormat"
-            defaultValue="dd-mm-yyyy"
-            width={44}
-          >
-            <Select.Option id="dd-mm-yyyy">31.12.2026</Select.Option>
-            <Select.Option id="yyyy-mm-dd">2026-12-31</Select.Option>
-            <Select.Option id="mm-dd-yyyy">12/31/2026</Select.Option>
-          </Select>
-        </Inline>
+        <Select label="Language" name="language" defaultValue="en" width={44}>
+          <Select.Option id="en">English</Select.Option>
+          <Select.Option id="de">German</Select.Option>
+          <Select.Option id="fr">French</Select.Option>
+        </Select>
+        {/* A real time zone list runs to hundreds of entries, so it is a
+            ComboBox the user can type into rather than a Select. */}
+        <ComboBox
+          label="Time zone"
+          name="timeZone"
+          defaultSelectedKey="europe-berlin"
+          width={64}
+        >
+          <ComboBox.Option id="europe-london">London (GMT+0)</ComboBox.Option>
+          <ComboBox.Option id="europe-berlin">Berlin (GMT+1)</ComboBox.Option>
+          <ComboBox.Option id="europe-helsinki">
+            Helsinki (GMT+2)
+          </ComboBox.Option>
+        </ComboBox>
+        <Select label="Currency" name="currency" defaultValue="eur" width={44}>
+          <Select.Option id="eur">Euro (EUR)</Select.Option>
+          <Select.Option id="chf">Swiss franc (CHF)</Select.Option>
+          <Select.Option id="gbp">Pound sterling (GBP)</Select.Option>
+        </Select>
+        {/* Three formats fit on screen at once, so they are radios, not a
+            Select. */}
+        <Radio.Group
+          label="Date format"
+          name="dateFormat"
+          defaultValue="dd-mm-yyyy"
+        >
+          <Radio value="dd-mm-yyyy">31.12.2026</Radio>
+          <Radio value="yyyy-mm-dd">2026-12-31</Radio>
+          <Radio value="mm-dd-yyyy">12/31/2026</Radio>
+        </Radio.Group>
       </SettingsPanel>
     </Page>
   );
