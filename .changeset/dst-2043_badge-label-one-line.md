@@ -1,5 +1,6 @@
 ---
 '@marigold/theme-rui': patch
+'@marigold/docs': patch
 ---
 
 fix(DST-2043): keep a Badge label on one line

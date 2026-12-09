@@ -4393,7 +4393,9 @@ export const ExpandableRowsDynamic = meta.story({
         <Table.Column id="clearing" rowHeader>
           Clearing no.
         </Table.Column>
-        <Table.Column id="invoice">Invoice no.</Table.Column>
+        <Table.Column id="invoice" minWidth={120}>
+          Invoice no.
+        </Table.Column>
         <Table.Column id="event">Event</Table.Column>
         <Table.Column id="amount" alignX="right">
           Amount

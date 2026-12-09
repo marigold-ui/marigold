@@ -141,8 +141,8 @@ NarrowContainer.test(
   'A multi-word label stays on one line in a narrow container',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas }) => {
-    const single = canvas.getAllByText('Status')[0]!;
-    const multi = canvas.getAllByText('Bike racks')[0]!;
+    const single = canvas.getByText('Status');
+    const multi = canvas.getByText('Bike racks');
 
     expect(multi.getBoundingClientRect().height).toBe(
       single.getBoundingClientRect().height
