@@ -1,30 +1,50 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Badge,
   Button,
+  ConfirmationDialog,
   DateFormat,
   Description,
+  Dialog,
   Form,
+  Inline,
   Page,
   Panel,
+  Scrollable,
   Stack,
-  Switch,
   Table,
   Text,
   TextField,
   Title,
   useToast,
 } from '@marigold/components';
-import { daysAgo } from '../../_shared/demo-data';
+import { currentUser, daysAgo } from '../../_shared/demo-data';
+
+// The "Settings / form" layout for account security. All three panels share
+// `size="form"`, so their right edges line up. Changes that are costly to
+// reverse (turning off two-factor, signing out every other device) ask first.
+// Revoking one session does not: it affects a single device and the user can
+// sign in there again.
+
+const HOUR = 60 * 60 * 1000;
+
+// Session times are shown in UTC, like the events list, so the server and the
+// browser render the same text in every time zone.
+const at = (date: Date, hours: number) =>
+  new Date(date.getTime() + hours * HOUR);
 
 // A function, so the dates are worked out on every render, not once per server.
+// The first session is the signed-in user's own, in the city `people.ts` gives
+// for them. IP addresses come from the documentation ranges (RFC 5737).
 const getSessions = () => [
   {
     id: 'sess-1',
     device: 'MacBook Pro',
     browser: 'Chrome',
-    location: 'Berlin, Germany',
+    location: currentUser.location,
+    ip: '203.0.113.24',
     lastActive: daysAgo(0),
     current: true,
   },
@@ -32,129 +52,318 @@ const getSessions = () => [
     id: 'sess-2',
     device: 'iPhone 15',
     browser: 'Safari',
-    location: 'Berlin, Germany',
-    lastActive: daysAgo(1),
+    location: currentUser.location,
+    ip: '198.51.100.7',
+    lastActive: at(daysAgo(1), 7),
     current: false,
   },
   {
     id: 'sess-3',
     device: 'Windows PC',
     browser: 'Edge',
-    location: 'Munich, Germany',
-    lastActive: daysAgo(13),
+    location: 'Hamburg, Germany',
+    ip: '203.0.113.181',
+    lastActive: at(daysAgo(13), -3),
     current: false,
   },
 ];
 
-const SecurityPage = () => {
+type Session = ReturnType<typeof getSessions>[number];
+
+const PasswordPanel = () => {
   const { addToast } = useToast();
   const [newPassword, setNewPassword] = useState('');
 
   return (
-    <Page>
-      <Page.Header>
-        <Title>Security</Title>
-        <Description>
-          Password, two-factor authentication, and active sessions.
-        </Description>
-      </Page.Header>
+    <Form
+      unstyled
+      onSubmit={e => {
+        e.preventDefault();
+        addToast({
+          title: 'Password updated',
+          description: 'Use your new password the next time you sign in.',
+          variant: 'success',
+        });
+      }}
+    >
+      <Panel size="form">
+        <Panel.Header>
+          <Title>Password</Title>
+          <Description>Change the password you use to sign in.</Description>
+        </Panel.Header>
+        <Panel.Content>
+          <Stack space="regular">
+            <TextField
+              label="Current password"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              required
+              width={56}
+            />
+            <TextField
+              label="New password"
+              name="newPassword"
+              type="password"
+              autoComplete="new-password"
+              description="At least 12 characters."
+              required
+              minLength={12}
+              value={newPassword}
+              onChange={setNewPassword}
+              width={56}
+            />
+            <TextField
+              label="Confirm new password"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              required
+              validate={value =>
+                value && value !== newPassword
+                  ? 'The passwords do not match.'
+                  : null
+              }
+              width={56}
+            />
+          </Stack>
+        </Panel.Content>
+        <Panel.Footer>
+          <Button variant="primary" type="submit">
+            Update password
+          </Button>
+        </Panel.Footer>
+      </Panel>
+    </Form>
+  );
+};
 
+// A status row, not a switch: turning two-factor off weakens the account, so it
+// goes through a confirmation, the same composition as the settings form's
+// danger zone. Turning it on goes through a setup dialog that only enables it
+// once the user has entered a code from their app.
+
+// An example key in the Base32 format authenticator apps expect.
+const setupKey = 'JBSW Y3DP EHPK 3PXP';
+
+const TwoFactorSetupDialog = ({ onEnabled }: { onEnabled: () => void }) => (
+  <Dialog size="xsmall">
+    {({ close }) => (
       <Form
         unstyled
         onSubmit={e => {
           e.preventDefault();
-          addToast({
-            title: 'Password updated',
-            description: 'Use your new password the next time you sign in.',
-            variant: 'success',
-          });
+          // A product sends the code to the server, which checks it against
+          // the key and only then turns two-factor on. This example accepts
+          // any six digits.
+          onEnabled();
+          close();
         }}
       >
-        <Panel size="form">
-          <Panel.Header>
-            <Title>Password</Title>
-          </Panel.Header>
-          <Panel.Content>
-            <Stack space="regular">
-              <TextField
-                label="Current password"
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                required
-                width={56}
-              />
-              <TextField
-                label="New password"
-                name="newPassword"
-                type="password"
-                autoComplete="new-password"
-                description="At least 12 characters."
-                required
-                minLength={12}
-                value={newPassword}
-                onChange={setNewPassword}
-                width={56}
-              />
-              <TextField
-                label="Confirm new password"
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                required
-                validate={value =>
-                  value && value !== newPassword
-                    ? 'The passwords do not match.'
-                    : null
-                }
-                width={56}
-              />
+        <Dialog.Title>Set up two-factor authentication</Dialog.Title>
+        <Dialog.Content>
+          {/* A product also shows the key as a QR code, generated by the
+              server, so a phone can scan it. */}
+          <Stack space="regular">
+            <Stack space="tight">
+              <Text>
+                In your authenticator app, add an account with this setup key:
+              </Text>
+              <Text weight="medium">{setupKey}</Text>
             </Stack>
-          </Panel.Content>
-          <Panel.Footer>
-            <Button variant="primary" type="submit">
-              Update password
-            </Button>
-          </Panel.Footer>
-        </Panel>
+            <TextField
+              label="Code from your app"
+              name="code"
+              description="The 6-digit code your app shows for Riverside Events."
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              validate={value =>
+                /^\d{6}$/.test(value) ? null : 'Enter the 6-digit code.'
+              }
+              width={44}
+              autoFocus
+            />
+          </Stack>
+        </Dialog.Content>
+        <Dialog.Actions>
+          <Button variant="secondary" slot="close">
+            Cancel
+          </Button>
+          <Button variant="primary" type="submit">
+            Turn on
+          </Button>
+        </Dialog.Actions>
       </Form>
+    )}
+  </Dialog>
+);
 
-      <Panel size="form">
-        <Panel.Header>
-          <Title>Two-factor authentication</Title>
-          <Description>Add a second step when signing in.</Description>
-        </Panel.Header>
-        <Panel.Content>
-          <Switch
-            variant="settings"
-            label="Authenticator app"
-            description="Require a time-based code from an authenticator app at sign-in."
-            defaultSelected
-          />
-        </Panel.Content>
-      </Panel>
+const TwoFactorPanel = () => {
+  const { addToast } = useToast();
+  const [enabled, setEnabled] = useState(true);
+  // The button that opened the dialog goes away when the status changes, so
+  // the dialog cannot return focus to it. Focus moves to the button that takes
+  // its place. A ref, not state, marks that the change came from a dialog, so
+  // the first render does not steal focus.
+  const disableRef = useRef<HTMLButtonElement>(null);
+  const setUpRef = useRef<HTMLButtonElement>(null);
+  const pendingFocusRef = useRef(false);
 
-      <Panel>
-        <Panel.Header>
-          <Title>Active sessions</Title>
-          <Description>
-            Devices currently signed in to your account.
-          </Description>
-        </Panel.Header>
-        <Panel.Content bleed>
+  useEffect(() => {
+    if (pendingFocusRef.current) {
+      pendingFocusRef.current = false;
+      (enabled ? disableRef : setUpRef).current?.focus();
+    }
+  }, [enabled]);
+
+  const changeStatus = (next: boolean) => {
+    pendingFocusRef.current = true;
+    setEnabled(next);
+    addToast({
+      title: next
+        ? 'Two-factor authentication enabled'
+        : 'Two-factor authentication disabled',
+      variant: 'success',
+    });
+  };
+
+  return (
+    <Panel size="form">
+      <Panel.Header>
+        <Title>Two-factor authentication</Title>
+        <Description>
+          A code from your phone is asked for after your password.
+        </Description>
+      </Panel.Header>
+      <Panel.Content>
+        {/* noWrap keeps the button beside its text on a narrow screen. */}
+        <Inline noWrap alignX="between" alignY="center" space="related">
+          <Stack space="tight">
+            <Inline space="related" alignY="center">
+              <Text weight="medium">Authenticator app</Text>
+              {enabled ? (
+                <Badge variant="success">Enabled</Badge>
+              ) : (
+                <Badge variant="warning">Off</Badge>
+              )}
+            </Inline>
+            <Text variant="muted" fontSize="sm">
+              {enabled ? (
+                <>
+                  Configured on{' '}
+                  <DateFormat value={daysAgo(212)} dateStyle="medium" />
+                </>
+              ) : (
+                'Only your password protects this account.'
+              )}
+            </Text>
+          </Stack>
+          {enabled ? (
+            <Dialog.Trigger>
+              <Button ref={disableRef} variant="destructive-ghost">
+                Disable
+              </Button>
+              <ConfirmationDialog
+                variant="destructive"
+                title="Disable two-factor authentication?"
+                confirmationLabel="Disable"
+                onConfirm={() => changeStatus(false)}
+              >
+                <Text>
+                  Signing in will only ask for your password. Anyone who learns
+                  it can get into your account.
+                </Text>
+              </ConfirmationDialog>
+            </Dialog.Trigger>
+          ) : (
+            <Dialog.Trigger>
+              <Button ref={setUpRef}>Set up</Button>
+              <TwoFactorSetupDialog onEnabled={() => changeStatus(true)} />
+            </Dialog.Trigger>
+          )}
+        </Inline>
+      </Panel.Content>
+    </Panel>
+  );
+};
+
+const LastActive = ({ session }: { session: Session }) =>
+  session.current ? (
+    <Text>Active now</Text>
+  ) : (
+    <DateFormat
+      value={session.lastActive}
+      dateStyle="medium"
+      timeStyle="short"
+      timeZone="UTC"
+    />
+  );
+
+const SessionsPanel = () => {
+  const { addToast } = useToast();
+  const [sessions, setSessions] = useState(getSessions);
+  const others = sessions.filter(session => !session.current);
+
+  const revoke = (session: Session) => {
+    setSessions(current => current.filter(({ id }) => id !== session.id));
+    addToast({ title: `Signed out of ${session.device}`, variant: 'success' });
+  };
+
+  return (
+    <Panel size="form">
+      <Panel.Header>
+        <Title>Active sessions</Title>
+        <Description>
+          {others.length > 0
+            ? 'Devices signed in to your account. Sign out of any you do not recognise.'
+            : 'Only this device is signed in to your account.'}
+        </Description>
+        {others.length > 0 && (
+          <Dialog.Trigger>
+            <Button>Sign out all other devices</Button>
+            <ConfirmationDialog
+              variant="destructive"
+              title="Sign out all other devices?"
+              confirmationLabel="Sign out"
+              onConfirm={() => {
+                setSessions(all => all.filter(session => session.current));
+                addToast({
+                  title: 'Other devices signed out',
+                  variant: 'success',
+                });
+              }}
+            >
+              <Text>
+                {others.length === 1
+                  ? 'This signs out one other device.'
+                  : `This signs out ${others.length} other devices.`}{' '}
+                You stay signed in here.
+              </Text>
+            </ConfirmationDialog>
+          </Dialog.Trigger>
+        )}
+      </Panel.Header>
+      <Panel.Content bleed>
+        <Scrollable>
           <Table aria-label="Active sessions">
             <Table.Header>
-              <Table.Column rowHeader>Device</Table.Column>
-              <Table.Column>Location</Table.Column>
-              <Table.Column>Last active</Table.Column>
-              <Table.Column alignX="right">&nbsp;</Table.Column>
+              <Table.Column rowHeader sticky="start" width="1fr" minWidth={180}>
+                Device
+              </Table.Column>
+              <Table.Column width={160}>Location</Table.Column>
+              <Table.Column width={130}>IP address</Table.Column>
+              <Table.Column width={190}>Last active</Table.Column>
+              <Table.Column width={110} alignX="right">
+                Actions
+              </Table.Column>
             </Table.Header>
             <Table.Body>
-              {getSessions().map(session => (
-                <Table.Row key={session.id}>
+              {sessions.map(session => (
+                <Table.Row key={session.id} id={session.id}>
                   <Table.Cell textValue={session.device}>
                     <Stack>
-                      <Text weight="semibold">{session.device}</Text>
+                      <Text weight="medium">{session.device}</Text>
                       <Text variant="muted" fontSize="xs">
                         {session.current
                           ? `${session.browser} · This device`
@@ -163,25 +372,47 @@ const SecurityPage = () => {
                     </Stack>
                   </Table.Cell>
                   <Table.Cell>{session.location}</Table.Cell>
+                  <Table.Cell>{session.ip}</Table.Cell>
                   <Table.Cell>
-                    <DateFormat value={session.lastActive} dateStyle="medium" />
+                    <LastActive session={session} />
                   </Table.Cell>
-                  <Table.Cell alignX="right">
-                    <Button
-                      variant="destructive-ghost"
-                      disabled={session.current}
-                    >
-                      Revoke
-                    </Button>
+                  <Table.Cell>
+                    {/* The current device is signed out with the user menu,
+                        so its row has no action. */}
+                    {!session.current && (
+                      <Button
+                        variant="destructive-ghost"
+                        size="small"
+                        aria-label={`Revoke ${session.device}`}
+                        onPress={() => revoke(session)}
+                      >
+                        Revoke
+                      </Button>
+                    )}
                   </Table.Cell>
                 </Table.Row>
               ))}
             </Table.Body>
           </Table>
-        </Panel.Content>
-      </Panel>
-    </Page>
+        </Scrollable>
+      </Panel.Content>
+    </Panel>
   );
 };
+
+const SecurityPage = () => (
+  <Page>
+    <Page.Header>
+      <Title>Security</Title>
+      <Description>
+        Your password, two-factor authentication and the devices signed in to
+        your account.
+      </Description>
+    </Page.Header>
+    <PasswordPanel />
+    <TwoFactorPanel />
+    <SessionsPanel />
+  </Page>
+);
 
 export default SecurityPage;
