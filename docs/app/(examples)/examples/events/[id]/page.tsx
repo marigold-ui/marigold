@@ -209,7 +209,7 @@ const EventDetailPage = () => {
                   <Aspect ratio="widescreen">
                     <img
                       src={venue.image}
-                      alt={venue.name}
+                      alt=""
                       className="size-full object-cover"
                     />
                   </Aspect>
