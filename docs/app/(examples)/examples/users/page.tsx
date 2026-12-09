@@ -25,11 +25,6 @@ import { personDate, userStatus } from '../../_shared/demo-data';
 
 const invited = people.filter(person => person.status === 'invited').length;
 
-// Most users are active, so their badge stays neutral and the states that need
-// a look (invited, suspended) are the ones with colour.
-const statusBadge = (status: keyof typeof userStatus) =>
-  status === 'active' ? 'default' : userStatus[status].variant;
-
 const UsersPage = () => (
   <Page>
     <Page.Header>
@@ -82,7 +77,7 @@ const UsersPage = () => (
                   <Table.Cell>{teamName(person.team)}</Table.Cell>
                   <Table.Cell>{person.role}</Table.Cell>
                   <Table.Cell>
-                    <Badge variant={statusBadge(person.status)}>
+                    <Badge variant={userStatus[person.status].variant}>
                       {userStatus[person.status].label}
                     </Badge>
                   </Table.Cell>

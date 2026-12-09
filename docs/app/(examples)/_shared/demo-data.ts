@@ -34,9 +34,10 @@ export const currentUser = findCurrentUser();
 // User status
 // ---------------
 // One label and badge variant per status, so no page prints the raw lowercase
-// value. Colour only where it carries meaning (ADR-0009).
+// value. Colour only where it carries meaning (ADR-0009): most users are active,
+// so Active stays neutral and the states that need a look have colour.
 export const userStatus = {
-  active: { label: 'Active', variant: 'success' },
+  active: { label: 'Active', variant: 'default' },
   invited: { label: 'Invited', variant: 'info' },
   suspended: { label: 'Suspended', variant: 'error' },
 } as const;
