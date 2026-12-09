@@ -72,7 +72,7 @@ If the available variants don't cover your use case, you can extend the theme us
 A component's styles mix semantic tokens and Tailwind's plain scale on purpose. Which one a value uses depends on who decides it:
 
 - **Space between elements belongs to the layout.** The relation tokens (`tight`, `related`, `regular`, `group`, `section`) are set by whoever composes the page, through the `space` prop on `Stack`, `Inline`, and the other layout components. They never appear in a component's styles.
-- **A component's own padding uses the inset tokens.** `p-squish-relaxed` on the `Menu` trigger above is one. Inset tokens keep padding consistent between components, so a `Button` next to a `Select` looks like it belongs.
+- **A component's own padding uses the inset tokens.** `p-squish-relaxed` on the default `Menu` trigger above is one. Inset tokens keep padding consistent between components, so a `Button` next to a `Select` looks like it belongs. This is the rule for new padding: many existing styles, like the `small` size above with `px-3`, still use the plain scale. Padding that no inset token can express, such as one-sided or asymmetric padding, uses the plain scale too.
 - **Everything else uses the plain Tailwind scale.** Small offsets, the gap between an icon and its label, sizes, and line heights (`mt-1`, `gap-2`, `leading-snug`) are internal details of one component, not shared design decisions.
 
 The theme defines no typography tokens of its own. Type scale, weight, leading, and tracking are Tailwind's defaults, so `leading-snug` is Tailwind's value, not a theme token. See [Spacing](/foundations/spacing) for the relation and inset scales.
