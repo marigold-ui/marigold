@@ -374,7 +374,7 @@ const SidebarRail = ({
         // it and sticks to that offset. --ui-viewport-height lets a bounded
         // container (docs demos, embedded shells) stand in for the viewport.
         'top-topbar sticky h-[calc(var(--ui-viewport-height,100dvh)-var(--spacing-topbar))] self-start [grid-area:sidebar]',
-        // Small screens get the drawer instead. See `Sidebar` (DST-2050).
+        // Small screens get the drawer instead, see Sidebar.
         hideClassNames({ hideBelow: 'sm' }),
         classNames.railRoot
       )}

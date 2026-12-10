@@ -6,12 +6,9 @@ import { Basic } from './Sidebar.stories';
 import { Rail } from './SidebarRail.stories';
 
 /**
- * Regression guard for DST-2050. `useSmallScreen` reports a large screen on
- * the server, so the server-rendered HTML always holds the desktop aside, and
- * a small screen paints it until hydration swaps in the drawer. Without a
- * width below `sm` it took a grid column and squeezed the page to a sliver.
- * The aside has to be hidden by CSS already in that HTML. The breakpoint itself
- * is tested in the browser by the `HideByBreakpoint` story of Stack.
+ * The server renders the desktop aside, and a small screen paints it until
+ * hydration swaps in the drawer, so CSS has to hide it below `sm` in the HTML.
+ * The breakpoint itself is tested by Stack's `HideByBreakpoint` story.
  */
 
 const serverAside = (element: ReactElement) => {
