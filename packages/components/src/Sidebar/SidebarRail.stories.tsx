@@ -665,11 +665,11 @@ RailOverflow.test(
   }
 );
 
-// Snapshots the rail scrolled to the middle of its list. Chromatic shows no
-// edge fades: they are off there, see .storybook/styles.css.
+// No snapshot: the edge fades are off in Chromatic (see .storybook/styles.css),
+// so a mid-scroll snapshot shows nothing the resting RailOverflow one doesn't.
 RailOverflow.test(
   'scrolls to the middle of the item list',
-  { parameters: { chromatic: { disableSnapshot: false } } },
+  { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas }) => {
     const rail = canvas.getByRole('navigation', { name: 'Hauptnavigation' });
     const scroller = closestScrollable(
@@ -682,8 +682,8 @@ RailOverflow.test(
 
     scroller!.scrollTop = middle;
 
-    // scroll-smooth animates the assignment, so wait for the target itself:
-    // "moved at all" would snapshot a frame short of the middle.
+    // scroll-smooth animates the assignment, so wait for the target itself,
+    // not for "moved at all", which passes a frame short of the middle.
     await waitFor(() =>
       expect(Math.abs(scroller!.scrollTop - middle)).toBeLessThan(2)
     );
