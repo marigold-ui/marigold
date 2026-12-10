@@ -57,7 +57,7 @@
     "@types/react": "19.3.3",
     "react": "^19.2.8",
     "tailwindcss": "4.3.5",
-    "tsdown": "0.23.7"
+    "tsdown": "0.23.8"
   },
   "scripts": {
     "build": "tsdown src/index.ts",
