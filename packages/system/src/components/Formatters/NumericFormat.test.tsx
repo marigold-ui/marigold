@@ -37,6 +37,7 @@ test('allows opting out of tabular digits', () => {
   const currency = screen.getByText('$20.00');
 
   expect(currency).not.toHaveClass('tabular-nums');
+  expect(currency).toHaveClass('whitespace-nowrap');
   expect(currency).not.toHaveAttribute('class', '');
 });
 

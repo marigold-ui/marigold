@@ -37,7 +37,11 @@ export const DateFormat = ({
     // element would move the real output out from under the suppression.
     <span
       suppressHydrationWarning
-      className={tabular ? 'tabular-nums' : undefined}
+      // Never breaks inside the value, e.g. "1.2" / "00" in a narrow table
+      // column. Text around it still wraps.
+      className={
+        tabular ? 'whitespace-nowrap tabular-nums' : 'whitespace-nowrap'
+      }
     >
       {Array.isArray(value)
         ? formatter.formatRange(value[0], value[1])
