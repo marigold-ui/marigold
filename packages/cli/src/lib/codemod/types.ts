@@ -6,13 +6,22 @@ export interface Codemod {
    * describes (a runner-side lookup by name silently degrades on a typo).
    */
   description: string;
-  apply: (source: string) => CodemodOutcome;
+  /** `path` is the file being migrated, when there is one */
+  apply: (source: string, path?: string) => CodemodOutcome;
 }
 
 export type CodemodOutcome =
   | { kind: 'edited'; output: string; changes: string[]; warnings: string[] }
   | { kind: 'unchanged'; warnings: string[] }
   | { kind: 'skipped'; reason: string };
+
+/** a codemod that only reports: it can never edit a file */
+export interface ReportCodemod extends Codemod {
+  apply: (
+    source: string,
+    path?: string
+  ) => Exclude<CodemodOutcome, { kind: 'edited' }>;
+}
 
 export interface RestructureEntry {
   component: string;
@@ -156,6 +165,12 @@ export interface TokenChanges {
    * without a 1:1 replacement. Source of truth: the release notes.
    */
   renamed: Record<string, string | null>;
+  /**
+   * Removed token -> the token that takes over its job but carries a
+   * different value. Reported as a removal with a successor, so the
+   * message does not read as a drop-in rename.
+   */
+  replaced?: Record<string, string>;
   /** token names the target version introduced */
   added: readonly string[];
   /** tokens that kept their name but changed meaning */
@@ -185,12 +200,41 @@ export interface MigrationManifest {
   removedComponents: string[];
   swaps: SwapEntry[];
   structureWarnings: StructureWarning[];
+  /**
+   * Starting styles for slots `stub-missing-slots` adds, keyed by component
+   * and slot, as cva() argument source (2-space indented). For new slots an
+   * empty `cva({})` would break, e.g. a part that must stay hidden until the
+   * theme styles it. Unlisted slots are stubbed as `cva({})`.
+   */
+  slotDefaults?: Record<string, Record<string, string>>;
   jsx: JsxChanges;
   tokens: TokenChanges;
+  /**
+   * One-off transforms for changes no primitive can express. They run after
+   * the JSX primitives and are selectable like any other edit codemod.
+   */
+  transforms?: Codemod[];
+  /**
+   * One-off report-only codemods (they only return warnings). They run with
+   * the built-in reports, after every edit, and `--only` can't deselect them.
+   */
+  reports?: ReportCodemod[];
   /**
    * Pinned base URL of the default theme's component style sources
    * (`<url>/<Component>.styles.ts`), used in reports as the reference for
    * what a slot's styles look like in the target version.
    */
   stylesReferenceUrl?: string;
+  /**
+   * Docs page slug of the migration guide (e.g.
+   * `getting-started/migration-v19`). The report links it, so the manual
+   * steps the codemod leaves are one step away.
+   */
+  guide?: string;
+  /**
+   * Full URL of the migration guide while the target version is in
+   * prerelease and the docs site doesn't serve `guide` yet. The report links
+   * this instead of `guide`. Remove it with the release.
+   */
+  prereleaseGuideUrl?: string;
 }

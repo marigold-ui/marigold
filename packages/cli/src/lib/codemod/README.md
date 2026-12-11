@@ -13,11 +13,31 @@ npx marigold migrate [version] [path] [--dry-run] [--only <names>]
 
 - `version` is optional: when omitted, the installed
   `@marigold/components` is detected (walking up from the target path,
-  falling back to the declared package.json range) and the applicable
-  migration is proposed for interactive confirmation — Enter runs it.
-  Non-interactive sessions must pass the version explicitly.
-- `path` defaults to the current directory; point it at the consumer repo
-  (or its theme directory) you want to migrate.
+  falling back to the declared package.json range, and to `@marigold/system`
+  in a standalone theme package) and the pending
+  migrations are proposed for interactive confirmation — Enter runs them.
+  Pending means newer than the marker (below) and no newer than the
+  installed major: upgrade first, then migrate. Non-interactive sessions must
+  pass the version explicitly.
+- **Applied-migrations marker** (`marker.ts`): every real run records the
+  last applied migration as `"marigold": { "migrated": "v19" }` in the
+  package.json that declares `@marigold/components`, or `@marigold/system`
+  for a standalone theme package, partial runs included.
+  A missing marker means nothing has been applied. A migration named
+  explicitly that the marker already covers warns, does not run and exits
+  with code 1, unless
+  `--only` names the changes, which is how a partial run is completed (with
+  a warning to name only changes that did not run). A dry run of it still
+  reports. A marker that cannot be written stops the
+  run with exit code 1 and says to add the field by hand.
+- `path` defaults to the current directory. An applied run needs the folder
+  of the package.json that declares `@marigold/components` or
+  `@marigold/system`, because the
+  marker is per package: run from a subfolder it would mark code it never
+  touched as migrated, run from a monorepo root it has nowhere to record.
+  Anything else is refused with the command to run instead. Inside a
+  package, the run skips nested packages that declare Marigold and names
+  them, since each records its own run. `--dry-run` works on any path.
 - **Pre-analysis and selection**: before writing anything, an interactive
   run analyzes the target (a dry run in memory) and lists the changes that
   actually fire — name, description, change and file counts — as a
@@ -49,7 +69,8 @@ lib/codemod/
   anchor.ts                finds ThemeComponent<'X'> declarations
   engine.ts                indent detection, reindent, class-string helpers
   primitives/              version-agnostic transforms (see below)
-  manifests/v18.ts         per-version data driving the primitives
+  transforms/              one-off transforms a single version needs
+  manifests/v18.ts, v19.ts per-version data driving the primitives
 ```
 
 Consumer code is located via the **type anchor**: a
@@ -68,10 +89,13 @@ The pipeline order matters and is fixed in `commands/migrate.ts`:
 3. `stub-missing-slots`: missing slot keys are added as `cva({})` stubs;
    dropped slot keys are reported.
 4. `rename-jsx-members` / `rename-jsx-props` / `remove-jsx-props`: safe
-   application-code edits (see below).
+   application-code edits (see below), followed by the manifest's one-off
+   `transforms`.
 5. `report-dead-keys` / `report-structure` / `report-jsx-usage` /
    `report-namespace-imports` / `report-token-dependencies` /
-   `report-token-usage`: report-only passes.
+   `report-token-usage`: report-only passes, with the manifest's one-off
+   `reports` after `report-jsx-usage`. The token scan and the one-off
+   `reports` also run on the files without a `@marigold/` import.
 
 Scaffolding (new components like `BooleanField`) runs last, per manifest
 entry, next to the theme file of a component that requires it, and registers
@@ -171,8 +195,10 @@ skipped as build artifacts.
    diff churn.
 3. **Warn, never guess.** Spread elements, non-cva helpers, unmatched
    baselines: all bail to structured warnings.
-4. **Idempotent.** Re-running a migration is a no-op; already-swapped slots
-   are recognized as being on the target baseline.
+4. **Idempotent primitives.** Re-running a primitive is a no-op;
+   already-swapped slots are recognized as being on the target baseline. A
+   one-off transform may not manage that (see below), which is why the CLI
+   relies on the marker, not on idempotency, to never offer a migration twice.
 5. **The Theme contract is a stable API of this system.** The primitives and
    the manifest format assume optional component keys, exhaustive slot
    Records, and cva-based style functions. Changing that contract in
@@ -198,6 +224,10 @@ Per-version work should be data entry, not transform code:
      styles (`container` is the default).
    - `structureWarnings`: hand-written texts for DOM changes that break
      consumer CSS selectors. Not auto-fixable, but must not go unannounced.
+   - `slotDefaults`: starting styles for new slots where an empty
+     `cva({})` stub would break the component, e.g. a part that has to stay
+     hidden until the theme styles it. Take them from the current theme-rui
+     and keep them to what restores the previous behaviour.
    - `tokens`: `renamed` from the release notes' rename tables, `added` from
      the `--color-*` diff of the two theme-rui token files, and
      `componentDependencies` from a grep of `packages/components/src` for
@@ -222,9 +252,23 @@ Per-version work should be data entry, not transform code:
    line of the report.
 
 A change that no primitive can express gets a **one-off transform** for that
-version (same `Codemod` interface, added to the pipeline). Promote it to a
+version (same `Codemod` interface, in `transforms/`, listed in the manifest's
+`transforms`). v19's `combobox-value-props` is one: it swaps two prop sets in
+one pass and skips elements that already carry the new text props. It is not
+idempotent for selection-only elements: a second run renames their `value`
+again. The applied-migrations marker is what keeps that second run from
+happening, so a transform needs no flag of its own. Promote it to a
 primitive only when the same shape shows up in a second major; designing a
 general abstraction from a single example is how wrong abstractions happen.
+
+A one-off check that only warns goes in the manifest's `reports` instead.
+These run on every script file, including ones that don't import from
+`@marigold/`, and `--only` can't deselect them. Each filters its own files
+(`v19-test-queries` by `path`, `v19-popover-outside-trigger` by its import).
+v19's `v19-test-queries` is one: it reports test queries for DOM contracts
+that changed, which no typechecker sees. `v19-popover-outside-trigger` is
+another: it parses the file itself and reports a `<Popover>` with no
+`Popover.Trigger` among its JSX ancestors.
 
 ## Adding or changing a primitive
 

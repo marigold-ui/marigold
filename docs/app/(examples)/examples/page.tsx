@@ -23,11 +23,8 @@ import {
   Tiles,
   Title,
 } from '@marigold/components';
-import {
-  businessNumbers,
-  organisation,
-  userStatus,
-} from '../_shared/demo-data';
+import { useWorkspace } from '../_shared';
+import { businessNumbers, userStatus } from '../_shared/demo-data';
 import { Stat, type StatProps } from '../_shared/stat';
 import { getInvoices, invoiceStatus } from './billing/invoices';
 
@@ -194,137 +191,141 @@ const RelativeDay = ({ days }: { days: number }) => {
 // "Sandy 'Soundcheck' Vega" -> "Sandy Vega"
 const plainName = (name: string) => name.replace(/ '.*?'/, '');
 
-const DashboardPage = () => (
-  <Page>
-    <Page.Header>
-      <Title>Dashboard</Title>
-      <Description>
-        Sales and activity for {organisation.name}, last 30 days.
-      </Description>
-      <LinkButton variant="primary" href="/examples/event-form">
-        <CalendarPlus />
-        Create event
-      </LinkButton>
-    </Page.Header>
+const DashboardPage = () => {
+  // Follows the organizer people switch to in the command palette.
+  const { organizer } = useWorkspace();
+  return (
+    <Page>
+      <Page.Header>
+        <Title>Dashboard</Title>
+        <Description>
+          Sales and activity for {organizer.name}, last 30 days.
+        </Description>
+        <LinkButton variant="primary" href="/examples/event-form">
+          <CalendarPlus />
+          Create event
+        </LinkButton>
+      </Page.Header>
 
-    <Tiles stretch equalHeight tilesWidth="10rem" space="regular">
-      {stats.map(stat => (
-        <Stat key={stat.label} {...stat} />
-      ))}
-    </Tiles>
+      <Tiles stretch equalHeight tilesWidth="10rem" space="regular">
+        {stats.map(stat => (
+          <Stat key={stat.label} {...stat} />
+        ))}
+      </Tiles>
 
-    <Columns columns={[2, 1]} space="regular" collapseAt="60rem">
-      <Stack space="regular">
+      <Columns columns={[2, 1]} space="regular" collapseAt="60rem">
+        <Stack space="regular">
+          <Panel>
+            <Panel.Header>
+              <Title>Needs attention</Title>
+            </Panel.Header>
+            <Panel.Content>
+              <Stack space="regular">
+                {getAttention().map(item => (
+                  <Inline
+                    key={item.id}
+                    space="related"
+                    alignX="between"
+                    alignY="center"
+                  >
+                    <Inline space="related" alignY="center">
+                      <Badge variant={item.badge.variant}>
+                        {item.badge.label}
+                      </Badge>
+                      <Text>{item.text}</Text>
+                    </Inline>
+                    <Link href={item.link.href}>{item.link.label}</Link>
+                  </Inline>
+                ))}
+              </Stack>
+            </Panel.Content>
+          </Panel>
+
+          <Panel>
+            <Panel.Header>
+              <Title>Upcoming events</Title>
+              <Description>The next five events on sale.</Description>
+              <LinkButton
+                variant="ghost"
+                size="small"
+                href="/examples/bulk-actions"
+              >
+                View all
+              </LinkButton>
+            </Panel.Header>
+            <Panel.Content bleed>
+              <Scrollable>
+                <Table aria-label="Upcoming events">
+                  <Table.Header>
+                    <Table.Column rowHeader width="1fr" minWidth={180}>
+                      Event
+                    </Table.Column>
+                    <Table.Column width={190}>Date</Table.Column>
+                    <Table.Column width="1fr" minWidth={170}>
+                      Venue
+                    </Table.Column>
+                    <Table.Column width={120} alignX="right">
+                      Tickets sold
+                    </Table.Column>
+                  </Table.Header>
+                  <Table.Body>
+                    {getUpcomingEvents().map(event => (
+                      <Table.Row key={event.id} id={event.id}>
+                        <Table.Cell>{event.name}</Table.Cell>
+                        <Table.Cell>
+                          <DateFormat
+                            value={event.start}
+                            dateStyle="medium"
+                            timeStyle="short"
+                          />
+                        </Table.Cell>
+                        <Table.Cell>{event.venue}</Table.Cell>
+                        <Table.Cell>
+                          <NumericFormat value={event.reservations} /> /{' '}
+                          <NumericFormat value={event.capacity} />
+                        </Table.Cell>
+                      </Table.Row>
+                    ))}
+                  </Table.Body>
+                </Table>
+              </Scrollable>
+            </Panel.Content>
+          </Panel>
+        </Stack>
+
         <Panel>
           <Panel.Header>
-            <Title>Needs attention</Title>
+            <Title>Recent activity</Title>
           </Panel.Header>
           <Panel.Content>
             <Stack space="regular">
-              {getAttention().map(item => (
-                <Inline
-                  key={item.id}
-                  space="related"
-                  alignX="between"
-                  alignY="center"
-                >
-                  <Inline space="related" alignY="center">
-                    <Badge variant={item.badge.variant}>
-                      {item.badge.label}
-                    </Badge>
-                    <Text>{item.text}</Text>
+              {getActivity().map(entry => {
+                const person = people.find(({ id }) => id === entry.who);
+                if (!person) return null;
+                return (
+                  <Inline key={entry.id} space="related" alignY="top" noWrap>
+                    <img
+                      src={person.avatar}
+                      alt=""
+                      className="block size-8 shrink-0 rounded-full"
+                    />
+                    <Stack>
+                      <Text fontSize="sm">
+                        {plainName(person.name)} {entry.text}
+                      </Text>
+                      <Text variant="muted" fontSize="xs">
+                        <RelativeDay days={entry.days} />
+                      </Text>
+                    </Stack>
                   </Inline>
-                  <Link href={item.link.href}>{item.link.label}</Link>
-                </Inline>
-              ))}
+                );
+              })}
             </Stack>
           </Panel.Content>
         </Panel>
-
-        <Panel>
-          <Panel.Header>
-            <Title>Upcoming events</Title>
-            <Description>The next five events on sale.</Description>
-            <LinkButton
-              variant="ghost"
-              size="small"
-              href="/examples/bulk-actions"
-            >
-              View all
-            </LinkButton>
-          </Panel.Header>
-          <Panel.Content bleed>
-            <Scrollable>
-              <Table aria-label="Upcoming events">
-                <Table.Header>
-                  <Table.Column rowHeader width="1fr" minWidth={180}>
-                    Event
-                  </Table.Column>
-                  <Table.Column width={190}>Date</Table.Column>
-                  <Table.Column width="1fr" minWidth={170}>
-                    Venue
-                  </Table.Column>
-                  <Table.Column width={120} alignX="right">
-                    Tickets sold
-                  </Table.Column>
-                </Table.Header>
-                <Table.Body>
-                  {getUpcomingEvents().map(event => (
-                    <Table.Row key={event.id} id={event.id}>
-                      <Table.Cell>{event.name}</Table.Cell>
-                      <Table.Cell>
-                        <DateFormat
-                          value={event.start}
-                          dateStyle="medium"
-                          timeStyle="short"
-                        />
-                      </Table.Cell>
-                      <Table.Cell>{event.venue}</Table.Cell>
-                      <Table.Cell>
-                        <NumericFormat value={event.reservations} /> /{' '}
-                        <NumericFormat value={event.capacity} />
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table>
-            </Scrollable>
-          </Panel.Content>
-        </Panel>
-      </Stack>
-
-      <Panel>
-        <Panel.Header>
-          <Title>Recent activity</Title>
-        </Panel.Header>
-        <Panel.Content>
-          <Stack space="regular">
-            {getActivity().map(entry => {
-              const person = people.find(({ id }) => id === entry.who);
-              if (!person) return null;
-              return (
-                <Inline key={entry.id} space="related" alignY="top" noWrap>
-                  <img
-                    src={person.avatar}
-                    alt=""
-                    className="block size-8 shrink-0 rounded-full"
-                  />
-                  <Stack>
-                    <Text fontSize="sm">
-                      {plainName(person.name)} {entry.text}
-                    </Text>
-                    <Text variant="muted" fontSize="xs">
-                      <RelativeDay days={entry.days} />
-                    </Text>
-                  </Stack>
-                </Inline>
-              );
-            })}
-          </Stack>
-        </Panel.Content>
-      </Panel>
-    </Columns>
-  </Page>
-);
+      </Columns>
+    </Page>
+  );
+};
 
 export default DashboardPage;

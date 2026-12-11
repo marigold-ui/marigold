@@ -1,6 +1,6 @@
-import { CalendarDate } from '@internationalized/date';
 import { useRef } from 'react';
 import preview from '.storybook/preview';
+import { CalendarDate } from '@marigold/components';
 import { Autocomplete } from '../Autocomplete/Autocomplete';
 import { Button } from '../Button/Button';
 import { Calendar } from '../Calendar/Calendar';
@@ -104,7 +104,7 @@ export const Selected = meta.story({
             <ComboBox
               label="Job Role"
               width={40}
-              defaultSelectedKey={'software-engineer'}
+              defaultValue={'software-engineer'}
             >
               <ComboBox.Option id="software-engineer">
                 Software Engineer
@@ -123,7 +123,7 @@ export const Selected = meta.story({
             <Autocomplete
               label="Office Location"
               width={40}
-              defaultSelectedKey={'san-francisco'}
+              defaultValue={'san-francisco'}
             >
               <Autocomplete.Option id="berlin">Berlin</Autocomplete.Option>
               <Autocomplete.Option id="new-york">New York</Autocomplete.Option>
