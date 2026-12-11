@@ -39,7 +39,7 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
 
 For waits with an unknown result or a running action, see [Alternative components](#alternative-components).
 

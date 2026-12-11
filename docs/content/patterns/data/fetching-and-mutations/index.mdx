@@ -118,7 +118,7 @@ const FetchingIndicator = () => {
 };
 ```
 
-The snippet shows the skeleton rows as soon as `isLoading` is true. In an app, wait about a second before you show them, so fast or cached responses never flash a skeleton. See [Skeleton: Usage](/components/content/skeleton#usage).
+The snippet passes `isLoading` straight to the table, and that is right for a table with `skeletonRowCount`. Don't delay `loading` to avoid a short skeleton, as [Skeleton: Usage](/components/content/skeleton#usage) advises for other content. While `loading` is false, the empty body shows its empty state, which tells people there is no data.
 
 Pair this with `placeholderData: keepPreviousData` so filtering and paging keep the previous rows visible instead of flashing an empty table.
 

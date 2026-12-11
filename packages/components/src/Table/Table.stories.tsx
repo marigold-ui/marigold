@@ -1158,16 +1158,16 @@ const ComposedSkeletonTable = ({
   );
 };
 
-/**
- * The button swaps the rows for skeleton rows and back, so you can compare
- * both: the skeleton rows take the real rows' average height. Cells of two and
- * three lines make the real rows differ.
- */
 // A wrapper of the kind apps write around the body.
 const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
   <Table.Body {...props} />
 );
 
+/**
+ * The button swaps the rows for skeleton rows and back, so you can compare
+ * both: the skeleton rows take the real rows' average height. Cells of two and
+ * three lines make the real rows differ.
+ */
 const SkeletonRowsToggleTable = ({
   Body = Table.Body,
   initialLoading = false,

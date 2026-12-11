@@ -31,8 +31,14 @@ export const isEmptyCollection = <T>({
   items?: Iterable<T>;
   children?: ReactNode | ((item: T) => ReactNode);
 }) => {
-  // Checks for a first item instead of copying every row.
-  if (items) return !!items[Symbol.iterator]().next().done;
+  if (items) {
+    const iterator = items[Symbol.iterator]();
+    // A one-shot iterable, such as a generator, is its own iterator, so
+    // peeking would use up its first item. Count it as not empty.
+    if (Object.is(iterator, items)) return false;
+    // Checks for a first item instead of copying every row.
+    return !!iterator.next().done;
+  }
   // A render function without `items` has nothing to render.
   if (typeof children === 'function') return true;
   // Unlike `Children.count`, drops `false` and `null` from `{loaded && rows}`.
