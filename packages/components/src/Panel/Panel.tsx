@@ -14,6 +14,7 @@ import {
   useClassNames,
 } from '@marigold/system';
 import { useSlot } from '../utils/useSlot';
+import type { PanelSizes, PanelVariants } from '../variants';
 import { PanelContext } from './Context';
 import { PanelCollapsible } from './PanelCollapsible';
 import { PanelCollapsibleContent } from './PanelCollapsibleContent';
@@ -28,8 +29,8 @@ interface PanelBaseProps extends Omit<
   HTMLAttributes<HTMLElement>,
   'className' | 'style'
 > {
-  variant?: 'default' | 'master' | 'admin' | 'destructive' | (string & {});
-  size?: 'form' | (string & {});
+  variant?: keyof PanelVariants | (string & {});
+  size?: keyof PanelSizes | (string & {});
   /**
    * Content of the panel. Typically a combination of `Panel.Header`,
    * `Panel.Content`, `Panel.Collapsible`, and `Panel.Footer`.

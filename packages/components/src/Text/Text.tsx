@@ -27,13 +27,7 @@ import {
   lineHeight as twLineHeight,
   whiteSpace as twWhiteSpace,
 } from '../utils/styleProps';
-
-/**
- * The shared body-text variant scale. Reused by `Description` so body
- * primitives share one variant vocabulary. Will become a typography
- * token in a future PR.
- */
-export type TextVariant = 'default' | 'muted';
+import type { TextVariants } from '../variants';
 
 /**
  * The shared body-text size scale. Derived from the `textSize` style-prop
@@ -83,7 +77,7 @@ export interface TextProps
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: TextVariant | (string & {});
+  variant?: keyof TextVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

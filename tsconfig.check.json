@@ -33,6 +33,8 @@
     "**/node_modules/*",
     "docs/**/*",
     ".claude/**/*",
-    "**/validate/examples/*"
+    "**/validate/examples/*",
+    // Programs of their own, see the tsconfig.base.json there.
+    "themes/theme-rui/test/variant-types/**/*"
   ]
 }

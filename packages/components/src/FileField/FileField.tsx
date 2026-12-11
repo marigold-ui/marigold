@@ -28,6 +28,7 @@ import { WidthProp, cn, useClassNames } from '@marigold/system';
 import { FieldBase, type FieldBaseProps } from '../FieldBase/FieldBase';
 import { intlMessages } from '../intl/messages';
 import { joinIds, useAddonDescription } from '../utils/useLabelAddon';
+import type { FileFieldSizes } from '../variants';
 import { FileFieldItem } from './FileFieldItem';
 import { FileTrigger, type FileTriggerProps } from './FileTrigger';
 import {
@@ -58,7 +59,7 @@ export interface FileFieldProps
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'default' | 'small' | (string & {});
+  size?: keyof FileFieldSizes | (string & {});
 
   /**
    * Sets the width of the field. You can see allowed tokens here: https://tailwindcss.com/docs/width

@@ -2,6 +2,7 @@ import { use } from 'react';
 import type RAC from 'react-aria-components';
 import { ToggleButton as RACToggleButton } from 'react-aria-components/ToggleButton';
 import { cn, useClassNames } from '@marigold/system';
+import type { ToggleButtonSizes } from '../variants';
 import { ToggleButtonContext } from './Context';
 import { ToggleButtonGroup } from './ToggleButtonGroup';
 
@@ -28,7 +29,7 @@ export interface ToggleButtonProps extends Omit<
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'small' | 'default' | 'icon' | (string & {});
+  size?: keyof ToggleButtonSizes | (string & {});
 }
 
 const ToggleButton = ({

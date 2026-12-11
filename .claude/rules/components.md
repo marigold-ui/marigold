@@ -48,8 +48,8 @@ packages/components/src/<Name>/
 type RemovedProps = 'isDisabled' | 'isPending' | 'className' | 'style';
 
 export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
-  variant?: 'primary' | 'secondary' | (string & {});
-  size?: 'default' | 'small' | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
+  size?: keyof ButtonSizes | (string & {});
   /** Disables the button. @default false */
   disabled?: RAC.ButtonProps['isDisabled'];
   loading?: RAC.ButtonProps['isPending'];
@@ -62,6 +62,13 @@ export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
   `isSelected`→`selected`.
 - **Never expose `className` or `style`.** Appearance is `variant` and `size`, both ending in
   `(string & {})` so a theme can add values.
+- **`variant`/`size` values belong to the theme, never to the component.** Type them
+  `keyof <Name>Variants | (string & {})` with the empty interface from
+  `packages/components/src/variants.ts` (a component that reuses another's styles reuses its
+  interface). theme-rui fills the interfaces: add the component to `typeAugmentations` in
+  `themes/theme-rui/scripts/build-appearances.mjs`. No literal unions in component props: other
+  themes exist, outside this repo too. `pnpm typecheck` runs the type tests in
+  `themes/theme-rui/test/variant-types/`.
 - **`ref` is a prop** (React 19). Do not use `forwardRef`: no component here does, and
   `@eslint-react/no-forward-ref` flags it.
 - **JSDoc every public prop.** The docs props table is generated from these types, so the

@@ -23,6 +23,7 @@ import { useActionBar } from '../ActionBar/useActionBar';
 import { intlMessages } from '../intl/messages';
 import type { Selection } from '../types';
 import { useDevWarning } from '../utils/useDevWarning';
+import type { TableSizes, TableVariants } from '../variants';
 import type { StickyEdge } from './Context';
 import { TableContext, TableStickyContext, noStickyColumns } from './Context';
 import { TableBody } from './TableBody';
@@ -43,12 +44,12 @@ export interface TableProps extends Omit<RAC.TableProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'grid' | 'default' | 'muted' | (string & {});
+  variant?: keyof TableVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'compact' | 'default' | 'spacious' | (string & {});
+  size?: keyof TableSizes | (string & {});
   /**
    * Controls how cell content overflows. Works best when columns have defined width props.
    * @default 'wrap'

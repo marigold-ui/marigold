@@ -15,6 +15,7 @@ import { intlMessages } from '../intl/messages';
 import { useDevWarning } from '../utils/useDevWarning';
 import { useOverlayRootSlotProps } from '../utils/useOverlayRootSlotProps';
 import { useSlot } from '../utils/useSlot';
+import type { DialogSizes } from '../variants';
 import { DialogContext, DialogSlotContext } from './Context';
 import { DialogActions } from './DialogActions';
 import { DialogContent } from './DialogContent';
@@ -138,7 +139,7 @@ export interface DialogProps
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'xsmall' | 'small' | 'medium' | 'large' | 'fullscreen' | (string & {});
+  size?: keyof DialogSizes | (string & {});
   /**
    * Show the close button.
    */

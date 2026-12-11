@@ -7,6 +7,7 @@ import { cn } from '@marigold/system';
 import type { AriaLabelingProps } from '@marigold/types';
 import { ButtonContext } from '../Button/Context';
 import type { SlotProps } from '../types';
+import type { ButtonGroupVariants, ButtonSizes } from '../variants';
 
 type RemovedProps = 'className' | 'style' | 'isDisabled' | 'slot';
 
@@ -21,12 +22,12 @@ export interface ButtonGroupProps
    * and `SelectList.Option` override this with a lower-emphasis variant.
    * @default 'secondary'
    */
-  variant?: string;
+  variant?: keyof ButtonGroupVariants | (string & {});
   /**
    * Cascades the size to nested buttons. A local `size` on a child wins over
    * the group default.
    */
-  size?: string;
+  size?: keyof ButtonSizes | (string & {});
   /**
    * Disables every nested button by default. A child can re-enable itself
    * with `disabled={false}`.

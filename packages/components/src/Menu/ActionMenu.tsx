@@ -8,6 +8,7 @@ import type { PopoverProps } from '../Overlay/Popover';
 import { Popover } from '../Overlay/Popover';
 import { EllipsisVertical } from '../icons/EllipsisVertical';
 import type { SlotProps } from '../types';
+import type { ButtonSizes, ButtonVariants } from '../variants';
 import {
   ActionMenuContext,
   type ActionMenuContextValue,
@@ -41,21 +42,14 @@ export interface ActionMenuProps
    * the group's variant inside `<ButtonGroup>`, or the standalone `<Button>`
    * baseline (`'secondary'`) on its own.
    */
-  variant?:
-    | 'primary'
-    | 'secondary'
-    | 'destructive'
-    | 'destructive-ghost'
-    | 'ghost'
-    | 'link'
-    | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
 
   /**
    * Size of the trigger button. Applied when `<ActionMenu>` is used on its
    * own. Inside a `<ButtonGroup>`/`<Panel.Header>` it inherits the cascaded
    * size unless set explicitly here.
    */
-  size?: 'default' | 'small' | 'large' | 'icon' | (string & {});
+  size?: keyof ButtonSizes | (string & {});
 
   /**
    * Handler that is called when an action is performed on an item.
