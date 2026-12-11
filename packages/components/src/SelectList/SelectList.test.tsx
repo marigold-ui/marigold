@@ -16,6 +16,7 @@ import {
   Disabled,
   EmptyState,
   Horizontal,
+  SkeletonOptions,
   WithActionMenu,
   WithError,
   WithIconAction,
@@ -919,6 +920,44 @@ describe('SelectList', () => {
       render(<Basic.Component loading skeletonOptionCount={2} />);
 
       expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+
+    test('keeps every option of a one-shot iterable without skeleton props', () => {
+      function* types() {
+        yield { id: 'standard', name: 'Standard' };
+        yield { id: 'reduced', name: 'Reduced' };
+        yield { id: 'vip', name: 'VIP' };
+      }
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <SelectList label="Ticket type" items={types()}>
+            {(type: { id: string; name: string }) => (
+              <SelectList.Option textValue={type.name}>
+                {type.name}
+              </SelectList.Option>
+            )}
+          </SelectList>
+        </MarigoldProvider>
+      );
+
+      expect(screen.getAllByRole('row')).toHaveLength(3);
+    });
+
+    test('keeps a controlled selection when Escape is pressed over skeletons', async () => {
+      const onChange = vi.fn();
+      render(
+        <SkeletonOptions.Component
+          selectedKeys={['standard']}
+          onChange={onChange}
+        />
+      );
+
+      await user.tab();
+      expect(screen.getByRole('grid')).toHaveFocus();
+      await user.keyboard('{Escape}');
+
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

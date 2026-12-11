@@ -151,6 +151,7 @@ A skeleton carries no information, so it is always hidden from assistive technol
 Instead, announce the load once for the whole region that is loading:
 
 - **In a table:** set `loading` on the `<Table>`, as described under [In a table](#in-a-table).
+- **In a list:** set `loading` on the `<SelectList>` or `<ListView>`, as described under [In a list](#in-a-list). Don't add a status message of your own, or the load is announced twice.
 - **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it from the start and change only its text, from "Loading events…" to "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container.
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.

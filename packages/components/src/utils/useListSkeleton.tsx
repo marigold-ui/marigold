@@ -65,8 +65,9 @@ export const useListSkeleton = <T,>({
   children,
   listRef,
 }: ListSkeletonOptions<T>) => {
-  const empty = isEmptyCollection({ items, children });
-  const showsSkeletons = !!loading && !!count && empty;
+  // Only with a count: checking a one-shot iterable uses up its first item.
+  const empty = !!count && isEmptyCollection({ items, children });
+  const showsSkeletons = !!loading && empty;
 
   const measure = useMeasureRows(listRef, {
     active: !!count && !empty,

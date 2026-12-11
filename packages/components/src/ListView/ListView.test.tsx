@@ -19,6 +19,7 @@ import {
   InPanel,
   MultipleSelection,
   NotificationsFeed,
+  SkeletonItems,
   WithDescription,
   WithSelectAll,
 } from './ListView.stories';
@@ -772,6 +773,42 @@ describe('ListView', () => {
       render(<Basic.Component loading skeletonItemCount={2} />);
 
       expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+
+    test('keeps every item of a one-shot iterable without skeleton props', () => {
+      function* venues() {
+        yield { id: 'hall', name: 'Concert hall' };
+        yield { id: 'club', name: 'Jazz club' };
+        yield { id: 'arena', name: 'Arena' };
+      }
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <ListView aria-label="Venues" items={venues()}>
+            {venue => (
+              <ListView.Item textValue={venue.name}>{venue.name}</ListView.Item>
+            )}
+          </ListView>
+        </MarigoldProvider>
+      );
+
+      expect(screen.getAllByRole('row')).toHaveLength(3);
+    });
+
+    test('keeps a controlled selection when Escape is pressed over skeletons', async () => {
+      const onSelectionChange = vi.fn();
+      render(
+        <SkeletonItems.Component
+          selectedKeys={['report']}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+
+      await user.tab();
+      expect(screen.getByRole('grid')).toHaveFocus();
+      await user.keyboard('{Escape}');
+
+      expect(onSelectionChange).not.toHaveBeenCalled();
     });
   });
 });
