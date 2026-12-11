@@ -200,7 +200,7 @@ export const ShellLayout = ({
           // The last trailing segment is the page we are on.
           href={index === trailing.length - 1 ? pathname : '#'}
         >
-          {config.resolveLabel?.(segment) ?? segment}
+          {config.resolveLabel?.(segment, leaf?.slug) ?? segment}
         </Breadcrumbs.Item>
       ))}
     </Breadcrumbs>

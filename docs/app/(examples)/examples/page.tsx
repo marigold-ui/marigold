@@ -115,7 +115,7 @@ const getAttention = () => {
           {draftsWithoutVenue === 1 ? 'draft has' : 'drafts have'} no venue yet
         </>
       ),
-      link: { label: 'View events', href: '/examples/bulk-actions' },
+      link: { label: 'View events', href: '/examples/events' },
     },
     ...(failedInvoice
       ? [
@@ -245,11 +245,7 @@ const DashboardPage = () => (
           <Panel.Header>
             <Title>Upcoming events</Title>
             <Description>The next five events on sale.</Description>
-            <LinkButton
-              variant="ghost"
-              size="small"
-              href="/examples/bulk-actions"
-            >
+            <LinkButton variant="ghost" size="small" href="/examples/events">
               View all
             </LinkButton>
           </Panel.Header>
@@ -271,7 +267,11 @@ const DashboardPage = () => (
                 <Table.Body>
                   {getUpcomingEvents().map(event => (
                     <Table.Row key={event.id} id={event.id}>
-                      <Table.Cell>{event.name}</Table.Cell>
+                      <Table.Cell textValue={event.name}>
+                        <Link href={`/examples/events/${event.id}`}>
+                          {event.name}
+                        </Link>
+                      </Table.Cell>
                       <Table.Cell>
                         <DateFormat
                           value={event.start}
