@@ -12,18 +12,13 @@ import {
 import { cn, useClassNames } from '@marigold/system';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { GripVertical } from '../icons/GripVertical';
+import { lineBox } from '../utils/skeleton.utils';
 import { verticalAlign } from '../utils/styleProps';
 import { TableRowLevelContext, useTableContext } from './Context';
 import type { TableContextProps } from './Context';
 import { renderStickyCell } from './TableStickyCell';
 
 type RemovedProps = 'className' | 'style';
-
-// One line of the cell's text tall, so `alignY` centers the 16px control on the
-// neighbouring text's first or last line instead of flushing it to the cell's
-// edge. The zero-width strut gives the box a text baseline for `baseline`.
-// `String.raw` so the class Tailwind scans is the one that renders.
-export const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
 
 export interface TableRowProps<T extends object = object> extends Omit<
   RAC.RowProps<T>,

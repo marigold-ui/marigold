@@ -1,8 +1,9 @@
-import { type CSSProperties, Children, use, useLayoutEffect } from 'react';
+import { type CSSProperties, use, useLayoutEffect } from 'react';
 import type RAC from 'react-aria-components';
 import { TableBody as RACTableBody } from 'react-aria-components/Table';
 import { cn } from '@marigold/system';
 import { Skeleton } from '../Skeleton/Skeleton';
+import { isEmptyCollection, lineBox } from '../utils/skeleton.utils';
 import {
   TableSkeletonShapesContext,
   skeletonRowKey,
@@ -10,7 +11,7 @@ import {
   useTableSkeletonContext,
 } from './Context';
 import { TableCell } from './TableCell';
-import { TableRow, lineBox } from './TableRow';
+import { TableRow } from './TableRow';
 
 type RemovedProps = 'className' | 'style' | 'renderEmptyState';
 
@@ -33,18 +34,6 @@ export interface TableBodyProps<T extends object = object> extends Omit<
    */
   skeletonRowCount?: number;
 }
-
-export const isEmptyBody = <T extends object>({
-  items,
-  children,
-}: Pick<TableBodyProps<T>, 'items' | 'children'>) => {
-  // Checks for a first item instead of copying every row.
-  if (items) return !!items[Symbol.iterator]().next().done;
-  // A render function without `items` has nothing to render.
-  if (typeof children === 'function') return true;
-  // Unlike `Children.count`, drops `false` and `null` from `{loaded && rows}`.
-  return Children.toArray(children).length === 0;
-};
 
 // One line box per bar, so stacked bars are spaced like the text. The last of
 // several ends shorter, like a paragraph.
@@ -104,7 +93,7 @@ const TableBody = <T extends object = object>({
     return () => onSkeletonRowCountChange(undefined);
   }, [skeletonRowCount, onSkeletonRowCountChange]);
 
-  if (loading && skeletonRowCount && isEmptyBody(props)) {
+  if (loading && skeletonRowCount && isEmptyCollection(props)) {
     const { items: _items, children: _children, ...bodyProps } = props;
     return (
       // No `emptyState`: the body isn't empty, it is still loading.

@@ -28,6 +28,7 @@ import { useActionBar } from '../ActionBar/useActionBar';
 import { intlMessages } from '../intl/messages';
 import type { Selection } from '../types';
 import { flattenChildren } from '../utils/children.utils';
+import { isEmptyCollection } from '../utils/skeleton.utils';
 import { useDevWarning } from '../utils/useDevWarning';
 import type { StickyEdge } from './Context';
 import {
@@ -39,7 +40,7 @@ import {
   isSkeletonRowKey,
   noStickyColumns,
 } from './Context';
-import { TableBody, type TableBodyProps, isEmptyBody } from './TableBody';
+import { TableBody, type TableBodyProps } from './TableBody';
 import { TableCell } from './TableCell';
 import { TableColumn } from './TableColumn';
 import { renderDragPreview } from './TableDragPreview';
@@ -504,7 +505,9 @@ const TableRoot = ({
   // reads it from the body, so "select all" starts out disabled.
   const [showsSkeletons, setShowsSkeletons] = useState(() => {
     const body = findChild<TableBodyProps>(props.children, TableBody);
-    return loading && !!body?.props.skeletonRowCount && isEmptyBody(body.props);
+    return (
+      loading && !!body?.props.skeletonRowCount && isEmptyCollection(body.props)
+    );
   });
 
   const measure = useCallback(() => {
