@@ -320,6 +320,36 @@ describe('Accessibility', () => {
   });
 });
 
+describe('Skeleton rows', () => {
+  test('keeps every row of a one-shot iterable while loading', () => {
+    function* venues() {
+      yield { id: 'hall', name: 'Concert hall' };
+      yield { id: 'club', name: 'Jazz club' };
+      yield { id: 'arena', name: 'Arena' };
+    }
+
+    render(
+      <MarigoldProvider theme={theme}>
+        <Table aria-label="Venues" loading>
+          <Table.Header>
+            <Table.Column rowHeader>Name</Table.Column>
+          </Table.Header>
+          <Table.Body items={venues()} skeletonRowCount={3}>
+            {venue => (
+              <Table.Row id={venue.id}>
+                <Table.Cell>{venue.name}</Table.Cell>
+              </Table.Row>
+            )}
+          </Table.Body>
+        </Table>
+      </MarigoldProvider>
+    );
+
+    expect(screen.getByText('Concert hall')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(4);
+  });
+});
+
 describe('Cell Alignment', () => {
   test('aligns cell content to the right', () => {
     render(<Basic.Component />);
