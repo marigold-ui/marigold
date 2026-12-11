@@ -49,7 +49,7 @@ test('rejects content-based sizes, which draw nothing on an empty box', () => {
   expect(getSkeletons()).toHaveLength(2);
 });
 
-test('defaults to full width and one line of text', () => {
+test('defaults to full width and a text bar', () => {
   render(<Sizes.Component />);
 
   // The second placeholder in the story sets neither width nor height.

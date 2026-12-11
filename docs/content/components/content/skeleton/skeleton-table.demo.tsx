@@ -16,7 +16,7 @@ export default () => (
     selectionMode="multiple"
     // Placeholder rows can't be selected, but the checkbox column stays.
     disabledKeys={rows}
-    // "Select all" ignores disabled rows, so keep the selection empty while loading.
+    // "Select all" would also select the real rows once they arrive, so keep it empty.
     selectedKeys={[]}
   >
     <Table.Header>

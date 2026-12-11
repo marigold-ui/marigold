@@ -221,6 +221,8 @@ export const VenuesTable = () => {
         <Table
           aria-label="Venue list"
           loading={isLoading}
+          // Disabled, so keyboard focus skips the placeholder rows.
+          disabledKeys={skeletonIds}
           sortDescriptor={sort}
           onSortChange={d =>
             setSort({

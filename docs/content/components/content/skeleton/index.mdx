@@ -115,8 +115,9 @@ How `width` behaves:
 For a table, render skeleton rows inside the real `<Table>` instead of drawing a separate placeholder. The header stays real, the columns keep their widths, and nothing shifts when the data arrives. Render as many rows as a page holds, and give each column a width that suits its content.
 
 - **Set `loading`** on the table while the skeleton rows are shown. The table marks itself busy and announces the load to screen readers.
+- **Pass the IDs of the skeleton rows in `disabledKeys`.** Keyboard focus then skips the placeholder rows, and nobody can select one.
 - **Give the row header cells an empty `textValue`.** A row header needs a text value for type-to-select, and there is none yet.
-- **With selection,** keep `selectionMode` so the checkbox column stays in place, and pass the IDs of the skeleton rows in `disabledKeys`, so nobody can select a placeholder row. "Select all" still works on disabled rows, so control the selection and ignore changes while the skeleton rows are shown.
+- **With selection,** keep `selectionMode` so the checkbox column stays in place. "Select all" selects every row, disabled ones included, so the real rows would arrive already selected. Control the selection and ignore changes while the skeleton rows are shown.
 - **Alignment follows the column.** A placeholder in a column with `alignX="right"` or `alignX="center"` lines up like the content it stands in for, so numbers and their placeholders share an edge.
 
 <ComponentDemo name="skeleton-table" />
@@ -147,7 +148,7 @@ Instead, announce the load once for the whole region that is loading:
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
 
-Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are disabled, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
+Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are in `disabledKeys`, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
 
 All skeletons on a page pulse in step, also ones that appear later, so a page that loads in parts doesn't flicker. The pulse stops when people have asked their system to reduce motion. The skeleton then stays still.
 

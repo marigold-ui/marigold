@@ -5,6 +5,7 @@ import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
 import { Table } from '../Table/Table';
 import { alphaOf } from '../contrast.utils';
+import { fillOf } from '../control.utils';
 import { Skeleton } from './Skeleton';
 
 // Placeholders are aria-hidden, so role queries can't reach them. Each one
@@ -43,8 +44,8 @@ export const Basic = meta.story({
 });
 
 /**
- * Text lines take the default height (one line of body text). Taller blocks
- * stand in for headings, inputs and media.
+ * Text lines take the default height, a bar slightly thinner than the line.
+ * Taller blocks stand in for headings, inputs and media.
  */
 export const Sizes = meta.story({
   tags: ['component-test'],
@@ -124,7 +125,7 @@ OnBackgrounds.test(
     await expect(skeletons).toHaveLength(3);
 
     for (const skeleton of skeletons) {
-      const alpha = alphaOf(getComputedStyle(skeleton).backgroundColor);
+      const alpha = alphaOf(fillOf(skeleton));
 
       await expect(alpha).toBeGreaterThan(0);
       await expect(alpha).toBeLessThan(255);
@@ -202,7 +203,7 @@ export const InTable = meta.story({
       selectionMode="multiple"
       // Placeholder rows can't be selected, but the checkbox column stays.
       disabledKeys={skeletonRows}
-      // "Select all" ignores disabled rows, so keep the selection empty while loading.
+      // "Select all" would also select the real rows once they arrive, so keep it empty.
       selectedKeys={[]}
     >
       <Table.Header>
@@ -268,6 +269,21 @@ InTable.test(
     await expect(selectAll).not.toBeChecked();
     for (const row of canvas.getAllByRole('row').slice(1)) {
       await expect(row).not.toHaveAttribute('aria-selected', 'true');
+    }
+  }
+);
+
+InTable.test(
+  'keeps keyboard focus out of placeholder rows',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    const placeholderRows = canvas.getAllByRole('row').slice(1);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+
+    for (const row of placeholderRows) {
+      await expect(row.contains(document.activeElement)).toBe(false);
     }
   }
 );

@@ -233,7 +233,8 @@ export const EventsTable = () => {
         // Placeholder rows can't be selected, but the checkbox column stays.
         disabledKeys={skeletonIds}
         selectedKeys={selected}
-        // "Select all" ignores disabled rows, so drop it while the placeholders show.
+        // "Select all" would also select the real rows once they arrive, so
+        // drop it while loading.
         onSelectionChange={keys => {
           if (!isLoading) setSelected(keys);
         }}

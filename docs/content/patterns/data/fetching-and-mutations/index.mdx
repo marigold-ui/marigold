@@ -98,7 +98,8 @@ const VenuesTable = () => {
       <VisuallyHidden role="status">
         {isLoading ? '' : `${totalItems} venues`}
       </VisuallyHidden>
-      <Table aria-label="Venues" loading={isLoading}>
+      {/* Disabled, so keyboard focus skips the placeholder rows. */}
+      <Table aria-label="Venues" loading={isLoading} disabledKeys={skeletonIds}>
         <Table.Header>{/* columns */}</Table.Header>
         <Table.Body>
           {isLoading

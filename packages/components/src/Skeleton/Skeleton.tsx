@@ -34,7 +34,8 @@ export interface SkeletonProps {
   width?: Exclude<WidthProp['width'], ContentSize>;
   /**
    * Height of the placeholder, on the spacing scale. Half steps are strings
-   * (`"3.5"`). The default matches one line of body text.
+   * (`"3.5"`). The default is a text bar, slightly thinner than a line of
+   * body text.
    * @default 4
    */
   height?: Exclude<HeightProp['height'], ContentSize>;
