@@ -8,6 +8,8 @@ import {
   EmptyState,
   Inline,
   Scrollable,
+  Skeleton,
+  type SkeletonProps,
   Stack,
   Table,
   Text,
@@ -51,26 +53,46 @@ const NoDataEmptyState = () => (
   />
 );
 
-// Co-located skeleton that mirrors the table's row rhythm. Shown only for the
-// initial fetch (`isLoading`); background refetches keep the previous rows on
-// screen and surface activity through FetchingIndicator instead.
-//
-// Purely visual (`aria-hidden`): the loading text is announced by the live
-// region in VenuesTable, which outlives this subtree. See the note there.
-export const VenuesTableSkeleton = ({ rows = 5 }: { rows?: number }) => (
-  <div aria-hidden>
-    <Stack space="regular">
-      {Array.from({ length: rows }, (_, i) => `skeleton-${i}`).map(key => (
-        <Inline key={key} space="regular" alignY="center">
-          <div className="h-4 w-1/4 animate-pulse rounded bg-current/10" />
-          <div className="h-4 w-1/6 animate-pulse rounded bg-current/10" />
-          <div className="h-4 grow animate-pulse rounded bg-current/10" />
-          <div className="h-4 w-16 animate-pulse rounded bg-current/10" />
-          <div className="h-4 w-12 animate-pulse rounded bg-current/10" />
-        </Inline>
-      ))}
-    </Stack>
-  </div>
+// Placeholder rows for the initial fetch (`isLoading`), rendered inside the
+// real table so the header and column widths stay put. Background refetches
+// keep the previous rows on screen and show FetchingIndicator instead.
+type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant'>;
+
+// `secondLine` mirrors a cell that always holds two lines of text. Two bars
+// with a `related` gap are as tall as the two lines, so the row doesn't jump.
+const skeletonCells: ReadonlyArray<
+  { column: string; secondLine?: Placeholder } & Placeholder
+> = [
+  { column: 'name', width: '3/4', secondLine: { width: '1/2' } },
+  { column: 'type', width: '2/3' },
+  { column: 'city', width: '2/3', secondLine: { width: '1/2' } },
+  { column: 'capacity', width: '1/2' },
+  { column: 'price', width: '3/4' },
+  { column: 'rating', width: '1/2' },
+  { column: 'available', width: '3/4' },
+  { column: 'amenities', width: 16, height: 5, variant: 'rounded' },
+  { column: 'actions', width: 8, height: 8 }, // Small button
+];
+
+const skeletonRowIds = (count: number) =>
+  Array.from({ length: count }, (_, i) => `skeleton-${i}`);
+
+const VenueSkeletonRow = ({ id }: { id: string }) => (
+  <Table.Row id={id}>
+    {skeletonCells.map(({ column, secondLine, ...cell }, i) => (
+      // The row header needs a text value for type-to-select, and there is none yet.
+      <Table.Cell key={column} textValue={i === 0 ? '' : undefined}>
+        {secondLine ? (
+          <Stack space="related">
+            <Skeleton {...cell} />
+            <Skeleton {...secondLine} />
+          </Stack>
+        ) : (
+          <Skeleton {...cell} />
+        )}
+      </Table.Cell>
+    ))}
+  </Table.Row>
 );
 
 // Renders up to `max` badges and collapses the rest into a single "+N" badge,
@@ -182,92 +204,95 @@ export const VenuesTable = () => {
   const [sort, setSort] = useSort();
   const { deleteVenue, isDeleting } = useDeleteVenue();
 
-  // A live region is announced when the text inside an already present node
-  // changes. Mounting the container together with its text is a known failure
-  // mode, where NVDA and JAWS on Chrome can drop that first announcement. So
-  // this region stays mounted across the loading, loaded, and filtered states
-  // and only its text content is swapped, never the node itself.
+  // The table announces the load itself (`loading`). This region announces the
+  // result. A live region is announced when the text inside an already present
+  // node changes. Mounting the container together with its text is a known
+  // failure mode, where NVDA and JAWS on Chrome can drop that first
+  // announcement. So this region stays mounted across the loading, loaded, and
+  // filtered states and only its text content is swapped, never the node itself.
   const status = isLoading
-    ? 'Loading venues…'
+    ? ''
     : `${totalItems} venue${totalItems === 1 ? '' : 's'}`;
+  const skeletonIds = isLoading ? skeletonRowIds(pageSize) : [];
 
   return (
     <div id={VENUES_REGION_ID} className="scroll-mt-4">
       <VisuallyHidden role="status">{status}</VisuallyHidden>
-      {isLoading ? (
-        <VenuesTableSkeleton rows={pageSize} />
-      ) : (
-        <Scrollable>
-          <Table
-            aria-label="Venue list"
-            sortDescriptor={sort}
-            onSortChange={d =>
-              setSort({
-                // RAC types `column` as `Key` (string | number); the cast is
-                // safe because the value can only be one of our Table.Column ids.
-                column: d.column as VenueSortDescriptor['column'],
-                direction: d.direction,
-              })
+      <Scrollable>
+        <Table
+          aria-label="Venue list"
+          loading={isLoading}
+          // Disabled, so keyboard focus skips the placeholder rows.
+          disabledKeys={skeletonIds}
+          sortDescriptor={sort}
+          onSortChange={d =>
+            setSort({
+              // RAC types `column` as `Key` (string | number); the cast is
+              // safe because the value can only be one of our Table.Column ids.
+              column: d.column as VenueSortDescriptor['column'],
+              direction: d.direction,
+            })
+          }
+        >
+          <Table.Header>
+            <Table.Column
+              id="name"
+              rowHeader
+              sticky="start"
+              allowsSorting
+              width="2fr"
+              minWidth={240}
+            >
+              Venue
+            </Table.Column>
+            <Table.Column id="type" width={190}>
+              Type
+            </Table.Column>
+            <Table.Column id="city" width="1fr" minWidth={130}>
+              City
+            </Table.Column>
+            <Table.Column
+              id="capacity"
+              alignX="right"
+              allowsSorting
+              width={100}
+            >
+              Capacity
+            </Table.Column>
+            <Table.Column id="price" alignX="right" allowsSorting width={160}>
+              Price
+            </Table.Column>
+            <Table.Column id="rating" alignX="right" allowsSorting width={90}>
+              Rating
+            </Table.Column>
+            <Table.Column id="available" allowsSorting width={130}>
+              Available
+            </Table.Column>
+            <Table.Column id="amenities" width={200}>
+              Amenities
+            </Table.Column>
+            <Table.Column id="actions" width={56}>
+              <VisuallyHidden>Actions</VisuallyHidden>
+            </Table.Column>
+          </Table.Header>
+          <Table.Body
+            emptyState={() =>
+              isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
             }
           >
-            <Table.Header>
-              <Table.Column
-                id="name"
-                rowHeader
-                sticky="start"
-                allowsSorting
-                width="2fr"
-                minWidth={240}
-              >
-                Venue
-              </Table.Column>
-              <Table.Column id="type" width={190}>
-                Type
-              </Table.Column>
-              <Table.Column id="city" width="1fr" minWidth={130}>
-                City
-              </Table.Column>
-              <Table.Column
-                id="capacity"
-                alignX="right"
-                allowsSorting
-                width={100}
-              >
-                Capacity
-              </Table.Column>
-              <Table.Column id="price" alignX="right" allowsSorting width={160}>
-                Price
-              </Table.Column>
-              <Table.Column id="rating" alignX="right" allowsSorting width={90}>
-                Rating
-              </Table.Column>
-              <Table.Column id="available" allowsSorting width={130}>
-                Available
-              </Table.Column>
-              <Table.Column id="amenities" width={200}>
-                Amenities
-              </Table.Column>
-              <Table.Column id="actions" width={56}>
-                <VisuallyHidden>Actions</VisuallyHidden>
-              </Table.Column>
-            </Table.Header>
-            <Table.Body
-              emptyState={() =>
-                isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
-              }
-            >
-              {items.map(venue => (
-                <VenueRow
-                  key={venue.id}
-                  venue={venue}
-                  onDelete={deleteVenue}
-                  deleteDisabled={isDeleting}
-                />
-              ))}
-            </Table.Body>
-          </Table>
-        </Scrollable>
-      )}
+            {isLoading
+              ? skeletonIds.map(id => <VenueSkeletonRow key={id} id={id} />)
+              : items.map(venue => (
+                  <VenueRow
+                    key={venue.id}
+                    venue={venue}
+                    onDelete={deleteVenue}
+                    deleteDisabled={isDeleting}
+                  />
+                ))}
+          </Table.Body>
+        </Table>
+      </Scrollable>
     </div>
   );
 };
