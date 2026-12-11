@@ -10,6 +10,10 @@ import { Children } from 'react';
  */
 export const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
 
+/** A block ignores text-align, so it follows an aligned table cell by margin. */
+export const alignInCell =
+  '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto';
+
 /** Whether a collection's `items` or static `children` hold nothing to render. */
 export const isEmptyCollection = <T>({
   items,
