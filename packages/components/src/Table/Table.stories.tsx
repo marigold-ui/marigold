@@ -4,7 +4,7 @@ import { useDragAndDrop } from 'react-aria-components/useDragAndDrop';
 import { expect, fn, mocked, screen, waitFor, within } from 'storybook/test';
 import preview from '.storybook/preview';
 import { SortDescriptor } from '@react-types/shared';
-import { NumericFormat } from '@marigold/system';
+import { DateFormat, NumericFormat } from '@marigold/system';
 import { ActionBar } from '../ActionBar/ActionBar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
@@ -786,6 +786,98 @@ WidthsAndOverflow.test(
       // Check CSS properties (no way to check otherwise...)
       expect(styles.textOverflow).toBe('ellipsis');
       expect(styles.overflow).toBe('hidden');
+    });
+  }
+);
+
+/**
+ * Numbers, prices and dates stay on one line in narrow columns. Text still wraps.
+ */
+export const NarrowNumericColumns = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <I18nProvider locale="de-DE">
+      <Table {...args} aria-label="Venues with narrow columns">
+        <Table.Header>
+          <Table.Column rowHeader width={110}>
+            Venue
+          </Table.Column>
+          <Table.Column width={64} alignX="right">
+            Capacity
+          </Table.Column>
+          <Table.Column width={60} alignX="right">
+            Price
+          </Table.Column>
+          <Table.Column width={88}>Available</Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell textValue="Konzerthaus Freiburg im Breisgau">
+              {/* Inline, so the test can count its lines. */}
+              <span>Konzerthaus Freiburg im Breisgau</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1250000} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1200} style="currency" currency="EUR" /> to{' '}
+              <NumericFormat value={3400} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2026, 11, 11)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.Cell textValue="Donaudampfschifffahrtsgesellschaftshalle">
+              <span>Donaudampfschifffahrtsgesellschaftshalle</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={980} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={45.5} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2027, 0, 3)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </I18nProvider>
+  ),
+});
+
+NarrowNumericColumns.test(
+  'Keeps numbers on one line while text still wraps',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    // An inline element that wraps returns one client rect per line.
+    const lines = (text: string | RegExp) =>
+      canvas.getByText(text).getClientRects().length;
+
+    await step('Numbers, prices and dates stay on one line', async () => {
+      for (const value of [
+        '1.250.000',
+        '1.200,00 €',
+        '3.400,00 €',
+        '45,50 €',
+        '11.12.2026',
+        '03.01.2027',
+      ]) {
+        await expect(lines(value), value).toBe(1);
+      }
+    });
+
+    await step('Text still wraps at spaces', async () => {
+      await expect(lines('Konzerthaus Freiburg im Breisgau')).toBeGreaterThan(
+        1
+      );
+    });
+
+    await step('A long single word still breaks', async () => {
+      await expect(
+        lines('Donaudampfschifffahrtsgesellschaftshalle')
+      ).toBeGreaterThan(1);
     });
   }
 );
