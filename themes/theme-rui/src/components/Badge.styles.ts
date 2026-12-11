@@ -2,7 +2,7 @@ import { type ThemeComponent, cva } from '@marigold/system';
 
 export const Badge: ThemeComponent<'Badge'> = cva({
   base: [
-    'inline-flex items-center justify-center rounded-full text-xs font-medium',
+    'inline-flex items-center justify-center rounded-full text-xs font-medium whitespace-nowrap',
     'focus-visible:ui-state-focus outline-none',
     'has-[svg]:gap-1',
     'px-2 leading-normal',
