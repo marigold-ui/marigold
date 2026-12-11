@@ -8,8 +8,6 @@ import {
   EmptyState,
   Inline,
   Scrollable,
-  Skeleton,
-  type SkeletonProps,
   Stack,
   Table,
   Text,
@@ -51,48 +49,6 @@ const NoDataEmptyState = () => (
     description="Add a venue to start planning events there."
     action={<Button>Add venue</Button>}
   />
-);
-
-// Placeholder rows for the initial fetch (`isLoading`), rendered inside the
-// real table so the header and column widths stay put. Background refetches
-// keep the previous rows on screen and show FetchingIndicator instead.
-type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant'>;
-
-// `secondLine` mirrors a cell that always holds two lines of text. Two bars
-// with a `related` gap are as tall as the two lines, so the row doesn't jump.
-const skeletonCells: ReadonlyArray<
-  { column: string; secondLine?: Placeholder } & Placeholder
-> = [
-  { column: 'name', width: '3/4', secondLine: { width: '1/2' } },
-  { column: 'type', width: '2/3' },
-  { column: 'city', width: '2/3', secondLine: { width: '1/2' } },
-  { column: 'capacity', width: '1/2' },
-  { column: 'price', width: '3/4' },
-  { column: 'rating', width: '1/2' },
-  { column: 'available', width: '3/4' },
-  { column: 'amenities', width: 16, height: 5, variant: 'rounded' },
-  { column: 'actions', width: 8, height: 8 }, // Small button
-];
-
-const skeletonRowIds = (count: number) =>
-  Array.from({ length: count }, (_, i) => `skeleton-${i}`);
-
-const VenueSkeletonRow = ({ id }: { id: string }) => (
-  <Table.Row id={id}>
-    {skeletonCells.map(({ column, secondLine, ...cell }, i) => (
-      // The row header needs a text value for type-to-select, and there is none yet.
-      <Table.Cell key={column} textValue={i === 0 ? '' : undefined}>
-        {secondLine ? (
-          <Stack space="related">
-            <Skeleton {...cell} />
-            <Skeleton {...secondLine} />
-          </Stack>
-        ) : (
-          <Skeleton {...cell} />
-        )}
-      </Table.Cell>
-    ))}
-  </Table.Row>
 );
 
 // Renders up to `max` badges and collapses the rest into a single "+N" badge,
@@ -213,7 +169,6 @@ export const VenuesTable = () => {
   const status = isLoading
     ? ''
     : `${totalItems} venue${totalItems === 1 ? '' : 's'}`;
-  const skeletonIds = isLoading ? skeletonRowIds(pageSize) : [];
 
   return (
     <div id={VENUES_REGION_ID} className="scroll-mt-4">
@@ -222,8 +177,6 @@ export const VenuesTable = () => {
         <Table
           aria-label="Venue list"
           loading={isLoading}
-          // Disabled, so keyboard focus skips the placeholder rows.
-          disabledKeys={skeletonIds}
           sortDescriptor={sort}
           onSortChange={d =>
             setSort({
@@ -276,20 +229,19 @@ export const VenuesTable = () => {
             </Table.Column>
           </Table.Header>
           <Table.Body
+            skeletonRowCount={pageSize}
             emptyState={() =>
               isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
             }
           >
-            {isLoading
-              ? skeletonIds.map(id => <VenueSkeletonRow key={id} id={id} />)
-              : items.map(venue => (
-                  <VenueRow
-                    key={venue.id}
-                    venue={venue}
-                    onDelete={deleteVenue}
-                    deleteDisabled={isDeleting}
-                  />
-                ))}
+            {items.map(venue => (
+              <VenueRow
+                key={venue.id}
+                venue={venue}
+                onDelete={deleteVenue}
+                deleteDisabled={isDeleting}
+              />
+            ))}
           </Table.Body>
         </Table>
       </Scrollable>

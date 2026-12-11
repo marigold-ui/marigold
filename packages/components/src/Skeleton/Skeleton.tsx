@@ -9,6 +9,7 @@ import {
   isFraction,
   useClassNames,
 } from '@marigold/system';
+import { alignInCell } from '../utils/skeleton.utils';
 
 // Runs the theme's pulse as if it had started at page load, so every skeleton
 // pulses in step. A negative delay instead of `getAnimations()`, which Chrome
@@ -80,8 +81,7 @@ export const Skeleton = ({
         'h-(--height) w-(--width)',
         // An empty box has no min-content, so a flex row would squeeze a fixed size.
         width !== 'full' && !isFraction(`${width}`) && 'shrink-0',
-        // A block ignores text-align, so follow an aligned table cell by margin.
-        '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto',
+        alignInCell,
         classNames
       )}
       style={{

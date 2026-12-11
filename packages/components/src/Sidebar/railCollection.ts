@@ -1,5 +1,6 @@
 import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { flattenChildren } from '../utils/children.utils';
 import type { SidebarNavProps } from './SidebarNav';
 import type { SidebarRailItemProps } from './SidebarRailItem';
 import {
@@ -7,7 +8,6 @@ import {
   collectLeaves,
   extractTextValue,
   firstLeafHref,
-  flattenChildren,
   matchLeaves,
   warnDuplicateHrefs,
 } from './collection';

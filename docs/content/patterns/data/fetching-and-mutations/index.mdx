@@ -82,15 +82,12 @@ queryClient.invalidateQueries({ queryKey: venueKeys.lists() });
 
 There are two distinct loading signals, and they map to two different pieces of UI.
 
-- **`isLoading`** is the initial fetch, before any data exists. Render [`<Skeleton>`](/components/content/skeleton) rows inside the table and set `loading` on it, so the table announces the load.
+- **`isLoading`** is the initial fetch, before any data exists. Set `loading` on the table and `skeletonRowCount` on `<Table.Body>`. The empty body then shows [skeleton rows](/components/content/skeleton#in-a-table) until the data arrives, and the table announces the load.
 - **`useIsFetching()`** counts queries currently fetching, including background refetches that happen while old data is still on screen. Use it for a subtle, non-blocking indicator built from Marigold's `ProgressCircle`.
 
 ```tsx
 const VenuesTable = () => {
   const { items, totalItems, isLoading } = useVenues();
-  const skeletonIds = isLoading
-    ? Array.from({ length: 5 }, (_, i) => `skeleton-${i}`)
-    : [];
 
   return (
     <>
@@ -98,33 +95,18 @@ const VenuesTable = () => {
       <VisuallyHidden role="status">
         {isLoading ? '' : `${totalItems} venues`}
       </VisuallyHidden>
-      {/* Disabled, so keyboard focus skips the placeholder rows. */}
-      <Table aria-label="Venues" loading={isLoading} disabledKeys={skeletonIds}>
+      <Table aria-label="Venues" loading={isLoading}>
         <Table.Header>{/* columns */}</Table.Header>
-        <Table.Body>
-          {isLoading
-            ? skeletonIds.map(id => <VenueSkeletonRow key={id} id={id} />)
-            : items.map(venue => <VenueRow key={venue.id} venue={venue} />)}
+        {/* While loading, the empty body shows a page of skeleton rows. */}
+        <Table.Body skeletonRowCount={10}>
+          {items.map(venue => (
+            <VenueRow key={venue.id} venue={venue} />
+          ))}
         </Table.Body>
       </Table>
     </>
   );
 };
-
-// Lives next to VenueRow and mirrors its columns, one placeholder per cell.
-const VenueSkeletonRow = ({ id }: { id: string }) => (
-  <Table.Row id={id}>
-    <Table.Cell textValue="">
-      <Skeleton width="3/4" />
-    </Table.Cell>
-    <Table.Cell>
-      <Skeleton width="1/2" />
-    </Table.Cell>
-    <Table.Cell>
-      <Skeleton width={16} height={5} variant="rounded" />
-    </Table.Cell>
-  </Table.Row>
-);
 ```
 
 ```tsx
@@ -136,11 +118,11 @@ const FetchingIndicator = () => {
 };
 ```
 
-The snippet shows the skeleton rows as soon as `isLoading` is true. In an app, wait about a second before you show them, so fast or cached responses never flash a skeleton. See [Skeleton: Usage](/components/content/skeleton#usage).
+The snippet passes `isLoading` straight to the table, and that is right for a table with `skeletonRowCount`. Don't delay `loading` to avoid a short skeleton, as [Skeleton: Usage](/components/content/skeleton#usage) advises for other content. While `loading` is false, the empty body shows its empty state, which tells people there is no data.
 
 Pair this with `placeholderData: keepPreviousData` so filtering and paging keep the previous rows visible instead of flashing an empty table.
 
-How to build the skeleton, when to show it and how to announce the load is covered on the [Skeleton](/components/content/skeleton) page. The [Loading States](/patterns/feedback/loading-states) pattern documents the complementary options, an inline spinner inside a button and a `Loader` over a whole section.
+How skeleton rows look, when to show them and how the load is announced is covered on the [Skeleton](/components/content/skeleton) page. The [Loading States](/patterns/feedback/loading-states) pattern documents the complementary options, an inline spinner inside a button and a `Loader` over a whole section.
 
 ### Errors and retries
 

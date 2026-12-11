@@ -39,7 +39,7 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
 
 For waits with an unknown result or a running action, see [Alternative components](#alternative-components).
 
@@ -101,7 +101,7 @@ These values match the default theme:
 
 A text line at `4` is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `5` for small text such as card content, `6` for body text.
 
-`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`. A filled badge, such as `success`, is 18px, between `4` and `5`, so pick the one that keeps the surrounding layout steady.
+`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`. A bordered badge is exactly `5` tall. A filled badge, such as `success`, is 18px, which has no step on the scale. `4` and `5` are both 2px off, so pick the one that keeps the surrounding layout steady.
 
 How `width` behaves:
 
@@ -112,13 +112,12 @@ How `width` behaves:
 
 ### In a table
 
-For a table, render skeleton rows inside the real `<Table>` instead of drawing a separate placeholder. The header stays real, the columns keep their widths, and nothing shifts when the data arrives. Render as many rows as a page holds, and give each column a width that suits its content.
+For a table, let the table render the skeleton rows itself. The header stays real and the columns keep their widths.
 
-- **Set `loading`** on the table while the skeleton rows are shown. The table marks itself busy and announces the load to screen readers.
-- **Pass the IDs of the skeleton rows in `disabledKeys`.** Keyboard focus then skips the placeholder rows, and nobody can select one.
-- **Give the row header cells an empty `textValue`.** A row header needs a text value for type-to-select, and there is none yet.
-- **With selection,** keep `selectionMode` so the checkbox column stays in place. "Select all" selects every row, disabled ones included, so the real rows would arrive already selected. Control the selection and ignore changes while the skeleton rows are shown.
-- **Alignment follows the column.** A placeholder in a column with `alignX="right"` or `alignX="center"` lines up like the content it stands in for, so numbers and their placeholders share an edge.
+- **Set `loading`** on the table and `skeletonRowCount` on `<Table.Body>` while the first page loads. As long as the body has no rows, it shows that many skeleton rows instead of the empty state, and the table announces the load to screen readers. Use the number of rows a page holds.
+- **One prop, no shaping.** Every cell shows a bar that fills it. You don't place `<Skeleton>` in a table yourself.
+- **Lines and row height are automatic.** Before the first load, every cell shows one bar and a row is one line of text tall. Once the table has shown real rows, later skeleton rows take their average height, so the table keeps its total height, and each cell shows as many bars as its column usually has lines, for example two for a name with a handle below it. A column of one line keeps the size of its content, so a badge becomes a short pill, an amount a short bar and an icon button a small square. On the first load, rows with taller content, such as a button or text that wraps, grow when the data arrives, because nobody knows their height yet.
+- **Selection stays out of the way.** Nobody can select a skeleton row, and "select all" is disabled until the data has arrived.
 
 <ComponentDemo name="skeleton-table" />
 
@@ -148,7 +147,7 @@ Instead, announce the load once for the whole region that is loading:
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
 
-Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are in `disabledKeys`, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
+Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are disabled, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
 
 All skeletons on a page pulse in step, also ones that appear later, so a page that loads in parts doesn't flicker. The pulse stops when people have asked their system to reduce motion. The skeleton then stays still.
 
