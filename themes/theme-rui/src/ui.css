@@ -344,6 +344,17 @@
 }
 
 /*
+ * Disabled/pending for ghost controls: ui-state-disabled minus the fill, since
+ * a control with no surface would otherwise turn into a grey box.
+ * Apply as `disabled:`/`pending:` variants so it sorts after ui-button-base's
+ * disabled:ui-state-disabled and wins.
+ */
+@utility ui-state-disabled-ghost {
+  @apply ui-state-disabled;
+  background: transparent;
+}
+
+/*
  * Applies a consistent hover background for list items, table rows, menu items,
  * and other elements on white surfaces.
  */
