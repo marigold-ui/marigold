@@ -29,13 +29,13 @@ export const Settings = () => (
     <Tabs>
       <Tabs.List aria-label="Account settings">
         <Tabs.Item id="profile">
-          <UserRound className="size-4" /> Profile
+          <UserRound /> Profile
         </Tabs.Item>
         <Tabs.Item id="security">
-          <Shield className="size-4" /> Security
+          <Shield /> Security
         </Tabs.Item>
         <Tabs.Item id="notifications">
-          <Bell className="size-4" /> Notifications
+          <Bell /> Notifications
         </Tabs.Item>
       </Tabs.List>
       <Tabs.Panel id="profile">
