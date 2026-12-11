@@ -1,3 +1,4 @@
+import { Bell, Shield, UserRound } from 'lucide-react';
 import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Stack } from '../Stack/Stack';
@@ -270,6 +271,59 @@ export const WithRenderProps = meta.story({
     );
   },
 });
+
+// Icons in a tab get their size from the theme, so no `className` is needed.
+export const WithIcons = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <Tabs aria-label="tabs" {...args}>
+      <Tabs.List aria-label="Account settings">
+        <Tabs.Item id="profile">
+          <UserRound /> Profile
+        </Tabs.Item>
+        <Tabs.Item id="security">
+          <Shield /> Security
+        </Tabs.Item>
+        <Tabs.Item id="notifications">
+          <Bell /> Notifications
+        </Tabs.Item>
+      </Tabs.List>
+      <Tabs.Panel id="profile">
+        Set your display name, email, and default language.
+      </Tabs.Panel>
+      <Tabs.Panel id="security">
+        Manage your password, two-factor authentication, and active sessions.
+      </Tabs.Panel>
+      <Tabs.Panel id="notifications">
+        Choose how you receive emails and in-app notifications.
+      </Tabs.Panel>
+    </Tabs>
+  ),
+});
+
+WithIcons.test(
+  'sizes icons inside a tab to 16px',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    let icons: SVGSVGElement[] = [];
+
+    await step('Arrange', async () => {
+      const tabs = await waitFor(() => canvas.getAllByRole('tab'));
+      icons = tabs
+        .map(tab => tab.querySelector('svg'))
+        .filter((icon): icon is SVGSVGElement => icon !== null);
+      await expect(icons.length).toBeGreaterThan(0);
+    });
+
+    await step('Assert', async () => {
+      for (const icon of icons) {
+        const { width, height } = icon.getBoundingClientRect();
+        await expect(width).toBe(16);
+        await expect(height).toBe(16);
+      }
+    });
+  }
+);
 
 const OVERFLOW_TABS = [
   'Overview',

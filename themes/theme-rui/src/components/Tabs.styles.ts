@@ -23,7 +23,7 @@ export const Tabs: ThemeComponent<'Tabs'> = {
       'relative inline-flex items-center justify-center gap-1 rounded-sm px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-[color]',
       // shrink-0 so the row overflows (and scrolls) rather than compressing.
       'shrink-0 snap-start',
-      '[&_svg]:shrink-0',
+      '[&_svg]:size-4 [&_svg]:shrink-0',
       'focus-visible:ui-state-focus-item outline-none',
       'hover:ui-state-hover-ghost',
       'disabled:cursor-not-allowed disabled:text-disabled',
