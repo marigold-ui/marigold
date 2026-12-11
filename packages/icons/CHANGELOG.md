@@ -1,5 +1,11 @@
 # @marigold/icons
 
+## 2.0.9
+
+### Patch Changes
+
+- @marigold/system@18.8.0
+
 ## 2.0.8
 
 ### Patch Changes

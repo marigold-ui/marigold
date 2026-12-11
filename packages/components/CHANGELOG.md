@@ -1,5 +1,80 @@
 # @marigold/components
 
+## 18.8.0
+
+### Minor Changes
+
+- 3f1fdd1: feat(DST-1801): `Accordion` takes `space`, `p`, `px` and `py` for the spacing of every item
+
+  Set spacing once on the root instead of wrapping each panel's children in `Inset` or `Stack`. `space` sets the gap between the children of each `Accordion.Content`, `py` the content's vertical padding, and `px` the horizontal padding of header and content together, so the title stays aligned with the content. `p` takes an inset token and cannot be combined with `px` or `py`. An explicit `px` wins over the inset of a bled container. Without the props, Accordions render as before. The props need this version of `@marigold/theme-rui`, so update both packages together.
+
+  `AccordionProps` is now a type alias instead of an interface, as `CardProps` is, because `p` and `px`/`py` are mutually exclusive. Using it as a type, or spreading it into `<Accordion>`, works as before. Code that declares `interface MyProps extends AccordionProps` needs `type MyProps = AccordionProps & { … }` instead.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- fb444fc: feat(DST-1936): the ActionBar keeps keyboard focus clear of itself
+
+  While an `<ActionBar>` is pinned over a collection, it now scrolls the focused row or control clear of itself, so keyboard navigation never parks focus underneath the bar. This works for a `<ListView>`, a card grid or any other collection the bar sits beside, on a scrolling page and inside a `Scrollable`. If you set `scroll-padding-bottom` on a list's scroll container to keep rows clear of the bar, you can remove it.
+
+- 3c3b37e: feat(DST-1985): accept `disabled`, `readOnly` and `required` where only React Aria's names worked
+
+  `Tabs.Item`, `Menu.Item`, `ActionMenu.Item`, `Table.Row` and `ListBox.Item` (and with it `Select.Option`, `ComboBox.Option`, `Autocomplete.Option` and `TagField.Option`) now take `disabled`. `IconButton` takes `disabled` and `loading`. `Switch` takes `required`. `RadioGroup`'s existing `readOnly` now wins over `isReadOnly`.
+
+  If you pass both `readOnly` and `isReadOnly` to a `RadioGroup` with different values, `readOnly` now decides. Before, `isReadOnly` did, even when it was `undefined`.
+
+  The React Aria names `isDisabled`, `isPending`, `isRequired` and `isReadOnly` on these components keep working but are deprecated. When both are passed, the Marigold name wins.
+
+- 99d4a5c: feat(DST-2023): hide content by breakpoint with `hideBelow` and `hideAbove` on layout components
+
+  `Stack`, `Inline`, `Columns`, `Tiles`, `Inset`, `Center`, `Aside`, `Container`, `Grid` and `Scrollable` accept `hideBelow` and `hideAbove`, set to `sm`, `md`, `lg`, `xl` or `2xl`. `hideBelow="sm"` hides the component below 640px, and `hideAbove="sm"` hides it from 640px up. Both props are plain CSS, so the page is correct on the first paint, also when rendered on the server. Until now, hiding content by screen size meant `useSmallScreen`, which flashes before hydration, or a raw Tailwind class.
+
+  Hidden content stays mounted and is hidden from screen readers too. The new "Hiding by breakpoint" section in Foundations › Responsive explains when to use the props and when to use the hooks.
+
+### Patch Changes
+
+- 2aef241: fix(DST-1615): scroll a `ToggleButton.Group` instead of overflowing narrow screens
+
+  When the buttons of a `ToggleButton.Group` don't fit, the group stays as wide as its container and the buttons scroll horizontally inside it, with a fade at the edge that has more buttons. Moving focus with the arrow keys scrolls the focused button into view, and a vertical mouse wheel scrolls the row. Groups that fit look the same as before.
+
+  The keyboard focus ring of a button inside a group now lines up with the group's border, so the scrolling group can't cut it off. A standalone `ToggleButton` keeps its current focus ring. Nothing changes in the component API or the rendered markup.
+
+- 52a8d98: fix(DST-2020): submit on the first click after fixing a field error
+
+  A field error clears when the field loses focus. Clicking a button below the field takes the focus, so the error disappeared mid-click and the button moved out from under the pointer. The click was lost and users had to click again. The space of a cleared error now stays until the click lands, for mouse and touch, so the first click counts. Keyboard behaves as before.
+
+- 3950e5f: fix(DST-2024): `TopNavigation.Middle` no longer overlaps the start content on narrow bars
+
+  `TopNavigation.Middle` keeps at least the width of its content. Before, it could shrink to zero and its content, such as a link, was painted over the breadcrumbs in `TopNavigation.Start`. The start content now gets narrower instead, and long breadcrumbs are cut off with an ellipsis.
+
+- 45f5af0: fix(DST-2029): mark the preset you picked when two presets cover the same dates
+
+  On a Sunday in `en-US`, "This week" and "Next 7 days" are the same range, and picking "Next 7 days" marked "This week" as selected. The calendar keeps the preset you picked marked, and in `DatePicker` and `DateRangePicker` it stays marked after the picker closes and reopens. When the range was set another way, the first matching preset is marked as before.
+
+- 8648034: fix(DST-2032): wrap help text inside a fixed-width field instead of widening it
+
+  A field with a fixed `width` now stays that wide when its description or error message is longer. The text wraps under the field, so a field next to it in an `Inline` no longer shifts sideways.
+
+  This deliberately reverses part of the v17 change from DST-974, which let help text grow wider than a fixed-width field. In a row of fields that made the neighbours move whenever a description or error appeared. Labels keep the v17 behaviour and can still be wider than the field, since a wrapped label is harder to scan.
+
+- 297b4ac: fix(DST-2033): `SectionMessage` announces its title, description and content as separate phrases
+
+  An announced `SectionMessage` (every `variant="error"`, or any message with `announce`) read its parts as one string, so a screen reader heard "2 fields need your attentionCheck the fields marked in red". The title, description and each block of the content are now announced as separate phrases, with a period added where a part does not already end in punctuation. A line break inside a paragraph also starts a new phrase. Inline content stays in its sentence, so a `Link` that opens a new window is announced with its hint in place, and parts laid out in one row, such as an `Inline`, read as one phrase. Content marked `aria-hidden` is no longer announced. In test environments without stylesheets, such as jsdom, the items of an `Inline` are announced as separate phrases.
+
+- ca67814: fix(DST-2034): `Drawer.Content bleed` no longer scrolls sideways when an `Accordion` sits inside it. The Accordion panel's room for focus rings reached past the bled edge and added a horizontal scrollbar.
+- 0ebd73f: fix(DST-2035): TopNavigation draws its bottom line inside the bar, so the bar stays `--spacing-topbar` tall
+
+  The line was a `border-b`, which added 1px on top of full-height content. With a `SidebarRail`, whose height is the viewport minus `--spacing-topbar`, the page then scrolled by 1px and the rail sat 1px under the line. The line is now a border on a pseudo-element pinned to the bottom of the bar, so it looks the same as before and stays visible in forced-colors mode (Windows High Contrast). For that, a non-sticky TopNavigation (`sticky={false}`) is now `position: relative`.
+
+- cdceea2: fix(DST-2050): stop the desktop sidebar from squeezing the page on small screens before hydration
+
+  On a small screen, a server-rendered app with a `Sidebar` or `Sidebar.Rail` first painted the desktop sidebar beside the page, about 350px wide, until hydration swapped in the drawer. That squeezed the page to a sliver and widened it sideways for that moment. The desktop sidebar is now hidden below the `sm` breakpoint in the server-rendered HTML, so a small screen paints the page at its own width from the first frame. Large screens are unchanged.
+
+- @marigold/system@18.8.0
+
 ## 18.7.0
 
 ### Minor Changes
