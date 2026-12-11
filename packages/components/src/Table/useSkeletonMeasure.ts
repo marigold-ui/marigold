@@ -1,6 +1,5 @@
 import type { RefObject } from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { useEffectEvent } from '@react-aria/utils';
+import { useMeasureRows } from '../utils/useMeasureRows';
 import type { SkeletonShape } from './Context';
 
 // The average keeps the table's total height, so nothing below it moves.
@@ -46,7 +45,7 @@ const contentBox = (content: HTMLElement) => {
  * A one-line column also keeps the median size of its content.
  */
 const measureShapes = (
-  rows: HTMLTableRowElement[],
+  rows: readonly HTMLTableRowElement[],
   columnCount: number,
   injected: number
 ) =>
@@ -112,10 +111,20 @@ const sameMeasure = (a: SkeletonMeasure, b: SkeletonMeasure) =>
 
 const notMeasured: SkeletonMeasure = { shapes: [] };
 
+// Only the first rows, without copying a long table's whole row list.
+const firstBodyRows = (table: HTMLTableElement, count: number) => {
+  const body = table.tBodies[0];
+  if (!body) return [];
+  return Array.from(
+    { length: Math.min(count, body.rows.length) },
+    (_, index) => body.rows[index]
+  );
+};
+
 interface UseSkeletonMeasureOptions {
   /** The body's `skeletonRowCount`. Only then are real rows measured, and only that many. */
   skeletonRowCount?: number;
-  /** Changes with the rows, so they are measured again. A selection change also changes it, and keeps the rows, so it is skipped. */
+  /** Changes with the rows, so they are measured again. */
   collection: unknown;
   /** Whether real rows exist to measure. */
   hasRows: boolean;
@@ -125,23 +134,9 @@ interface UseSkeletonMeasureOptions {
   injected: number;
 }
 
-interface Measured {
-  rows: readonly HTMLTableRowElement[];
-  width: number;
-  height: number;
-  consumerColumnCount: number;
-  injected: number;
-}
-
-const sameRows = (
-  a: readonly HTMLTableRowElement[],
-  b: readonly HTMLTableRowElement[]
-) => a.length === b.length && a.every((row, index) => row === b[index]);
-
 /**
  * The next skeleton rows match the real ones: their average height and each
- * column's line count, or for one line the content's size. Read after paint,
- * since only the next load needs them.
+ * column's line count, or for one line the content's size.
  */
 export const useSkeletonMeasure = (
   tableRef: RefObject<HTMLTableElement | null>,
@@ -153,60 +148,18 @@ export const useSkeletonMeasure = (
     consumerColumnCount,
     injected,
   }: UseSkeletonMeasureOptions
-) => {
-  const [skeletonMeasure, setSkeletonMeasure] = useState(notMeasured);
-  const lastMeasureRef = useRef<Measured>(null);
-  const active = !!skeletonRowCount && !showsSkeletons && hasRows;
-
-  const measure = useEffectEvent(() => {
-    const body = tableRef.current?.tBodies[0];
-    if (!skeletonRowCount || !body) return;
-    // Only the first rows, without copying a long table's whole row list.
-    const rows = Array.from(
-      { length: Math.min(skeletonRowCount, body.rows.length) },
-      (_, index) => body.rows[index]
-    );
-    const { width, height } = body.getBoundingClientRect();
-    // A selection change rebuilds the collection too, but keeps the rows and
-    // their size. Skip it, so a click doesn't pay for a measurement.
-    const last = lastMeasureRef.current;
-    if (
-      last &&
-      last.width === width &&
-      last.height === height &&
-      last.consumerColumnCount === consumerColumnCount &&
-      last.injected === injected &&
-      sameRows(last.rows, rows)
-    )
-      return;
-    lastMeasureRef.current = {
-      rows,
-      width,
-      height,
-      consumerColumnCount,
-      injected,
-    };
-
-    const next = {
+) =>
+  useMeasureRows(tableRef, {
+    active: !!skeletonRowCount && !showsSkeletons && hasRows,
+    count: skeletonRowCount,
+    trigger: collection,
+    // The same rows read differently once the columns change.
+    layout: `${consumerColumnCount}/${injected}`,
+    rows: firstBodyRows,
+    read: rows => ({
       rowHeight: average(rows.map(row => row.getBoundingClientRect().height)),
       shapes: measureShapes(rows, consumerColumnCount, injected),
-    };
-    setSkeletonMeasure(prev => (sameMeasure(prev, next) ? prev : next));
+    }),
+    same: sameMeasure,
+    initial: notMeasured,
   });
-
-  useEffect(() => {
-    if (active) measure();
-  }, [active, collection, consumerColumnCount, injected, skeletonRowCount]);
-
-  // A resize rewraps the text, so measure again. One observer while real rows
-  // show. Its first report finds nothing new. jsdom has no ResizeObserver.
-  useEffect(() => {
-    const table = tableRef.current;
-    if (!active || !table || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(table);
-    return () => observer.disconnect();
-  }, [active, tableRef]);
-
-  return skeletonMeasure;
-};
