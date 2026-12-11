@@ -1,5 +1,11 @@
 # @marigold/icons
 
+## 2.0.7-beta.2
+
+### Patch Changes
+
+- @marigold/system@19.0.0-beta.2
+
 ## 2.0.7-beta.1
 
 ### Patch Changes

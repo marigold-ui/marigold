@@ -1,5 +1,64 @@
 # @marigold/docs
 
+## 19.0.0-beta.2
+
+### Patch Changes
+
+- f56bafc: refactor(DST-1828): remove the `disabled-border` token
+
+  `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are removed. Use `control-edge-disabled` instead.
+
+  The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+- 620f8ab: docs(DST-2012): redesign the billing example
+
+  The billing example shows the plan and the payment details side by side, with the price, seats used and next invoice date. A failed invoice raises a warning with a way to update the payment method. Invoices are listed in a table with their status, issue date and amount.
+
+- cd58b23: docs(DST-2012): redesign the dashboard and analytics examples
+
+  The dashboard opens with what needs attention, such as a failed invoice, followed by key figures, upcoming events and recent activity. Key figures on both pages show the change against the previous period as a badge that says whether it is an improvement or a decline. The analytics CSV export keeps spreadsheet formulas from running.
+
+- 7f0d290: docs(DST-2012): redesign the general and security examples
+
+  The general example splits into three panels that are saved one at a time: Organisation, Address and invoicing, and Regional defaults. The data region is shown but cannot be changed. In the security example, two-factor authentication is a status row whose "Disable" button asks for confirmation, and turning it back on asks for a code from the authenticator app. All panels have the same width. Each session shows its IP address and when it was last active, "Revoke" signs one device out with a few seconds to undo it, and "Sign out all other devices" asks first.
+
+- e152642: docs(DST-2012): redesign the user detail example and link the user menu
+
+  The user detail example shows each fact once and its actions follow the user's status. Recent activity fits the user's team, and a Teammates panel links to the others in the same team. In the user menu, Profile opens the signed-in user's page and Settings opens General.
+
+- 93801bc: docs(DST-2012): redesign the users and teams examples
+
+  The users example shows each person's team, role, status and join date. The name column stays visible while the table scrolls on a phone. Only Invited and Suspended get a coloured badge. The teams example names each team's lead with a link to their page, and a team without members shows an empty state with an "Add members" action.
+
+- f56bafc: docs(DST-2022): the v19 migration guide is a docs page
+
+  The guide for upgrading an app or a custom theme from Marigold 18 to 19 is now a page under Getting started, so `marigold docs migration-v19` returns it and `marigold search` finds it. It covers every breaking change on v19 for app developers and custom theme authors, says which ones `marigold migrate v19` handles, and ends with a verification checklist.
+
+- f56bafc: feat(DST-2038): `marigold migrate v19` warns on three changes it used to miss
+
+  - `keyboardDismissable` on `Tray`, which v19 removed. Use `dismissable`, which also blocks Escape now (DST-2038).
+  - Props of the old internal `Popover` primitive, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, which the new compound `Popover` doesn't have, and a `Popover` with its own `triggerRef`, the old primitive used without a trigger (DST-2039).
+  - Test files (`*.test.*`, `*.spec.*`, `*.cy.*`, `__tests__`) that query the removed `drawer-modal` test id or the mobile `Sidebar` as a `complementary` landmark, which is a `dialog` now (DST-2040). These are reported even when the test doesn't import from `@marigold/`.
+
+  The run only reports these, it doesn't rewrite them. Each needs a decision, described in the migration guide.
+
+- f76b344: fix(DST-2043): keep a Badge label on one line
+
+  A Badge with a label of more than one word no longer wraps onto a second line inside the pill when its container is narrow. The label now stays on one line, so a Badge wider than its container overflows the container instead of growing taller.
+
+- 29d8d05: docs(DST-2046): Component Principles explains which spacing values a component's styles use
+
+  A new section under "Theming" states the rule: relation tokens such as `related` and `group` are for layout and are set through `space` on `Stack` and `Inline`, a component's own padding uses the inset tokens, and everything else uses Tailwind's plain scale. It also says the theme has no typography tokens of its own.
+
+- Updated dependencies [f56bafc]
+- Updated dependencies [cd90ada]
+- Updated dependencies [f76b344]
+- Updated dependencies [cdceea2]
+  - @marigold/theme-rui@7.0.0-beta.2
+  - @marigold/components@19.0.0-beta.2
+  - @marigold/system@19.0.0-beta.2
+  - @marigold/icons@2.0.7-beta.2
+
 ## 19.0.0-beta.1
 
 ### Patch Changes
