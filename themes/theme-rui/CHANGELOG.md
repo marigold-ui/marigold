@@ -1,5 +1,62 @@
 # @marigold/theme-rui
 
+## 6.5.0
+
+### Minor Changes
+
+- 3f1fdd1: feat(DST-1801): `Accordion` takes `space`, `p`, `px` and `py` for the spacing of every item
+
+  Set spacing once on the root instead of wrapping each panel's children in `Inset` or `Stack`. `space` sets the gap between the children of each `Accordion.Content`, `py` the content's vertical padding, and `px` the horizontal padding of header and content together, so the title stays aligned with the content. `p` takes an inset token and cannot be combined with `px` or `py`. An explicit `px` wins over the inset of a bled container. Without the props, Accordions render as before. The props need this version of `@marigold/theme-rui`, so update both packages together.
+
+  `AccordionProps` is now a type alias instead of an interface, as `CardProps` is, because `p` and `px`/`py` are mutually exclusive. Using it as a type, or spreading it into `<Accordion>`, works as before. Code that declares `interface MyProps extends AccordionProps` needs `type MyProps = AccordionProps & { … }` instead.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+### Patch Changes
+
+- 2aef241: fix(DST-1615): scroll a `ToggleButton.Group` instead of overflowing narrow screens
+
+  When the buttons of a `ToggleButton.Group` don't fit, the group stays as wide as its container and the buttons scroll horizontally inside it, with a fade at the edge that has more buttons. Moving focus with the arrow keys scrolls the focused button into view, and a vertical mouse wheel scrolls the row. Groups that fit look the same as before.
+
+  The keyboard focus ring of a button inside a group now lines up with the group's border, so the scrolling group can't cut it off. A standalone `ToggleButton` keeps its current focus ring. Nothing changes in the component API or the rendered markup.
+
+- 027dae8: style(DST-1995): unselected `SegmentedControl` options meet WCAG AA contrast
+
+  Unselected options on the default track now use `text-secondary-bold`, so their labels reach at least 4.7:1 on every page background instead of 3.1–3.9:1. The ghost variant has no track and keeps `text-secondary`.
+
+- cd90ada: style(DST-2017): remove stray space below the `Tabs` panel and between wrapped `Page` heading lines
+
+  The `Tabs` panel keeps its top padding but no longer adds 16px below itself, so the gap to the next block is the one the surrounding layout sets. The `Page` title and description use a line height above 1, so their lines no longer touch when they wrap. The gap between a single-line title and its description stays 4px, as before. The header grows by 3px above the title and 3px below the description.
+
+- 0ebd73f: fix(DST-2035): TopNavigation draws its bottom line inside the bar, so the bar stays `--spacing-topbar` tall
+
+  The line was a `border-b`, which added 1px on top of full-height content. With a `SidebarRail`, whose height is the viewport minus `--spacing-topbar`, the page then scrolled by 1px and the rail sat 1px under the line. The line is now a border on a pseudo-element pinned to the bottom of the bar, so it looks the same as before and stays visible in forced-colors mode (Windows High Contrast). For that, a non-sticky TopNavigation (`sticky={false}`) is now `position: relative`.
+
+- f76b344: fix(DST-2043): keep a Badge label on one line
+
+  A Badge with a label of more than one word no longer wraps onto a second line inside the pill when its container is narrow. The label now stays on one line, so a Badge wider than its container overflows the container instead of growing taller.
+
+- Updated dependencies [2aef241]
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [fb444fc]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [52a8d98]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [297b4ac]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+- Updated dependencies [cdceea2]
+  - @marigold/components@18.8.0
+  - @marigold/system@18.8.0
+
 ## 6.4.2
 
 ### Patch Changes
