@@ -73,20 +73,21 @@ export const Menu: ThemeComponent<'Menu'> = {
       'ui-button-base gap-2',
       'ease-out-quint duration-180 active:scale-[0.97] active:duration-90',
       'pressed:not-aria-expanded:scale-[0.97] pressed:not-aria-expanded:duration-90',
-      'pending:ui-state-disabled',
     ],
     variants: {
       variant: {
         default: [
-          // Neutral trigger = the secondary Button look. Disabled/pending come from
-          // ui-button-base (disabled:ui-state-disabled + pending:ui-state-disabled).
+          // Neutral trigger = the secondary Button look. Disabled comes from
+          // ui-button-base; pending is set here, per variant, as on Button.
           'ui-soft',
+          'pending:ui-state-disabled',
           'hover:[--ui-background-color:var(--color-soft-hover)] hover:[--soft-edge:var(--color-soft-edge-hover)]',
           'expanded:[--ui-background-color:var(--color-soft-hover)] expanded:[--soft-edge:var(--color-soft-edge-hover)]',
           // Same conditions as the scale above, see ui-cap-pressed.
           'active:ui-cap-pressed pressed:not-aria-expanded:ui-cap-pressed',
         ],
-        ghost: 'hover:ui-state-hover-ghost',
+        ghost:
+          'hover:ui-state-hover-ghost disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
       },
       size: {
         default: 'text-sm',

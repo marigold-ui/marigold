@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Facebook } from '@marigold/icons';
+import { IconButton } from '../IconButton/IconButton';
+import { ActionMenu } from '../Menu/ActionMenu';
+import { Menu } from '../Menu/Menu';
 import { Stack } from '../Stack/Stack';
 import { expectFocusRingContrast } from '../contrast.utils';
+import { ChevronRight } from '../icons/ChevronRight';
 import { Button } from './Button';
 
 const meta = preview.meta({
@@ -274,16 +278,132 @@ export const GhostStatesOnBackground = meta.story({
         <div className="bg-surface flex items-center gap-3 rounded border p-6">
           {states}
         </div>
-        <div className="bg-background text-foreground flex items-center gap-3 rounded border p-6">
+        <div
+          data-testid="ground"
+          className="bg-background text-foreground flex items-center gap-3 rounded border p-6"
+        >
           {states}
         </div>
-        <div className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6">
+        <div
+          data-testid="ground"
+          className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6"
+        >
           {states}
         </div>
       </Stack>
     );
   },
 });
+
+/**
+ * Inactive ghost controls next to an enabled ghost and an inactive secondary
+ * Button, on a light and a dark ground. A ghost control has no surface while
+ * enabled, so it keeps none while disabled or pending: only the label and icon
+ * dim. The secondary Button keeps its tint.
+ */
+export const DisabledGhost = meta.story({
+  tags: ['component-test'],
+  parameters: {
+    controls: { exclude: ['variant', 'loading', 'disabled', 'children'] },
+  },
+  render: () => {
+    const controls = (
+      <>
+        <Button variant="ghost">Enabled ghost</Button>
+        <Button variant="ghost" disabled>
+          Ghost
+        </Button>
+        <Button variant="destructive-ghost" disabled>
+          Destructive ghost
+        </Button>
+        <Button variant="ghost" loading>
+          Pending ghost
+        </Button>
+        <ActionMenu variant="ghost" aria-label="Row actions" disabled>
+          <ActionMenu.Item id="edit">Edit</ActionMenu.Item>
+        </ActionMenu>
+        <Menu variant="ghost" label="Menu" disabled>
+          <Menu.Item id="edit">Edit</Menu.Item>
+        </Menu>
+        <IconButton variant="navigation" aria-label="Next month" disabled>
+          <ChevronRight size="20" />
+        </IconButton>
+        <IconButton variant="navigation" aria-label="Pending month" loading>
+          <ChevronRight size="20" />
+        </IconButton>
+        <Button variant="secondary" disabled>
+          Secondary
+        </Button>
+        <Button variant="secondary" loading>
+          Pending secondary
+        </Button>
+      </>
+    );
+
+    return (
+      <Stack space={4}>
+        <div
+          data-testid="ground"
+          className="bg-background text-foreground flex items-center gap-3 rounded border p-6"
+        >
+          {controls}
+        </div>
+        <div
+          data-testid="ground"
+          className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6"
+        >
+          {controls}
+        </div>
+      </Stack>
+    );
+  },
+});
+
+DisabledGhost.test(
+  'Inactive ghost controls have no surface, secondary keeps its tint',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const grounds = canvas.getAllByTestId('ground');
+    await expect(grounds).toHaveLength(2);
+
+    for (const ground of grounds) {
+      const scope = within(ground);
+      const enabledColor = getComputedStyle(
+        scope.getByRole('button', { name: 'Enabled ghost' })
+      ).color;
+      // [accessible name, expected cursor]. A pending Button forces the
+      // progress cursor (Button.tsx); IconButton draws no spinner and doesn't.
+      const ghosts: [string | RegExp, string][] = [
+        ['Ghost', 'not-allowed'],
+        ['Destructive ghost', 'not-allowed'],
+        [/Pending ghost/, 'progress'],
+        ['Row actions', 'not-allowed'],
+        ['Menu', 'not-allowed'],
+        ['Next month', 'not-allowed'],
+        ['Pending month', 'not-allowed'],
+      ];
+
+      for (const [name, cursor] of ghosts) {
+        const style = getComputedStyle(scope.getByRole('button', { name }));
+        const label = String(name);
+        await expect(style.backgroundColor, label).toBe('rgba(0, 0, 0, 0)');
+        await expect(style.backgroundImage, label).toBe('none');
+        await expect(style.borderTopWidth, label).toBe('0px');
+        await expect(style.cursor, label).toBe(cursor);
+        // The label still dims, so the state reads as inactive.
+        await expect(style.color, label).not.toBe(enabledColor);
+      }
+
+      for (const name of ['Secondary', /Pending secondary/]) {
+        const button = scope.getByRole('button', { name });
+        await expect(
+          getComputedStyle(button).backgroundColor,
+          String(name)
+        ).not.toBe('rgba(0, 0, 0, 0)');
+      }
+    }
+  }
+);
 
 export const FullWidth = meta.story({
   args: {
