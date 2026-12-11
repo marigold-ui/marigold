@@ -8,11 +8,21 @@ const getSkeletons = () =>
     .getAllByRole('generic', { hidden: true })
     .filter(el => el.getAttribute('aria-hidden') === 'true');
 
-// A couple of frames apart, so unsynced pulses would differ in currentTime.
-const nextFrames = () =>
-  new Promise(resolve =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve))
-  );
+// Long enough that an unsynced pulse would be a fifth of a cycle off.
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Where in its cycle a skeleton's pulse is, from 0 to 1.
+const phaseOf = (skeleton: HTMLElement) =>
+  skeleton.getAnimations()[0]?.effect?.getComputedTiming().progress ?? NaN;
+
+// Distance between two phases, across the wrap from 1 back to 0.
+const phaseGap = (a: number, b: number) => {
+  const gap = Math.abs(a - b) % 1;
+  return Math.min(gap, 1 - gap);
+};
+
+// Two frames of a 2s pulse, which nobody can see.
+const IN_STEP = 0.05;
 
 test('hides the placeholder from assistive technology', () => {
   render(<Basic.Component />);
@@ -80,7 +90,7 @@ test('forwards the ref to the placeholder', () => {
 
 test('pulses a skeleton added later in step with the first', async () => {
   const { rerender } = render(<Basic.Component />);
-  await nextFrames();
+  await wait(400);
 
   rerender(
     <>
@@ -89,11 +99,10 @@ test('pulses a skeleton added later in step with the first', async () => {
     </>
   );
 
-  const [first, late] = getSkeletons().map(
-    skeleton => skeleton.getAnimations()[0]
+  const [first, late] = getSkeletons();
+  await waitFor(() =>
+    expect(phaseGap(phaseOf(first), phaseOf(late))).toBeLessThan(IN_STEP)
   );
-  expect(first).toBeDefined();
-  expect(late.currentTime).toBe(first.currentTime);
 });
 
 test('pulses a skeleton revealed later in step with a visible one', async () => {
@@ -106,25 +115,24 @@ test('pulses a skeleton revealed later in step with a visible one', async () => 
     </>
   );
   const { rerender } = render(tree(true));
-  await nextFrames();
+  await wait(400);
 
   rerender(tree(false));
 
-  const [first, revealed] = getSkeletons().map(
-    skeleton => skeleton.getAnimations()[0]
+  const [first, revealed] = getSkeletons();
+  await waitFor(() =>
+    expect(phaseGap(phaseOf(first), phaseOf(revealed))).toBeLessThan(IN_STEP)
   );
-  expect(revealed).toBeDefined();
-  await waitFor(() => expect(revealed.currentTime).toBe(first.currentTime));
 });
 
-test('renders where the Web Animations API is missing, as in jsdom', () => {
+test('renders where the document timeline is missing, as in jsdom', () => {
   const original = Object.getOwnPropertyDescriptor(
-    Element.prototype,
-    'getAnimations'
+    Document.prototype,
+    'timeline'
   )!;
-  Object.defineProperty(Element.prototype, 'getAnimations', {
+  Object.defineProperty(Document.prototype, 'timeline', {
     configurable: true,
-    value: undefined,
+    get: () => undefined,
   });
 
   try {
@@ -132,6 +140,6 @@ test('renders where the Web Animations API is missing, as in jsdom', () => {
 
     expect(getSkeletons()).toHaveLength(1);
   } finally {
-    Object.defineProperty(Element.prototype, 'getAnimations', original);
+    Object.defineProperty(Document.prototype, 'timeline', original);
   }
 });
