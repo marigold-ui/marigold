@@ -21,6 +21,7 @@ import {
   Tiles,
   Title,
   Tooltip,
+  VisuallyHidden,
 } from '@marigold/components';
 import {
   daysFromNow,
@@ -194,7 +195,7 @@ const BillingPage = () => {
                   Amount
                 </Table.Column>
                 <Table.Column width={190} alignX="right">
-                  Actions
+                  <VisuallyHidden>Actions</VisuallyHidden>
                 </Table.Column>
               </Table.Header>
               <Table.Body>
