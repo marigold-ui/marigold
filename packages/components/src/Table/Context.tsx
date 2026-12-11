@@ -56,11 +56,6 @@ export const TableSkeletonShapesContext = createContext<
   readonly SkeletonShape[]
 >([]);
 
-const skeletonPrefix = 'marigold-skeleton-row-';
-export const skeletonRowKey = (index: number) => `${skeletonPrefix}${index}`;
-export const isSkeletonRowKey = (key: RAC.Key) =>
-  typeof key === 'string' && key.startsWith(skeletonPrefix);
-
 export const TableContext = createContext<TableContextProps | null>(null);
 
 export const TableSkeletonContext =

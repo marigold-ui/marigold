@@ -3,7 +3,6 @@ import {
   isValidElement,
   use,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -16,8 +15,6 @@ import {
   TableColumnResizeStateContext,
   TableStateContext,
 } from 'react-aria-components/Table';
-import { useLocalizedStringFormatter } from '@react-aria/i18n';
-import { announce } from '@react-aria/live-announcer';
 import {
   getScrollParent,
   useObjectRef,
@@ -25,9 +22,10 @@ import {
 } from '@react-aria/utils';
 import { cn, useClassNames } from '@marigold/system';
 import { useActionBar } from '../ActionBar/useActionBar';
-import { intlMessages } from '../intl/messages';
 import type { Selection } from '../types';
 import { flattenChildren } from '../utils/children.utils';
+import { isSkeletonKey } from '../utils/skeleton.utils';
+import { useAnnounceLoading } from '../utils/useAnnounceLoading';
 import { useDevWarning } from '../utils/useDevWarning';
 import type { StickyEdge } from './Context';
 import {
@@ -35,7 +33,6 @@ import {
   TableSkeletonContext,
   TableSkeletonShapesContext,
   TableStickyContext,
-  isSkeletonRowKey,
   noStickyColumns,
 } from './Context';
 import { TableBody, type TableBodyProps, skeletonRowsShown } from './TableBody';
@@ -244,7 +241,7 @@ const TableElement = ({
 
   const rows = collection?.rows ?? [];
   const showsSkeletons =
-    rows.length > 0 && rows.every(row => isSkeletonRowKey(row.key));
+    rows.length > 0 && rows.every(row => isSkeletonKey(row.key));
   useLayoutEffect(() => {
     onShowsSkeletonsChange(showsSkeletons);
   }, [showsSkeletons, onShowsSkeletonsChange]);
@@ -357,7 +354,6 @@ const TableRoot = ({
     variant,
     size,
   });
-  const stringFormatter = useLocalizedStringFormatter(intlMessages);
 
   const [warnedMissingTextValue] = useState(() => new Set<string>());
   const [minTableWidth, setMinTableWidth] = useState<number>();
@@ -468,13 +464,7 @@ const TableRoot = ({
     [showsSkeletons, onSelectionChange]
   );
 
-  // A live region rendered with the table would be inserted with its text
-  // already in it on mount, which screen readers skip. The shared announcer's
-  // region exists ahead of time, so the first load is announced too.
-  useEffect(() => {
-    if (!loading) return;
-    announce(stringFormatter.format('loadingMessage'), 'polite');
-  }, [loading, stringFormatter]);
+  useAnnounceLoading(loading);
 
   return (
     <TableContext value={ctx}>
