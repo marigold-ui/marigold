@@ -222,6 +222,10 @@ When the list is empty because of an active filter or search, surface a "Clear f
   </Dont>
 </GuidelineTiles>
 
+### Loading
+
+When the options come from the server, set `loading` while they load. The list is marked busy and the load is announced to screen readers. For the first load, also set `skeletonOptionCount`: the list then shows that many [skeleton options](/components/content/skeleton#in-a-list) instead of the empty state, so the field keeps its place and nobody mistakes the wait for an empty list. Nobody can select a skeleton option.
+
 ## Accessibility
 
 `<SelectList>` is fully keyboard accessible:

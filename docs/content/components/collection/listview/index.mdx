@@ -133,6 +133,10 @@ Pass an [`<EmptyState>`](/components/content/empty-state) to the `emptyState` pr
 
 <ComponentDemo name="listview-empty-state" />
 
+### Loading
+
+Set `loading` while the list's data loads. The list is marked busy and the load is announced to screen readers. For the first load, also set `skeletonItemCount`: the list then shows that many [skeleton items](/components/content/skeleton#in-a-list) instead of the empty state, so the layout stays in place. Nobody can select or open a skeleton item, and "select all" is disabled until the data has arrived.
+
 ### ListView vs. SelectList
 
 On screen these two are hard to tell apart: the same stack of rich rows, an indicator on each, a description under the label. What differs is what the selection is for.

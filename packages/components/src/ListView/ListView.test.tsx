@@ -743,4 +743,24 @@ describe('ListView', () => {
       expect(screen.getAllByRole('row')).toHaveLength(4);
     });
   });
+
+  describe('loading', () => {
+    test('announces the loading state', async () => {
+      render(<EmptyState.Component loading />);
+
+      expect(await screen.findByText('Loading...')).toBeInTheDocument();
+    });
+
+    test('keeps the empty state without skeletonItemCount', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(screen.getByText('No resources yet.')).toBeInTheDocument();
+    });
+
+    test('shows the rows, not skeletons, when they are already there', () => {
+      render(<Basic.Component loading skeletonItemCount={2} />);
+
+      expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+  });
 });

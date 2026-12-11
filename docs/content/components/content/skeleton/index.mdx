@@ -121,6 +121,14 @@ For a table, let the table render the skeleton rows itself. The header stays rea
 
 <ComponentDemo name="skeleton-table" />
 
+### In a list
+
+A `<SelectList>` and a `<ListView>` render their skeleton items themselves, the same way a table renders its skeleton rows.
+
+- **Set `loading`** on the list, and `skeletonOptionCount` on a `<SelectList>` or `skeletonItemCount` on a `<ListView>`, while the first load runs. As long as the list has no items, it shows that many skeleton items instead of the empty state, and the list announces the load to screen readers.
+- **Shape is automatic.** Before the first load, an item shows one bar where its label goes. Once the list has shown real items, later skeleton items take their average height and add a description bar if most items had a description.
+- **Selection stays out of the way.** Nobody can select or open a skeleton item, and "select all" is disabled until the data has arrived.
+
 <GuidelineTiles>
   <Do>
     <DoDescription>

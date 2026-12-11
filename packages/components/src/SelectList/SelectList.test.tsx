@@ -889,4 +889,26 @@ describe('SelectList', () => {
       expect(values).toEqual(['insurance', 'gift-wrap']);
     });
   });
+
+  describe('loading', () => {
+    test('announces the loading state', async () => {
+      render(<EmptyState.Component loading />);
+
+      expect(await screen.findByText('Loading...')).toBeInTheDocument();
+    });
+
+    test('keeps the empty state without skeletonOptionCount', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(
+        screen.getByText('No saved payment methods yet.')
+      ).toBeInTheDocument();
+    });
+
+    test('shows the options, not skeletons, when they are already there', () => {
+      render(<Basic.Component loading skeletonOptionCount={2} />);
+
+      expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+  });
 });
