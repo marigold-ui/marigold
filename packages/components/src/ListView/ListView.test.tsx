@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode, Ref } from 'react';
 import { memo } from 'react';
+import { afterEach, vi } from 'vitest';
+import { announce } from '@react-aria/live-announcer';
 import { theme } from '@marigold/theme-rui';
 import { Button } from '../Button/Button';
 import { ButtonGroup } from '../ButtonGroup/ButtonGroup';
@@ -21,6 +23,14 @@ import {
   WithSelectAll,
 } from './ListView.stories';
 import { __resetStackedActionsWarning } from './ListViewItem';
+
+vi.mock('@react-aria/live-announcer', () => ({
+  announce: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.mocked(announce).mockClear();
+});
 
 const user = userEvent.setup({ pointerEventsCheck: 0 });
 
@@ -745,10 +755,11 @@ describe('ListView', () => {
   });
 
   describe('loading', () => {
-    test('announces the loading state', async () => {
+    test('marks the grid busy and announces the loading state', () => {
       render(<EmptyState.Component loading />);
 
-      expect(await screen.findByText('Loading...')).toBeInTheDocument();
+      expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
+      expect(announce).toHaveBeenCalledExactlyOnceWith('Loading...', 'polite');
     });
 
     test('keeps the empty state without skeletonItemCount', () => {

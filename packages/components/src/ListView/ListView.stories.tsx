@@ -18,6 +18,7 @@ import { Panel } from '../Panel/Panel';
 import { TextValue } from '../TextValue/TextValue';
 import { Title } from '../Title/Title';
 import { expectInsetFocusRingContrast } from '../contrast.utils';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import type { Selection } from '../types';
 import { ListView } from './ListView';
 import type { ListViewProps } from './ListView';
@@ -1234,12 +1235,6 @@ SelectionWithRowActivation.test(
   }
 );
 
-// Rendered skeletons: decorative, so hidden, and sized through `--width`.
-const skeletonsIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
-    el => el.style.getPropertyValue('--width') !== ''
-  );
-
 const files = [
   { id: 'report', name: 'Q3 report', edited: 'Edited 2 days ago' },
   { id: 'budget', name: 'Budget draft', edited: 'Edited yesterday' },
@@ -1299,9 +1294,7 @@ SkeletonItems.test(
       await expect(row).toHaveAttribute('aria-disabled', 'true');
     }
     await expect(canvas.queryByText('No files.')).not.toBeInTheDocument();
-    await expect(
-      canvasElement.querySelector('[aria-busy="true"]')
-    ).toContainElement(canvas.getByRole('grid'));
+    await expect(canvas.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
   }
 );
 
@@ -1331,9 +1324,7 @@ SkeletonItems.test(
       // Disabled items take no focus, so the grid itself receives it.
       await userEvent.tab();
       await expect(canvas.getByRole('grid')).toHaveFocus();
-      // React Aria reads Cmd on macOS and Ctrl elsewhere.
-      const mod = /Mac/.test(navigator.platform) ? 'Meta' : 'Control';
-      await userEvent.keyboard(`{${mod}>}a{/${mod}}`);
+      await userEvent.keyboard(`{${modKey}>}a{/${modKey}}`);
 
       for (const row of canvas.getAllByRole('row')) {
         await expect(row).not.toHaveAttribute('aria-selected', 'true');
@@ -1360,7 +1351,7 @@ SkeletonItems.test(
     await expect(skeletonsIn(canvasElement)).toHaveLength(0);
     await expect(canvas.getByRole('row', { name: /Q3 report/ })).toBeVisible();
     await expect(canvas.getAllByRole('checkbox')[0]).toBeEnabled();
-    await expect(canvas.getByRole('grid').closest('[aria-busy]')).toBeNull();
+    await expect(canvas.getByRole('grid')).not.toHaveAttribute('aria-busy');
   }
 );
 

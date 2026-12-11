@@ -21,6 +21,7 @@ import {
 } from '../contrast.utils';
 import { selectionMark } from '../control.utils';
 import { Info } from '../icons/Info';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import { SelectList } from './SelectList';
 import type { SelectListProps } from './SelectList';
 
@@ -1252,12 +1253,6 @@ WithForm.test(
   }
 );
 
-// Rendered skeletons: decorative, so hidden, and sized through `--width`.
-const skeletonsIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
-    el => el.style.getPropertyValue('--width') !== ''
-  );
-
 const ticketTypes = [
   { id: 'standard', name: 'Standard', description: 'Seat in any block' },
   { id: 'reduced', name: 'Reduced', description: 'Students and seniors' },
@@ -1321,9 +1316,7 @@ SkeletonOptions.test(
     await expect(
       canvas.queryByText('No ticket types.')
     ).not.toBeInTheDocument();
-    await expect(
-      canvasElement.querySelector('[aria-busy="true"]')
-    ).toContainElement(canvas.getByRole('grid'));
+    await expect(canvas.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
   }
 );
 
@@ -1349,9 +1342,7 @@ SkeletonOptions.test(
       // Disabled options take no focus, so the grid itself receives it.
       await userEvent.tab();
       await expect(canvas.getByRole('grid')).toHaveFocus();
-      // React Aria reads Cmd on macOS and Ctrl elsewhere.
-      const mod = /Mac/.test(navigator.platform) ? 'Meta' : 'Control';
-      await userEvent.keyboard(`{${mod}>}a{/${mod}}`);
+      await userEvent.keyboard(`{${modKey}>}a{/${modKey}}`);
 
       for (const row of canvas.getAllByRole('row')) {
         await expect(row).not.toHaveAttribute('aria-selected', 'true');
@@ -1369,7 +1360,7 @@ SkeletonOptions.test(
     await expect(skeletonsIn(canvasElement)).toHaveLength(0);
     await expect(canvas.getAllByRole('row')).toHaveLength(3);
     await expect(canvas.getAllByRole('checkbox')[0]).toBeEnabled();
-    await expect(canvas.getByRole('grid').closest('[aria-busy]')).toBeNull();
+    await expect(canvas.getByRole('grid')).not.toHaveAttribute('aria-busy');
     for (const row of canvas.getAllByRole('row')) {
       await expect(row).not.toHaveAttribute('aria-selected', 'true');
     }

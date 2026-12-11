@@ -33,11 +33,7 @@ import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useFieldHelpText } from '../utils/useFieldHelpText';
 import { useAddonDescription } from '../utils/useLabelAddon';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
-import {
-  ListSkeletonContent,
-  skeletonItemKey,
-  useListSkeleton,
-} from '../utils/useListSkeleton';
+import { useListSkeleton } from '../utils/useListSkeleton';
 import { SelectListContext } from './Context';
 import { SelectListOption } from './SelectListOption';
 
@@ -322,13 +318,6 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
     listRef: gridListRef,
   });
   const { showsSkeletons } = skeleton;
-  const listStyle = useMemo(
-    () =>
-      skeleton.style
-        ? { ...itemPaddingStyle, ...skeleton.style }
-        : itemPaddingStyle,
-    [itemPaddingStyle, skeleton.style]
-  );
 
   const formCtx = useSlottedContext(FormContext);
   const validationBehavior =
@@ -450,18 +439,13 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               wrapper. Putting `container-type: inline-size` on the surface
               itself applies size containment and breaks `w-fit`, which would
               cause the flip query to fire even in wide parents. */}
-          <div
-            className={classNames.container}
-            style={itemPaddingStyle}
-            // The grid drops `aria-busy`, so the wrapper carries it.
-            aria-busy={loading || undefined}
-          >
+          <div className={classNames.container} style={itemPaddingStyle}>
             {hasSelectAll && (
               <SelectAllHeader
                 keys={selectableKeys}
                 selection={resolvedSelection}
                 onChange={onSelectAll}
-                disabled={disabled || showsSkeletons}
+                disabled={disabled}
                 labelledBy={label ? labelId : rest['aria-labelledby']}
                 label={rest['aria-label']}
                 classNames={{
@@ -475,11 +459,7 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               {...(emptyState !== undefined && {
                 renderEmptyState: () => emptyState,
               })}
-              {...(showsSkeletons && {
-                items: undefined,
-                // Nothing on a placeholder may act, even where disabled options stay focusable.
-                disabledBehavior: 'all',
-              })}
+              {...skeleton.gridListProps}
               ref={gridListRef}
               aria-labelledby={label ? labelId : rest['aria-labelledby']}
               aria-describedby={describedBy}
@@ -492,26 +472,10 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               selectedKeys={resolvedSelection}
               onSelectionChange={handleSelectionChange}
               className={cn('group/list', classNames.list, skeleton.className)}
-              style={listStyle}
+              style={{ ...itemPaddingStyle, ...skeleton.style }}
             >
               {showsSkeletons
-                ? Array.from(
-                    { length: skeletonOptionCount ?? 0 },
-                    (_, index) => (
-                      <SelectListOption
-                        key={index}
-                        id={skeletonItemKey(index)}
-                        textValue={skeleton.textValue}
-                        disabled
-                      >
-                        <ListSkeletonContent
-                          description={skeleton.description}
-                          labelClassName={classNames.label}
-                          descriptionClassName={classNames.description}
-                        />
-                      </SelectListOption>
-                    )
-                  )
+                ? skeleton.renderItems(SelectListOption, classNames)
                 : children}
             </RACGridList>
             <HiddenSelection

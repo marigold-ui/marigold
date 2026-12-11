@@ -7,11 +7,7 @@ import type { Selection, SelectionMode } from '@react-types/shared';
 import { cn, useClassNames } from '@marigold/system';
 import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
-import {
-  ListSkeletonContent,
-  skeletonItemKey,
-  useListSkeleton,
-} from '../utils/useListSkeleton';
+import { useListSkeleton } from '../utils/useListSkeleton';
 import { ListViewContext } from './Context';
 import { ListViewItem } from './ListViewItem';
 
@@ -159,17 +155,12 @@ const ListViewBase = <T extends object>({
 
   return (
     <ListViewContext value={contextValue}>
-      <div
-        className={classNames.container}
-        // The grid drops `aria-busy`, so the wrapper carries it.
-        aria-busy={loading || undefined}
-      >
+      <div className={classNames.container}>
         {hasSelectAll && (
           <SelectAllHeader
             keys={keys}
             selection={selection}
             onChange={onSelectAll}
-            disabled={showsSkeletons || undefined}
             labelledBy={rest['aria-labelledby']}
             label={rest['aria-label']}
             classNames={{
@@ -183,11 +174,7 @@ const ListViewBase = <T extends object>({
           {...(emptyState !== undefined && {
             renderEmptyState: () => emptyState,
           })}
-          {...(showsSkeletons && {
-            items: undefined,
-            // Nothing on a placeholder may act, even where disabled rows stay actionable.
-            disabledBehavior: 'all',
-          })}
+          {...skeleton.gridListProps}
           ref={listRef}
           selectionMode={selectionMode}
           selectionBehavior="toggle"
@@ -197,20 +184,7 @@ const ListViewBase = <T extends object>({
           style={skeleton.style}
         >
           {showsSkeletons
-            ? Array.from({ length: skeletonItemCount ?? 0 }, (_, index) => (
-                <ListViewItem
-                  key={index}
-                  id={skeletonItemKey(index)}
-                  textValue={skeleton.textValue}
-                  disabled
-                >
-                  <ListSkeletonContent
-                    description={skeleton.description}
-                    labelClassName={classNames.label}
-                    descriptionClassName={classNames.description}
-                  />
-                </ListViewItem>
-              ))
+            ? skeleton.renderItems(ListViewItem, classNames)
             : children}
         </RACGridList>
       </div>

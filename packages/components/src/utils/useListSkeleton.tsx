@@ -1,16 +1,25 @@
-import type { CSSProperties, ReactNode, RefObject } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import type {
+  CSSProperties,
+  ComponentProps,
+  ComponentType,
+  ReactNode,
+  RefObject,
+} from 'react';
+import type RAC from 'react-aria-components';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
-import { announce } from '@react-aria/live-announcer';
 import { cn } from '@marigold/system';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { intlMessages } from '../intl/messages';
-import { isEmptyCollection, lineBox } from './skeleton.utils';
+import {
+  average,
+  isEmptyCollection,
+  lineBox,
+  skeletonKey,
+} from './skeleton.utils';
+import { useAnnounceLoading } from './useAnnounceLoading';
+import { useMeasureRows } from './useMeasureRows';
 
 // Shared by the GridList-based lists, SelectList and ListView.
-
-const skeletonPrefix = 'marigold-skeleton-item-';
-export const skeletonItemKey = (index: number) => `${skeletonPrefix}${index}`;
 
 /** What the next skeleton items copy from the last real items. */
 interface ListSkeletonMeasure {
@@ -22,6 +31,23 @@ const notMeasured: ListSkeletonMeasure = { description: false };
 
 const sameMeasure = (a: ListSkeletonMeasure, b: ListSkeletonMeasure) =>
   a.itemHeight === b.itemHeight && a.description === b.description;
+
+// Only the first rows, without copying a long list's whole row list.
+const firstRows = (list: HTMLElement, count: number) => {
+  const rows: HTMLElement[] = [];
+  for (const child of list.children) {
+    if (rows.length === count) break;
+    if (child.getAttribute('role') === 'row') rows.push(child as HTMLElement);
+  }
+  return rows;
+};
+
+const readMeasure = (rows: readonly HTMLElement[]): ListSkeletonMeasure => ({
+  itemHeight: average(rows.map(row => row.getBoundingClientRect().height)),
+  description:
+    rows.filter(row => row.querySelector('[slot="description"]')).length >
+    rows.length / 2,
+});
 
 interface ListSkeletonOptions<T> {
   loading?: boolean;
@@ -39,89 +65,79 @@ export const useListSkeleton = <T,>({
   children,
   listRef,
 }: ListSkeletonOptions<T>) => {
-  const showsSkeletons =
-    !!loading && !!count && isEmptyCollection({ items, children });
+  const empty = isEmptyCollection({ items, children });
+  const showsSkeletons = !!loading && !!count && empty;
 
-  // Read after paint from the real items, since only the next load needs it.
-  const [measure, setMeasure] = useState(notMeasured);
-  useEffect(() => {
-    const list = listRef.current;
-    if (!count || showsSkeletons || !list) return;
-    const read = () => {
-      const rows = Array.from(
-        list.querySelectorAll<HTMLElement>(':scope > [role="row"]')
-      ).slice(0, count);
-      if (rows.length === 0) return;
-      const heights = rows.map(row => row.getBoundingClientRect().height);
-      const next = {
-        // The average keeps the list's total height, so nothing below it moves.
-        itemHeight: heights.reduce((sum, h) => sum + h, 0) / heights.length,
-        description:
-          rows.filter(row => row.querySelector('[slot="description"]')).length >
-          rows.length / 2,
-      };
-      setMeasure(prev => (sameMeasure(prev, next) ? prev : next));
-    };
-    read();
-    // A resize rewraps the text, so measure again. jsdom has no ResizeObserver.
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(read);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [count, showsSkeletons, listRef, items, children]);
+  const measure = useMeasureRows(listRef, {
+    active: !!count && !empty,
+    count,
+    trigger: items ?? children,
+    rows: firstRows,
+    read: readMeasure,
+    same: sameMeasure,
+    initial: notMeasured,
+  });
 
-  // A live region rendered with the list would mount with its text already in
-  // it, which screen readers skip. The shared announcer's region exists ahead.
+  useAnnounceLoading(loading);
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
-  useEffect(() => {
-    if (!loading) return;
-    announce(stringFormatter.format('loadingMessage'), 'polite');
-  }, [loading, stringFormatter]);
 
-  const style = useMemo<CSSProperties | undefined>(
-    () =>
+  return {
+    showsSkeletons,
+    /** Spread on the GridList, after its own props. */
+    gridListProps: {
+      ...(loading && {
+        // The grid drops `aria-busy` from its props, so it goes on the element.
+        render: (domProps: ComponentProps<'div'>) => (
+          <div {...domProps} aria-busy />
+        ),
+      }),
+      ...(showsSkeletons && {
+        items: undefined,
+        // Nothing on a placeholder may act, even where disabled items stay actionable.
+        disabledBehavior: 'all' as const,
+      }),
+    },
+    /** Merge into the list's `className`: skeleton items keep the real items' height. */
+    className: showsSkeletons
+      ? '[&>[role=row]]:h-(--skeleton-item-height)'
+      : undefined,
+    /** Merge into the list's `style`, for the same reason. */
+    style:
       showsSkeletons && measure.itemHeight
         ? ({
             '--skeleton-item-height': `${measure.itemHeight}px`,
           } as CSSProperties)
         : undefined,
-    [showsSkeletons, measure.itemHeight]
-  );
-
-  return {
-    showsSkeletons,
-    /** Names each placeholder, whose bars are hidden from screen readers. */
-    textValue: stringFormatter.format('loadingMessage'),
-    description: measure.description,
-    /** Merge into the list's `style`: skeleton items keep the real items' height. */
-    style,
-    /** Add to the list's `className`, for the same reason. */
-    className: showsSkeletons
-      ? '[&>[role=row]]:h-(--skeleton-item-height)'
-      : undefined,
+    /** Renders the skeleton items, while `showsSkeletons`. */
+    renderItems: (
+      Item: ComponentType<{
+        id: RAC.Key;
+        textValue: string;
+        disabled: boolean;
+        children: ReactNode;
+      }>,
+      classNames: { label?: string; description?: string }
+    ) => {
+      // Names each placeholder, whose bars are hidden from screen readers.
+      const textValue = stringFormatter.format('loadingMessage');
+      return Array.from({ length: count ?? 0 }, (_, index) => (
+        <Item
+          key={index}
+          id={skeletonKey(index)}
+          textValue={textValue}
+          disabled
+        >
+          {/* A label bar, and a shorter description bar when the real items had one. */}
+          <div className={cn(classNames.label, lineBox)}>
+            <Skeleton width="1/2" />
+          </div>
+          {measure.description && (
+            <div className={cn(classNames.description, lineBox)}>
+              <Skeleton width="3/4" height={3} />
+            </div>
+          )}
+        </Item>
+      ));
+    },
   };
 };
-
-interface ListSkeletonContentProps {
-  description: boolean;
-  labelClassName?: string;
-  descriptionClassName?: string;
-}
-
-/** A label bar, and a shorter description bar when the real items had one. */
-export const ListSkeletonContent = ({
-  description,
-  labelClassName,
-  descriptionClassName,
-}: ListSkeletonContentProps) => (
-  <>
-    <div className={cn(labelClassName, lineBox)}>
-      <Skeleton width="1/2" />
-    </div>
-    {description && (
-      <div className={cn(descriptionClassName, lineBox)}>
-        <Skeleton width="3/4" height={3} />
-      </div>
-    )}
-  </>
-);
