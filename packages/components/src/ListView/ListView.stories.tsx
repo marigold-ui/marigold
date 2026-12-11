@@ -18,6 +18,7 @@ import { Panel } from '../Panel/Panel';
 import { TextValue } from '../TextValue/TextValue';
 import { Title } from '../Title/Title';
 import { expectInsetFocusRingContrast } from '../contrast.utils';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import type { Selection } from '../types';
 import { ListView } from './ListView';
 import type { ListViewProps } from './ListView';
@@ -1231,5 +1232,147 @@ SelectionWithRowActivation.test(
       );
       expect(args.onAction).toHaveBeenCalledTimes(1);
     });
+  }
+);
+
+const files = [
+  { id: 'report', name: 'Q3 report', edited: 'Edited 2 days ago' },
+  { id: 'budget', name: 'Budget draft', edited: 'Edited yesterday' },
+  { id: 'notes', name: 'Meeting notes', edited: 'Edited just now' },
+];
+
+/**
+ * The first load: `skeletonItemCount` fills an empty, loading list with
+ * skeleton items until the data arrives. The button switches between the two,
+ * so you can compare them: after the first load the skeleton items take the
+ * real items' height and description line.
+ */
+const SkeletonItemsList = (args: ListViewProps) => {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <ListView
+        {...args}
+        aria-label="Recent files"
+        loading={loading}
+        items={loading ? [] : files}
+        skeletonItemCount={files.length}
+        emptyState={<div className="p-6 text-sm">No files.</div>}
+      >
+        {(file: (typeof files)[number]) => (
+          <ListView.Item textValue={file.name}>
+            <TextValue>{file.name}</TextValue>
+            <Description>{file.edited}</Description>
+          </ListView.Item>
+        )}
+      </ListView>
+      <Button onPress={() => setLoading(!loading)}>
+        {loading ? 'Show files' : 'Show skeleton'}
+      </Button>
+    </div>
+  );
+};
+
+export const SkeletonItems = meta.story({
+  tags: ['component-test'],
+  args: { selectionMode: 'multiple', allowSelectAll: true },
+  render: args => <SkeletonItemsList {...args} />,
+});
+
+SkeletonItems.test(
+  'Renders skeleton items instead of the empty state',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement }) => {
+    // The bars are hidden, so the loading message names each placeholder.
+    const rows = canvas.getAllByRole('row', { name: 'Loading...' });
+
+    await expect(rows).toHaveLength(3);
+    // One bar each: there were no real items to copy a description from.
+    await expect(skeletonsIn(canvasElement)).toHaveLength(3);
+    for (const row of rows) {
+      await expect(row).toHaveAttribute('aria-disabled', 'true');
+    }
+    await expect(canvas.queryByText('No files.')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
+  }
+);
+
+SkeletonItems.test(
+  'Keeps the skeleton items out of selection and actions',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { disabledBehavior: 'selection', onAction: fn() },
+  },
+  async ({ args, canvas, step, userEvent }) => {
+    const [selectAll] = canvas.getAllByRole('checkbox');
+
+    await step('Select all is disabled', async () => {
+      await expect(selectAll).toBeDisabled();
+    });
+
+    await step('Clicking a skeleton item does nothing', async () => {
+      await userEvent.click(canvas.getAllByRole('row')[0]);
+
+      await expect(args.onAction).not.toHaveBeenCalled();
+      for (const row of canvas.getAllByRole('row')) {
+        await expect(row).not.toHaveAttribute('aria-selected', 'true');
+      }
+    });
+
+    await step('Select all by keyboard selects nothing', async () => {
+      // Disabled items take no focus, so the grid itself receives it.
+      await userEvent.tab();
+      await expect(canvas.getByRole('grid')).toHaveFocus();
+      await userEvent.keyboard(`{${modKey}>}a{/${modKey}}`);
+
+      for (const row of canvas.getAllByRole('row')) {
+        await expect(row).not.toHaveAttribute('aria-selected', 'true');
+      }
+    });
+
+    await step('The data arrives with nothing selected', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show files' }));
+
+      await expect(canvas.getAllByRole('row')).toHaveLength(3);
+      for (const row of canvas.getAllByRole('row')) {
+        await expect(row).not.toHaveAttribute('aria-selected', 'true');
+      }
+    });
+  }
+);
+
+SkeletonItems.test(
+  'Replaces the skeletons with the data',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show files' }));
+
+    await expect(skeletonsIn(canvasElement)).toHaveLength(0);
+    await expect(canvas.getByRole('row', { name: /Q3 report/ })).toBeVisible();
+    await expect(canvas.getAllByRole('checkbox')[0]).toBeEnabled();
+    await expect(canvas.getByRole('grid')).not.toHaveAttribute('aria-busy');
+  }
+);
+
+SkeletonItems.test(
+  'Copies the real items on the next load',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show files' }));
+    const heights = canvas
+      .getAllByRole('row')
+      .map(row => row.getBoundingClientRect().height);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    // A label and a description bar per item.
+    await expect(skeletonsIn(canvasElement)).toHaveLength(6);
+    const average = heights.reduce((sum, h) => sum + h, 0) / heights.length;
+    for (const row of canvas.getAllByRole('row')) {
+      await expect(row.getBoundingClientRect().height).toBeCloseTo(average, 0);
+    }
   }
 );

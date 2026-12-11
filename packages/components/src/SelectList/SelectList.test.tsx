@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { announce } from '@react-aria/live-announcer';
 import { theme } from '@marigold/theme-rui';
 import { Badge } from '../Badge/Badge';
 import { Description } from '../Description/Description';
@@ -15,12 +16,21 @@ import {
   Disabled,
   EmptyState,
   Horizontal,
+  SkeletonOptions,
   WithActionMenu,
   WithError,
   WithIconAction,
   WithMultiSelection,
   WithSelectAll,
 } from './SelectList.stories';
+
+vi.mock('@react-aria/live-announcer', () => ({
+  announce: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.mocked(announce).mockClear();
+});
 
 const user = userEvent.setup({ pointerEventsCheck: 0 });
 const modKey = /^Mac/i.test(navigator.platform) ? 'Meta' : 'Control';
@@ -887,6 +897,67 @@ describe('SelectList', () => {
       const values = Array.from(select.selectedOptions, o => o.value);
 
       expect(values).toEqual(['insurance', 'gift-wrap']);
+    });
+  });
+
+  describe('loading', () => {
+    test('marks the grid busy and announces the loading state', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
+      expect(announce).toHaveBeenCalledExactlyOnceWith('Loading...', 'polite');
+    });
+
+    test('keeps the empty state without skeletonOptionCount', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(
+        screen.getByText('No saved payment methods yet.')
+      ).toBeInTheDocument();
+    });
+
+    test('shows the options, not skeletons, when they are already there', () => {
+      render(<Basic.Component loading skeletonOptionCount={2} />);
+
+      expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+
+    test('keeps every option of a one-shot iterable without skeleton props', () => {
+      function* types() {
+        yield { id: 'standard', name: 'Standard' };
+        yield { id: 'reduced', name: 'Reduced' };
+        yield { id: 'vip', name: 'VIP' };
+      }
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <SelectList label="Ticket type" items={types()}>
+            {(type: { id: string; name: string }) => (
+              <SelectList.Option textValue={type.name}>
+                {type.name}
+              </SelectList.Option>
+            )}
+          </SelectList>
+        </MarigoldProvider>
+      );
+
+      expect(screen.getAllByRole('row')).toHaveLength(3);
+    });
+
+    test('keeps a controlled selection when Escape is pressed over skeletons', async () => {
+      const onChange = vi.fn();
+      render(
+        <SkeletonOptions.Component
+          selectedKeys={['standard']}
+          onChange={onChange}
+        />
+      );
+
+      await user.tab();
+      expect(screen.getByRole('grid')).toHaveFocus();
+      await user.keyboard('{Escape}');
+
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

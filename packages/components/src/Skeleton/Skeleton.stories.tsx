@@ -11,14 +11,8 @@ import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
 import { alphaOf } from '../contrast.utils';
 import { fillOf } from '../control.utils';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import { Skeleton, type SkeletonProps } from './Skeleton';
-
-// Placeholders are aria-hidden, so role queries can't reach them. Each one
-// carries its own size variables, which nothing else in these stories sets.
-const skeletonsIn = (root: HTMLElement) =>
-  Array.from(
-    root.querySelectorAll<HTMLElement>('[aria-hidden="true"][style*="--width"]')
-  );
 
 const meta = preview.meta({
   title: 'Components/Skeleton',

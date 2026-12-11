@@ -33,6 +33,7 @@ import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useFieldHelpText } from '../utils/useFieldHelpText';
 import { useAddonDescription } from '../utils/useLabelAddon';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
+import { useListSkeleton } from '../utils/useListSkeleton';
 import { SelectListContext } from './Context';
 import { SelectListOption } from './SelectListOption';
 
@@ -122,6 +123,21 @@ type SelectListBaseProps<Mode extends SelectionMode = 'single'> = Omit<
    * Content to render when the list has no items.
    */
   emptyState?: ReactNode;
+  /**
+   * Whether the options are loading. Marks the list as busy and announces the
+   * loading state to screen readers.
+   * @default false
+   */
+  loading?: boolean;
+  /**
+   * Number of skeleton options to show while the list is `loading` and has no
+   * options yet, for the first load. None of them can be selected, and "select
+   * all" is disabled until the options have arrived. Before the first load an
+   * option holds one line, after that it also has a description line if most
+   * real options had one, and is as tall as the real options were on average.
+   * Without it, a loading list with no options shows its `emptyState`.
+   */
+  skeletonOptionCount?: number;
   /**
    * Selection mode.
    * - `single`: at most one option may be selected.
@@ -240,6 +256,8 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
   onChange,
   orientation = 'vertical',
   emptyState,
+  loading,
+  skeletonOptionCount,
   p,
   px,
   py,
@@ -291,6 +309,15 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
       ...(py !== undefined && createSpacingVar('selectlist-item-py', `${py}`)),
     };
   }, [p, px, py]);
+
+  const skeleton = useListSkeleton({
+    loading,
+    count: skeletonOptionCount,
+    items: rest.items,
+    children,
+    listRef: gridListRef,
+  });
+  const { showsSkeletons } = skeleton;
 
   const formCtx = useSlottedContext(FormContext);
   const validationBehavior =
@@ -355,10 +382,13 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
 
   const handleSelectionChange = useCallback(
     (keys: Selection) => {
+      // Covers select-all by keyboard, and keeps Escape from clearing a
+      // selection before the options have arrived.
+      if (showsSkeletons) return;
       setSelection(keys === 'all' ? resolveSelectAll(selection) : keys);
       validationState.commitValidation();
     },
-    [setSelection, validationState, resolveSelectAll, selection]
+    [setSelection, validationState, resolveSelectAll, selection, showsSkeletons]
   );
 
   const onSelectAll = useCallback(
@@ -429,6 +459,7 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               {...(emptyState !== undefined && {
                 renderEmptyState: () => emptyState,
               })}
+              {...skeleton.gridListProps}
               ref={gridListRef}
               aria-labelledby={label ? labelId : rest['aria-labelledby']}
               aria-describedby={describedBy}
@@ -440,10 +471,12 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               disallowEmptySelection={resolvedDisallowEmptySelection}
               selectedKeys={resolvedSelection}
               onSelectionChange={handleSelectionChange}
-              className={cn('group/list', classNames.list)}
-              style={itemPaddingStyle}
+              className={cn('group/list', classNames.list, skeleton.className)}
+              style={{ ...itemPaddingStyle, ...skeleton.style }}
             >
-              {children}
+              {showsSkeletons
+                ? skeleton.renderItems(SelectListOption, classNames)
+                : children}
             </RACGridList>
             <HiddenSelection
               name={name}

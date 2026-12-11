@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fn, screen, spyOn, userEvent, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
@@ -20,6 +21,7 @@ import {
 } from '../contrast.utils';
 import { selectionMark } from '../control.utils';
 import { Info } from '../icons/Info';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import { SelectList } from './SelectList';
 import type { SelectListProps } from './SelectList';
 
@@ -1248,5 +1250,141 @@ WithForm.test(
         'submitted: insurance,gift-wrap'
       );
     });
+  }
+);
+
+const ticketTypes = [
+  { id: 'standard', name: 'Standard', description: 'Seat in any block' },
+  { id: 'reduced', name: 'Reduced', description: 'Students and seniors' },
+  { id: 'vip', name: 'VIP', description: 'Front rows with lounge access' },
+];
+
+/**
+ * The first load: `skeletonOptionCount` fills an empty, loading list with
+ * skeleton options until the options arrive. The button switches between the
+ * two, so you can compare them: after the first load the skeleton options take
+ * the real options' height and description line.
+ */
+const SkeletonOptionsList = (args: SelectListProps<'multiple'>) => {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <Stack space={4}>
+      <SelectList
+        {...args}
+        label="Ticket type"
+        loading={loading}
+        items={loading ? [] : ticketTypes}
+        skeletonOptionCount={ticketTypes.length}
+        emptyState={<div className="p-6 text-sm">No ticket types.</div>}
+      >
+        {(item: (typeof ticketTypes)[number]) => (
+          <SelectList.Option textValue={item.name}>
+            <TextValue>{item.name}</TextValue>
+            <Description>{item.description}</Description>
+          </SelectList.Option>
+        )}
+      </SelectList>
+      <Button onPress={() => setLoading(!loading)}>
+        {loading ? 'Show options' : 'Show skeleton'}
+      </Button>
+    </Stack>
+  );
+};
+
+export const SkeletonOptions = meta.story({
+  tags: ['component-test'],
+  args: { selectionMode: 'multiple', allowSelectAll: true },
+  render: args => (
+    <SkeletonOptionsList {...(args as SelectListProps<'multiple'>)} />
+  ),
+});
+
+SkeletonOptions.test(
+  'Renders skeleton options instead of the empty state',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement }) => {
+    // The bars are hidden, so the loading message names each placeholder.
+    const rows = canvas.getAllByRole('row', { name: 'Loading...' });
+
+    await expect(rows).toHaveLength(3);
+    // One bar each: there were no real options to copy a description from.
+    await expect(skeletonsIn(canvasElement)).toHaveLength(3);
+    for (const row of rows) {
+      await expect(row).toHaveAttribute('aria-disabled', 'true');
+    }
+    await expect(
+      canvas.queryByText('No ticket types.')
+    ).not.toBeInTheDocument();
+    await expect(canvas.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
+  }
+);
+
+SkeletonOptions.test(
+  'Keeps the skeleton options out of selection',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step, userEvent }) => {
+    const [selectAll] = canvas.getAllByRole('checkbox');
+
+    await step('Select all is disabled', async () => {
+      await expect(selectAll).toBeDisabled();
+    });
+
+    await step('Clicking a skeleton option selects nothing', async () => {
+      await userEvent.click(canvas.getAllByRole('row')[0]);
+
+      for (const row of canvas.getAllByRole('row')) {
+        await expect(row).not.toHaveAttribute('aria-selected', 'true');
+      }
+    });
+
+    await step('Select all by keyboard selects nothing', async () => {
+      // Disabled options take no focus, so the grid itself receives it.
+      await userEvent.tab();
+      await expect(canvas.getByRole('grid')).toHaveFocus();
+      await userEvent.keyboard(`{${modKey}>}a{/${modKey}}`);
+
+      for (const row of canvas.getAllByRole('row')) {
+        await expect(row).not.toHaveAttribute('aria-selected', 'true');
+      }
+    });
+  }
+);
+
+SkeletonOptions.test(
+  'Replaces the skeletons with the options, nothing selected',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show options' }));
+
+    await expect(skeletonsIn(canvasElement)).toHaveLength(0);
+    await expect(canvas.getAllByRole('row')).toHaveLength(3);
+    await expect(canvas.getAllByRole('checkbox')[0]).toBeEnabled();
+    await expect(canvas.getByRole('grid')).not.toHaveAttribute('aria-busy');
+    for (const row of canvas.getAllByRole('row')) {
+      await expect(row).not.toHaveAttribute('aria-selected', 'true');
+    }
+  }
+);
+
+SkeletonOptions.test(
+  'Copies the real options on the next load',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show options' }));
+    const heights = canvas
+      .getAllByRole('row')
+      .map(row => row.getBoundingClientRect().height);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    // A label and a description bar per option.
+    await expect(skeletonsIn(canvasElement)).toHaveLength(6);
+    const average = heights.reduce((sum, h) => sum + h, 0) / heights.length;
+    for (const row of canvas.getAllByRole('row')) {
+      await expect(row.getBoundingClientRect().height).toBeCloseTo(average, 0);
+    }
   }
 );

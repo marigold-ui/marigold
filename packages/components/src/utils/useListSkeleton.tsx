@@ -1,0 +1,144 @@
+import type {
+  CSSProperties,
+  ComponentProps,
+  ComponentType,
+  ReactNode,
+  RefObject,
+} from 'react';
+import type RAC from 'react-aria-components';
+import { useLocalizedStringFormatter } from '@react-aria/i18n';
+import { cn } from '@marigold/system';
+import { Skeleton } from '../Skeleton/Skeleton';
+import { intlMessages } from '../intl/messages';
+import {
+  average,
+  isEmptyCollection,
+  lineBox,
+  skeletonKey,
+} from './skeleton.utils';
+import { useAnnounceLoading } from './useAnnounceLoading';
+import { useMeasureRows } from './useMeasureRows';
+
+// Shared by the GridList-based lists, SelectList and ListView.
+
+/** What the next skeleton items copy from the last real items. */
+interface ListSkeletonMeasure {
+  itemHeight?: number;
+  description: boolean;
+}
+
+const notMeasured: ListSkeletonMeasure = { description: false };
+
+const sameMeasure = (a: ListSkeletonMeasure, b: ListSkeletonMeasure) =>
+  a.itemHeight === b.itemHeight && a.description === b.description;
+
+// Only the first rows, without copying a long list's whole row list.
+const firstRows = (list: HTMLElement, count: number) => {
+  const rows: HTMLElement[] = [];
+  for (const child of list.children) {
+    if (rows.length === count) break;
+    if (child.getAttribute('role') === 'row') rows.push(child as HTMLElement);
+  }
+  return rows;
+};
+
+const readMeasure = (rows: readonly HTMLElement[]): ListSkeletonMeasure => ({
+  itemHeight: average(rows.map(row => row.getBoundingClientRect().height)),
+  description:
+    rows.filter(row => row.querySelector('[slot="description"]')).length >
+    rows.length / 2,
+});
+
+interface ListSkeletonOptions<T> {
+  loading?: boolean;
+  /** The list's skeleton count prop. */
+  count?: number;
+  items?: Iterable<T>;
+  children?: ReactNode | ((item: T) => ReactNode);
+  listRef: RefObject<HTMLElement | null>;
+}
+
+export const useListSkeleton = <T,>({
+  loading,
+  count,
+  items,
+  children,
+  listRef,
+}: ListSkeletonOptions<T>) => {
+  // Only with a count: checking a one-shot iterable uses up its first item.
+  const empty = !!count && isEmptyCollection({ items, children });
+  const showsSkeletons = !!loading && empty;
+
+  const measure = useMeasureRows(listRef, {
+    active: !!count && !empty,
+    count,
+    trigger: items ?? children,
+    rows: firstRows,
+    read: readMeasure,
+    same: sameMeasure,
+    initial: notMeasured,
+  });
+
+  useAnnounceLoading(loading);
+  const stringFormatter = useLocalizedStringFormatter(intlMessages);
+
+  return {
+    showsSkeletons,
+    /** Spread on the GridList, after its own props. */
+    gridListProps: {
+      ...(loading && {
+        // The grid drops `aria-busy` from its props, so it goes on the element.
+        render: (domProps: ComponentProps<'div'>) => (
+          <div {...domProps} aria-busy />
+        ),
+      }),
+      ...(showsSkeletons && {
+        items: undefined,
+        // Nothing on a placeholder may act, even where disabled items stay actionable.
+        disabledBehavior: 'all' as const,
+      }),
+    },
+    /** Merge into the list's `className`: skeleton items keep the real items' height. */
+    className: showsSkeletons
+      ? '[&>[role=row]]:h-(--skeleton-item-height)'
+      : undefined,
+    /** Merge into the list's `style`, for the same reason. */
+    style:
+      showsSkeletons && measure.itemHeight
+        ? ({
+            '--skeleton-item-height': `${measure.itemHeight}px`,
+          } as CSSProperties)
+        : undefined,
+    /** Renders the skeleton items, while `showsSkeletons`. */
+    renderItems: (
+      Item: ComponentType<{
+        id: RAC.Key;
+        textValue: string;
+        disabled: boolean;
+        children: ReactNode;
+      }>,
+      classNames: { label?: string; description?: string }
+    ) => {
+      // Names each placeholder, whose bars are hidden from screen readers.
+      const textValue = stringFormatter.format('loadingMessage');
+      return Array.from({ length: count ?? 0 }, (_, index) => (
+        <Item
+          key={index}
+          id={skeletonKey(index)}
+          textValue={textValue}
+          disabled
+        >
+          {/* A label bar, and a shorter description bar when the real items had one. */}
+          <div className={cn(classNames.label, lineBox)}>
+            <Skeleton width="1/2" />
+          </div>
+          {measure.description && (
+            <div className={cn(classNames.description, lineBox)}>
+              <Skeleton width="3/4" height={3} />
+            </div>
+          )}
+        </Item>
+      ));
+    },
+  };
+};

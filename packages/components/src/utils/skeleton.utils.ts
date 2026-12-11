@@ -19,6 +19,10 @@ export const lineBox = String.raw`flex h-lh items-center before:content-['\200b'
 export const alignInCell =
   '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto';
 
+/** The skeleton rows' height: the average keeps the total, so nothing below moves. */
+export const average = (values: number[]) =>
+  values.reduce((sum, value) => sum + value, 0) / values.length;
+
 /** Whether a collection's `items` or static `children` hold nothing to render. */
 export const isEmptyCollection = <T>({
   items,

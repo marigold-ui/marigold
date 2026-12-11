@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode, Ref } from 'react';
 import { memo } from 'react';
+import { afterEach, vi } from 'vitest';
+import { announce } from '@react-aria/live-announcer';
 import { theme } from '@marigold/theme-rui';
 import { Button } from '../Button/Button';
 import { ButtonGroup } from '../ButtonGroup/ButtonGroup';
@@ -17,10 +19,19 @@ import {
   InPanel,
   MultipleSelection,
   NotificationsFeed,
+  SkeletonItems,
   WithDescription,
   WithSelectAll,
 } from './ListView.stories';
 import { __resetStackedActionsWarning } from './ListViewItem';
+
+vi.mock('@react-aria/live-announcer', () => ({
+  announce: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.mocked(announce).mockClear();
+});
 
 const user = userEvent.setup({ pointerEventsCheck: 0 });
 
@@ -741,6 +752,63 @@ describe('ListView', () => {
       );
 
       expect(screen.getAllByRole('row')).toHaveLength(4);
+    });
+  });
+
+  describe('loading', () => {
+    test('marks the grid busy and announces the loading state', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(screen.getByRole('grid')).toHaveAttribute('aria-busy', 'true');
+      expect(announce).toHaveBeenCalledExactlyOnceWith('Loading...', 'polite');
+    });
+
+    test('keeps the empty state without skeletonItemCount', () => {
+      render(<EmptyState.Component loading />);
+
+      expect(screen.getByText('No resources yet.')).toBeInTheDocument();
+    });
+
+    test('shows the rows, not skeletons, when they are already there', () => {
+      render(<Basic.Component loading skeletonItemCount={2} />);
+
+      expect(screen.queryByRole('row', { name: 'Loading...' })).toBeNull();
+    });
+
+    test('keeps every item of a one-shot iterable without skeleton props', () => {
+      function* venues() {
+        yield { id: 'hall', name: 'Concert hall' };
+        yield { id: 'club', name: 'Jazz club' };
+        yield { id: 'arena', name: 'Arena' };
+      }
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <ListView aria-label="Venues" items={venues()}>
+            {venue => (
+              <ListView.Item textValue={venue.name}>{venue.name}</ListView.Item>
+            )}
+          </ListView>
+        </MarigoldProvider>
+      );
+
+      expect(screen.getAllByRole('row')).toHaveLength(3);
+    });
+
+    test('keeps a controlled selection when Escape is pressed over skeletons', async () => {
+      const onSelectionChange = vi.fn();
+      render(
+        <SkeletonItems.Component
+          selectedKeys={['report']}
+          onSelectionChange={onSelectionChange}
+        />
+      );
+
+      await user.tab();
+      expect(screen.getByRole('grid')).toHaveFocus();
+      await user.keyboard('{Escape}');
+
+      expect(onSelectionChange).not.toHaveBeenCalled();
     });
   });
 });
