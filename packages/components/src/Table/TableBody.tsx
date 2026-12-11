@@ -3,10 +3,14 @@ import type RAC from 'react-aria-components';
 import { TableBody as RACTableBody } from 'react-aria-components/Table';
 import { cn } from '@marigold/system';
 import { Skeleton } from '../Skeleton/Skeleton';
-import { isEmptyCollection, lineBox } from '../utils/skeleton.utils';
+import {
+  alignInCell,
+  isEmptyCollection,
+  lineBox,
+  skeletonKey,
+} from '../utils/skeleton.utils';
 import {
   TableSkeletonShapesContext,
-  skeletonRowKey,
   useTableContext,
   useTableSkeletonContext,
 } from './Context';
@@ -35,6 +39,19 @@ export interface TableBodyProps<T extends object = object> extends Omit<
   skeletonRowCount?: number;
 }
 
+/**
+ * How many skeleton rows the body shows: its `skeletonRowCount` while the
+ * table is loading and the body has no rows yet, else 0. Shared with `Table`,
+ * whose first render must agree with the body's, on the server too.
+ */
+export const skeletonRowsShown = <T extends object>(
+  loading: boolean,
+  { skeletonRowCount, items, children }: TableBodyProps<T>
+) =>
+  loading && skeletonRowCount && isEmptyCollection({ items, children })
+    ? skeletonRowCount
+    : 0;
+
 // One line box per bar, so stacked bars are spaced like the text. The last of
 // several ends shorter, like a paragraph.
 const SkeletonLines = ({ column }: { column: number }) => {
@@ -52,8 +69,7 @@ const SkeletonLines = ({ column }: { column: number }) => {
           className={cn(
             'h-4 w-(--skeleton-width) max-w-full shrink-0',
             height && 'h-(--skeleton-height)',
-            // Follows an aligned cell, as the content did.
-            '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto'
+            alignInCell
           )}
           style={
             {
@@ -87,13 +103,16 @@ const TableBody = <T extends object = object>({
   const { loading, skeletonColumnCount, onSkeletonRowCountChange } =
     useTableSkeletonContext();
 
-  // The table measures the real rows for the next skeleton rows, if any.
   useLayoutEffect(() => {
     onSkeletonRowCountChange(skeletonRowCount);
     return () => onSkeletonRowCountChange(undefined);
   }, [skeletonRowCount, onSkeletonRowCountChange]);
 
-  if (loading && skeletonRowCount && isEmptyCollection(props)) {
+  const skeletonRows = skeletonRowsShown(loading, {
+    ...props,
+    skeletonRowCount,
+  });
+  if (skeletonRows) {
     const { items: _items, children: _children, ...bodyProps } = props;
     return (
       // No `emptyState`: the body isn't empty, it is still loading.
@@ -104,8 +123,8 @@ const TableBody = <T extends object = object>({
       >
         {/* Without static header columns, they're known after the first pass. */}
         {skeletonColumnCount > 0 &&
-          Array.from({ length: skeletonRowCount }, (_, index) => (
-            <TableRow key={index} id={skeletonRowKey(index)} isDisabled>
+          Array.from({ length: skeletonRows }, (_, index) => (
+            <TableRow key={index} id={skeletonKey(index)} disabled>
               {/* Cells take their column's alignment like any other cell. */}
               {Array.from({ length: skeletonColumnCount }, (_, column) => (
                 // A row header needs text for type-to-select, and there is none yet.

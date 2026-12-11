@@ -12,10 +12,8 @@ export const splitChildren = (children: ReactNode, at?: number) => {
 };
 
 /**
- * Flatten children like `Children.toArray`, but additionally unwrap
- * `<Fragment>`s: `toArray` treats a fragment as a single opaque element, so
- * nav items wrapped in one (e.g. returned from a helper as `<>…</>`) would
- * silently fall through the type guards and vanish from the collection.
+ * Like `Children.toArray`, but also unwraps `<Fragment>`s, which `toArray`
+ * keeps as one element, so their children would miss the type checks.
  */
 export const flattenChildren = (children: ReactNode): ReactNode[] => {
   const result: ReactNode[] = [];

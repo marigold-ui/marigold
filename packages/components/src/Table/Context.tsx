@@ -30,7 +30,6 @@ export interface TableContextProps {
  * header and body that read it, not every row and cell.
  */
 export interface TableSkeletonContextProps {
-  /** Whether the table's data is loading. */
   loading: boolean;
   /** How many consumer columns a skeleton row has a cell for. */
   skeletonColumnCount: number;
@@ -55,11 +54,6 @@ export interface SkeletonShape {
 export const TableSkeletonShapesContext = createContext<
   readonly SkeletonShape[]
 >([]);
-
-const skeletonPrefix = 'marigold-skeleton-row-';
-export const skeletonRowKey = (index: number) => `${skeletonPrefix}${index}`;
-export const isSkeletonRowKey = (key: RAC.Key) =>
-  typeof key === 'string' && key.startsWith(skeletonPrefix);
 
 export const TableContext = createContext<TableContextProps | null>(null);
 

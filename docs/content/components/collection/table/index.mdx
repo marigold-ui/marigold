@@ -3,7 +3,7 @@ title: Table
 description: Display and interact with structured data in rows and columns.
 ---
 
-import { SkeletonIcon } from '@/ui/icons/Skeleton';
+import { TextAlignStart } from 'lucide-react';
 import { TableAnatomy } from './table-anatomy';
 
 The `<Table>` component displays structured data in a grid layout with rows and columns. It provides features for selecting, sorting, editing, and reordering data, making it ideal for applications that need to present and manipulate tabular information.
@@ -686,7 +686,7 @@ Is there still not the right alternative for you please [get in touch](/getting-
       title: 'Skeleton',
       href: '/components/content/skeleton',
       caption: 'Skeleton rows for the first load of a table.',
-      icon: <SkeletonIcon />,
+      icon: <TextAlignStart className="size-5" />,
     },
     {
       title: 'Table record management',

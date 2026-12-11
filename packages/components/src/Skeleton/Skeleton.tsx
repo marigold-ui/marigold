@@ -9,15 +9,15 @@ import {
   isFraction,
   useClassNames,
 } from '@marigold/system';
+import { alignInCell } from '../utils/skeleton.utils';
 
-// Starts the theme's pulse at page load, so every skeleton pulses in step.
-// jsdom and happy-dom lack the Web Animations API, so skip it there.
-const syncPulse = (el: Element | null) => {
-  if (typeof el?.getAnimations !== 'function') return;
-  for (const animation of el.getAnimations()) {
-    // Skip a no-op write, which would dirty the style for the next read.
-    if (animation.startTime !== 0) animation.startTime = 0;
-  }
+// Runs the theme's pulse as if it had started at page load, so every skeleton
+// pulses in step. A negative delay instead of `getAnimations()`, which Chrome
+// scans all animations of the page for: quadratic with many skeletons.
+// jsdom and happy-dom have no document timeline, so skip it there.
+const syncPulse = (el: HTMLElement | null) => {
+  const now = document.timeline?.currentTime;
+  if (el && typeof now === 'number') el.style.animationDelay = `-${now}ms`;
 };
 
 // Content-based sizes give an empty box no size, so a placeholder can't use them.
@@ -34,7 +34,8 @@ export interface SkeletonProps {
   width?: Exclude<WidthProp['width'], ContentSize>;
   /**
    * Height of the placeholder, on the spacing scale. Half steps are strings
-   * (`"3.5"`). The default matches one line of body text.
+   * (`"3.5"`). The default is a text bar, slightly thinner than a line of
+   * body text.
    * @default 4
    */
   height?: Exclude<HeightProp['height'], ContentSize>;
@@ -80,8 +81,7 @@ export const Skeleton = ({
         'h-(--height) w-(--width)',
         // An empty box has no min-content, so a flex row would squeeze a fixed size.
         width !== 'full' && !isFraction(`${width}`) && 'shrink-0',
-        // A block ignores text-align, so follow an aligned table cell by margin.
-        '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto',
+        alignInCell,
         classNames
       )}
       style={{
