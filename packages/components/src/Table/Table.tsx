@@ -230,11 +230,17 @@ const TableElement = ({
 
   // Skeleton rows need the consumer's column count, which the collection has.
   // An empty collection reports nothing, so the header's count stays in use.
+  // Reported before a load starts, so its skeleton rows need no extra pass.
   const consumerColumnCount = columns.length - injected;
   useLayoutEffect(() => {
-    if (loading && consumerColumnCount > 0)
+    if ((loading || skeletonRowCount) && consumerColumnCount > 0)
       onSkeletonColumnCountChange(consumerColumnCount);
-  }, [loading, consumerColumnCount, onSkeletonColumnCountChange]);
+  }, [
+    loading,
+    skeletonRowCount,
+    consumerColumnCount,
+    onSkeletonColumnCountChange,
+  ]);
 
   const rows = collection?.rows ?? [];
   const showsSkeletons =

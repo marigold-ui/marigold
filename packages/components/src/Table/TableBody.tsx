@@ -125,7 +125,7 @@ const TableBody = <T extends object = object>({
         {/* Without static header columns, they're known after the first pass. */}
         {skeletonColumnCount > 0 &&
           Array.from({ length: skeletonRows }, (_, index) => (
-            <TableRow key={index} id={skeletonRowKey(index)} isDisabled>
+            <TableRow key={index} id={skeletonRowKey(index)} disabled>
               {/* Cells take their column's alignment like any other cell. */}
               {Array.from({ length: skeletonColumnCount }, (_, column) => (
                 // A row header needs text for type-to-select, and there is none yet.
