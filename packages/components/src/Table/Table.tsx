@@ -315,10 +315,12 @@ const TableElement = ({
               '--table-sticky-start': `${stickyStart}px`,
               '--table-sticky-end': `${stickyEnd}px`,
             }),
-            // Read by skeleton rows, so they keep the real rows' height.
-            ...(skeletonMeasure.rowHeight && {
-              '--skeleton-row-height': `${skeletonMeasure.rowHeight}px`,
-            }),
+            // Read by skeleton rows, so they keep the real rows' height. Only
+            // set while they show: an inherited change restyles every cell.
+            ...(showsSkeletons &&
+              skeletonMeasure.rowHeight && {
+                '--skeleton-row-height': `${skeletonMeasure.rowHeight}px`,
+              }),
           }}
           aria-busy={loading || undefined}
         />

@@ -1352,6 +1352,23 @@ SkeletonRowsToggleMultiLine.test(
 );
 
 SkeletonRowsToggleMultiLine.test(
+  'Sets the skeleton row height only while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const rowHeight = () =>
+      canvas.getByRole('grid').style.getPropertyValue('--skeleton-row-height');
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+    await expect(rowHeight()).not.toBe('');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+
+    await expect(rowHeight()).toBe('');
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
   'Measures again after a resize rewraps the rows',
   async ({ canvas, canvasElement, userEvent }) => {
     const bodyHeight = () =>
