@@ -32,6 +32,7 @@ test('allows opting out of tabular digits', () => {
   const date = screen.getByText('07.11.2021');
 
   expect(date).not.toHaveClass('tabular-nums');
+  expect(date).toHaveClass('whitespace-nowrap');
   // No empty `class=""` left behind when the only class is opted out of.
   expect(date).not.toHaveAttribute('class', '');
 });
