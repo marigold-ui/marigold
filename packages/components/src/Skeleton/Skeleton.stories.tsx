@@ -1,12 +1,18 @@
-import { expect } from 'storybook/test';
+import type { ReactNode } from 'react';
+import { expect, within } from 'storybook/test';
 import preview from '.storybook/preview';
+import { Badge } from '../Badge/Badge';
+import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
 import { Inline } from '../Inline/Inline';
 import { Stack } from '../Stack/Stack';
 import { Table } from '../Table/Table';
+import { Tag } from '../TagGroup/Tag';
+import { Text } from '../Text/Text';
+import { TextField } from '../TextField/TextField';
 import { alphaOf } from '../contrast.utils';
 import { fillOf } from '../control.utils';
-import { Skeleton } from './Skeleton';
+import { Skeleton, type SkeletonProps } from './Skeleton';
 
 // Placeholders are aria-hidden, so role queries can't reach them. Each one
 // carries its own size variables, which nothing else in these stories sets.
@@ -177,6 +183,140 @@ Composition.test(
 
     await expect(width).toBeGreaterThan(0);
     await expect(width).toBe(height);
+  }
+);
+
+type Canvas = ReturnType<typeof within>;
+
+// The size table on the docs page, row by row. Only the rows that claim an
+// exact height: text bars are thinner than their line on purpose.
+const sizeTable: {
+  standsInFor: string;
+  height: SkeletonProps['height'];
+  width: SkeletonProps['width'];
+  variant?: SkeletonProps['variant'];
+  component: ReactNode;
+  find: (row: Canvas) => HTMLElement;
+}[] = [
+  {
+    standsInFor: 'Small text, full line',
+    height: 5,
+    width: '3/4',
+    component: <Text size="sm">Stadtpark, Bielefeld</Text>,
+    find: row => row.getByText('Stadtpark, Bielefeld'),
+  },
+  {
+    standsInFor: 'Body text, full line',
+    height: 6,
+    width: '3/4',
+    component: <Text>Summer Open Air</Text>,
+    find: row => row.getByText('Summer Open Air'),
+  },
+  {
+    standsInFor: 'Input',
+    height: 9,
+    width: 'full',
+    component: <TextField aria-label="Venue" />,
+    find: row => row.getByRole('textbox'),
+  },
+  {
+    standsInFor: 'Button',
+    height: 9,
+    width: 24,
+    component: <Button>Save</Button>,
+    find: row => row.getByRole('button'),
+  },
+  {
+    standsInFor: 'Small button',
+    height: 8,
+    width: 24,
+    component: <Button size="small">Edit</Button>,
+    find: row => row.getByRole('button'),
+  },
+  {
+    standsInFor: 'Large button',
+    height: 10,
+    width: 24,
+    component: <Button size="large">Buy</Button>,
+    find: row => row.getByRole('button'),
+  },
+  {
+    standsInFor: 'Badge',
+    height: 5,
+    width: 16,
+    variant: 'rounded',
+    component: <Badge>Draft</Badge>,
+    find: row => row.getByText('Draft'),
+  },
+  {
+    standsInFor: 'Tag',
+    height: 6,
+    width: 20,
+    component: (
+      <Tag.Group aria-label="Genres">
+        <Tag id="jazz">Jazz</Tag>
+      </Tag.Group>
+    ),
+    find: row => row.getByRole('row'),
+  },
+];
+
+// The props as JSX, as the docs table writes them: `height={9} width="full"`.
+const propsOf = (props: Record<string, string | number | undefined>) =>
+  Object.entries(props)
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) =>
+      typeof value === 'number' ? `${name}={${value}}` : `${name}="${value}"`
+    )
+    .join(' ');
+
+/**
+ * The size table from the docs page: each row shows the real component and
+ * the skeleton that stands in for it, with the props the table gives. Both
+ * must be equally tall, which the test checks, so a theme change can't leave
+ * the docs table wrong.
+ */
+export const SizeTable = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: () => (
+    <div className="grid grid-cols-[10rem_14rem_14rem_auto] items-center gap-x-6">
+      {['Stands in for', 'Component', 'Skeleton', 'Props'].map(heading => (
+        <Text key={heading} size="sm" variant="muted">
+          {heading}
+        </Text>
+      ))}
+      {sizeTable.map(({ standsInFor, component, height, width, variant }) => (
+        <div
+          key={standsInFor}
+          role="group"
+          aria-label={standsInFor}
+          className="border-border col-span-4 grid grid-cols-subgrid items-center border-t py-3"
+        >
+          <Text size="sm">{standsInFor}</Text>
+          <div>{component}</div>
+          <Skeleton height={height} width={width} variant={variant} />
+          <code className="text-xs">{propsOf({ height, width, variant })}</code>
+        </div>
+      ))}
+    </div>
+  ),
+});
+
+SizeTable.test(
+  'makes each skeleton as tall as the component it stands in for',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    for (const { standsInFor, find } of sizeTable) {
+      await step(standsInFor, async () => {
+        const row = canvas.getByRole('group', { name: standsInFor });
+        const [skeleton] = skeletonsIn(row);
+
+        await expect(skeleton.getBoundingClientRect().height).toBe(
+          find(within(row)).getBoundingClientRect().height
+        );
+      });
+    }
   }
 );
 
