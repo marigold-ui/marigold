@@ -1035,6 +1035,21 @@ SkeletonRows.test(
 );
 
 SkeletonRows.test(
+  'Keeps keyboard focus out of the skeleton rows',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    const skeletonRows = canvas.getAllByRole('row').slice(1);
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+
+    for (const row of skeletonRows) {
+      await expect(row.contains(document.activeElement)).toBe(false);
+    }
+  }
+);
+
+SkeletonRows.test(
   'Aligns a skeleton like its column',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvasElement }) => {

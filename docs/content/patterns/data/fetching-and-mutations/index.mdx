@@ -4,7 +4,7 @@ description: Patterns for fetching, mutating and giving feedback with React Quer
 badge: alpha
 ---
 
-import { SkeletonIcon } from '@/ui/icons/Skeleton';
+import { TextAlignStart } from 'lucide-react';
 
 Most applications spend their time reading and writing remote data. Done ad hoc, this leads to scattered `fetch` calls, duplicated loading flags, `useEffect` chains that fight the render, and inconsistent feedback. These patterns describe how to wire [@tanstack/react-query](https://tanstack.com/query/latest) to Marigold so that components stay readable and the experience stays predictable.
 
@@ -260,7 +260,7 @@ The demo below puts the pieces together: confirmation, optimistic removal, toast
       title: 'Skeleton',
       href: '/components/content/skeleton',
       caption: 'Placeholders for the first load, before any data exists.',
-      icon: <SkeletonIcon />,
+      icon: <TextAlignStart className="size-5" />,
     },
     {
       title: 'Loading States',

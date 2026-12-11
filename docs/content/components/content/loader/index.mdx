@@ -3,7 +3,7 @@ title: Loader
 description: Used to indicate the progress of the task.
 ---
 
-import { SkeletonIcon } from '@/ui/icons/Skeleton';
+import { TextAlignStart } from 'lucide-react';
 
 The `<Loader>` component indicates a task in progress, serving as a placeholder during loading or blocking interactions during processes like data fetching or form submission, keeping users informed and reducing confusion.
 
@@ -66,7 +66,7 @@ Use section loaders for non-blocking tasks, like loading a list of items. They s
       title: 'Skeleton',
       href: '/components/content/skeleton',
       caption: 'Placeholders in the shape of content that is still loading.',
-      icon: <SkeletonIcon />,
+      icon: <TextAlignStart className="size-5" />,
     },
     {
       title: 'Loading States',
