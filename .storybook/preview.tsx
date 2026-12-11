@@ -9,8 +9,8 @@ import withMarigoldProviders from './decorators.js';
 import './styles.css';
 
 // Chromatic freezes animations at their last frame, which would pin scroll-driven
-// styles, such as the Dialog's seams, whatever the scroll position. `styles.css`
-// swaps them for their fallback under this flag.
+// styles, such as the Dialog's seams and the scroll fades, whatever the scroll
+// position. `styles.css` swaps them for their fallback under this flag.
 if (isChromatic) {
   document.documentElement.dataset.chromatic = '';
 

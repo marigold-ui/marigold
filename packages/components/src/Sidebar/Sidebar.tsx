@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { cn } from '@marigold/system';
 import { intlMessages } from '../intl/messages';
+import { hideClassNames } from '../utils/styleProps';
 import { SidebarProvider, useSidebar } from './Context';
 import {
   SidebarGroupLabel,
@@ -62,6 +63,9 @@ const SidebarBase = ({
         // --ui-viewport-height lets a bounded container (docs demos, embedded
         // shells) stand in for the browser viewport the sidebar normally fills.
         'sticky top-0 h-[var(--ui-viewport-height,100dvh)] self-start [grid-area:sidebar]',
+        // The server always renders this desktop aside. Hide it in CSS on small
+        // screens so it can't squeeze the page before hydration.
+        hideClassNames({ hideBelow: 'sm' }),
         classNames.root
       )}
     >
