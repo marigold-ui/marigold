@@ -30,7 +30,6 @@ export interface TableContextProps {
  * header and body that read it, not every row and cell.
  */
 export interface TableSkeletonContextProps {
-  /** Whether the table's data is loading. */
   loading: boolean;
   /** How many consumer columns a skeleton row has a cell for. */
   skeletonColumnCount: number;

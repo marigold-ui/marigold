@@ -103,7 +103,6 @@ const TableBody = <T extends object = object>({
   const { loading, skeletonColumnCount, onSkeletonRowCountChange } =
     useTableSkeletonContext();
 
-  // The table measures the real rows for the next skeleton rows, if any.
   useLayoutEffect(() => {
     onSkeletonRowCountChange(skeletonRowCount);
     return () => onSkeletonRowCountChange(undefined);

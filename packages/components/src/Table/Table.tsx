@@ -174,7 +174,6 @@ interface TableElementProps extends ComponentProps<'table'> {
   onMinWidthChange: (width: number) => void;
   onSkeletonColumnCountChange: (count: number) => void;
   onShowsSkeletonsChange: (shows: boolean) => void;
-  /** The body's `skeletonRowCount`. Only then are real rows measured, and only that many. */
   skeletonRowCount?: number;
 }
 
@@ -359,9 +358,9 @@ const TableRoot = ({
   const [minTableWidth, setMinTableWidth] = useState<number>();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
-  // Counted from the header once: only the first render, on the server too,
-  // lacks the collection. A plain number skips re-renders when it's unchanged.
   const [skeletonRowCount, setSkeletonRowCount] = useState<number>();
+  // Counted from the header: the first render, on the server too, has no
+  // collection yet.
   const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
     loading ? headerColumnCount(props.children) : 0
   );
@@ -454,9 +453,8 @@ const TableRoot = ({
       actionBar,
     });
 
-  // The table is always controlled here, so dropping a change keeps it out.
-  // Covers select-all by keyboard, which the disabled checkbox doesn't, and
-  // also keeps Escape from clearing a selection until the data has arrived.
+  // Drops selection changes while skeletons show: covers select all by
+  // keyboard and Escape, which the disabled checkbox doesn't.
   const handleSelectionChange = useCallback(
     (keys: Selection) => {
       if (!showsSkeletons) onSelectionChange(keys);

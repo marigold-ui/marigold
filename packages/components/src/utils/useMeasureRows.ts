@@ -62,9 +62,9 @@ export const useMeasureRows = <E extends HTMLElement, R extends HTMLElement, M>(
     if (!count || !element) return;
     const rows = getRows(element, count);
     if (rows.length === 0) return;
-    // A selection change rebuilds the collection too, but keeps the rows and
-    // their size. Skip it, so a click doesn't pay for a measurement. Content
-    // that changes in place at the same size keeps the last measurement.
+    // A selection rebuilds the collection but keeps the rows and their size,
+    // so skip it. Content that changes in place at the same size keeps the
+    // last measurement.
     const { width, height } = element.getBoundingClientRect();
     const last = lastRef.current;
     if (

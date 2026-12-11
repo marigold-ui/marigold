@@ -126,7 +126,6 @@ interface UseSkeletonMeasureOptions {
   skeletonRowCount?: number;
   /** Changes with the rows, so they are measured again. */
   collection: unknown;
-  /** Whether real rows exist to measure. */
   hasRows: boolean;
   showsSkeletons: boolean;
   consumerColumnCount: number;

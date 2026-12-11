@@ -9,11 +9,9 @@ export const isSkeletonKey = (key: RAC.Key) =>
   typeof key === 'string' && key.startsWith(skeletonPrefix);
 
 /**
- * One line of text tall, so a skeleton bar sits where a line of text would,
- * and `alignY` centers a table row's checkbox or drag handle on the first or
- * last line of the text next to it. The zero-width space gives the box a line
- * height and a baseline without content. `String.raw` makes the class Tailwind
- * scans the same as the class that renders.
+ * One line of text tall, so a bar or a row's control sits on a line of text.
+ * The zero-width space gives the box a line height and a baseline.
+ * `String.raw` keeps the scanned class the same as the rendered one.
  */
 export const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
 
