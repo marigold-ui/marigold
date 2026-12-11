@@ -58,7 +58,8 @@ const NoDataEmptyState = () => (
 // keep the previous rows on screen and show FetchingIndicator instead.
 type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant'>;
 
-// `secondLine` mirrors a cell that always holds two lines of text.
+// `secondLine` mirrors a cell that always holds two lines of text. Two bars
+// with a `related` gap are as tall as the two lines, so the row doesn't jump.
 const skeletonCells: ReadonlyArray<
   { column: string; secondLine?: Placeholder } & Placeholder
 > = [
@@ -82,7 +83,7 @@ const VenueSkeletonRow = ({ id }: { id: string }) => (
       // The row header needs a text value for type-to-select, and there is none yet.
       <Table.Cell key={column} textValue={i === 0 ? '' : undefined}>
         {secondLine ? (
-          <Stack space="tight">
+          <Stack space="related">
             <Skeleton {...cell} />
             <Skeleton {...secondLine} />
           </Stack>
