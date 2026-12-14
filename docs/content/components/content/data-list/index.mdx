@@ -5,14 +5,9 @@ description: Shows facts about one thing as label and value pairs
 
 import { DataListAnatomy } from './data-list-anatomy';
 
-A `<DataList>` shows the facts about one thing, each as a label with its value: the plan a customer is on, when an event starts, what a payout is made of, or the key figures on a dashboard. Screen readers announce every label together with its value.
+A `<DataList>` shows the details of one thing as a list of labels and values. Each row names a detail and gives its value, like "Status: Paid" or "Seats: 12, 13, 14".
 
-Reach for it when people need to look something up or check it, like the details of an order or a ticket, or the summary before they confirm a purchase. If people compare many records across the same attributes, use a [`<Table>`](/components/collection/table) instead.
-
-<Callout title="Not the same as a datalist">
-  The HTML `<datalist>` element offers suggestions for a text input. For that,
-  use `<Autocomplete>` or `<ComboBox>`.
-</Callout>
+Use it for the details of an order, a ticket or an event, for a breakdown that ends in a total, or for the key figures at the top of a dashboard. People read these details, they don't change them. To compare many records with the same details, use a [`<Table>`](/components/collection/table) instead.
 
 ## Anatomy
 
@@ -20,24 +15,10 @@ A data list shows facts as pairs of a label and a value. Each pair is an item, a
 
 <DataListAnatomy />
 
-<ul>
-  <li>
-    <b>List:</b> Holds the items. It has no border or background of its own, so
-    it takes on the look of the surface it sits on.
-  </li>
-  <li>
-    <b>Item:</b> One fact. It keeps a label and its value together, so they are
-    read as one unit.
-  </li>
-  <li>
-    <b>Label:</b> The name of the fact, like "Payment method". It stays short
-    and muted, so the value draws the eye.
-  </li>
-  <li>
-    <b>Value:</b> The fact itself. One label can have several values when they
-    are separate, like the seats in one row.
-  </li>
-</ul>
+- **List:** Holds the items. It has no border or background of its own, so it takes on the look of the surface it sits on.
+- **Item:** One fact. It keeps a label and its value together, so they are read as one unit.
+- **Label:** The name of the fact, like "Payment method". It stays short and muted, so the value draws the eye.
+- **Value:** The fact itself. One label can have several values when they are separate, like the seats in one row.
 
 ## Usage
 
