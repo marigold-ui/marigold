@@ -28,7 +28,7 @@ A data list usually sits in a [panel](/components/layout/panel) next to the main
 
 Data lists are for reading. When people need to change a value, use form fields instead, which name themselves. When people need to compare several records with the same facts, like all orders of a day, use a [table](/components/collection/table), where each record is a row and each fact a column.
 
-### Choosing the layout
+### Layout
 
 Put the label beside the value in a narrow panel or side column, like the facts of an order next to its tickets. This is the default, and it pushes the value to the end of the row.
 
@@ -38,7 +38,7 @@ For an overview in a wide panel, like the details of a ticket, put the label abo
 
 <ComponentDemo name="data-list-vertical" />
 
-### Facts in groups, like a checkout summary
+### Groups
 
 When the facts fall into groups with a heading each, wrap the lists in `<DataList.Group>`. Their label columns line up, so the values start at the same place in every group and the eye does not have to search for them. Write the headings between the lists yourself, at the level that fits the page.
 
@@ -46,13 +46,13 @@ Set `alignValue="left"` when the values are long text. Pushed to the end of a wi
 
 <ComponentDemo name="data-list-group" />
 
-### A label with more than one value
+### Multiple values
 
 When one label has several separate values, like each seat in a row, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Keep values that belong together, like an amount and its note, in one `<DataList.Value>`.
 
 <ComponentDemo name="data-list-multiple-values" />
 
-### Showing how an amount adds up
+### Totals
 
 List the parts first and end with `variant="total"` on the last item. A line above it sets the total apart from the items it sums. Screen readers read it as an ordinary item, so name it clearly, like "Total" or "Payout".
 
@@ -60,17 +60,19 @@ Amounts use figures of equal width, so they line up by their last digit. A label
 
 <ComponentDemo name="data-list-breakdown" />
 
-### Key figures for a dashboard
+### Key figures
 
 For a few numbers that sum up a page, like presale results, use a vertical list with `size="large"`. The values become key figures, and a line separates the columns. There is no separate stat component: a key figure is a label and its value.
 
-### Showing a change against an earlier period
+<ComponentDemo name="data-list-key-figures" />
+
+### Trends
 
 Put the change next to the figure, in the same value, as small text that starts with an arrow icon. Use a `<Text>` with `variant="positive"` or `variant="negative"`: it colours the arrow by whether the change is good, not by which way it went. A falling refund rate gets a down arrow in green, a rising one an up arrow in red. Colour alone does not tell screen readers this, so add "improvement" or "decline" with `<VisuallyHidden>`. Put what the change compares against below, as muted text.
 
-<ComponentDemo name="data-list-key-figures" />
+<ComponentDemo name="data-list-trends" />
 
-### Empty and missing values
+### Empty values
 
 Leave out a row that does not apply, like the presale period of an event without one. When a fact applies but has no value yet, keep the row and show a dash, with "Not set" for screen readers. A dash on its own is read out as "dash" or not at all. Use one wording for this across your app.
 
