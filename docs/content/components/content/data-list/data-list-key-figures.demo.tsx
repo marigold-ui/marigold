@@ -7,31 +7,26 @@ import {
   Title,
   VisuallyHidden,
 } from '@marigold/components';
-import { ArrowUp } from '@marigold/icons';
+import { ArrowDown, ArrowUp } from '@marigold/icons';
 
 export default () => (
   <Panel>
     <Panel.Header>
-      <Title>Presale, last 30 days</Title>
+      <Title>Last 30 days</Title>
     </Panel.Header>
     <Panel.Content>
       <DataList orientation="vertical" size="large">
         <DataList.Item>
-          <DataList.Label>Revenue</DataList.Label>
+          <DataList.Label>Tickets sold</DataList.Label>
           <DataList.Value>
             <Inline space="related" alignY="center">
-              <NumericFormat
-                value={48210}
-                style="currency"
-                currency="EUR"
-                maximumFractionDigits={0}
-              />
+              <NumericFormat value={8540} />
               <Text as="span" variant="positive" fontSize="sm">
                 <ArrowUp size={14} aria-hidden />
                 <NumericFormat
-                  value={0.094}
+                  value={0.052}
                   style="percent"
-                  maximumFractionDigits={1}
+                  minimumFractionDigits={1}
                   signDisplay="exceptZero"
                 />
                 <VisuallyHidden>, improvement</VisuallyHidden>
@@ -43,11 +38,28 @@ export default () => (
           </DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Tickets sold</DataList.Label>
+          <DataList.Label>Revenue</DataList.Label>
           <DataList.Value>
-            <NumericFormat value={1284} />
+            <Inline space="related" alignY="center">
+              <NumericFormat
+                value={212760}
+                style="currency"
+                currency="EUR"
+                maximumFractionDigits={0}
+              />
+              <Text as="span" variant="positive" fontSize="sm">
+                <ArrowUp size={14} aria-hidden />
+                <NumericFormat
+                  value={0.081}
+                  style="percent"
+                  minimumFractionDigits={1}
+                  signDisplay="exceptZero"
+                />
+                <VisuallyHidden>, improvement</VisuallyHidden>
+              </Text>
+            </Inline>
             <Text variant="muted" fontSize="xs">
-              of 1,500 available
+              vs previous 30 days
             </Text>
           </DataList.Value>
         </DataList.Item>
@@ -56,19 +68,20 @@ export default () => (
           <DataList.Value>
             <Inline space="related" alignY="center">
               <NumericFormat
-                value={0.021}
+                value={0.012}
                 style="percent"
-                maximumFractionDigits={1}
+                minimumFractionDigits={1}
               />
-              <Text as="span" variant="negative" fontSize="sm">
-                <ArrowUp size={14} aria-hidden />
+              {/* Fewer refunds is good news, so the falling rate is positive. */}
+              <Text as="span" variant="positive" fontSize="sm">
+                <ArrowDown size={14} aria-hidden />
                 <NumericFormat
-                  value={0.004}
-                  style="percent"
-                  maximumFractionDigits={1}
+                  value={-0.3}
+                  minimumFractionDigits={1}
                   signDisplay="exceptZero"
                 />
-                <VisuallyHidden>, decline</VisuallyHidden>
+                pt
+                <VisuallyHidden>, improvement</VisuallyHidden>
               </Text>
             </Inline>
             <Text variant="muted" fontSize="xs">

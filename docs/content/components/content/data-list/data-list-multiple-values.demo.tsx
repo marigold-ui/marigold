@@ -4,7 +4,7 @@ export default () => (
   <div className="max-w-sm">
     <Panel>
       <Panel.Header>
-        <Title>Seats</Title>
+        <Title>Seats, Gospel Choir Concert</Title>
       </Panel.Header>
       <Panel.Content>
         <DataList>
@@ -12,7 +12,6 @@ export default () => (
             <DataList.Label>Block B, Row 4</DataList.Label>
             <DataList.Value>Seat 12</DataList.Value>
             <DataList.Value>Seat 13</DataList.Value>
-            <DataList.Value>Seat 14</DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Entrance</DataList.Label>

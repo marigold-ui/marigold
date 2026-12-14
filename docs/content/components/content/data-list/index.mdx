@@ -5,7 +5,7 @@ description: Shows facts about one thing as label and value pairs
 
 import { DataListAnatomy } from './data-list-anatomy';
 
-A `<DataList>` shows the details of one thing as a list of labels and values. Each row names a detail and gives its value, like "Status: Paid" or "Seats: 12, 13, 14".
+A `<DataList>` shows the details of one thing as a list of labels and values. Each row names a detail and gives its value, like "Status: Paid" or "Seats: 12, 13".
 
 Use it for the details of an order, a ticket or an event, for a breakdown that ends in a total, or for the key figures at the top of a dashboard. People read these details, they don't change them. To compare many records with the same details, use a [`<Table>`](/components/collection/table) instead.
 
@@ -68,7 +68,7 @@ For a few numbers that sum up a page, like presale results, use a vertical list 
 
 ### Showing a change against an earlier period
 
-Put the change next to the figure, in the same value, as small text that starts with an arrow icon. Use a `<Text>` with `variant="positive"` or `variant="negative"`: it colours the arrow by whether the change is good, not by which way it went. A rising refund rate gets an up arrow in red. Colour alone does not tell screen readers this, so add "improvement" or "decline" with `<VisuallyHidden>`. Put what the change compares against below, as muted text.
+Put the change next to the figure, in the same value, as small text that starts with an arrow icon. Use a `<Text>` with `variant="positive"` or `variant="negative"`: it colours the arrow by whether the change is good, not by which way it went. A falling refund rate gets a down arrow in green, a rising one an up arrow in red. Colour alone does not tell screen readers this, so add "improvement" or "decline" with `<VisuallyHidden>`. Put what the change compares against below, as muted text.
 
 <ComponentDemo name="data-list-key-figures" />
 

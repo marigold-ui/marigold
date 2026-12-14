@@ -3,7 +3,7 @@ import { DataList, NumericFormat, Panel, Title } from '@marigold/components';
 export default () => (
   <Panel>
     <Panel.Header>
-      <Title>Ticket</Title>
+      <Title>Ticket, Gospel Choir Concert</Title>
     </Panel.Header>
     <Panel.Content>
       <DataList orientation="vertical">
@@ -25,12 +25,12 @@ export default () => (
         </DataList.Item>
         <DataList.Item>
           <DataList.Label>Price category</DataList.Label>
-          <DataList.Value>Category 1, reduced</DataList.Value>
+          <DataList.Value>Standard</DataList.Value>
         </DataList.Item>
         <DataList.Item>
           <DataList.Label>Price</DataList.Label>
           <DataList.Value>
-            <NumericFormat style="currency" currency="EUR" value={39.5} />
+            <NumericFormat style="currency" currency="EUR" value={30} />
           </DataList.Value>
         </DataList.Item>
       </DataList>

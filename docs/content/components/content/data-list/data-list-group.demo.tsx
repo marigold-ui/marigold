@@ -12,15 +12,15 @@ export default () => (
           <DataList.Item>
             <DataList.Label>Event</DataList.Label>
             <DataList.Value>
-              <Text>Riverside Jazz Night</Text>
+              <Text>Gospel Choir Concert</Text>
               <Text variant="muted" fontSize="sm">
-                Sat, 12 Dec 2026, 19:00, Hillcrest Open Pavilion
+                Sat, 5 Dec 2026, 18:00, Grand Avenue Ballroom
               </Text>
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Tickets</DataList.Label>
-            <DataList.Value>2 × Category 1, Block B, Row 4</DataList.Value>
+            <DataList.Value>2 × Standard, Block B, Row 4</DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Delivery</DataList.Label>
@@ -31,16 +31,14 @@ export default () => (
         <DataList alignValue="left">
           <DataList.Item>
             <DataList.Label>Email</DataList.Label>
-            <DataList.Value>jana.weber@example.com</DataList.Value>
+            <DataList.Value>hannah.white@example.com</DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Billing address</DataList.Label>
             <DataList.Value>
-              Jana Weber
+              Hannah White
               <br />
-              Uferweg 12
-              <br />
-              12345 Riverside
+              Lisbon, Portugal
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>

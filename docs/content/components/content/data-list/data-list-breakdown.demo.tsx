@@ -21,7 +21,7 @@ export default () => (
   <div className="max-w-md">
     <Panel>
       <Panel.Header>
-        <Title>Payout November 2026</Title>
+        <Title>Payout Gospel Choir Concert</Title>
       </Panel.Header>
       <Panel.Content>
         <DataList>
@@ -31,7 +31,7 @@ export default () => (
               Ticket revenue
             </DataList.Label>
             <DataList.Value>
-              <Amount value={12480} />
+              <Amount value={5310} />
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
@@ -46,7 +46,7 @@ export default () => (
               </ContextualHelp>
             </DataList.Label>
             <DataList.Value>
-              <Amount value={-149.76} />
+              <Amount value={-63.72} />
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
@@ -55,13 +55,13 @@ export default () => (
               Payment fees
             </DataList.Label>
             <DataList.Value>
-              <Amount value={-187.2} />
+              <Amount value={-79.65} />
             </DataList.Value>
           </DataList.Item>
           <DataList.Item variant="total">
             <DataList.Label>Payout</DataList.Label>
             <DataList.Value>
-              <Amount value={12143.04} />
+              <Amount value={5166.63} />
             </DataList.Value>
           </DataList.Item>
         </DataList>

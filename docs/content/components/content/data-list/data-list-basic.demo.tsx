@@ -23,6 +23,12 @@ export default () => (
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
+            <DataList.Label>Event</DataList.Label>
+            <DataList.Value>
+              <Link href="#event">Gospel Choir Concert</Link>
+            </DataList.Value>
+          </DataList.Item>
+          <DataList.Item>
             <DataList.Label>Purchased on</DataList.Label>
             <DataList.Value>
               <DateFormat
@@ -36,19 +42,19 @@ export default () => (
           <DataList.Item>
             <DataList.Label>Buyer</DataList.Label>
             <DataList.Value>
-              <Text>Jana Weber</Text>
-              <Link href="mailto:jana.weber@example.com">
-                jana.weber@example.com
+              <Text>Hannah White</Text>
+              <Link href="mailto:hannah.white@example.com">
+                hannah.white@example.com
               </Link>
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Payment method</DataList.Label>
-            <DataList.Value>PayPal</DataList.Value>
+            <DataList.Value>Credit card</DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Tickets</DataList.Label>
-            <DataList.Value>3</DataList.Value>
+            <DataList.Value>2 × Standard</DataList.Value>
           </DataList.Item>
         </DataList>
       </Panel.Content>

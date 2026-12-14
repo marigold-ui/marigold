@@ -1,19 +1,21 @@
 import {
+  Badge,
   DataList,
   DateFormat,
-  Link,
   Panel,
+  Text,
   Title,
   VisuallyHidden,
 } from '@marigold/components';
 
+// A draft event: it has no venue yet and no presale.
 const event = {
-  venue: 'Hillcrest Open Pavilion',
-  doorsOpen: new Date('2026-12-12T18:00:00Z'),
-  start: new Date('2026-12-12T19:00:00Z'),
-  // No presale for this event, so its row is left out.
+  status: 'Draft',
+  category: 'Culinary',
+  start: new Date('2026-12-11T18:30:00Z'),
+  venue: null as null | string,
   presale: null as null | { start: Date; end: Date },
-  promoter: null as null | string,
+  contact: 'Tobias Okafor',
 };
 
 const NotSet = () => (
@@ -27,25 +29,19 @@ export default () => (
   <div className="max-w-md">
     <Panel>
       <Panel.Header>
-        <Title>Riverside Jazz Night</Title>
+        <Title>Jazz & Tapas Evening</Title>
       </Panel.Header>
       <Panel.Content>
         <DataList>
           <DataList.Item>
-            <DataList.Label>Venue</DataList.Label>
+            <DataList.Label>Status</DataList.Label>
             <DataList.Value>
-              <Link href="#venue">{event.venue}</Link>
+              <Badge variant="info">{event.status}</Badge>
             </DataList.Value>
           </DataList.Item>
           <DataList.Item>
-            <DataList.Label>Doors open</DataList.Label>
-            <DataList.Value>
-              <DateFormat
-                value={event.doorsOpen}
-                timeStyle="short"
-                timeZone="UTC"
-              />
-            </DataList.Value>
+            <DataList.Label>Category</DataList.Label>
+            <DataList.Value>{event.category}</DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Start</DataList.Label>
@@ -57,6 +53,10 @@ export default () => (
                 timeZone="UTC"
               />
             </DataList.Value>
+          </DataList.Item>
+          <DataList.Item>
+            <DataList.Label>Venue</DataList.Label>
+            <DataList.Value>{event.venue ?? <NotSet />}</DataList.Value>
           </DataList.Item>
           {event.presale && (
             <DataList.Item>
@@ -77,8 +77,10 @@ export default () => (
             </DataList.Item>
           )}
           <DataList.Item>
-            <DataList.Label>Promoter</DataList.Label>
-            <DataList.Value>{event.promoter ?? <NotSet />}</DataList.Value>
+            <DataList.Label>Contact</DataList.Label>
+            <DataList.Value>
+              <Text>{event.contact}</Text>
+            </DataList.Value>
           </DataList.Item>
         </DataList>
       </Panel.Content>
