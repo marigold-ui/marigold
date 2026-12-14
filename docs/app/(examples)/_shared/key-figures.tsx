@@ -49,41 +49,44 @@ export const KeyFigures = ({ label, figures }: KeyFiguresProps) => (
   <Panel>
     <Panel.Content>
       <DataList orientation="vertical" size="large" aria-label={label}>
-        {figures.map(({ label, value, change, hint }) => (
-          <DataList.Item key={label}>
-            <DataList.Label>{label}</DataList.Label>
-            <DataList.Value>
-              <Inline space="related" alignY="center">
-                {value}
-                {change ? (
-                  <Text as="span" variant={change.variant} fontSize="sm">
-                    {change.value > 0 ? (
-                      <ArrowUp size={14} aria-hidden />
-                    ) : change.value < 0 ? (
-                      <ArrowDown size={14} aria-hidden />
-                    ) : null}
-                    <NumericFormat
-                      value={change.value}
-                      signDisplay="exceptZero"
-                      {...change.format}
-                    />
-                    {change.suffix}
-                    <VisuallyHidden>
-                      {change.variant === 'positive'
-                        ? ', improvement'
-                        : ', decline'}
-                    </VisuallyHidden>
+        {figures.map(({ label, value, change, hint }) => {
+          const note = change ? change.against : hint;
+          return (
+            <DataList.Item key={label}>
+              <DataList.Label>{label}</DataList.Label>
+              <DataList.Value>
+                <Inline space="related" alignY="center">
+                  {value}
+                  {change ? (
+                    <Text as="span" variant={change.variant} fontSize="sm">
+                      {change.value > 0 ? (
+                        <ArrowUp size={14} aria-hidden />
+                      ) : change.value < 0 ? (
+                        <ArrowDown size={14} aria-hidden />
+                      ) : null}
+                      <NumericFormat
+                        value={change.value}
+                        signDisplay="exceptZero"
+                        {...change.format}
+                      />
+                      {change.suffix}
+                      <VisuallyHidden>
+                        {change.variant === 'positive'
+                          ? ', improvement'
+                          : ', decline'}
+                      </VisuallyHidden>
+                    </Text>
+                  ) : null}
+                </Inline>
+                {note ? (
+                  <Text variant="muted" fontSize="xs">
+                    {note}
                   </Text>
                 ) : null}
-              </Inline>
-              {change || hint ? (
-                <Text variant="muted" fontSize="xs">
-                  {change ? change.against : hint}
-                </Text>
-              ) : null}
-            </DataList.Value>
-          </DataList.Item>
-        ))}
+              </DataList.Value>
+            </DataList.Item>
+          );
+        })}
       </DataList>
     </Panel.Content>
   </Panel>

@@ -29,7 +29,7 @@ export const DataList: ThemeComponent<'DataList'> = {
       'm-0 grid',
       'data-[orientation=horizontal]:grid-cols-[var(--data-list-cols,fit-content(min(12rem,40%))_minmax(0,1fr))]',
       'data-[orientation=horizontal]:gap-x-6 data-[orientation=horizontal]:gap-y-2',
-      'data-[orientation=vertical]:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]',
+      'data-[orientation=vertical]:grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))]',
       'data-[orientation=vertical]:gap-x-6 data-[orientation=vertical]:gap-y-4',
     ],
     variants: {
