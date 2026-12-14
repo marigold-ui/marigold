@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { useEffectEvent } from '@react-aria/utils';
+import { useEffectEvent, useResizeObserver } from '@react-aria/utils';
 
 interface MeasureRowsOptions<E extends HTMLElement, R extends HTMLElement, M> {
   /** Whether real rows show that the next skeletons copy. */
@@ -9,7 +9,7 @@ interface MeasureRowsOptions<E extends HTMLElement, R extends HTMLElement, M> {
   count?: number;
   /**
    * Changes with the rows, so they are measured again. A change that keeps the
-   * rows and their size, such as a selection, is skipped.
+   * rows, such as a selection, is skipped without reading the layout.
    */
   trigger: unknown;
   /**
@@ -57,43 +57,39 @@ export const useMeasureRows = <E extends HTMLElement, R extends HTMLElement, M>(
   const [measured, setMeasured] = useState(initial);
   const lastRef = useRef<Measured<R>>(null);
 
-  const measure = useEffectEvent(() => {
+  // Plain, not an effect event: `useResizeObserver` keeps its own latest copy.
+  const measure = (afterRender: boolean) => {
     const element = ref.current;
     if (!count || !element) return;
     const rows = getRows(element, count);
     if (rows.length === 0) return;
-    // A selection rebuilds the collection but keeps the rows and their size,
-    // so skip it. Content that changes in place at the same size keeps the
-    // last measurement.
-    const { width, height } = element.getBoundingClientRect();
     const last = lastRef.current;
-    if (
-      last &&
-      last.width === width &&
-      last.height === height &&
-      Object.is(last.layout, layout) &&
-      sameRows(last.rows, rows)
-    )
-      return;
+    const sameContent =
+      !!last && Object.is(last.layout, layout) && sameRows(last.rows, rows);
+    // A selection rebuilds the collection but keeps the rows. Skip it before
+    // reading the size, which would force a layout. A resize reports itself.
+    if (sameContent && afterRender) return;
+    // In the observer's callback the layout is done, so this read is free.
+    // Content that changes in place at the same size keeps the last measurement.
+    const { width, height } = element.getBoundingClientRect();
+    if (sameContent && last.width === width && last.height === height) return;
     lastRef.current = { rows, width, height, layout };
 
     const next = read(rows);
     setMeasured(prev => (same(prev, next) ? prev : next));
-  });
+  };
+  const measureAfterRender = useEffectEvent(() => measure(true));
 
   useEffect(() => {
-    if (active) measure();
+    if (active) measureAfterRender();
   }, [active, trigger, layout, count]);
 
-  // One observer while real rows show. Its first report finds nothing new.
-  // jsdom has no ResizeObserver.
-  useEffect(() => {
-    const element = ref.current;
-    if (!active || !element || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [active, ref]);
+  // One observer while real rows show: it subscribes again when the ref
+  // changes. Its first report catches a resize from while it was off.
+  useResizeObserver({
+    ref: active ? ref : undefined,
+    onResize: () => measure(false),
+  });
 
   return measured;
 };
