@@ -348,6 +348,68 @@ describe('Skeleton rows', () => {
     expect(screen.getByText('Concert hall')).toBeInTheDocument();
     expect(screen.getAllByRole('row')).toHaveLength(4);
   });
+
+  const VenueTable = ({
+    loading,
+    venues,
+    skeletonRowCount,
+  }: {
+    loading: boolean;
+    venues: { id: number; name: string }[];
+    skeletonRowCount: number;
+  }) => (
+    <MarigoldProvider theme={theme}>
+      <Table aria-label="Venues" loading={loading}>
+        <Table.Header>
+          <Table.Column rowHeader>Name</Table.Column>
+        </Table.Header>
+        <Table.Body
+          items={venues}
+          skeletonRowCount={skeletonRowCount}
+          emptyState={() => 'No venues.'}
+        >
+          {venue => (
+            <Table.Row id={venue.id}>
+              <Table.Cell>{venue.name}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+    </MarigoldProvider>
+  );
+
+  test('swaps the skeleton rows for rows with numeric ids', () => {
+    const { rerender } = render(
+      <VenueTable loading venues={[]} skeletonRowCount={3} />
+    );
+
+    rerender(
+      <VenueTable
+        loading={false}
+        venues={[
+          { id: 1, name: 'Concert hall' },
+          { id: 2, name: 'Jazz club' },
+        ]}
+        skeletonRowCount={3}
+      />
+    );
+
+    expect(screen.getByText('Concert hall')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
+
+  test('shows the empty state for a negative count', () => {
+    render(<VenueTable loading venues={[]} skeletonRowCount={-3} />);
+
+    expect(screen.getByText('No venues.')).toBeInTheDocument();
+  });
+
+  test('rounds a fractional count down', () => {
+    render(<VenueTable loading venues={[]} skeletonRowCount={2.7} />);
+
+    // Header plus two skeleton rows.
+    expect(screen.getAllByRole('row')).toHaveLength(3);
+  });
 });
 
 describe('Cell Alignment', () => {

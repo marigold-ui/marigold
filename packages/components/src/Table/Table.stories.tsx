@@ -1002,6 +1002,11 @@ SkeletonRows.test(
     const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
 
     await expect(selectAll).toBeDisabled();
+    // Focus stays on the cell, so it says so as well.
+    await expect(canvas.getAllByRole('columnheader')[0]).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
     for (const checkbox of rowCheckboxes) {
       await expect(checkbox).toBeDisabled();
     }
@@ -1060,14 +1065,29 @@ SkeletonRows.test(
 SkeletonRows.test(
   'Replaces the skeletons with the data, nothing selected',
   { parameters: { chromatic: { disableSnapshot: true } } },
-  async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Finish load' }));
+  async ({ canvas, canvasElement, userEvent, step }) => {
+    await step('Finish the load', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Finish load' })
+      );
 
-    await expect(skeletonsIn(canvasElement)).toHaveLength(0);
-    const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
-    await expect(rowCheckboxes).toHaveLength(2);
-    await expect(selectAll).toBeEnabled();
-    await expect(selectAll).not.toBeChecked();
+      await expect(skeletonsIn(canvasElement)).toHaveLength(0);
+      const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
+      await expect(rowCheckboxes).toHaveLength(2);
+      await expect(selectAll).toBeEnabled();
+      await expect(canvas.getAllByRole('columnheader')[0]).not.toHaveAttribute(
+        'aria-disabled'
+      );
+      await expect(selectAll).not.toBeChecked();
+    });
+
+    await step('Select all the real rows', async () => {
+      await userEvent.click(canvas.getAllByRole('checkbox')[0]);
+
+      for (const checkbox of canvas.getAllByRole('checkbox')) {
+        await expect(checkbox).toBeChecked();
+      }
+    });
   }
 );
 
@@ -1409,6 +1429,26 @@ SkeletonRowsWrappedBody.test(
     );
 
     await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsWrappedBody.test(
+  'Keeps the skeleton rows out of selection behind a wrapper',
+  async ({ canvas, userEvent, step }) => {
+    await step('Show the skeleton', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Show skeleton' })
+      );
+
+      await expect(canvas.getAllByRole('checkbox')[0]).toBeDisabled();
+    });
+
+    await step('Select all once the data is back', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+      await userEvent.click(canvas.getAllByRole('checkbox')[0]);
+
+      await expect(canvas.getAllByRole('checkbox')[0]).toBeChecked();
+    });
   }
 );
 

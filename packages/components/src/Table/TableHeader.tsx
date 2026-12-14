@@ -45,6 +45,7 @@ const TableHeader = <T extends object>({
     useTableOptions();
   const { classNames } = useTableContext();
   const { showsSkeletons } = useTableSkeletonContext();
+  const selectAllDisabled = showsSkeletons && selectionMode === 'multiple';
 
   return (
     <RACTableHeader
@@ -67,7 +68,13 @@ const TableHeader = <T extends object>({
       {selectionBehavior === 'toggle' && (
         <Column
           id={selectionColumnKey}
-          render={renderStickyColumn}
+          render={
+            selectAllDisabled
+              ? // Focus can't enter a disabled checkbox and stays on the cell,
+                // so the cell says it is disabled too.
+                props => renderStickyColumn({ ...props, 'aria-disabled': true })
+              : renderStickyColumn
+          }
           minWidth={injectedColumnWidth}
           width={injectedColumnWidth}
           className={classNames.column}
@@ -75,7 +82,10 @@ const TableHeader = <T extends object>({
           {selectionMode === 'multiple' && (
             // React Aria disables "select all" only for an empty collection.
             // `undefined` otherwise, or `false` would override that.
-            <Checkbox slot="selection" disabled={showsSkeletons || undefined} />
+            <Checkbox
+              slot="selection"
+              disabled={selectAllDisabled || undefined}
+            />
           )}
         </Column>
       )}

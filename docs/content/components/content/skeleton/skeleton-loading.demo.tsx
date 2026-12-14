@@ -48,26 +48,34 @@ const EventCard = () => (
 );
 
 export default () => {
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  // Empty at first: a region rendered with its text already in it stays silent.
+  const [status, setStatus] = useState('');
 
   // Simulates a request. In an app, `loading` comes from your data hook, and the
   // skeleton waits about a second before it shows. The demo skips that delay.
   useEffect(() => {
     if (!loading) return;
-    const timer = setTimeout(() => setLoading(false), 2000);
+    const timer = setTimeout(() => {
+      setLoading(false);
+      setStatus('Event loaded');
+    }, 2000);
     return () => clearTimeout(timer);
   }, [loading]);
+
+  const reload = () => {
+    setLoading(true);
+    setStatus('Loading event…');
+  };
 
   return (
     <Stack space="regular" alignX="left">
       {/* `loading`, not `disabled`, so the button keeps keyboard focus. */}
-      <Button onPress={() => setLoading(true)} loading={loading}>
+      <Button onPress={reload} loading={loading}>
         Reload
       </Button>
       {/* Stays mounted, only its text changes, so screen readers announce it. */}
-      <VisuallyHidden role="status">
-        {loading ? 'Loading event…' : 'Event loaded'}
-      </VisuallyHidden>
+      <VisuallyHidden role="status">{status}</VisuallyHidden>
       <div className="w-80">
         {loading ? <EventCardSkeleton /> : <EventCard />}
       </div>

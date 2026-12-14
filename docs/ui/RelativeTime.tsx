@@ -30,12 +30,16 @@ export const RelativeTime = ({ date }: RelativeTimeProps) => {
 
   // A relative time depends on "now", which differs between the build and the
   // visit, so the server and the first client render show the date in UTC.
-  // Older than six months shows the date.
-  const text = !hydrated
-    ? formatDate(date, 'UTC')
-    : day().diff(date, 'month') > 6
-      ? formatDate(date)
-      : `${ago(date)} ago`;
+  if (!hydrated) {
+    return <time dateTime={date.toISOString()}>{formatDate(date, 'UTC')}</time>;
+  }
 
-  return <time dateTime={date.toISOString()}>{text}</time>;
+  // Show date when given date is more than 6 months ago
+  const isMoreThanSixMonthsAgo = day().diff(date, 'month') > 6;
+
+  return (
+    <time dateTime={date.toISOString()}>
+      {isMoreThanSixMonthsAgo ? formatDate(date) : `${ago(date)} ago`}
+    </time>
+  );
 };

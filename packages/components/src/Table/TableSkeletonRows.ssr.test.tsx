@@ -22,18 +22,12 @@ afterEach(() => {
   container?.remove();
 });
 
-test('renders the skeleton rows on the server', () => {
+test('renders the skeleton rows and a disabled select-all on the server', () => {
   container = document.createElement('div');
   container.innerHTML = renderToString(<SkeletonRows.Component />);
 
   // Header plus three skeleton rows.
   expect(within(container).getAllByRole('row')).toHaveLength(4);
-});
-
-test('disables select-all in the server HTML', () => {
-  container = document.createElement('div');
-  container.innerHTML = renderToString(<SkeletonRows.Component />);
-
   expect(within(container).getAllByRole('checkbox')[0]).toBeDisabled();
 });
 

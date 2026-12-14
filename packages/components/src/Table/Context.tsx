@@ -37,6 +37,8 @@ export interface TableSkeletonContextProps {
   showsSkeletons: boolean;
   /** The body reports its `skeletonRowCount`, also from behind a wrapper component. */
   onSkeletonRowCountChange: (rows: number | undefined) => void;
+  /** The body reports whether it shows skeleton rows, as it decides while rendering. */
+  onShowsSkeletonsChange: (shows: boolean) => void;
 }
 
 /**

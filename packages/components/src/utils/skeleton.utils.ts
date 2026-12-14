@@ -1,12 +1,9 @@
 import type { ReactNode } from 'react';
 import { Children } from 'react';
-import type RAC from 'react-aria-components';
 
 const skeletonPrefix = 'marigold-skeleton-';
 /** The key of a skeleton row or item, so it never meets a consumer's key. */
 export const skeletonKey = (index: number) => `${skeletonPrefix}${index}`;
-export const isSkeletonKey = (key: RAC.Key) =>
-  typeof key === 'string' && key.startsWith(skeletonPrefix);
 
 /**
  * One line of text tall, so a bar or a row's control sits on a line of text.

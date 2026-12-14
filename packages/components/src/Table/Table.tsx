@@ -24,7 +24,6 @@ import { cn, useClassNames } from '@marigold/system';
 import { useActionBar } from '../ActionBar/useActionBar';
 import type { Selection } from '../types';
 import { flattenChildren } from '../utils/children.utils';
-import { isSkeletonKey } from '../utils/skeleton.utils';
 import { useAnnounceLoading } from '../utils/useAnnounceLoading';
 import { useDevWarning } from '../utils/useDevWarning';
 import type { StickyEdge } from './Context';
@@ -173,7 +172,7 @@ interface TableElementProps extends ComponentProps<'table'> {
   loading: boolean;
   onMinWidthChange: (width: number) => void;
   onSkeletonColumnCountChange: (count: number) => void;
-  onShowsSkeletonsChange: (shows: boolean) => void;
+  showsSkeletons: boolean;
   skeletonRowCount?: number;
 }
 
@@ -185,7 +184,7 @@ const TableElement = ({
   loading,
   onMinWidthChange,
   onSkeletonColumnCountChange,
-  onShowsSkeletonsChange,
+  showsSkeletons,
   skeletonRowCount,
   ...props
 }: TableElementProps) => {
@@ -238,18 +237,12 @@ const TableElement = ({
     onSkeletonColumnCountChange,
   ]);
 
-  const rows = collection?.rows ?? [];
-  const showsSkeletons =
-    rows.length > 0 && rows.every(row => isSkeletonKey(row.key));
-  useLayoutEffect(() => {
-    onShowsSkeletonsChange(showsSkeletons);
-  }, [showsSkeletons, onShowsSkeletonsChange]);
-
   const tableRef = useObjectRef(props.ref);
   const skeletonMeasure = useSkeletonMeasure(tableRef, {
     skeletonRowCount,
     collection,
-    hasRows: rows.length > 0,
+    hasRows: (collection?.rows.length ?? 0) > 0,
+    loading,
     showsSkeletons,
     consumerColumnCount,
     injected,
@@ -364,8 +357,8 @@ const TableRoot = ({
   const [skeletonColumnCount, setSkeletonColumnCount] = useState(() =>
     loading ? headerColumnCount(props.children) : 0
   );
-  // Measured once the collection exists. The first render, on the server too,
-  // reads it from the body, so "select all" starts out disabled.
+  // The body reports it once it renders. The first render, on the server too,
+  // reads the body's props, so "select all" starts out disabled.
   const [showsSkeletons, setShowsSkeletons] = useState(() => {
     if (!loading) return false;
     const body = findChild<TableBodyProps>(props.children, TableBody);
@@ -441,6 +434,7 @@ const TableRoot = ({
       skeletonColumnCount,
       showsSkeletons,
       onSkeletonRowCountChange: setSkeletonRowCount,
+      onShowsSkeletonsChange: setShowsSkeletons,
     }),
     [loading, skeletonColumnCount, showsSkeletons]
   );
@@ -509,7 +503,7 @@ const TableRoot = ({
                   loading={loading}
                   onMinWidthChange={setMinTableWidth}
                   onSkeletonColumnCountChange={setSkeletonColumnCount}
-                  onShowsSkeletonsChange={setShowsSkeletons}
+                  showsSkeletons={showsSkeletons}
                   skeletonRowCount={skeletonRowCount}
                 />
               )}

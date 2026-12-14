@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  Link,
   LinkButton,
   Stack,
   Table,
@@ -117,7 +118,7 @@ const EventRow = ({
   <Table.Row id={event.id}>
     <Table.Cell textValue={event.name}>
       <Stack>
-        <Text weight="medium">{event.name}</Text>
+        <Link href={`/examples/events/${event.id}`}>{event.name}</Link>
         <Text fontSize="sm" variant="muted">
           {event.category}
         </Text>

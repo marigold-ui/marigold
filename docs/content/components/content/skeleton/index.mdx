@@ -45,11 +45,31 @@ For waits with an unknown result or a running action, see [Alternative component
 
 ### Show it while loading
 
-Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
+Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility). The snippet waits a second before it shows the skeleton, as recommended under "Short waits", and fills in the status message only then.
 
 ```tsx
-const EventsContent = ({ events, isLoading, isError }: EventsContentProps) => {
-  if (isLoading) return <EventsSkeleton />;
+// True once `loading` has lasted a second, so a fast response never
+// shows a skeleton.
+const useShowSkeleton = (loading: boolean) => {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      setShow(false);
+      return;
+    }
+    const timer = setTimeout(() => setShow(true), 1000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+  return show;
+};
+
+const EventsContent = ({
+  events,
+  isLoading,
+  isError,
+  showSkeleton,
+}: EventsContentProps) => {
+  if (isLoading) return showSkeleton ? <EventsSkeleton /> : null;
   if (isError) return <ErrorState title="Events could not be loaded" />;
   if (events.length === 0) return <EmptyState title="No events yet" />;
   return <EventList events={events} />;
@@ -58,17 +78,28 @@ const EventsContent = ({ events, isLoading, isError }: EventsContentProps) => {
 const Events = () => {
   const { data, isLoading, isError } = useEvents();
   const events = data ?? [];
+  const showSkeleton = useShowSkeleton(isLoading);
 
-  const status = isLoading
-    ? 'Loading events…'
-    : isError
-      ? 'Events could not be loaded'
-      : `${events.length} events`;
+  // Empty until the skeleton shows, so the region is already in place
+  // when its text first changes.
+  let status = '';
+  if (isLoading) {
+    status = showSkeleton ? 'Loading events…' : '';
+  } else if (isError) {
+    status = 'Events could not be loaded';
+  } else {
+    status = events.length === 1 ? '1 event' : `${events.length} events`;
+  }
 
   return (
     <>
       <VisuallyHidden role="status">{status}</VisuallyHidden>
-      <EventsContent events={events} isLoading={isLoading} isError={isError} />
+      <EventsContent
+        events={events}
+        isLoading={isLoading}
+        isError={isError}
+        showSkeleton={showSkeleton}
+      />
     </>
   );
 };
@@ -86,22 +117,23 @@ Build the skeleton from the same layout components and the same spacing as the r
 
 <ComponentDemo name="skeleton-composition" />
 
-These values match the default theme:
+These values match the default theme. Values marked "about" fall between two steps of the scale, as explained below the table.
 
-| Stands in for        | `height`                   | `width`                       | `variant` |
-| -------------------- | -------------------------- | ----------------------------- | --------- |
-| Text line            | `4`                        | A fraction, last line shorter | `default` |
-| Label or description | `"3.5"`                    | Fixed, such as `32`           | `default` |
-| Title                | `5`                        | A fraction, such as `"1/2"`   | `default` |
-| Input or select      | `9`                        | `"full"`                      | `default` |
-| Button               | `9`, small `8`, large `10` | Fixed, such as `24`           | `default` |
-| Badge                | `5`                        | Fixed, such as `16`           | `rounded` |
-| Tag                  | `6`                        | Fixed, such as `20`           | `default` |
-| Avatar               | Same as `width`            | Fixed, such as `10`           | `rounded` |
+| Stands in for   | `height`                   | `width`                       | `variant` |
+| --------------- | -------------------------- | ----------------------------- | --------- |
+| Text line       | `4`                        | A fraction, last line shorter | `default` |
+| Label           | `"3.5"`                    | Fixed, such as `32`           | `default` |
+| Description     | About `"3.5"`              | A fraction, such as `"2/3"`   | `default` |
+| Title           | About `5`                  | A fraction, such as `"1/2"`   | `default` |
+| Input or select | `9`                        | `"full"`                      | `default` |
+| Button          | `9`, small `8`, large `10` | Fixed, such as `24`           | `default` |
+| Badge           | `5`                        | Fixed, such as `16`           | `rounded` |
+| Tag             | `6`                        | Fixed, such as `20`           | `default` |
+| Avatar          | Same as `width`            | Fixed, such as `10`           | `rounded` |
 
 A text line at `4` is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `5` for small text such as card content, `6` for body text.
 
-`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`. A bordered badge is exactly `5` tall. A filled badge, such as `success`, is 18px, which has no step on the scale. `4` and `5` are both 2px off, so pick the one that keeps the surrounding layout steady.
+`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`. A bordered badge is exactly `5` tall. Some components fall between two steps: a title and a filled badge, such as `success`, are 18px, between `4` and `5`, and a field description is 15px, between `"3.5"` and `4`. Pick the step that keeps the surrounding layout steady.
 
 How `width` behaves:
 
@@ -150,9 +182,8 @@ A skeleton carries no information, so it is always hidden from assistive technol
 
 Instead, announce the load once for the whole region that is loading:
 
-- **In a table:** set `loading` on the `<Table>`, as described under [In a table](#in-a-table).
-- **In a list:** set `loading` on the `<SelectList>` or `<ListView>`, as described under [In a list](#in-a-list). Don't add a status message of your own, or the load is announced twice.
-- **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it from the start and change only its text, from "Loading events…" to "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container.
+- **In a table or a list:** set `loading` on the `<Table>`, as described under [In a table](#in-a-table), or on the `<SelectList>` or `<ListView>`, as described under [In a list](#in-a-list). The component announces only that it is loading, so add a status message as described below that stays empty while it loads and then announces the result, such as "24 events".
+- **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it empty from the start and change only its text: "Loading events…" once the skeleton shows, then "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container, so a region that is rendered with "Loading events…" already in it stays silent.
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
 
