@@ -1,0 +1,1779 @@
+{
+  "@marigold/components": {
+    "Accordion": {
+      "components": ["Accordion", "Button", "icons"],
+      "packages": [
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ActionBar": {
+      "components": [
+        "ActionBar",
+        "Button",
+        "IconButton",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ActionMenu": {
+      "components": [
+        "Button",
+        "Description",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "ActionMenuContext": {
+      "components": ["Menu"],
+      "packages": []
+    },
+    "AppShell": {
+      "components": ["AppShell", "Page", "Sidebar", "intl"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "tailwind-merge"
+      ]
+    },
+    "Aside": {
+      "components": ["Aside", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Aspect": {
+      "components": ["Aspect", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Autocomplete": {
+      "components": [
+        "Autocomplete",
+        "Button",
+        "Center",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Input",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Badge": {
+      "components": ["Badge", "icons", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Breadcrumbs": {
+      "components": [
+        "Breadcrumbs",
+        "Button",
+        "IconButton",
+        "Overlay",
+        "icons",
+        "intl"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Button": {
+      "components": ["Button", "ProgressCircle", "intl"],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ButtonContext": {
+      "components": ["Button"],
+      "packages": []
+    },
+    "ButtonGroup": {
+      "components": ["Button", "ButtonGroup"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Calendar": {
+      "components": [
+        "Button",
+        "Calendar",
+        "Description",
+        "IconButton",
+        "ListBox",
+        "Menu",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Card": {
+      "components": ["Card", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "Center": {
+      "components": ["Center", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Checkbox": {
+      "components": [
+        "Checkbox",
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "CheckboxGroup": {
+      "components": [
+        "Checkbox",
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "CloseButton": {
+      "components": ["CloseButton", "icons", "intl"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Collapsible": {
+      "components": ["Collapsible"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Columns": {
+      "components": ["Columns", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "ComboBox": {
+      "components": [
+        "Button",
+        "Center",
+        "ComboBox",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "IconButton",
+        "Input",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "ConfirmationContext": {
+      "components": ["Dialog"],
+      "packages": []
+    },
+    "ConfirmationDialog": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "Dialog",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "ConfirmationProvider": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "Dialog",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Container": {
+      "components": ["Container", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "ContextualHelp": {
+      "components": [
+        "Button",
+        "ContextualHelp",
+        "Description",
+        "Overlay",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "DateField": {
+      "components": [
+        "DateField",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "DateFormat": {
+      "components": [],
+      "packages": ["@internationalized/date", "react-aria"]
+    },
+    "DatePicker": {
+      "components": [
+        "Button",
+        "Calendar",
+        "DateField",
+        "DatePicker",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "IconButton",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "DateRangePicker": {
+      "components": [
+        "Button",
+        "Calendar",
+        "DateField",
+        "DateRangePicker",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "IconButton",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "RangeCalendar",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Description": {
+      "components": ["Description"],
+      "packages": ["clsx", "react-aria", "react-aria-components"]
+    },
+    "Dialog": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "Dialog",
+        "Menu",
+        "Overlay",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Divider": {
+      "components": ["Divider"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Drawer": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "Drawer",
+        "Menu",
+        "Overlay",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "EmptyState": {
+      "components": ["Button", "Description", "EmptyState", "Title"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "ErrorState": {
+      "components": ["Button", "Description", "ErrorState", "Title"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "FieldBase": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "FileField": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "FieldBase",
+        "FileField",
+        "HelpText",
+        "Label",
+        "ProgressCircle",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Form": {
+      "components": ["Form"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Grid": {
+      "components": ["Grid", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "HeadingContext": {
+      "components": [],
+      "packages": ["react-aria-components"]
+    },
+    "Headline": {
+      "components": ["Headline", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "HelpText": {
+      "components": ["Description", "HelpText", "icons"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "I18nProvider": {
+      "components": [],
+      "packages": ["react-aria"]
+    },
+    "IconButton": {
+      "components": ["IconButton"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Inline": {
+      "components": ["Inline", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Input": {
+      "components": ["Input"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Inset": {
+      "components": ["Inset", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Keyboard": {
+      "components": ["Keyboard"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "Label": {
+      "components": ["Label"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "Link": {
+      "components": ["Link", "icons", "intl", "utils"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "LinkButton": {
+      "components": ["Button", "LinkButton"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "List": {
+      "components": ["List"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "ListBox": {
+      "components": ["ListBox", "icons", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "ListView": {
+      "components": [
+        "Button",
+        "Checkbox",
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "ListView",
+        "TextValue",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Loader": {
+      "components": ["Loader", "Overlay", "ProgressCircle", "intl"],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "MarigoldProvider": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "Dialog",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Provider",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Menu": {
+      "components": [
+        "Button",
+        "Description",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Modal": {
+      "components": ["Button", "Overlay"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "NonModal": {
+      "components": ["Overlay"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "react-aria",
+        "react-aria-components",
+        "react-stately"
+      ]
+    },
+    "NumberField": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "NumberField",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "NumericFormat": {
+      "components": [],
+      "packages": ["@internationalized/number", "react-aria"]
+    },
+    "OverflowRegion": {
+      "components": ["OverflowRegion"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "OverlayContainerProvider": {
+      "components": ["Provider"],
+      "packages": ["react-aria"]
+    },
+    "Page": {
+      "components": ["AppShell", "Button", "Page", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "Pagination": {
+      "components": ["Pagination", "icons", "intl"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Panel": {
+      "components": ["Button", "Panel", "icons", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Popover": {
+      "components": ["Button", "Overlay"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ProgressCircle": {
+      "components": ["ProgressCircle", "intl"],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Provider": {
+      "components": [],
+      "packages": ["react-aria", "react-aria-components"]
+    },
+    "Radio": {
+      "components": [
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "Radio",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "RadioGroup": {
+      "components": [
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "Radio",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "RangeCalendar": {
+      "components": [
+        "Button",
+        "Calendar",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "IconButton",
+        "Label",
+        "ListBox",
+        "Menu",
+        "ProgressCircle",
+        "RangeCalendar",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "RouterProvider": {
+      "components": [],
+      "packages": ["react-aria"]
+    },
+    "Scrollable": {
+      "components": ["Scrollable", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "SearchField": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Input",
+        "Label",
+        "ProgressCircle",
+        "SearchField",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "SearchInput": {
+      "components": ["Input", "ProgressCircle", "icons", "intl"],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "SectionMessage": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "SectionMessage",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "SegmentedControl": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "SegmentedControl",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "SegmentedControlOption": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "SegmentedControl",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Select": {
+      "components": [
+        "Button",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "IconButton",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "Select",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "SelectList": {
+      "components": [
+        "Button",
+        "Checkbox",
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "HiddenSelection",
+        "Label",
+        "SelectList",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Sidebar": {
+      "components": [
+        "CloseButton",
+        "Sidebar",
+        "Tooltip",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Slider": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "Slider",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Split": {
+      "components": ["Split"],
+      "packages": []
+    },
+    "Stack": {
+      "components": ["Stack", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Stepper": {
+      "components": ["Stepper", "icons", "intl"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Switch": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Switch",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Table": {
+      "components": [
+        "ActionBar",
+        "Button",
+        "Checkbox",
+        "CloseButton",
+        "Collapsible",
+        "Description",
+        "Dialog",
+        "FieldBase",
+        "Form",
+        "HelpText",
+        "Label",
+        "Menu",
+        "Overlay",
+        "Table",
+        "Title",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Tabs": {
+      "components": ["Tabs", "lazyMotion", "motionFeatures", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Tag": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "HiddenSelection",
+        "Label",
+        "ProgressCircle",
+        "TagGroup",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "TagField": {
+      "components": [
+        "Button",
+        "CloseButton",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "HiddenSelection",
+        "Input",
+        "Label",
+        "ListBox",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "TagField",
+        "TagGroup",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "TagGroup": {
+      "components": [
+        "Button",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "HiddenSelection",
+        "Label",
+        "ProgressCircle",
+        "TagGroup",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Text": {
+      "components": ["Text", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
+    "TextArea": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "TextArea",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "TextContext": {
+      "components": [],
+      "packages": ["react-aria-components"]
+    },
+    "TextField": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Input",
+        "Label",
+        "TextField",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "TextValue": {
+      "components": ["TextValue"],
+      "packages": ["clsx", "react-aria", "react-aria-components"]
+    },
+    "ThemeProvider": {
+      "components": [],
+      "packages": []
+    },
+    "Tiles": {
+      "components": ["Tiles", "utils"],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "TimeField": {
+      "components": [
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "TimeField",
+        "icons",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Title": {
+      "components": ["Title"],
+      "packages": ["clsx", "react-aria", "react-aria-components"]
+    },
+    "Toast": {
+      "components": ["CloseButton", "Stack", "Toast", "icons", "intl", "utils"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ToastProvider": {
+      "components": ["CloseButton", "Stack", "Toast", "icons", "intl", "utils"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "ToggleButton": {
+      "components": ["ToggleButton", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "ToggleButtonGroup": {
+      "components": ["ToggleButton", "utils"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "Tooltip": {
+      "components": ["Tooltip"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "TopNavigation": {
+      "components": ["TopNavigation", "intl", "utils"],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "tailwind-merge"
+      ]
+    },
+    "Tray": {
+      "components": [
+        "Button",
+        "Description",
+        "Menu",
+        "Title",
+        "Tray",
+        "lazyMotion",
+        "motionFeatures",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "Underlay": {
+      "components": ["Overlay"],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    },
+    "VisuallyHidden": {
+      "components": [],
+      "packages": ["clsx", "react-aria", "react-stately"]
+    },
+    "parseFormData": {
+      "components": ["utils"],
+      "packages": []
+    },
+    "useActionBar": {
+      "components": ["ActionBar"],
+      "packages": []
+    },
+    "useAsyncList": {
+      "components": [],
+      "packages": ["react-stately"]
+    },
+    "useConfirmation": {
+      "components": ["Dialog"],
+      "packages": []
+    },
+    "useDatePresets": {
+      "components": ["Calendar", "intl"],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/string",
+        "react-aria"
+      ]
+    },
+    "useDateRangePresets": {
+      "components": ["Calendar", "intl"],
+      "packages": [
+        "@internationalized/date",
+        "@internationalized/string",
+        "react-aria"
+      ]
+    },
+    "useDragAndDrop": {
+      "components": [],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "react-aria",
+        "react-aria-components",
+        "react-stately"
+      ]
+    },
+    "useLandmark": {
+      "components": [],
+      "packages": ["react-aria", "react-stately", "use-sync-external-store"]
+    },
+    "useListData": {
+      "components": [],
+      "packages": ["react-stately"]
+    },
+    "usePageFocus": {
+      "components": ["Page"],
+      "packages": []
+    },
+    "useTheme": {
+      "components": [],
+      "packages": []
+    },
+    "useToast": {
+      "components": ["Button", "ProgressCircle", "Toast", "intl"],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    }
+  },
+  "@marigold/components/legacy": {
+    "Table": {
+      "components": [
+        "Checkbox",
+        "Collapsible",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Label",
+        "icons",
+        "intl",
+        "legacy",
+        "utils"
+      ],
+      "packages": [
+        "@internationalized/string",
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge"
+      ]
+    }
+  }
+}
