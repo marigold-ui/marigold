@@ -1,7 +1,7 @@
 export const DataListAnatomy = () => (
   <svg
     role="img"
-    aria-label="Anatomy of a DataList: a List of Items, each pairing a Label with a Value"
+    aria-label="Anatomy of a data list: a list of items, each pairing a label with a value"
     viewBox="0 40 660 200"
     className="mx-auto h-auto w-full max-w-[90%]"
     xmlns="http://www.w3.org/2000/svg"

@@ -1,70 +1,94 @@
 ---
 title: DataList
-description: Shows facts about one record as label and value pairs
+description: Shows facts about one thing as label and value pairs
 ---
 
 import { DataListAnatomy } from './data-list-anatomy';
 
-A `<DataList>` shows facts about one record: the plan a customer is on, when an event starts, or what a wizard is about to save. Each fact is a label and a value. The list renders as an HTML description list (`<dl>`, `<dt>` and `<dd>`), so screen readers announce every label together with its value.
+A `<DataList>` shows the facts about one thing, each as a label with its value: the plan a customer is on, when an event starts, what a payout is made of, or the key figures on a dashboard. Screen readers announce every label together with its value.
 
-The component has no border or background of its own. Put it in a `<Panel>` or another container.
+Reach for it when people need to look something up or check it, like the details of an order or a ticket, or the summary before they confirm a purchase. If people compare many records across the same attributes, use a [`<Table>`](/components/collection/table) instead.
 
-Not to be confused with the HTML `<datalist>` element, which offers suggestions for a text input. For that, use `<Autocomplete>` or `<ComboBox>`.
+<Callout title="Not the same as a datalist">
+  The HTML `<datalist>` element offers suggestions for a text input. For that,
+  use `<Autocomplete>` or `<ComboBox>`.
+</Callout>
 
 ## Anatomy
 
-A `<DataList>` is a description list. Each item pairs a label with its value.
+A data list shows facts as pairs of a label and a value. Each pair is an item, and the items stack into a list.
 
 <DataListAnatomy />
 
-- **List:** The `<dl>` that holds the items. It has no border or background of its own.
-- **Item:** One fact, added with `<DataList.Item>`. It keeps a label and its value together on one row.
-- **Label:** Names the fact, added with `<DataList.Label>`. It renders as a `<dt>`.
-- **Value:** The fact itself, added with `<DataList.Value>`. It renders as a `<dd>`, and an item can hold more than one.
+<ul>
+  <li>
+    <b>List:</b> Holds the items. It has no border or background of its own, so
+    it takes on the look of the surface it sits on.
+  </li>
+  <li>
+    <b>Item:</b> One fact. It keeps a label and its value together, so they are
+    read as one unit.
+  </li>
+  <li>
+    <b>Label:</b> The name of the fact, like "Payment method". It stays short
+    and muted, so the value draws the eye.
+  </li>
+  <li>
+    <b>Value:</b> The fact itself. One label can have several values when they
+    are separate, like the seats in one row.
+  </li>
+</ul>
 
 ## Usage
 
-Write each fact as a `<DataList.Item>` holding one `<DataList.Label>` and one or more `<DataList.Value>`s. In development the console reports an item that is missing its label or value, has them in the wrong order, or holds anything else.
+Use a `<DataList>` for the facts of one record or one breakdown that people read but do not edit. Each fact is a `<DataList.Item>` with one `<DataList.Label>` and one or more `<DataList.Value>`s. The list has no box of its own, so put it in a `<Panel>` or another container.
 
-### Label beside the value
+Reach for something else when:
 
-The default layout puts the label on the left and pushes the value to the end of the row. This suits narrow panels and side columns, like the facts of an order next to its tickets. The label column grows to fit the widest label, up to a maximum, and longer labels wrap instead of squeezing the value.
+- **People compare several records with the same attributes**: show them as rows of a `<Table>`, not as one list per record.
+- **People change the values**: use form fields, which label themselves.
+
+### Choosing the layout
+
+Put the label beside the value in a narrow panel or side column, like the facts of an order next to its tickets. This is the default, and it pushes the value to the end of the row.
 
 <ComponentDemo name="data-list-basic" />
 
-### Label above the value
-
-With `orientation="vertical"` the label sits above the value, and the items fill as many columns as the container has room for. Use it for an overview in a wide panel, like the details of a ticket, where a single column of rows would leave most of the width empty.
+For an overview in a wide panel, like the details of a ticket, put the label above the value with `orientation="vertical"`. A single column of rows would leave most of the width empty, so the items fill as many columns as there is room for, and fewer as the space shrinks.
 
 <ComponentDemo name="data-list-vertical" />
 
-### Several lists that line up
+Long labels and values wrap instead of running into each other, even a long email address or an IBAN.
 
-Facts often fall into groups with a heading each, like the last step of a checkout. Wrap the lists in `<DataList.Group>` and their label columns line up, so the values start at the same place in every group. `alignValue="left"` starts the values right after the label column, which reads better than pushing them to the end when the values are long text.
+### Facts in groups, like a checkout summary
 
-`<DataList.Group>` only handles the layout. Write the headings between the lists yourself, with the level that fits the page.
+When the facts fall into groups with a heading each, wrap the lists in `<DataList.Group>`. Their label columns line up, so the values start at the same place in every group and the eye does not have to search for them. Write the headings between the lists yourself, at the level that fits the page.
+
+Set `alignValue="left"` when the values are long text. Pushed to the end of a wide row, they are hard to trace back to their label.
 
 <ComponentDemo name="data-list-group" />
 
-### Several values for one label
+### A label with more than one value
 
-When one label has several separate values, like the seats in one row, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Put values that belong together, like an amount and its note, into one `<DataList.Value>` instead.
+When one label has several separate values, like each seat in a row, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Keep values that belong together, like an amount and its note, in one `<DataList.Value>`.
 
 <ComponentDemo name="data-list-multiple-values" />
 
-### Breakdowns
+### Showing how an amount adds up
 
-A label can hold more than text, for example a colour marker that matches a chart, or a `<ContextualHelp>` that explains a fee. Values always use figures of equal width, so amounts pushed to the end of the row line up by their last digit.
+List the parts first and end with `variant="total"` on the last item. A line above it sets the total apart from the items it sums. Screen readers read it as an ordinary item, so name it clearly, like "Total" or "Payout".
 
-End a breakdown with `variant="total"` on its last item. A line above sets the total apart from the items it sums. It is still an ordinary label and value for screen readers, so name it clearly, like "Total" or "Payout".
+Amounts use figures of equal width, so they line up by their last digit. A label can hold more than text when the reader needs it, like a colour marker that matches a chart, or a `<ContextualHelp>` that explains a fee.
 
 <ComponentDemo name="data-list-breakdown" />
 
-### Key figures
+### Key figures for a dashboard
 
-For a few numbers that sum up a page, such as presale results on a dashboard, use a vertical list with `size="large"`. Labels keep their size, values become key figures, and the list fills as many columns as fit, with a line between the columns. There is no separate stat component: a key figure is a label and its value.
+For a few numbers that sum up a page, like presale results, use a vertical list with `size="large"`. The values become key figures, and a line separates the columns. There is no separate stat component: a key figure is a label and its value.
 
-To show a change against an earlier period, put it next to the figure in the same value, as small text: a `<Text>` with `fontSize="sm"` and `variant="positive"` or `variant="negative"`. Start it with an arrow icon for the direction. The variant colors only the arrow, and says whether the change is good, not which way it went: a rising refund rate gets an up arrow in red. Color alone doesn't say that, so add "improvement" or "decline" for screen readers with `<VisuallyHidden>`. What the change compares against goes below, as muted text.
+### Showing a change against an earlier period
+
+Put the change next to the figure, in the same value, as small text that starts with an arrow icon. Use a `<Text>` with `variant="positive"` or `variant="negative"`: it colours the arrow by whether the change is good, not by which way it went. A rising refund rate gets an up arrow in red. Colour alone does not tell screen readers this, so add "improvement" or "decline" with `<VisuallyHidden>`. Put what the change compares against below, as muted text.
 
 <ComponentDemo name="data-list-key-figures" />
 
@@ -73,15 +97,6 @@ To show a change against an earlier period, put it next to the figure in the sam
 Leave out a row that does not apply, like the presale period of an event without one. When a fact applies but has no value yet, keep the row and show a dash, with "Not set" for screen readers. A dash on its own is read out as "dash" or not at all. Use one wording for this across your app.
 
 <ComponentDemo name="data-list-empty" />
-
-## Where it stops
-
-A `<DataList>` is for the facts of one record or one breakdown, read but not edited. Reach for something else when:
-
-- **Several records share the same attributes**: show them as rows of a `<Table>`, not as one list per record.
-- **The user changes the values**: use form fields, which label themselves.
-- **The facts need a heading**: put it between lists in a `<DataList.Group>`. Headings are not allowed inside a label.
-- **The list needs a box around it**: that comes from `<Panel>` or another container.
 
 ## Props
 
