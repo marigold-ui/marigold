@@ -14,7 +14,9 @@ import {
   average,
   isEmptyCollection,
   lineBox,
+  skeletonCount,
   skeletonKey,
+  skeletonsShown,
 } from './skeleton.utils';
 import { useAnnounceLoading } from './useAnnounceLoading';
 import { useMeasureRows } from './useMeasureRows';
@@ -68,13 +70,17 @@ export const useListSkeleton = <T,>({
   render,
   listRef,
 }: ListSkeletonOptions<T>) => {
-  // Only with a count: checking a one-shot iterable uses up its first item.
-  const empty = !!count && isEmptyCollection({ items, children });
-  const showsSkeletons = !!loading && empty;
+  const shown = skeletonsShown(loading, count, { items, children });
+  const showsSkeletons = shown > 0;
+  const measureCount = skeletonCount(count);
 
   const measure = useMeasureRows(listRef, {
-    active: !!count && !empty,
-    count,
+    // While real items show, which the next skeletons copy.
+    active:
+      measureCount > 0 &&
+      !showsSkeletons &&
+      !isEmptyCollection({ items, children }),
+    count: measureCount,
     trigger: items ?? children,
     rows: firstRows,
     read: readMeasure,
@@ -130,7 +136,7 @@ export const useListSkeleton = <T,>({
     ) => {
       // Names each placeholder, whose bars are hidden from screen readers.
       const textValue = stringFormatter.format('loadingMessage');
-      return Array.from({ length: count ?? 0 }, (_, index) => (
+      return Array.from({ length: shown }, (_, index) => (
         <Item
           key={skeletonKey(index)}
           id={skeletonKey(index)}

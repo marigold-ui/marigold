@@ -41,3 +41,20 @@ export const isEmptyCollection = <T>({
   // Unlike `Children.count`, drops `false` and `null` from `{loaded && rows}`.
   return Children.toArray(children).length === 0;
 };
+
+/** A negative or fractional count would hide the empty state or break the rows. */
+export const skeletonCount = (count?: number) =>
+  Math.max(0, Math.floor(count ?? 0));
+
+/**
+ * How many skeletons a collection shows: its count while loading with nothing
+ * to render yet, else 0. Shared by Table and the GridList-based lists.
+ */
+export const skeletonsShown = <T>(
+  loading: boolean | undefined,
+  count: number | undefined,
+  collection: {
+    items?: Iterable<T>;
+    children?: ReactNode | ((item: T) => ReactNode);
+  }
+) => (loading && isEmptyCollection(collection) ? skeletonCount(count) : 0);
