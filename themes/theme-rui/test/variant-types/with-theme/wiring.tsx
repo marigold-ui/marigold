@@ -64,6 +64,10 @@ export type Wiring = [
     Wired<ComponentProps<typeof FileField.Item>['size'], M.FileFieldSizes>
   >,
   Expect<Wired<M.FileTriggerProps['size'], M.FileFieldSizes>>,
+  // `IconButtonProps` is not exported, so the props come off the component.
+  Expect<
+    Wired<ComponentProps<typeof M.IconButton>['variant'], M.IconButtonVariants>
+  >,
   Expect<Wired<M.LinkProps['variant'], M.LinkVariants>>,
   Expect<Wired<M.LinkProps['size'], M.LinkSizes>>,
   Expect<Wired<M.ListProps['size'], M.ListSizes>>,
