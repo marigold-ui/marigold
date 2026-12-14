@@ -9,6 +9,7 @@ import {
   Table,
   Text,
   Title,
+  VisuallyHidden,
 } from '@marigold/components';
 
 export const UserTable = () => (
@@ -34,7 +35,7 @@ export const UserTable = () => (
             <Table.Column rowHeader width="1fr" minWidth={180}>
               Name
             </Table.Column>
-            <Table.Column width="1.5fr" minWidth={240}>
+            <Table.Column width="1.5fr" minWidth={260}>
               Email
             </Table.Column>
             <Table.Column width={100}>Status</Table.Column>
@@ -42,7 +43,7 @@ export const UserTable = () => (
               Role
             </Table.Column>
             <Table.Column alignX="right" width={90}>
-              &nbsp;
+              <VisuallyHidden>Actions</VisuallyHidden>
             </Table.Column>
           </Table.Header>
           <Table.Body>
