@@ -23,7 +23,7 @@
     "build:embeddings": "zx ./scripts/build-embeddings.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "3.1181.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1185.0",
     "@internationalized/date": "^3.12.4",
     "@marigold/components": "workspace:*",
     "@marigold/eslint-config": "workspace:*",
@@ -45,7 +45,7 @@
     "fumadocs-core": "16.19.11",
     "fumadocs-mdx": "15.6.6",
     "fumadocs-ui": "16.19.11",
-    "jose": "6.2.19",
+    "jose": "6.3.0",
     "lucide-react": "^1.28.0",
     "mcp-handler": "2.4.0",
     "motion": "12.43.0",
