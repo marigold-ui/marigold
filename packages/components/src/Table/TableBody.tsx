@@ -103,8 +103,12 @@ const TableBody = <T extends object = object>({
   ...props
 }: TableBodyProps<T>) => {
   const { classNames } = useTableContext();
-  const { loading, skeletonColumnCount, onSkeletonRowCountChange } =
-    useTableSkeletonContext();
+  const {
+    loading,
+    skeletonColumnCount,
+    onSkeletonRowCountChange,
+    onShowsSkeletonsChange,
+  } = useTableSkeletonContext();
 
   const count =
     skeletonRowCount === undefined ? undefined : rowCount(skeletonRowCount);
@@ -117,6 +121,13 @@ const TableBody = <T extends object = object>({
     ...props,
     skeletonRowCount,
   });
+  // Reported in the commit that builds the collection, so selection is blocked
+  // as soon as the skeleton rows exist.
+  const showsSkeletons = skeletonRows > 0;
+  useLayoutEffect(() => {
+    onShowsSkeletonsChange(showsSkeletons);
+    return () => onShowsSkeletonsChange(false);
+  }, [showsSkeletons, onShowsSkeletonsChange]);
   if (skeletonRows) {
     const { items: _items, children: _children, ...bodyProps } = props;
     return (

@@ -127,6 +127,11 @@ interface UseSkeletonMeasureOptions {
   /** Changes with the rows, so they are measured again. */
   collection: unknown;
   hasRows: boolean;
+  /**
+   * Skeleton rows exist only while loading. Checked as well as `showsSkeletons`,
+   * which the body reports a commit after the rows change.
+   */
+  loading: boolean;
   showsSkeletons: boolean;
   consumerColumnCount: number;
   /** How many selection and drag columns come before the consumer's. */
@@ -143,13 +148,14 @@ export const useSkeletonMeasure = (
     skeletonRowCount,
     collection,
     hasRows,
+    loading,
     showsSkeletons,
     consumerColumnCount,
     injected,
   }: UseSkeletonMeasureOptions
 ) =>
   useMeasureRows(tableRef, {
-    active: !!skeletonRowCount && !showsSkeletons && hasRows,
+    active: !!skeletonRowCount && !loading && !showsSkeletons && hasRows,
     count: skeletonRowCount,
     trigger: collection,
     // The same rows read differently once the columns change.
