@@ -92,6 +92,6 @@
   "devDependencies": {
     "@storybook/addon-mcp": "^10.0.0",
     "@vitest/coverage-istanbul": "4.1.12",
-    "lint-staged": "17.6.3"
+    "lint-staged": "17.7.0"
   }
 }
