@@ -224,7 +224,7 @@ When the list is empty because of an active filter or search, surface a "Clear f
 
 ### Loading
 
-When the options come from the server, set `loading` while they load. The list is marked busy and the load is announced to screen readers. For the first load, also set `skeletonOptionCount`: the list then shows that many [skeleton options](/components/content/skeleton#in-a-list) instead of the empty state, so the field keeps its place and nobody mistakes the wait for an empty list. Nobody can select a skeleton option.
+When the options come from the server, set `loading` while they load. The list is marked busy and the load is announced to screen readers. The list doesn't announce when the options arrive, and screen readers don't read out new options on their own, so add a status message that announces the result, such as "4 ticket types", as described on the [Skeleton page](/components/content/skeleton#accessibility). For the first load, also set `skeletonOptionCount`: the list then shows that many [skeleton options](/components/content/skeleton#in-a-list) instead of the empty state, so the field keeps its place and nobody mistakes the wait for an empty list. Nobody can select a skeleton option.
 
 ## Accessibility
 
