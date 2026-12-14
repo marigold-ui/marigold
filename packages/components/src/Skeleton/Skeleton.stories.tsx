@@ -189,7 +189,8 @@ Composition.test(
 type Canvas = ReturnType<typeof within>;
 
 // The size table on the docs page, row by row. Only the rows that claim an
-// exact height: text bars are thinner than their line on purpose.
+// exact height: text bars are thinner than their line on purpose, and a
+// title or a description falls between two steps of the scale.
 const sizeTable: {
   standsInFor: string;
   height: SkeletonProps['height'];
@@ -211,6 +212,13 @@ const sizeTable: {
     width: '3/4',
     component: <Text>Summer Open Air</Text>,
     find: row => row.getByText('Summer Open Air'),
+  },
+  {
+    standsInFor: 'Label',
+    height: '3.5',
+    width: 32,
+    component: <TextField label="Venue" />,
+    find: row => row.getByText('Venue'),
   },
   {
     standsInFor: 'Input',
@@ -422,6 +430,9 @@ InTable.test(
     await userEvent.tab();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
 
+    // Focus reached the table and stayed there, so the check below can't pass
+    // by focus missing the table.
+    await expect(canvas.getByRole('grid', { name: 'Orders' })).toHaveFocus();
     for (const row of placeholderRows) {
       await expect(row.contains(document.activeElement)).toBe(false);
     }
