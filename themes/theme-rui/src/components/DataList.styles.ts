@@ -47,8 +47,9 @@ export const DataList: ThemeComponent<'DataList'> = {
     base: [
       'data-[orientation=horizontal]:col-span-full data-[orientation=horizontal]:grid data-[orientation=horizontal]:grid-cols-subgrid data-[orientation=horizontal]:items-baseline',
       'data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-1',
-      // A total is set apart from the items it sums by a line above it.
-      'data-[variant=total]:mt-1 data-[variant=total]:border-t data-[variant=total]:border-foreground data-[variant=total]:pt-3',
+      // A total is set apart from the items it sums by a divider above it and
+      // its weight, so the line stays as quiet as the other dividers.
+      'data-[variant=total]:mt-1 data-[variant=total]:border-t data-[variant=total]:border-border data-[variant=total]:pt-3',
     ],
     variants: {
       size: {
@@ -64,6 +65,8 @@ export const DataList: ThemeComponent<'DataList'> = {
   label: cva({
     base: [
       'm-0 min-w-0 col-start-1 text-sm text-secondary wrap-anywhere',
+      // A contextual help button sits on the middle of the text, as beside a field label.
+      '[&>button]:align-middle',
       'in-data-[variant=total]:font-medium in-data-[variant=total]:text-foreground',
     ],
   }),
