@@ -22,12 +22,11 @@ A data list shows facts as pairs of a label and a value. Each pair is an item, a
 
 ## Usage
 
-Use a `<DataList>` for the facts of one record or one breakdown that people read but do not edit. Each fact is a `<DataList.Item>` with one `<DataList.Label>` and one or more `<DataList.Value>`s. The list has no box of its own, so put it in a `<Panel>` or another container.
+Most detail pages answer the same question first: what are the facts about this one thing? An order has a number, a status, a buyer and a payment method. An event has a date, a venue and a capacity. Written as running text or scattered across a layout, these facts are hard to find. A data list puts each one on its own row, with its name in front, so people can scan the names and stop at the one they need.
 
-Reach for something else when:
+A data list usually sits in a [panel](/components/layout/panel) next to the main content of a page, or at the top of a dashboard. It has no box of its own, so the container around it decides where it starts and ends. Keep one topic per list: the facts of an order belong together, but the buyer's contact details are their own list.
 
-- **People compare several records with the same attributes**: show them as rows of a `<Table>`, not as one list per record.
-- **People change the values**: use form fields, which label themselves.
+Data lists are for reading. When people need to change a value, use form fields instead, which name themselves. When people need to compare several records with the same facts, like all orders of a day, use a [table](/components/collection/table), where each record is a row and each fact a column.
 
 ### Choosing the layout
 
