@@ -1,7 +1,11 @@
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
+import { NumericFormat } from '@marigold/system';
 import { Badge } from '../Badge/Badge';
 import { Headline } from '../Headline/Headline';
+import { Inline } from '../Inline/Inline';
+import { Text } from '../Text/Text';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import { DataList } from './DataList';
 
 const meta = preview.meta({
@@ -19,6 +23,12 @@ const meta = preview.meta({
       options: ['right', 'left'],
       description: 'How values line up in a horizontal list',
       table: { defaultValue: { summary: 'right' } },
+    },
+    size: {
+      control: { type: 'radio' },
+      options: ['default', 'large'],
+      description: 'Size of the values. `large` makes them key figures',
+      table: { defaultValue: { summary: 'default' } },
     },
   },
   args: {
@@ -395,5 +405,99 @@ LongValue.test(
     await expect(Math.round(value.right)).toBeLessThanOrEqual(
       Math.round(list.right)
     );
+  }
+);
+
+// Key figures: a vertical list with large values. A change against the
+// previous period is coloured text whose variant says whether it is good, and
+// hidden text says so to screen readers, because colour alone does not.
+export const KeyFigures = meta.story({
+  tags: ['component-test'],
+  args: { orientation: 'vertical', size: 'large' },
+  render: args => (
+    <DataList {...args} aria-label="Last 30 days">
+      <DataList.Item>
+        <DataList.Label>Revenue</DataList.Label>
+        <DataList.Value>
+          <Inline space="related" alignY="center">
+            <NumericFormat
+              value={48210}
+              style="currency"
+              currency="EUR"
+              maximumFractionDigits={0}
+            />
+            <Text as="span" variant="positive">
+              <NumericFormat
+                value={0.094}
+                style="percent"
+                maximumFractionDigits={1}
+                signDisplay="exceptZero"
+              />
+              <VisuallyHidden>, improvement</VisuallyHidden>
+            </Text>
+          </Inline>
+          <Text variant="muted" fontSize="xs">
+            vs previous 30 days
+          </Text>
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Tickets sold</DataList.Label>
+        <DataList.Value>
+          <NumericFormat value={1284} />
+        </DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Refund rate</DataList.Label>
+        <DataList.Value>
+          <Inline space="related" alignY="center">
+            <NumericFormat
+              value={0.021}
+              style="percent"
+              maximumFractionDigits={1}
+            />
+            <Text as="span" variant="negative">
+              <NumericFormat
+                value={0.004}
+                style="percent"
+                maximumFractionDigits={1}
+                signDisplay="exceptZero"
+              />
+              <VisuallyHidden>, decline</VisuallyHidden>
+            </Text>
+          </Inline>
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+KeyFigures.test(
+  'Makes the values key figures and keeps labels small',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const label = canvas.getByText('Tickets sold');
+    const value = label.nextElementSibling as HTMLElement;
+    const size = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+
+    await expect(value.tagName).toBe('DD');
+    await expect(size(value)).toBeGreaterThanOrEqual(size(label) * 1.5);
+
+    // The line below the figure is not part of it, so it is not bold.
+    const against = canvas.getByText('vs previous 30 days');
+    const weight = (el: Element) => Number(getComputedStyle(el).fontWeight);
+    await expect(weight(against)).toBeLessThan(weight(value));
+  }
+);
+
+KeyFigures.test(
+  'Says whether a change is good, not only its colour',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const revenue = canvas.getByText('Revenue').nextElementSibling;
+    const refunds = canvas.getByText('Refund rate').nextElementSibling;
+
+    await expect(revenue).toHaveTextContent(/\+9\.4\s?%, improvement/);
+    await expect(refunds).toHaveTextContent(/\+0\.4\s?%, decline/);
   }
 );

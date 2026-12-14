@@ -60,6 +60,14 @@ End a breakdown with `variant="total"` on its last item. A line above sets the t
 
 <ComponentDemo name="data-list-breakdown" />
 
+### Key figures
+
+For a few numbers that sum up a page, such as presale results on a dashboard, use a vertical list with `size="large"`. Labels keep their size, values become key figures, and the list fills as many columns as fit. There is no separate stat component: a key figure is a label and its value.
+
+To show a change against an earlier period, put it in the same value as the figure, in a `<Text>` with `variant="positive"` or `variant="negative"`. The variant says whether the change is good, not which way it went: a falling refund rate is positive. Color alone doesn't say that, so add "improvement" or "decline" for screen readers with `<VisuallyHidden>`. What the change compares against goes below, as muted text.
+
+<ComponentDemo name="data-list-key-figures" />
+
 ### Empty and missing values
 
 Leave out a row that does not apply, like the presale period of an event without one. When a fact applies but has no value yet, keep the row and show a dash, with "Not set" for screen readers. A dash on its own is read out as "dash" or not at all. Use one wording for this across your app.

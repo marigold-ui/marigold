@@ -24,6 +24,12 @@ export interface DataListProps extends AriaLabelingProps {
    * @default right
    */
   alignValue?: 'right' | 'left';
+  /**
+   * Size of the values. `large` makes them key figures, for example a row of
+   * KPIs in a vertical list. Labels keep their size.
+   * @default default
+   */
+  size?: 'default' | 'large' | (string & {});
   /** Ref to the `<dl>` element. */
   ref?: Ref<HTMLDListElement>;
 }
@@ -54,10 +60,11 @@ const DataListBase = ({
   children,
   orientation = 'horizontal',
   alignValue = 'right',
+  size,
   ref,
   ...props
 }: DataListProps) => {
-  const classNames = useClassNames({ component: 'DataList' });
+  const classNames = useClassNames({ component: 'DataList', size });
 
   return (
     <DataListContext value={{ classNames, orientation, alignValue }}>

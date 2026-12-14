@@ -4,7 +4,7 @@ import { cva } from '@marigold/system';
 /**
  * Layout lives on `data-*` attributes the parts set themselves
  * (`data-orientation`, `data-align-value`), because `useClassNames` only
- * carries `variant` and `size`.
+ * carries `variant` and `size`. `size` only changes the values.
  *
  * Horizontal lists size their label column automatically: the widest label,
  * capped at 12rem, longer labels wrap. Items are subgrids of the list, so every
@@ -43,6 +43,21 @@ export const DataList: ThemeComponent<'DataList'> = {
       'data-[align-value=left]:justify-self-start',
       'in-data-[variant=total]:font-semibold',
     ],
+    variants: {
+      size: {
+        default: '',
+        // Key figures. Long figures still wrap, so a narrow column holds them.
+        // Only the first line is the figure: lines below it, such as what a
+        // change compares against, keep the normal weight.
+        large: [
+          'text-2xl/tight font-semibold',
+          '[&>:not(:first-child)]:mt-1 [&>:not(:first-child)]:font-normal',
+        ],
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+    },
   }),
   group: cva({
     base: [

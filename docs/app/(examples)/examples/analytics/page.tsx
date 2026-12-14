@@ -13,7 +13,6 @@ import {
   Stack,
   Table,
   Text,
-  Tiles,
   Title,
 } from '@marigold/components';
 import { downloadCsv } from '../../_shared/csv';
@@ -23,7 +22,7 @@ import {
   revenueByVenue,
   ticketsSoldByVenue,
 } from '../../_shared/demo-data';
-import { Stat, type StatProps } from '../../_shared/stat';
+import { type KeyFigure, KeyFigures } from '../../_shared/key-figures';
 
 // Sales and traffic for the last 30 days. The venue figures come from
 // `_shared/demo-data.ts`, the same ones the Dashboard adds up, so the two pages
@@ -40,14 +39,14 @@ const sources = [
 ];
 const totalSessions = sources.reduce((sum, s) => sum + s.sessions, 0);
 
-const stats: StatProps[] = [
+const stats: KeyFigure[] = [
   {
     label: 'Sessions',
     value: <NumericFormat value={totalSessions} />,
     change: {
       value: 0.094,
       format: { style: 'percent', minimumFractionDigits: 1 },
-      variant: 'success',
+      variant: 'positive',
       against: 'vs previous 30 days',
     },
   },
@@ -60,7 +59,7 @@ const stats: StatProps[] = [
       value: 0.5,
       format: { minimumFractionDigits: 1 },
       suffix: 'pt',
-      variant: 'success',
+      variant: 'positive',
       against: 'vs previous 30 days',
     },
   },
@@ -85,7 +84,7 @@ const stats: StatProps[] = [
       value: -0.3,
       format: { minimumFractionDigits: 1 },
       suffix: 'pt',
-      variant: 'success',
+      variant: 'positive',
       against: 'vs previous 30 days',
     },
   },
@@ -147,11 +146,7 @@ const AnalyticsPage = () => (
       </Button>
     </Page.Header>
 
-    <Tiles stretch equalHeight tilesWidth="10rem" space="regular">
-      {stats.map(stat => (
-        <Stat key={stat.label} {...stat} />
-      ))}
-    </Tiles>
+    <KeyFigures label="Last 30 days" figures={stats} />
 
     <Columns columns={[2, 1]} space="regular" collapseAt="60rem">
       <Panel>
