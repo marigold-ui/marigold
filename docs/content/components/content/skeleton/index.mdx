@@ -45,11 +45,31 @@ For waits with an unknown result or a running action, see [Alternative component
 
 ### Show it while loading
 
-Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
+Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility). The snippet waits a second before it shows the skeleton, as recommended under "Short waits", and fills in the status message only then.
 
 ```tsx
-const EventsContent = ({ events, isLoading, isError }: EventsContentProps) => {
-  if (isLoading) return <EventsSkeleton />;
+// True once `loading` has lasted a second, so a fast response never
+// shows a skeleton.
+const useShowSkeleton = (loading: boolean) => {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    if (!loading) {
+      setShow(false);
+      return;
+    }
+    const timer = setTimeout(() => setShow(true), 1000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+  return show;
+};
+
+const EventsContent = ({
+  events,
+  isLoading,
+  isError,
+  showSkeleton,
+}: EventsContentProps) => {
+  if (isLoading) return showSkeleton ? <EventsSkeleton /> : null;
   if (isError) return <ErrorState title="Events could not be loaded" />;
   if (events.length === 0) return <EmptyState title="No events yet" />;
   return <EventList events={events} />;
@@ -58,17 +78,28 @@ const EventsContent = ({ events, isLoading, isError }: EventsContentProps) => {
 const Events = () => {
   const { data, isLoading, isError } = useEvents();
   const events = data ?? [];
+  const showSkeleton = useShowSkeleton(isLoading);
 
-  const status = isLoading
-    ? 'Loading events…'
-    : isError
-      ? 'Events could not be loaded'
-      : `${events.length} events`;
+  // Empty until the skeleton shows, so the region is already in place
+  // when its text first changes.
+  let status = '';
+  if (isLoading) {
+    status = showSkeleton ? 'Loading events…' : '';
+  } else if (isError) {
+    status = 'Events could not be loaded';
+  } else {
+    status = events.length === 1 ? '1 event' : `${events.length} events`;
+  }
 
   return (
     <>
       <VisuallyHidden role="status">{status}</VisuallyHidden>
-      <EventsContent events={events} isLoading={isLoading} isError={isError} />
+      <EventsContent
+        events={events}
+        isLoading={isLoading}
+        isError={isError}
+        showSkeleton={showSkeleton}
+      />
     </>
   );
 };
@@ -145,7 +176,7 @@ A skeleton carries no information, so it is always hidden from assistive technol
 Instead, announce the load once for the whole region that is loading:
 
 - **In a table:** set `loading` on the `<Table>`, as described under [In a table](#in-a-table).
-- **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it from the start and change only its text, from "Loading events…" to "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container.
+- **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it empty from the start and change only its text: "Loading events…" once the skeleton shows, then "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container, so a region that is rendered with "Loading events…" already in it stays silent.
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
 
