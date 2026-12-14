@@ -57,27 +57,31 @@ const emptyAppearances = ['TextValue'];
  * Key: the interface name without its `Variants`/`Sizes` suffix.
  * Value: `{ from, variant?, size? }`. `from` names the appearance to read
  * (defaults to the key). `variant`/`size` either list a curated subset or are
- * `false` when the component has no interface for that prop.
+ * `false` to skip values the theme defines for a prop that does not read this
+ * interface. Do not set `false` on a prop with no values yet: then the
+ * generator throws once the theme adds some, which is the reminder to declare
+ * the interface.
  *
  * @type {Record<string, { from?: string, variant?: string[] | false, size?: string[] | false }>}
  */
 const typeAugmentations = {
-  Accordion: { size: false },
+  Accordion: {},
   Badge: {},
   Breadcrumbs: {},
   Button: {},
+  // Its `size` reads `ButtonSizes`.
   ButtonGroup: { size: false },
-  Card: { size: false },
+  Card: {},
   Collapsible: {},
-  Dialog: { variant: false },
-  Divider: { size: false },
-  Drawer: { variant: false },
-  FileField: { variant: false },
-  IconButton: { size: false },
-  LegacyTable: { size: false },
+  Dialog: {},
+  Divider: {},
+  Drawer: {},
+  FileField: {},
+  IconButton: {},
+  LegacyTable: {},
   Link: {},
-  List: { variant: false },
-  ListView: { size: false },
+  List: {},
+  ListView: {},
   Loader: {},
   // `Menu`'s own props style the trigger, its items carry the rest.
   Menu: { variant: ['default', 'ghost'] },
@@ -89,13 +93,14 @@ const typeAugmentations = {
   Panel: {},
   ProgressCircle: {},
   SegmentedControl: {},
-  SelectList: { size: false },
+  SelectList: {},
   Stepper: {},
-  Switch: { size: false },
+  Switch: {},
   Table: {},
+  // `size` keeps its own `TextSize` scale.
   Text: { size: false },
-  ToggleButton: { variant: false },
-  Tooltip: { size: false },
+  ToggleButton: {},
+  Tooltip: {},
 };
 
 /**
