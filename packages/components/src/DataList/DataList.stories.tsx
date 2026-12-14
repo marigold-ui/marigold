@@ -234,6 +234,10 @@ export const Breakdown = meta.story({
         </DataList.Label>
         <DataList.Value>€ 12.40</DataList.Value>
       </DataList.Item>
+      <DataList.Item variant="total">
+        <DataList.Label>Total</DataList.Label>
+        <DataList.Value>€ 1,339.20</DataList.Value>
+      </DataList.Item>
     </DataList>
   ),
 });
@@ -246,6 +250,23 @@ Breakdown.test(
     const b = canvas.getByText('€ 12.40').getBoundingClientRect();
 
     await expect(Math.round(a.right)).toBe(Math.round(b.right));
+  }
+);
+
+Breakdown.test(
+  'Sets the total apart with a line above it',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const total = canvas.getByText('Total').parentElement!;
+    const style = getComputedStyle(total);
+
+    await expect(total.dataset.variant).toBe('total');
+    await expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
+    await expect(total.nextElementSibling).toBeNull();
+    // The line spans the label and the value column.
+    await expect(Math.round(total.getBoundingClientRect().width)).toBe(
+      Math.round(total.parentElement!.getBoundingClientRect().width)
+    );
   }
 );
 
@@ -333,5 +354,46 @@ MultipleValues.test(
         labelRight
       );
     }
+  }
+);
+
+// Long values without spaces, like email addresses or IBANs, wrap inside the
+// value column instead of running out of it.
+export const LongValue = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="max-w-64">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="Contact">
+      <DataList.Item>
+        <DataList.Label>Email</DataList.Label>
+        <DataList.Value>
+          accounting.riversideeventsgmbh@exampleorganiser.com
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+LongValue.test(
+  'Wraps long values inside the list',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const list = canvas.getByLabelText('Contact').getBoundingClientRect();
+    const label = canvas.getByText('Email').getBoundingClientRect();
+    const value = canvas.getByText(/riversideevents/).getBoundingClientRect();
+
+    // Neither runs over the label nor out of the list.
+    await expect(Math.round(value.left)).toBeGreaterThanOrEqual(
+      Math.round(label.right)
+    );
+    await expect(Math.round(value.right)).toBeLessThanOrEqual(
+      Math.round(list.right)
+    );
   }
 );

@@ -26,22 +26,30 @@ export const DataList: ThemeComponent<'DataList'> = {
     base: [
       'data-[orientation=horizontal]:col-span-full data-[orientation=horizontal]:grid data-[orientation=horizontal]:grid-cols-subgrid data-[orientation=horizontal]:items-baseline',
       'data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-1.5',
+      // A total is set apart from the items it sums by a line above it.
+      'data-[variant=total]:mt-1 data-[variant=total]:border-t data-[variant=total]:border-border data-[variant=total]:pt-3',
     ],
   }),
   label: cva({
-    base: 'm-0 col-start-1 text-sm text-secondary',
+    base: [
+      'm-0 col-start-1 text-sm text-secondary',
+      'in-data-[variant=total]:font-medium in-data-[variant=total]:text-foreground',
+    ],
   }),
   value: cva({
     base: [
-      'm-0 min-w-0 col-start-2 text-foreground tabular-nums',
+      'm-0 min-w-0 col-start-2 text-foreground tabular-nums wrap-anywhere',
       'data-[align-value=right]:justify-self-end data-[align-value=right]:text-right',
       'data-[align-value=left]:justify-self-start',
+      'in-data-[variant=total]:font-semibold',
     ],
   }),
   group: cva({
     base: [
       'grid grid-cols-[fit-content(12rem)_minmax(0,1fr)] gap-x-6 gap-y-2',
       '[--data-list-cols:subgrid] *:col-span-full',
+      // Headings and other content between the lists start a new section.
+      '[&>:not(dl):not(:first-child)]:mt-4',
     ],
   }),
 };

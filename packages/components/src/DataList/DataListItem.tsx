@@ -9,6 +9,11 @@ export interface DataListItemProps {
    * One `<DataList.Label>` followed by one or more `<DataList.Value>`.
    */
   children?: ReactNode;
+  /**
+   * `total` sets the item apart as the result of the items above it, for
+   * example the sum of a breakdown. Use it once, on the last item.
+   */
+  variant?: 'total';
 }
 
 /**
@@ -36,7 +41,7 @@ const checkPair = (el: HTMLElement) => {
   return problems;
 };
 
-export const DataListItem = ({ children }: DataListItemProps) => {
+export const DataListItem = ({ children, variant }: DataListItemProps) => {
   const { classNames, orientation } = useDataList('DataList.Item');
   const ref = useRef<HTMLDivElement>(null);
 
@@ -49,11 +54,22 @@ export const DataListItem = ({ children }: DataListItemProps) => {
           'label with its value only when each item is one label followed by its values.'
       );
     }
+    if (variant === 'total' && ref.current.nextElementSibling) {
+      console.error(
+        '<DataList.Item>: variant="total" belongs on the last item of the list, ' +
+          'because it reads as the result of the items above it.'
+      );
+    }
   });
 
   return (
     <DataListItemContext value={true}>
-      <div ref={ref} className={classNames.item} data-orientation={orientation}>
+      <div
+        ref={ref}
+        className={classNames.item}
+        data-orientation={orientation}
+        data-variant={variant}
+      >
         {children}
       </div>
     </DataListItemContext>

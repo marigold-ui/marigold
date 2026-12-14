@@ -126,3 +126,24 @@ describe('guards', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining(message));
   });
 });
+
+test('warns when the total is not the last item', () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  render(
+    <DataList aria-label="Payout">
+      <DataList.Item variant="total">
+        <DataList.Label>Payout</DataList.Label>
+        <DataList.Value>€ 1,076.40</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>VAT</DataList.Label>
+        <DataList.Value>€ 171.86</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  );
+
+  expect(error).toHaveBeenCalledWith(
+    expect.stringContaining('variant="total" belongs on the last item')
+  );
+  error.mockRestore();
+});

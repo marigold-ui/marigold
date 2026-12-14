@@ -1,36 +1,36 @@
-import { Badge, DataList, Panel, Title } from '@marigold/components';
+import { DataList, NumericFormat, Panel, Title } from '@marigold/components';
 
 export default () => (
   <Panel>
     <Panel.Header>
-      <Title>Overview</Title>
+      <Title>Ticket</Title>
     </Panel.Header>
     <Panel.Content>
       <DataList orientation="vertical">
         <DataList.Item>
-          <DataList.Label>Date</DataList.Label>
-          <DataList.Value>Sat, 12 Dec 2026</DataList.Value>
+          <DataList.Label>Entrance</DataList.Label>
+          <DataList.Value>Gate C</DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Doors</DataList.Label>
-          <DataList.Value>19:00</DataList.Value>
+          <DataList.Label>Block</DataList.Label>
+          <DataList.Value>B</DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Venue</DataList.Label>
-          <DataList.Value>Hillcrest Open Pavilion</DataList.Value>
+          <DataList.Label>Row</DataList.Label>
+          <DataList.Value>4</DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Capacity</DataList.Label>
-          <DataList.Value>1,700</DataList.Value>
+          <DataList.Label>Seat</DataList.Label>
+          <DataList.Value>12</DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Organiser</DataList.Label>
-          <DataList.Value>Riverside Events GmbH</DataList.Value>
+          <DataList.Label>Price category</DataList.Label>
+          <DataList.Value>Category 1, reduced</DataList.Value>
         </DataList.Item>
         <DataList.Item>
-          <DataList.Label>Status</DataList.Label>
+          <DataList.Label>Price</DataList.Label>
           <DataList.Value>
-            <Badge variant="success">On sale</Badge>
+            <NumericFormat style="currency" currency="EUR" value={39.5} />
           </DataList.Value>
         </DataList.Item>
       </DataList>

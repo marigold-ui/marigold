@@ -1,23 +1,25 @@
 import { DataList, Panel, Title } from '@marigold/components';
 
 export default () => (
-  <Panel>
-    <Panel.Header>
-      <Title>Event team</Title>
-    </Panel.Header>
-    <Panel.Content>
-      <DataList>
-        <DataList.Item>
-          <DataList.Label>Organisers</DataList.Label>
-          <DataList.Value>Jana Weber</DataList.Value>
-          <DataList.Value>Tom Klein</DataList.Value>
-          <DataList.Value>Aylin Demir</DataList.Value>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.Label>Box office</DataList.Label>
-          <DataList.Value>+49 761 000</DataList.Value>
-        </DataList.Item>
-      </DataList>
-    </Panel.Content>
-  </Panel>
+  <div className="max-w-sm">
+    <Panel>
+      <Panel.Header>
+        <Title>Seats</Title>
+      </Panel.Header>
+      <Panel.Content>
+        <DataList>
+          <DataList.Item>
+            <DataList.Label>Block B, Row 4</DataList.Label>
+            <DataList.Value>Seat 12</DataList.Value>
+            <DataList.Value>Seat 13</DataList.Value>
+            <DataList.Value>Seat 14</DataList.Value>
+          </DataList.Item>
+          <DataList.Item>
+            <DataList.Label>Entrance</DataList.Label>
+            <DataList.Value>Gate C</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </Panel.Content>
+    </Panel>
+  </div>
 );

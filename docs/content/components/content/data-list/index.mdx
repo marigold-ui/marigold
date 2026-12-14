@@ -28,19 +28,19 @@ Write each fact as a `<DataList.Item>` holding one `<DataList.Label>` and one or
 
 ### Label beside the value
 
-The default layout puts the label on the left and pushes the value to the end of the row. This suits narrow panels and side columns. The label column grows to fit the widest label, up to a maximum, and longer labels wrap instead of squeezing the value.
+The default layout puts the label on the left and pushes the value to the end of the row. This suits narrow panels and side columns, like the facts of an order next to its tickets. The label column grows to fit the widest label, up to a maximum, and longer labels wrap instead of squeezing the value.
 
 <ComponentDemo name="data-list-basic" />
 
 ### Label above the value
 
-With `orientation="vertical"` the label sits above the value, and the items fill as many columns as the container has room for. Use it for an overview in a wide panel, where a single column of rows would leave most of the width empty.
+With `orientation="vertical"` the label sits above the value, and the items fill as many columns as the container has room for. Use it for an overview in a wide panel, like the details of a ticket, where a single column of rows would leave most of the width empty.
 
 <ComponentDemo name="data-list-vertical" />
 
 ### Several lists that line up
 
-Facts often fall into groups with a heading each, like the summary step of a wizard. Wrap the lists in `<DataList.Group>` and their label columns line up, so the values start at the same place in every group. `alignValue="left"` starts the values right after the label column, which reads better than pushing them to the end when the values are long text.
+Facts often fall into groups with a heading each, like the last step of a checkout. Wrap the lists in `<DataList.Group>` and their label columns line up, so the values start at the same place in every group. `alignValue="left"` starts the values right after the label column, which reads better than pushing them to the end when the values are long text.
 
 `<DataList.Group>` only handles the layout. Write the headings between the lists yourself, with the level that fits the page.
 
@@ -48,15 +48,23 @@ Facts often fall into groups with a heading each, like the summary step of a wiz
 
 ### Several values for one label
 
-When one label has several separate values, like the people organising an event, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Put values that belong together, like an amount and its note, into one `<DataList.Value>` instead.
+When one label has several separate values, like the seats in one row, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Put values that belong together, like an amount and its note, into one `<DataList.Value>` instead.
 
 <ComponentDemo name="data-list-multiple-values" />
 
 ### Breakdowns
 
-A label can hold more than text, for example a colour marker that matches a chart. Values always use figures of equal width, so amounts pushed to the end of the row line up by their last digit.
+A label can hold more than text, for example a colour marker that matches a chart, or a `<ContextualHelp>` that explains a fee. Values always use figures of equal width, so amounts pushed to the end of the row line up by their last digit.
+
+End a breakdown with `variant="total"` on its last item. A line above sets the total apart from the items it sums. It is still an ordinary label and value for screen readers, so name it clearly, like "Total" or "Payout".
 
 <ComponentDemo name="data-list-breakdown" />
+
+### Empty and missing values
+
+Leave out a row that does not apply, like the presale period of an event without one. When a fact applies but has no value yet, keep the row and show a dash, with "Not set" for screen readers. A dash on its own is read out as "dash" or not at all. Use one wording for this across your app.
+
+<ComponentDemo name="data-list-empty" />
 
 ## Where it stops
 
