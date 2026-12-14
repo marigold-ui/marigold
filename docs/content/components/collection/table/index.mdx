@@ -427,7 +427,7 @@ When a table has no data to display, whether from empty search results, filters 
 
 ### Loading state
 
-Use `loading` whenever the rows are about to change because data is on its way: the first fetch when the page opens, and every refetch after a user sorts, filters, searches or pages through the table. Sighted users can see a spinner or stale rows being replaced, while screen reader users would otherwise hear nothing and may start acting on rows that are about to disappear. With `loading` set, they hear that the table is loading. Nothing is announced when it finishes, because the new rows are the signal.
+Use `loading` whenever the rows are about to change because data is on its way: the first fetch when the page opens, and every refetch after a user sorts, filters, searches or pages through the table. Sighted users can see a spinner or stale rows being replaced, while screen reader users would otherwise hear nothing and may start acting on rows that are about to disappear. With `loading` set, they hear that the table is loading. The table doesn't announce when the rows arrive, and screen readers don't read out new rows on their own, so add a status message that announces the result, such as "42 events", as described on the [Skeleton page](/components/content/skeleton#accessibility).
 
 Keep it tied to the fetch that feeds this table. A save or an export that leaves the rows as they are is not a loading state, so give it its own feedback, such as a [Toast](/components/overlay/toast) once it is done.
 
