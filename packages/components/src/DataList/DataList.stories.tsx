@@ -409,6 +409,129 @@ LongValue.test(
   }
 );
 
+// In a narrow container the label column gives up space first: it is capped
+// at 40% of the list, and a label without spaces breaks instead of pushing the
+// value out.
+export const NarrowContainer = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="w-60">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="Settlement">
+      <DataList.Item>
+        <DataList.Label>
+          Abrechnungsverantwortlichkeitsbescheinigung
+        </DataList.Label>
+        <DataList.Value>Received on 12 March 2026</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Payment method</DataList.Label>
+        <DataList.Value>Bank transfer</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+NarrowContainer.test(
+  'Keeps room for the values when labels are long or cannot wrap',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const list = canvas.getByLabelText('Settlement');
+    const listWidth = list.getBoundingClientRect().width;
+
+    for (const label of canvas.getAllByRole('term')) {
+      await expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(
+        listWidth * 0.4 + 1
+      );
+    }
+    for (const value of canvas.getAllByRole('definition')) {
+      await expect(value.getBoundingClientRect().width).toBeGreaterThan(
+        listWidth * 0.4
+      );
+    }
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+  }
+);
+
+// A list is an ordinary block: it can sit in one cell of a parent grid. Only
+// `DataList.Group` stretches its lists across all columns.
+export const InGrid = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="grid w-[500px] grid-cols-2 gap-6">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <>
+      <DataList {...args} aria-label="Order">
+        <DataList.Item>
+          <DataList.Label>Order</DataList.Label>
+          <DataList.Value>2026-118734</DataList.Value>
+        </DataList.Item>
+      </DataList>
+      <DataList {...args} aria-label="Payment">
+        <DataList.Item>
+          <DataList.Label>Method</DataList.Label>
+          <DataList.Value>PayPal</DataList.Value>
+        </DataList.Item>
+      </DataList>
+    </>
+  ),
+});
+
+InGrid.test(
+  'Takes one cell of a parent grid',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const order = canvas.getByLabelText('Order').getBoundingClientRect();
+    const payment = canvas.getByLabelText('Payment').getBoundingClientRect();
+
+    await expect(Math.round(payment.top)).toBe(Math.round(order.top));
+    await expect(payment.left).toBeGreaterThan(order.right);
+  }
+);
+
+// Values align to the end of the line, which is the left in right-to-left
+// languages.
+export const RightToLeft = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div dir="rtl" className="max-w-64">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="عنوان">
+      <DataList.Item>
+        <DataList.Label>العنوان</DataList.Label>
+        <DataList.Value>
+          شارع الملك فهد ١٢، الرياض، المملكة العربية السعودية
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+RightToLeft.test(
+  'Aligns values to the end of the line in right-to-left text',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const value = canvas.getByRole('definition');
+
+    await expect(getComputedStyle(value).textAlign).toBe('end');
+  }
+);
+
 // Key figures: a vertical list with large values, separated by lines. A
 // change against the previous period is small text next to the figure. Its
 // arrow shows the direction, the arrow's colour (from the Text variant) whether
@@ -537,8 +660,10 @@ KeyFigures.test(
       await expect(getComputedStyle(item).borderLeftWidth).toBe('1px');
     }
     // The first column's line lies outside the list and is clipped, so no line
-    // stands before the first figure.
-    await expect(getComputedStyle(list!).overflow).toBe('hidden');
+    // stands before the first figure. Only the left edge is clipped, so focus
+    // rings on the other edges stay visible.
+    await expect(getComputedStyle(list!).overflow).toBe('visible');
+    await expect(getComputedStyle(list!).clipPath).toMatch(/^inset\(/);
     await expect(items[0].getBoundingClientRect().left).toBeLessThan(listLeft);
     await expect(items[1].getBoundingClientRect().left).toBeGreaterThan(
       listLeft

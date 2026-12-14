@@ -1,4 +1,6 @@
 import { render as rtlRender, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Suspense, lazy, memo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
@@ -12,6 +14,9 @@ const render = (ui: ReactNode) =>
       <MarigoldProvider theme={theme}>{children}</MarigoldProvider>
     ),
   });
+
+// The item checks itself once it has stayed unchanged for a moment (500ms).
+const settle = () => new Promise(resolve => setTimeout(resolve, 700));
 
 test('renders dl, dt and dd', () => {
   render(<Basic.Component />);
@@ -35,7 +40,7 @@ test('sets the value alignment only on horizontal lists', () => {
   );
 });
 
-test('allows several values for one label', () => {
+test('allows several values for one label', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   render(
     <DataList aria-label="Contacts">
@@ -48,6 +53,7 @@ test('allows several values for one label', () => {
   );
 
   expect(screen.getAllByRole('definition')).toHaveLength(2);
+  await settle();
   expect(error).not.toHaveBeenCalled();
   error.mockRestore();
 });
@@ -120,14 +126,137 @@ describe('guards', () => {
       </DataList.Item>,
       'content other than',
     ],
-  ])('warns about %s', (_, item, message) => {
+    [
+      'loose text',
+      <DataList.Item key="f">
+        text
+        <DataList.Label>x</DataList.Label>
+        <DataList.Value>y</DataList.Value>
+      </DataList.Item>,
+      'content other than',
+    ],
+  ])('warns about %s', async (_, item, message) => {
     render(<DataList>{item}</DataList>);
 
-    expect(error).toHaveBeenCalledWith(expect.stringContaining(message));
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(expect.stringContaining(message))
+    );
+  });
+
+  test('waits for a lazy value instead of warning', async () => {
+    const LazyValue = lazy(
+      () =>
+        new Promise<{ default: () => ReactNode }>(resolve =>
+          setTimeout(
+            () =>
+              resolve({ default: () => <DataList.Value>v</DataList.Value> }),
+            50
+          )
+        )
+    );
+    render(
+      <DataList>
+        <DataList.Item>
+          <DataList.Label>l</DataList.Label>
+          <Suspense fallback={null}>
+            <LazyValue />
+          </Suspense>
+        </DataList.Item>
+      </DataList>
+    );
+
+    await screen.findByText('v');
+    await settle();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  test('checks again when a part toggles itself', async () => {
+    const ToggleValue = () => {
+      const [shown, setShown] = useState(true);
+      return shown ? (
+        <DataList.Value>
+          <button onClick={() => setShown(false)}>hide</button>
+        </DataList.Value>
+      ) : null;
+    };
+    render(
+      <DataList>
+        <DataList.Item>
+          <DataList.Label>l</DataList.Label>
+          <ToggleValue />
+        </DataList.Item>
+      </DataList>
+    );
+    await settle();
+    expect(error).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'hide' }));
+
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining('it has no <DataList.Value>')
+      )
+    );
+  });
+
+  test('logs a problem once, however often the item re-renders', async () => {
+    const { rerender } = render(
+      <DataList>
+        <DataList.Item>
+          <DataList.Label>l</DataList.Label>
+          {1}
+        </DataList.Item>
+      </DataList>
+    );
+    await settle();
+    for (const n of [2, 3]) {
+      rerender(
+        <DataList>
+          <DataList.Item>
+            <DataList.Label>l</DataList.Label>
+            {n}
+          </DataList.Item>
+        </DataList>
+      );
+    }
+    await settle();
+
+    expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  test('notices an item added after a memoised total', async () => {
+    const Total = memo(() => (
+      <DataList.Item variant="total">
+        <DataList.Label>Payout</DataList.Label>
+        <DataList.Value>€ 1,076.40</DataList.Value>
+      </DataList.Item>
+    ));
+    const List = ({ extra }: { extra: boolean }) => (
+      <DataList>
+        <Total />
+        {extra && (
+          <DataList.Item>
+            <DataList.Label>VAT</DataList.Label>
+            <DataList.Value>€ 171.86</DataList.Value>
+          </DataList.Item>
+        )}
+      </DataList>
+    );
+    const { rerender } = render(<List extra={false} />);
+    await settle();
+    expect(error).not.toHaveBeenCalled();
+
+    rerender(<List extra />);
+
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining('variant="total" belongs on the last item')
+      )
+    );
   });
 });
 
-test('warns when the total is not the last item', () => {
+test('warns when the total is not the last item', async () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   render(
     <DataList aria-label="Payout">
@@ -142,8 +271,10 @@ test('warns when the total is not the last item', () => {
     </DataList>
   );
 
-  expect(error).toHaveBeenCalledWith(
-    expect.stringContaining('variant="total" belongs on the last item')
+  await vi.waitFor(() =>
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining('variant="total" belongs on the last item')
+    )
   );
   error.mockRestore();
 });

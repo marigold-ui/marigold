@@ -7,7 +7,9 @@ import { cva } from '@marigold/system';
  * carries `variant` and `size`. `size` only changes the values.
  *
  * Horizontal lists size their label column automatically: the widest label,
- * capped at 12rem, longer labels wrap. Items are subgrids of the list, so every
+ * capped at 12rem or 40% of the list, whichever is smaller. Longer labels wrap,
+ * and labels without spaces break anywhere, so no label can push the values
+ * out. Items are subgrids of the list, so every
  * row shares that column. `DataList.Group` sets `--data-list-cols: subgrid`,
  * which turns each list inside it into a subgrid of the group, so the label
  * columns of several lists line up.
@@ -15,13 +17,17 @@ import { cva } from '@marigold/system';
  * Key figures (`size="large"`, vertical) are separated by a line between the
  * columns. With `auto-fit` no item knows whether it starts a row, so every
  * item draws a line on its left and the list clips the lines of the first
- * column: it reaches one gap further left and hides what sticks out there.
+ * column: it reaches one gap further left and clips its left edge. Only the
+ * left edge, so focus rings on the other edges stay visible.
+ *
+ * A list spans every column only inside `DataList.Group`, so on its own it can
+ * sit in one cell of a parent grid.
  */
 export const DataList: ThemeComponent<'DataList'> = {
   container: cva({
     base: [
-      'm-0 grid col-span-full',
-      'data-[orientation=horizontal]:grid-cols-[var(--data-list-cols,fit-content(12rem)_minmax(0,1fr))]',
+      'm-0 grid',
+      'data-[orientation=horizontal]:grid-cols-[var(--data-list-cols,fit-content(min(12rem,40%))_minmax(0,1fr))]',
       'data-[orientation=horizontal]:gap-x-6 data-[orientation=horizontal]:gap-y-2',
       'data-[orientation=vertical]:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]',
       'data-[orientation=vertical]:gap-x-6 data-[orientation=vertical]:gap-y-4',
@@ -30,7 +36,7 @@ export const DataList: ThemeComponent<'DataList'> = {
       size: {
         default: '',
         large:
-          'data-[orientation=vertical]:-ml-6 data-[orientation=vertical]:gap-x-0 data-[orientation=vertical]:overflow-hidden',
+          'data-[orientation=vertical]:-ml-6 data-[orientation=vertical]:gap-x-0 data-[orientation=vertical]:[clip-path:inset(-1rem_-1rem_-1rem_0)]',
       },
     },
     defaultVariants: {
@@ -57,14 +63,14 @@ export const DataList: ThemeComponent<'DataList'> = {
   }),
   label: cva({
     base: [
-      'm-0 col-start-1 text-sm text-secondary',
+      'm-0 min-w-0 col-start-1 text-sm text-secondary wrap-anywhere',
       'in-data-[variant=total]:font-medium in-data-[variant=total]:text-foreground',
     ],
   }),
   value: cva({
     base: [
       'm-0 min-w-0 col-start-2 text-foreground tabular-nums wrap-anywhere',
-      'data-[align-value=right]:justify-self-end data-[align-value=right]:text-right',
+      'data-[align-value=right]:justify-self-end data-[align-value=right]:text-end',
       'data-[align-value=left]:justify-self-start',
       'in-data-[variant=total]:font-semibold',
     ],
@@ -86,7 +92,7 @@ export const DataList: ThemeComponent<'DataList'> = {
   }),
   group: cva({
     base: [
-      'grid grid-cols-[fit-content(12rem)_minmax(0,1fr)] gap-x-6 gap-y-2',
+      'grid grid-cols-[fit-content(min(12rem,40%))_minmax(0,1fr)] gap-x-6 gap-y-2',
       '[--data-list-cols:subgrid] *:col-span-full',
       // Headings and other content between the lists start a new section.
       '[&>:not(dl):not(:first-child)]:mt-4',
