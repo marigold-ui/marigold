@@ -62,9 +62,9 @@ End a breakdown with `variant="total"` on its last item. A line above sets the t
 
 ### Key figures
 
-For a few numbers that sum up a page, such as presale results on a dashboard, use a vertical list with `size="large"`. Labels keep their size, values become key figures, and the list fills as many columns as fit. There is no separate stat component: a key figure is a label and its value.
+For a few numbers that sum up a page, such as presale results on a dashboard, use a vertical list with `size="large"`. Labels keep their size, values become key figures, and the list fills as many columns as fit, with a line between the columns. There is no separate stat component: a key figure is a label and its value.
 
-To show a change against an earlier period, put it in the same value as the figure, in a `<Text>` with `variant="positive"` or `variant="negative"`. The variant says whether the change is good, not which way it went: a falling refund rate is positive. Color alone doesn't say that, so add "improvement" or "decline" for screen readers with `<VisuallyHidden>`. What the change compares against goes below, as muted text.
+To show a change against an earlier period, put it next to the figure in the same value, as small text: a `<Text>` with `fontSize="sm"` and `variant="positive"` or `variant="negative"`. Start it with an arrow icon for the direction. The variant colors only the arrow, and says whether the change is good, not which way it went: a rising refund rate gets an up arrow in red. Color alone doesn't say that, so add "improvement" or "decline" for screen readers with `<VisuallyHidden>`. What the change compares against goes below, as muted text.
 
 <ComponentDemo name="data-list-key-figures" />
 

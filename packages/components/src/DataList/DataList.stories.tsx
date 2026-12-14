@@ -1,5 +1,6 @@
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
+import { ArrowUp } from '@marigold/icons';
 import { NumericFormat } from '@marigold/system';
 import { Badge } from '../Badge/Badge';
 import { Headline } from '../Headline/Headline';
@@ -408,9 +409,10 @@ LongValue.test(
   }
 );
 
-// Key figures: a vertical list with large values. A change against the
-// previous period is coloured text whose variant says whether it is good, and
-// hidden text says so to screen readers, because colour alone does not.
+// Key figures: a vertical list with large values, separated by lines. A
+// change against the previous period is small text next to the figure. Its
+// arrow shows the direction, the arrow's colour (from the Text variant) whether
+// that is good, and hidden text says so to screen readers.
 export const KeyFigures = meta.story({
   tags: ['component-test'],
   args: { orientation: 'vertical', size: 'large' },
@@ -426,7 +428,8 @@ export const KeyFigures = meta.story({
               currency="EUR"
               maximumFractionDigits={0}
             />
-            <Text as="span" variant="positive">
+            <Text as="span" variant="positive" fontSize="sm">
+              <ArrowUp size={14} aria-hidden />
               <NumericFormat
                 value={0.094}
                 style="percent"
@@ -456,7 +459,8 @@ export const KeyFigures = meta.story({
               style="percent"
               maximumFractionDigits={1}
             />
-            <Text as="span" variant="negative">
+            <Text as="span" variant="negative" fontSize="sm">
+              <ArrowUp size={14} aria-hidden />
               <NumericFormat
                 value={0.004}
                 style="percent"
@@ -499,5 +503,45 @@ KeyFigures.test(
 
     await expect(revenue).toHaveTextContent(/\+9\.4\s?%, improvement/);
     await expect(refunds).toHaveTextContent(/\+0\.4\s?%, decline/);
+  }
+);
+
+KeyFigures.test(
+  'Keeps a change small and readable, colouring only its arrow',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const value = canvas.getByText('Revenue').nextElementSibling as HTMLElement;
+    const arrow = value.querySelector('svg') as SVGElement;
+    const change = arrow.parentElement as HTMLElement;
+    const style = (el: Element) => getComputedStyle(el);
+
+    await expect(parseFloat(style(change).fontSize)).toBeLessThan(
+      parseFloat(style(value).fontSize)
+    );
+    // Small text needs 4.5:1, which the accent colors don't reach, so the
+    // text keeps the value's color and only the arrow is green.
+    await expect(style(change).color).toBe(style(value).color);
+    await expect(style(arrow).color).not.toBe(style(value).color);
+  }
+);
+
+KeyFigures.test(
+  'Separates key figures with a line between the columns only',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const list = canvas.getByText('Revenue').closest('dl');
+    const items = Array.from(list!.children) as HTMLElement[];
+    const listLeft = list!.getBoundingClientRect().left;
+
+    for (const item of items) {
+      await expect(getComputedStyle(item).borderLeftWidth).toBe('1px');
+    }
+    // The first column's line lies outside the list and is clipped, so no line
+    // stands before the first figure.
+    await expect(getComputedStyle(list!).overflow).toBe('hidden');
+    await expect(items[0].getBoundingClientRect().left).toBeLessThan(listLeft);
+    await expect(items[1].getBoundingClientRect().left).toBeGreaterThan(
+      listLeft
+    );
   }
 );

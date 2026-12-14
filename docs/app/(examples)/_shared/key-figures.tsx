@@ -7,12 +7,14 @@ import {
   Text,
   VisuallyHidden,
 } from '@marigold/components';
+import { ArrowDown, ArrowUp } from '@marigold/icons';
 import type { NumericFormatProps } from '@marigold/system';
 
 // The key figures on the Dashboard and Analytics pages: one vertical DataList
-// with large values. A change against the previous period is coloured text,
-// and its variant says whether the change is good, not which way it went: a
-// falling refund rate is `positive`. Colour alone does not carry that meaning
+// with large values. A change against the previous period is small text next
+// to the figure: its arrow shows which way it went, and the arrow's colour,
+// set by the variant, whether that is good: a falling refund rate is
+// `positive`. Colour alone does not carry that meaning
 // (WCAG 1.4.1), so the change also says "improvement" or "decline" to screen
 // readers, and the muted text after it names what it compares against. A
 // neutral fact ("1 added") stays muted text.
@@ -54,7 +56,12 @@ export const KeyFigures = ({ label, figures }: KeyFiguresProps) => (
               <Inline space="related" alignY="center">
                 {value}
                 {change ? (
-                  <Text as="span" variant={change.variant}>
+                  <Text as="span" variant={change.variant} fontSize="sm">
+                    {change.value > 0 ? (
+                      <ArrowUp size={14} aria-hidden />
+                    ) : change.value < 0 ? (
+                      <ArrowDown size={14} aria-hidden />
+                    ) : null}
                     <NumericFormat
                       value={change.value}
                       signDisplay="exceptZero"

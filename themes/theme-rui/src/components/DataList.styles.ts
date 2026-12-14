@@ -11,6 +11,11 @@ import { cva } from '@marigold/system';
  * row shares that column. `DataList.Group` sets `--data-list-cols: subgrid`,
  * which turns each list inside it into a subgrid of the group, so the label
  * columns of several lists line up.
+ *
+ * Key figures (`size="large"`, vertical) are separated by a line between the
+ * columns. With `auto-fit` no item knows whether it starts a row, so every
+ * item draws a line on its left and the list clips the lines of the first
+ * column: it reaches one gap further left and hides what sticks out there.
  */
 export const DataList: ThemeComponent<'DataList'> = {
   container: cva({
@@ -21,14 +26,34 @@ export const DataList: ThemeComponent<'DataList'> = {
       'data-[orientation=vertical]:grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]',
       'data-[orientation=vertical]:gap-x-6 data-[orientation=vertical]:gap-y-4',
     ],
+    variants: {
+      size: {
+        default: '',
+        large:
+          'data-[orientation=vertical]:-ml-6 data-[orientation=vertical]:gap-x-0 data-[orientation=vertical]:overflow-hidden',
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+    },
   }),
   item: cva({
     base: [
       'data-[orientation=horizontal]:col-span-full data-[orientation=horizontal]:grid data-[orientation=horizontal]:grid-cols-subgrid data-[orientation=horizontal]:items-baseline',
-      'data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-1.5',
+      'data-[orientation=vertical]:flex data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-1',
       // A total is set apart from the items it sums by a line above it.
-      'data-[variant=total]:mt-1 data-[variant=total]:border-t data-[variant=total]:border-border data-[variant=total]:pt-3',
+      'data-[variant=total]:mt-1 data-[variant=total]:border-t data-[variant=total]:border-foreground data-[variant=total]:pt-3',
     ],
+    variants: {
+      size: {
+        default: '',
+        large:
+          'data-[orientation=vertical]:-ml-px data-[orientation=vertical]:border-l data-[orientation=vertical]:border-border data-[orientation=vertical]:pl-6',
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+    },
   }),
   label: cva({
     base: [

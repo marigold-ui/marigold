@@ -7,6 +7,7 @@ import {
   Title,
   VisuallyHidden,
 } from '@marigold/components';
+import { ArrowUp } from '@marigold/icons';
 
 export default () => (
   <Panel>
@@ -25,7 +26,8 @@ export default () => (
                 currency="EUR"
                 maximumFractionDigits={0}
               />
-              <Text as="span" variant="positive">
+              <Text as="span" variant="positive" fontSize="sm">
+                <ArrowUp size={14} aria-hidden />
                 <NumericFormat
                   value={0.094}
                   style="percent"
@@ -58,7 +60,8 @@ export default () => (
                 style="percent"
                 maximumFractionDigits={1}
               />
-              <Text as="span" variant="negative">
+              <Text as="span" variant="negative" fontSize="sm">
+                <ArrowUp size={14} aria-hidden />
                 <NumericFormat
                   value={0.004}
                   style="percent"

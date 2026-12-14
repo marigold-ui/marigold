@@ -21,10 +21,10 @@ The Text component supports variants to control visual emphasis.
 | ---------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `default`  | Standard text inheriting the current color. This is the default variant. | Body text, descriptions, and general content.                                                       |
 | `muted`    | Dimmed text with reduced visual emphasis.                                | Secondary information, captions, or supporting details that shouldn't compete with primary content. |
-| `positive` | Green text, for large text only.                                         | A change that is good, such as a rising revenue next to a key figure.                               |
-| `negative` | Red text, for large text only.                                           | A change that is bad, such as a rising refund rate next to a key figure.                            |
+| `positive` | Colors an icon inside green, the text stays readable.                    | A change that is good, such as a rising revenue next to a key figure.                               |
+| `negative` | Colors an icon inside red, the text stays readable.                      | A change that is bad, such as a rising refund rate next to a key figure.                            |
 
-`positive` and `negative` say whether a change is good, not which way it went: a falling refund rate is `positive`. The green has enough contrast only at large sizes, such as next to a key figure, so don't use these variants for body text. Color alone doesn't tell everyone which it is, so add the meaning as text for screen readers, as shown in [key figures](/components/content/data-list#key-figures). For a state, such as "Paid" or "Failed", use a [`<Badge>`](/components/content/badge) instead.
+`positive` and `negative` say whether a change is good, not which way it went: a falling refund rate is `positive`. Only an icon inside them is colored, such as an arrow for the direction, because the green has enough contrast for icons but not for small text. Color alone doesn't tell everyone which it is, so add the meaning as text for screen readers, as shown in [key figures](/components/content/data-list#key-figures). For a state, such as "Paid" or "Failed", use a [`<Badge>`](/components/content/badge) instead.
 
 ## Usage
 
