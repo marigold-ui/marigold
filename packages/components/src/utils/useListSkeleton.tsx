@@ -89,7 +89,6 @@ export const useListSkeleton = <T,>({
   });
 
   useAnnounceLoading(loading);
-  const stringFormatter = useLocalizedStringFormatter(intlMessages);
 
   return {
     showsSkeletons,
@@ -124,36 +123,51 @@ export const useListSkeleton = <T,>({
             '--skeleton-item-height': `${measure.itemHeight}px`,
           } as CSSProperties)
         : undefined,
-    /** Renders the skeleton items, while `showsSkeletons`. */
-    renderItems: (
-      Item: ComponentType<{
-        id: RAC.Key;
-        textValue: string;
-        disabled: boolean;
-        children: ReactNode;
-      }>,
-      classNames: { label?: string; description?: string }
-    ) => {
-      // Names each placeholder, whose bars are hidden from screen readers.
-      const textValue = stringFormatter.format('loadingMessage');
-      return Array.from({ length: shown }, (_, index) => (
-        <Item
-          key={skeletonKey(index)}
-          id={skeletonKey(index)}
-          textValue={textValue}
-          disabled
-        >
-          {/* A label bar, and a shorter description bar when the real items had one. */}
-          <div className={cn(classNames.label, lineBox)}>
-            <Skeleton width="1/2" />
-          </div>
-          {measure.description && (
-            <div className={cn(classNames.description, lineBox)}>
-              <Skeleton width="3/4" height={3} />
-            </div>
-          )}
-        </Item>
-      ));
-    },
+    /** Spread on `<ListSkeletonItems>`, rendered while `showsSkeletons`. */
+    itemsProps: { count: shown, description: measure.description },
   };
+};
+
+interface ListSkeletonItemsProps {
+  /** The list's item component. */
+  Item: ComponentType<{
+    id: RAC.Key;
+    textValue: string;
+    disabled: boolean;
+    children: ReactNode;
+  }>;
+  count: number;
+  /** Whether the real items had a description to copy. */
+  description: boolean;
+  classNames: { label?: string; description?: string };
+}
+
+/** The skeleton items of a loading list. */
+export const ListSkeletonItems = ({
+  Item,
+  count,
+  description,
+  classNames,
+}: ListSkeletonItemsProps) => {
+  // Names each placeholder, whose bars are hidden from screen readers.
+  const textValue =
+    useLocalizedStringFormatter(intlMessages).format('loadingMessage');
+  return Array.from({ length: count }, (_, index) => (
+    <Item
+      key={skeletonKey(index)}
+      id={skeletonKey(index)}
+      textValue={textValue}
+      disabled
+    >
+      {/* A label bar, and a shorter description bar when the real items had one. */}
+      <div className={cn(classNames.label, lineBox)}>
+        <Skeleton width="1/2" />
+      </div>
+      {description && (
+        <div className={cn(classNames.description, lineBox)}>
+          <Skeleton width="3/4" height={3} />
+        </div>
+      )}
+    </Item>
+  ));
 };

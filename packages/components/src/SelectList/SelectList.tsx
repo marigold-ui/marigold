@@ -33,7 +33,7 @@ import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useFieldHelpText } from '../utils/useFieldHelpText';
 import { useAddonDescription } from '../utils/useLabelAddon';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
-import { useListSkeleton } from '../utils/useListSkeleton';
+import { ListSkeletonItems, useListSkeleton } from '../utils/useListSkeleton';
 import { SelectListContext } from './Context';
 import { SelectListOption } from './SelectListOption';
 
@@ -475,9 +475,15 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               className={cn('group/list', classNames.list, skeleton.className)}
               style={{ ...itemPaddingStyle, ...skeleton.style }}
             >
-              {showsSkeletons
-                ? skeleton.renderItems(SelectListOption, classNames)
-                : children}
+              {showsSkeletons ? (
+                <ListSkeletonItems
+                  Item={SelectListOption}
+                  classNames={classNames}
+                  {...skeleton.itemsProps}
+                />
+              ) : (
+                children
+              )}
             </RACGridList>
             <HiddenSelection
               name={name}

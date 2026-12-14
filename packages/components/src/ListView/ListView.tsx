@@ -7,7 +7,7 @@ import type { Selection, SelectionMode } from '@react-types/shared';
 import { cn, useClassNames } from '@marigold/system';
 import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
-import { useListSkeleton } from '../utils/useListSkeleton';
+import { ListSkeletonItems, useListSkeleton } from '../utils/useListSkeleton';
 import { ListViewContext } from './Context';
 import { ListViewItem } from './ListViewItem';
 
@@ -184,9 +184,15 @@ const ListViewBase = <T extends object>({
           className={cn(classNames.list, skeleton.className)}
           style={skeleton.style}
         >
-          {showsSkeletons
-            ? skeleton.renderItems(ListViewItem, classNames)
-            : children}
+          {showsSkeletons ? (
+            <ListSkeletonItems
+              Item={ListViewItem}
+              classNames={classNames}
+              {...skeleton.itemsProps}
+            />
+          ) : (
+            children
+          )}
         </RACGridList>
       </div>
     </ListViewContext>
