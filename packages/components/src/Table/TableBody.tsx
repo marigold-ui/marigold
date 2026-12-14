@@ -39,6 +39,9 @@ export interface TableBodyProps<T extends object = object> extends Omit<
   skeletonRowCount?: number;
 }
 
+// A negative or fractional count would hide the empty state or break the rows.
+const rowCount = (count?: number) => Math.max(0, Math.floor(count ?? 0));
+
 /**
  * How many skeleton rows the body shows: its `skeletonRowCount` while the
  * table is loading and the body has no rows yet, else 0. Shared with `Table`,
@@ -48,8 +51,8 @@ export const skeletonRowsShown = <T extends object>(
   loading: boolean,
   { skeletonRowCount, items, children }: TableBodyProps<T>
 ) =>
-  loading && skeletonRowCount && isEmptyCollection({ items, children })
-    ? skeletonRowCount
+  loading && isEmptyCollection({ items, children })
+    ? rowCount(skeletonRowCount)
     : 0;
 
 // One line box per bar, so stacked bars are spaced like the text. The last of
@@ -103,10 +106,12 @@ const TableBody = <T extends object = object>({
   const { loading, skeletonColumnCount, onSkeletonRowCountChange } =
     useTableSkeletonContext();
 
+  const count =
+    skeletonRowCount === undefined ? undefined : rowCount(skeletonRowCount);
   useLayoutEffect(() => {
-    onSkeletonRowCountChange(skeletonRowCount);
+    onSkeletonRowCountChange(count);
     return () => onSkeletonRowCountChange(undefined);
-  }, [skeletonRowCount, onSkeletonRowCountChange]);
+  }, [count, onSkeletonRowCountChange]);
 
   const skeletonRows = skeletonRowsShown(loading, {
     ...props,
@@ -124,7 +129,12 @@ const TableBody = <T extends object = object>({
         {/* Without static header columns, they're known after the first pass. */}
         {skeletonColumnCount > 0 &&
           Array.from({ length: skeletonRows }, (_, index) => (
-            <TableRow key={index} id={skeletonKey(index)} disabled>
+            <TableRow
+              // Not the index: a real row with id `1` would reuse its node.
+              key={skeletonKey(index)}
+              id={skeletonKey(index)}
+              disabled
+            >
               {/* Cells take their column's alignment like any other cell. */}
               {Array.from({ length: skeletonColumnCount }, (_, column) => (
                 // A row header needs text for type-to-select, and there is none yet.
