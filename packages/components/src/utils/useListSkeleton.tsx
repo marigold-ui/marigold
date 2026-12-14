@@ -55,6 +55,8 @@ interface ListSkeletonOptions<T> {
   count?: number;
   items?: Iterable<T>;
   children?: ReactNode | ((item: T) => ReactNode);
+  /** The consumer's `render`, which keeps rendering the list while loading. */
+  render?: RAC.GridListProps<T>['render'];
   listRef: RefObject<HTMLElement | null>;
 }
 
@@ -63,6 +65,7 @@ export const useListSkeleton = <T,>({
   count,
   items,
   children,
+  render,
   listRef,
 }: ListSkeletonOptions<T>) => {
   // Only with a count: checking a one-shot iterable uses up its first item.
@@ -88,9 +91,15 @@ export const useListSkeleton = <T,>({
     gridListProps: {
       ...(loading && {
         // The grid drops `aria-busy` from its props, so it goes on the element.
-        render: (domProps: ComponentProps<'div'>) => (
-          <div {...domProps} aria-busy />
-        ),
+        render: (
+          domProps: ComponentProps<'div'>,
+          renderProps: RAC.GridListRenderProps
+        ) =>
+          render ? (
+            render({ ...domProps, 'aria-busy': true }, renderProps)
+          ) : (
+            <div {...domProps} aria-busy />
+          ),
       }),
       ...(showsSkeletons && {
         items: undefined,
@@ -123,7 +132,7 @@ export const useListSkeleton = <T,>({
       const textValue = stringFormatter.format('loadingMessage');
       return Array.from({ length: count ?? 0 }, (_, index) => (
         <Item
-          key={index}
+          key={skeletonKey(index)}
           id={skeletonKey(index)}
           textValue={textValue}
           disabled

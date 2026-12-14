@@ -810,5 +810,79 @@ describe('ListView', () => {
 
       expect(onSelectionChange).not.toHaveBeenCalled();
     });
+
+    const VenueList = ({
+      loading,
+      venues,
+      skeletonItemCount,
+    }: {
+      loading: boolean;
+      venues: { id: number; name: string }[];
+      skeletonItemCount: number;
+    }) => (
+      <MarigoldProvider theme={theme}>
+        <ListView
+          aria-label="Venues"
+          items={venues}
+          loading={loading}
+          skeletonItemCount={skeletonItemCount}
+          emptyState="No venues."
+        >
+          {venue => <ListView.Item id={venue.id}>{venue.name}</ListView.Item>}
+        </ListView>
+      </MarigoldProvider>
+    );
+
+    test('swaps the skeleton items for items with numeric ids', () => {
+      const { rerender } = render(
+        <VenueList loading venues={[]} skeletonItemCount={3} />
+      );
+
+      rerender(
+        <VenueList
+          loading={false}
+          venues={[
+            { id: 1, name: 'Concert hall' },
+            { id: 2, name: 'Jazz club' },
+          ]}
+          skeletonItemCount={3}
+        />
+      );
+
+      expect(screen.getByText('Concert hall')).toBeInTheDocument();
+      expect(screen.getAllByRole('row')).toHaveLength(2);
+    });
+
+    test('shows the empty state for a negative count', () => {
+      render(<VenueList loading venues={[]} skeletonItemCount={-3} />);
+
+      expect(screen.getByText('No venues.')).toBeInTheDocument();
+    });
+
+    test('rounds a fractional count down', () => {
+      render(<VenueList loading venues={[]} skeletonItemCount={2.7} />);
+
+      expect(screen.getAllByRole('row', { name: 'Loading...' })).toHaveLength(
+        2
+      );
+    });
+
+    test("keeps the consumer's render while loading", () => {
+      render(
+        <MarigoldProvider theme={theme}>
+          <ListView
+            aria-label="Venues"
+            loading
+            render={props => <div {...props} data-custom="" />}
+          >
+            <ListView.Item id="hall">Concert hall</ListView.Item>
+          </ListView>
+        </MarigoldProvider>
+      );
+
+      const grid = screen.getByRole('grid');
+      expect(grid).toHaveAttribute('data-custom');
+      expect(grid).toHaveAttribute('aria-busy', 'true');
+    });
   });
 });

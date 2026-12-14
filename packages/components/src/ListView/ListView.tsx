@@ -100,6 +100,7 @@ const ListViewBase = <T extends object>({
     count: skeletonItemCount,
     items: rest.items,
     children,
+    render: rest.render,
     listRef,
   });
   const { showsSkeletons } = skeleton;

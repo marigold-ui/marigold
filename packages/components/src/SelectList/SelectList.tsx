@@ -315,6 +315,7 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
     count: skeletonOptionCount,
     items: rest.items,
     children,
+    render: rest.render,
     listRef: gridListRef,
   });
   const { showsSkeletons } = skeleton;

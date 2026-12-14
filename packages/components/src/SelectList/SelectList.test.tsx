@@ -959,5 +959,81 @@ describe('SelectList', () => {
 
       expect(onChange).not.toHaveBeenCalled();
     });
+
+    const TypeList = ({
+      loading,
+      types,
+      skeletonOptionCount,
+    }: {
+      loading: boolean;
+      types: { id: number; name: string }[];
+      skeletonOptionCount: number;
+    }) => (
+      <MarigoldProvider theme={theme}>
+        <SelectList
+          label="Ticket type"
+          items={types}
+          loading={loading}
+          skeletonOptionCount={skeletonOptionCount}
+          emptyState="No ticket types."
+        >
+          {(type: { id: number; name: string }) => (
+            <SelectList.Option id={type.id}>{type.name}</SelectList.Option>
+          )}
+        </SelectList>
+      </MarigoldProvider>
+    );
+
+    test('swaps the skeleton options for options with numeric ids', () => {
+      const { rerender } = render(
+        <TypeList loading types={[]} skeletonOptionCount={3} />
+      );
+
+      rerender(
+        <TypeList
+          loading={false}
+          types={[
+            { id: 1, name: 'Standard' },
+            { id: 2, name: 'Reduced' },
+          ]}
+          skeletonOptionCount={3}
+        />
+      );
+
+      expect(screen.getByText('Standard')).toBeInTheDocument();
+      expect(screen.getAllByRole('row')).toHaveLength(2);
+    });
+
+    test('shows the empty state for a negative count', () => {
+      render(<TypeList loading types={[]} skeletonOptionCount={-3} />);
+
+      expect(screen.getByText('No ticket types.')).toBeInTheDocument();
+    });
+
+    test('rounds a fractional count down', () => {
+      render(<TypeList loading types={[]} skeletonOptionCount={2.7} />);
+
+      expect(screen.getAllByRole('row', { name: 'Loading...' })).toHaveLength(
+        2
+      );
+    });
+
+    test("keeps the consumer's render while loading", () => {
+      render(
+        <MarigoldProvider theme={theme}>
+          <SelectList
+            label="Ticket type"
+            loading
+            render={props => <div {...props} data-custom="" />}
+          >
+            <SelectList.Option id="standard">Standard</SelectList.Option>
+          </SelectList>
+        </MarigoldProvider>
+      );
+
+      const grid = screen.getByRole('grid');
+      expect(grid).toHaveAttribute('data-custom');
+      expect(grid).toHaveAttribute('aria-busy', 'true');
+    });
   });
 });
