@@ -50,7 +50,10 @@ export default () => (
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Payment method</DataList.Label>
-            <DataList.Value>Credit card</DataList.Value>
+            <DataList.Value>
+              <Text>SEPA direct debit</Text>
+              <Text>DE89 3704 0044 0532 0130 00</Text>
+            </DataList.Value>
           </DataList.Item>
           <DataList.Item>
             <DataList.Label>Tickets</DataList.Label>

@@ -8,10 +8,6 @@ export default () => (
     <Panel.Content>
       <DataList orientation="vertical">
         <DataList.Item>
-          <DataList.Label>Entrance</DataList.Label>
-          <DataList.Value>Gate C</DataList.Value>
-        </DataList.Item>
-        <DataList.Item>
           <DataList.Label>Block</DataList.Label>
           <DataList.Value>B</DataList.Value>
         </DataList.Item>
@@ -22,10 +18,6 @@ export default () => (
         <DataList.Item>
           <DataList.Label>Seat</DataList.Label>
           <DataList.Value>12</DataList.Value>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.Label>Price category</DataList.Label>
-          <DataList.Value>Standard</DataList.Value>
         </DataList.Item>
         <DataList.Item>
           <DataList.Label>Price</DataList.Label>
