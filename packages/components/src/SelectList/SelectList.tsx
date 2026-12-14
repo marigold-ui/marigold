@@ -473,7 +473,11 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               selectedKeys={resolvedSelection}
               onSelectionChange={handleSelectionChange}
               className={cn('group/list', classNames.list, skeleton.className)}
-              style={{ ...itemPaddingStyle, ...skeleton.style }}
+              style={
+                skeleton.style
+                  ? { ...itemPaddingStyle, ...skeleton.style }
+                  : itemPaddingStyle
+              }
             >
               {showsSkeletons ? (
                 <ListSkeletonItems
