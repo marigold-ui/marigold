@@ -16,7 +16,8 @@
  *    carries all of it and every import pulls in everything.
  *
  * 3. Dependency snapshot. Bundling one export alone pulls in a known set of
- *    component folders and npm packages, recorded per export in
+ *    component folders, `@marigold/system` modules and npm packages, recorded per
+ *    export in
  *    `check-tree-shaking.snapshot.json`. A change to any set fails, e.g. "Card now
  *    pulls in Toast" or "Stack now pulls in motion". This is how load-time code that
  *    drags in an unrelated module is caught, since the bundler keeps a used module's
@@ -35,6 +36,7 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, '..');
 const pkgDir = resolve(root, 'packages/components');
 const distDir = resolve(pkgDir, 'dist');
+const systemSrcDir = resolve(root, 'packages/system/src');
 const snapshotFile = resolve(scriptDir, 'check-tree-shaking.snapshot.json');
 const pkg = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8'));
 
@@ -107,6 +109,29 @@ const folderOf = file =>
     .split('/')[0]
     .replace(/\.mjs$/, '');
 
+// `packages/system/src/hooks/useClassNames.tsx` -> `hooks/useClassNames`
+const systemModuleOf = file =>
+  relative(systemSrcDir, file).replace(/\.[cm]?[jt]sx?$/, '');
+
+// The bucket a contributing file is recorded under in the snapshot. A file that
+// fits no bucket is an error, so nothing drops out of the snapshot unseen.
+//
+// `@marigold/system` resolves to its source, not its build: esbuild reads the root
+// `tsconfig.json`, whose `paths` map `@marigold/*` to `packages/*/src`. That is
+// what makes single system modules visible here. Without those `paths` it would
+// bundle `packages/system/dist/index.mjs`, one file, and every export would show
+// the same single entry.
+const bucketOf = file => {
+  if (file.startsWith(distDir + '/'))
+    return { kind: 'components', name: folderOf(file) };
+  if (file.includes('/node_modules/'))
+    return { kind: 'packages', name: packageOf(file) };
+  if (file.startsWith(systemSrcDir + '/'))
+    return { kind: 'system', name: systemModuleOf(file) };
+  return undefined;
+};
+const kinds = ['components', 'system', 'packages'];
+
 const short = file =>
   file.includes('/node_modules/')
     ? file.split('/node_modules/').pop()
@@ -121,6 +146,7 @@ const listFiles = files =>
 
 const errors = [];
 const snapshot = {};
+const unclassified = new Set();
 
 for (const { name, file } of entries) {
   const id = JSON.stringify(file);
@@ -192,19 +218,30 @@ for (const { name, file } of entries) {
       const output = Object.values(perExport.metafile.outputs).find(
         o => o.entryPoint === `single-export:${exportName}`
       );
-      const files = contributors(perExport, [output]).map(c => c.file);
+      const deps = Object.fromEntries(kinds.map(kind => [kind, []]));
+      for (const { file } of contributors(perExport, [output])) {
+        // The generated `import { X } …` stub this output was built from.
+        if (file === resolve(root, output.entryPoint)) continue;
+        const bucket = bucketOf(file);
+        if (bucket) deps[bucket.kind].push(bucket.name);
+        else unclassified.add(relative(root, file));
+      }
       return [
         exportName,
-        {
-          components: sorted(
-            files.filter(f => f.startsWith(distDir + '/')).map(folderOf)
-          ),
-          packages: sorted(
-            files.filter(f => f.includes('/node_modules/')).map(packageOf)
-          ),
-        },
+        Object.fromEntries(kinds.map(kind => [kind, sorted(deps[kind])])),
       ];
     })
+  );
+}
+
+if (unclassified.size > 0) {
+  errors.push(
+    'Code from files the snapshot has no bucket for (components, system or ' +
+      'packages), so changes to them would go unseen. Add a bucket in ' +
+      `\`bucketOf\`:\n${[...unclassified]
+        .sort()
+        .map(f => `      ${f}`)
+        .join('\n')}`
   );
 }
 
@@ -235,9 +272,10 @@ if (snapshotUsable && update) {
         changes.push(`${exportName}: new export, not in the snapshot yet`);
         continue;
       }
-      for (const kind of ['components', 'packages']) {
-        const added = actual[kind].filter(x => !before[kind].includes(x));
-        const removed = before[kind].filter(x => !actual[kind].includes(x));
+      for (const kind of kinds) {
+        const was = before[kind] ?? [];
+        const added = actual[kind].filter(x => !was.includes(x));
+        const removed = was.filter(x => !actual[kind].includes(x));
         if (added.length > 0)
           changes.push(
             `${exportName} now pulls in ${kind} ${added.join(', ')}`
