@@ -1006,6 +1006,11 @@ SkeletonRows.test(
     const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
 
     await expect(selectAll).toBeDisabled();
+    // Focus stays on the cell, so it says so as well.
+    await expect(canvas.getAllByRole('columnheader')[0]).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
     for (const checkbox of rowCheckboxes) {
       await expect(checkbox).toBeDisabled();
     }
@@ -1074,6 +1079,9 @@ SkeletonRows.test(
       const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
       await expect(rowCheckboxes).toHaveLength(2);
       await expect(selectAll).toBeEnabled();
+      await expect(canvas.getAllByRole('columnheader')[0]).not.toHaveAttribute(
+        'aria-disabled'
+      );
       await expect(selectAll).not.toBeChecked();
     });
 
