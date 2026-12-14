@@ -107,6 +107,13 @@ export type { DatePickerProps } from './DatePicker/DatePicker';
 export { DateRangePicker } from './DateRangePicker/DateRangePicker';
 export type { DateRangePickerProps } from './DateRangePicker/DateRangePicker';
 
+export { DataList } from './DataList/DataList';
+export type { DataListProps, DataListGroupProps } from './DataList/DataList';
+export type {
+  DataListItemProps,
+  DataListLabelProps,
+  DataListValueProps,
+} from './DataList/DataListItem';
 export { Description } from './Description/Description';
 export type { DescriptionProps } from './Description/Description';
 

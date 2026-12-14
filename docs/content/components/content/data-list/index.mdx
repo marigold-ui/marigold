@@ -1,0 +1,92 @@
+---
+title: DataList
+description: Shows facts about one record as label and value pairs
+---
+
+import { DataListAnatomy } from './data-list-anatomy';
+
+A `<DataList>` shows facts about one record: the plan a customer is on, when an event starts, or what a wizard is about to save. Each fact is a label and a value. The list renders as an HTML description list (`<dl>`, `<dt>` and `<dd>`), so screen readers announce every label together with its value.
+
+The component has no border or background of its own. Put it in a `<Panel>` or another container.
+
+Not to be confused with the HTML `<datalist>` element, which offers suggestions for a text input. For that, use `<Autocomplete>` or `<ComboBox>`.
+
+## Anatomy
+
+A `<DataList>` is a description list. Each item pairs a label with its value.
+
+<DataListAnatomy />
+
+- **List:** The `<dl>` that holds the items. It has no border or background of its own.
+- **Item:** One fact, added with `<DataList.Item>`. It keeps a label and its value together on one row.
+- **Label:** Names the fact, added with `<DataList.Label>`. It renders as a `<dt>`.
+- **Value:** The fact itself, added with `<DataList.Value>`. It renders as a `<dd>`, and an item can hold more than one.
+
+## Usage
+
+Write each fact as a `<DataList.Item>` holding one `<DataList.Label>` and one or more `<DataList.Value>`s. In development the console reports an item that is missing its label or value, has them in the wrong order, or holds anything else.
+
+### Label beside the value
+
+The default layout puts the label on the left and pushes the value to the end of the row. This suits narrow panels and side columns. The label column grows to fit the widest label, up to a maximum, and longer labels wrap instead of squeezing the value.
+
+<ComponentDemo name="data-list-basic" />
+
+### Label above the value
+
+With `orientation="vertical"` the label sits above the value, and the items fill as many columns as the container has room for. Use it for an overview in a wide panel, where a single column of rows would leave most of the width empty.
+
+<ComponentDemo name="data-list-vertical" />
+
+### Several lists that line up
+
+Facts often fall into groups with a heading each, like the summary step of a wizard. Wrap the lists in `<DataList.Group>` and their label columns line up, so the values start at the same place in every group. `alignValue="left"` starts the values right after the label column, which reads better than pushing them to the end when the values are long text.
+
+`<DataList.Group>` only handles the layout. Write the headings between the lists yourself, with the level that fits the page.
+
+<ComponentDemo name="data-list-group" />
+
+### Several values for one label
+
+When one label has several separate values, like the people organising an event, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Put values that belong together, like an amount and its note, into one `<DataList.Value>` instead.
+
+<ComponentDemo name="data-list-multiple-values" />
+
+### Breakdowns
+
+A label can hold more than text, for example a colour marker that matches a chart. Values always use figures of equal width, so amounts pushed to the end of the row line up by their last digit.
+
+<ComponentDemo name="data-list-breakdown" />
+
+## Where it stops
+
+A `<DataList>` is for the facts of one record or one breakdown, read but not edited. Reach for something else when:
+
+- **Several records share the same attributes**: show them as rows of a `<Table>`, not as one list per record.
+- **The user changes the values**: use form fields, which label themselves.
+- **The facts need a heading**: put it between lists in a `<DataList.Group>`. Headings are not allowed inside a label.
+- **The list needs a box around it**: that comes from `<Panel>` or another container.
+
+## Props
+
+<StorybookHintMessage component={'DataList'} />
+
+### DataList
+
+<AutoTypeTable path="DataList" name="DataListProps" />
+
+### DataList.Item
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListItemProps" />
+
+### DataList.Label
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListLabelProps" />
+
+### DataList.Value
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListValueProps" />
+
+### DataList.Group
+
+<AutoTypeTable path="DataList" name="DataListGroupProps" />

@@ -12,6 +12,7 @@ export { CloseButton } from './CloseButton.styles';
 export { ComboBox } from './ComboBox.styles';
 export { Collapsible } from './Collapsible.styles';
 export { ContextualHelp } from './ContextualHelp.styles';
+export { DataList } from './DataList.styles';
 export { DateField } from './DateField.styles';
 export { DatePicker } from './DatePicker.styles';
 export { DateRangePicker } from './DateRangePicker.styles';

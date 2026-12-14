@@ -1,0 +1,337 @@
+import { expect } from 'storybook/test';
+import preview from '.storybook/preview';
+import { Badge } from '../Badge/Badge';
+import { Headline } from '../Headline/Headline';
+import { DataList } from './DataList';
+
+const meta = preview.meta({
+  title: 'Components/DataList',
+  component: DataList,
+  argTypes: {
+    orientation: {
+      control: { type: 'radio' },
+      options: ['horizontal', 'vertical'],
+      description: 'Where the label sits: beside or above the value',
+      table: { defaultValue: { summary: 'horizontal' } },
+    },
+    alignValue: {
+      control: { type: 'radio' },
+      options: ['right', 'left'],
+      description: 'How values line up in a horizontal list',
+      table: { defaultValue: { summary: 'right' } },
+    },
+  },
+  args: {
+    orientation: 'horizontal',
+    alignValue: 'right',
+  },
+});
+
+// Use case 1: facts in a narrow panel, label beside the value.
+export const Basic = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="max-w-80">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="Subscription">
+      <DataList.Item>
+        <DataList.Label>Plan</DataList.Label>
+        <DataList.Value>Pro, yearly</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Users</DataList.Label>
+        <DataList.Value>18 of 25</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Next invoice</DataList.Label>
+        <DataList.Value>1 Jan 2027</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Support</DataList.Label>
+        <DataList.Value>
+          <Badge variant="success">Priority</Badge>
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+Basic.test(
+  'Renders a description list of label and value pairs',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const list = canvas.getByLabelText('Subscription');
+    await expect(list.tagName).toBe('DL');
+
+    const terms = canvas.getAllByRole('term');
+    const definitions = canvas.getAllByRole('definition');
+    await expect(terms.map(t => t.textContent)).toEqual([
+      'Plan',
+      'Users',
+      'Next invoice',
+      'Support',
+    ]);
+    await expect(definitions).toHaveLength(4);
+
+    // Every term is directly followed by its value inside one item.
+    for (const term of terms) {
+      await expect(term.nextElementSibling?.tagName).toBe('DD');
+    }
+  }
+);
+
+Basic.test(
+  'Pushes values to the end of the row by default',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const list = canvas.getByLabelText('Subscription');
+    const value = canvas.getByText('Pro, yearly');
+
+    await expect(
+      Math.round(
+        list.getBoundingClientRect().right - value.getBoundingClientRect().right
+      )
+    ).toBe(0);
+  }
+);
+
+// Use case 2: an overview in a wide panel, label above the value, in columns.
+export const Overview = meta.story({
+  tags: ['component-test'],
+  args: { orientation: 'vertical' },
+  render: args => (
+    <DataList {...args} aria-label="Overview">
+      <DataList.Item>
+        <DataList.Label>Date</DataList.Label>
+        <DataList.Value>Sat, 12 Dec 2026</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Doors</DataList.Label>
+        <DataList.Value>19:00</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Venue</DataList.Label>
+        <DataList.Value>Hillcrest Open Pavilion</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Capacity</DataList.Label>
+        <DataList.Value>1,700</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Organiser</DataList.Label>
+        <DataList.Value>Riverside Events GmbH</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Status</DataList.Label>
+        <DataList.Value>
+          <Badge variant="success">On sale</Badge>
+        </DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+Overview.test(
+  'Puts the label above the value',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const label = canvas.getByText('Venue');
+    const value = canvas.getByText('Hillcrest Open Pavilion');
+
+    await expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      value.getBoundingClientRect().top
+    );
+  }
+);
+
+// Use case 3: several lists whose label columns line up.
+export const Group = meta.story({
+  tags: ['component-test'],
+  args: { alignValue: 'left' },
+  render: args => (
+    <DataList.Group>
+      <Headline level={3}>Source</Headline>
+      <DataList {...args} aria-label="Source">
+        <DataList.Item>
+          <DataList.Label>Subscription</DataList.Label>
+          <DataList.Value>Season 2026/27</DataList.Value>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.Label>Bundles</DataList.Label>
+          <DataList.Value>4 of 4</DataList.Value>
+        </DataList.Item>
+      </DataList>
+      <Headline level={3}>Bookings</Headline>
+      <DataList {...args} aria-label="Bookings">
+        <DataList.Item>
+          <DataList.Label>Internal bookings</DataList.Label>
+          <DataList.Value>Copied as reservations</DataList.Value>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.Label>Filter</DataList.Label>
+          <DataList.Value>Only paid orders</DataList.Value>
+        </DataList.Item>
+      </DataList>
+    </DataList.Group>
+  ),
+});
+
+Group.test(
+  'Lines up the values of every list in the group',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const first = canvas.getByText('Season 2026/27');
+    const second = canvas.getByText('Copied as reservations');
+
+    await expect(Math.round(first.getBoundingClientRect().left)).toBe(
+      Math.round(second.getBoundingClientRect().left)
+    );
+  }
+);
+
+// Use case 4: an amount breakdown, any content in the label, figures right-aligned.
+const Marker = ({ color }: { color: string }) => (
+  <span
+    aria-hidden="true"
+    className={`mr-2 inline-block size-2 rounded-full ${color}`}
+  />
+);
+
+export const Breakdown = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="max-w-80">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="Fee composition">
+      <DataList.Item>
+        <DataList.Label>
+          <Marker color="bg-primary" />
+          Ticket price
+        </DataList.Label>
+        <DataList.Value>€ 1,240.00</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>
+          <Marker color="bg-info-accent" />
+          Booking fee
+        </DataList.Label>
+        <DataList.Value>€ 86.80</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>
+          <Marker color="bg-warning-accent" />
+          Resale fee
+        </DataList.Label>
+        <DataList.Value>€ 12.40</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+Breakdown.test(
+  'Right-aligns figures',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const a = canvas.getByText('€ 1,240.00').getBoundingClientRect();
+    const b = canvas.getByText('€ 12.40').getBoundingClientRect();
+
+    await expect(Math.round(a.right)).toBe(Math.round(b.right));
+  }
+);
+
+// A label longer than the column's maximum wraps instead of pushing the value.
+export const LongLabel = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <DataList {...args} aria-label="Settings">
+      <DataList.Item>
+        <DataList.Label>
+          Send a reminder to every attendee who has not checked in yet
+        </DataList.Label>
+        <DataList.Value>2 hours before</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Language</DataList.Label>
+        <DataList.Value>German</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+LongLabel.test(
+  'Caps the label column and wraps long labels',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const label = canvas.getByText(/Send a reminder/);
+    const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+
+    await expect(label.getBoundingClientRect().height).toBeGreaterThan(
+      lineHeight
+    );
+  }
+);
+
+// One label with several values: each value is its own `<dd>`, stacked in the
+// value column.
+export const MultipleValues = meta.story({
+  tags: ['component-test'],
+  decorators: [
+    Story => (
+      <div className="max-w-96">
+        <Story />
+      </div>
+    ),
+  ],
+  render: args => (
+    <DataList {...args} aria-label="Event team">
+      <DataList.Item>
+        <DataList.Label>Organisers</DataList.Label>
+        <DataList.Value>Jana Weber</DataList.Value>
+        <DataList.Value>Tom Klein</DataList.Value>
+        <DataList.Value>Aylin Demir</DataList.Value>
+      </DataList.Item>
+      <DataList.Item>
+        <DataList.Label>Box office</DataList.Label>
+        <DataList.Value>+49 761 000</DataList.Value>
+      </DataList.Item>
+    </DataList>
+  ),
+});
+
+MultipleValues.test(
+  'Stacks several values for one label in the value column',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const [organisers] = canvas.getAllByRole('term');
+    const values = ['Jana Weber', 'Tom Klein', 'Aylin Demir'].map(name =>
+      canvas.getByText(name)
+    );
+
+    // All values belong to the one item, right after its label.
+    for (const value of values) {
+      await expect(value.tagName).toBe('DD');
+      await expect(value.parentElement).toBe(organisers.parentElement);
+    }
+
+    // Each value starts on its own line, never in the label column.
+    const labelRight = organisers.getBoundingClientRect().right;
+    const tops = values.map(v => v.getBoundingClientRect().top);
+    await expect(tops[1]).toBeGreaterThan(tops[0]);
+    await expect(tops[2]).toBeGreaterThan(tops[1]);
+    for (const value of values) {
+      await expect(value.getBoundingClientRect().left).toBeGreaterThan(
+        labelRight
+      );
+    }
+  }
+);
