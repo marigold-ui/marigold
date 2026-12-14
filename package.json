@@ -78,6 +78,7 @@
     "lint": "eslint . --no-warn-ignored --max-warnings=0",
     "lint:prose": "node scripts/vale.mjs .",
     "check:memory": "node scripts/check-memory-store.mjs",
+    "check:packed-types": "node scripts/check-packed-types.mjs",
     "check:rac-imports": "node scripts/check-rac-first-imports.mjs",
     "check:theme-zindex": "node scripts/check-theme-zindex.mjs",
     "format": "prettier --write \"**/*\"",
