@@ -55,7 +55,7 @@ declare module '@marigold/components' {
 }
 ```
 
-The interface is usually the component's name followed by `Variants` or `Sizes`, and it is exported from `@marigold/components`. Parts and components that share another component's styles use that component's interfaces:
+The interface is the component's name followed by `Variants` or `Sizes`, and it is exported from `@marigold/components`. Only the interfaces exported there exist. Many props, such as `Checkbox`'s `variant`, have none yet and stay a plain `string`. Declaring `CheckboxVariants` there creates a new interface that nothing reads, so you get no error and no suggestions. Parts and components that share another component's styles use that component's interfaces:
 
 | Prop                                                         | Interface                       |
 | ------------------------------------------------------------ | ------------------------------- |

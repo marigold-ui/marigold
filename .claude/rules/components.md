@@ -66,8 +66,11 @@ export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
   `keyof <Name>Variants | (string & {})` with the empty interface from
   `packages/components/src/variants.ts` (a component that reuses another's styles reuses its
   interface). theme-rui fills the interfaces: add the component to `typeAugmentations` in
-  `themes/theme-rui/scripts/build-appearances.mjs`. No literal unions in component props: other
-  themes exist, outside this repo too. `pnpm typecheck` runs the type tests in
+  `themes/theme-rui/scripts/build-appearances.mjs`. No literal unions for theme styles: other
+  themes exist, outside this repo too. Two kinds of literal stay and are not to be "fixed": a
+  value the component itself acts on beyond styling (`ConfirmationDialog`'s `'destructive'`
+  picks the focused button), and a scale that is not the theme's (`Headline`'s
+  `HeadlineSize`). `pnpm typecheck` runs the type tests in
   `themes/theme-rui/test/variant-types/`.
 - **`ref` is a prop** (React 19). Do not use `forwardRef`: no component here does, and
   `@eslint-react/no-forward-ref` flags it.
