@@ -45,7 +45,7 @@ A skeleton is not the right choice for every wait:
 
 Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
 
-`useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
+A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
 ```tsx
 const EventsContent = ({
@@ -91,11 +91,9 @@ const Events = () => {
 };
 ```
 
-Press "Reload" to watch the skeleton make way for the card in the same place and size:
+Press a button to try each outcome. The skeleton makes way for the card, the empty state or the error state in the same place:
 
 <ComponentDemo name="skeleton-loading" />
-
-A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails.
 
 ### Mirror the layout
 
