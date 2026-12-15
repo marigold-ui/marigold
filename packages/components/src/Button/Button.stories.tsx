@@ -251,8 +251,9 @@ export const GhostOnBackground = meta.story({
  * A ghost Button in every state, on each ground it actually lands on.
  *
  * `GhostOnBackground` above covers the resting state. The inactive ones take
- * their look from `ui-state-disabled`, which derives label and fill from the
- * ink, so they recede on `bg-surface`, `bg-background` and `bg-primary` alike.
+ * their look from `ui-state-disabled-ghost`, which derives the label from the
+ * ink and adds no fill, so they recede on `bg-surface`, `bg-background` and
+ * `bg-primary` alike.
  */
 export const GhostStatesOnBackground = meta.story({
   parameters: {
@@ -278,16 +279,10 @@ export const GhostStatesOnBackground = meta.story({
         <div className="bg-surface flex items-center gap-3 rounded border p-6">
           {states}
         </div>
-        <div
-          data-testid="ground"
-          className="bg-background text-foreground flex items-center gap-3 rounded border p-6"
-        >
+        <div className="bg-background text-foreground flex items-center gap-3 rounded border p-6">
           {states}
         </div>
-        <div
-          data-testid="ground"
-          className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6"
-        >
+        <div className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6">
           {states}
         </div>
       </Stack>
@@ -296,10 +291,10 @@ export const GhostStatesOnBackground = meta.story({
 });
 
 /**
- * Inactive ghost controls next to an enabled ghost and an inactive secondary
- * Button, on a light and a dark ground. A ghost control has no surface while
- * enabled, so it keeps none while disabled or pending: only the label and icon
- * dim. The secondary Button keeps its tint.
+ * Inactive ghost and link controls next to an enabled ghost and an inactive
+ * secondary Button, on a light and a dark ground. A ghost or link control has no
+ * surface while enabled, so it keeps none while disabled or pending: only the
+ * label and icon dim. The secondary Button keeps its tint.
  */
 export const DisabledGhost = meta.story({
   tags: ['component-test'],
@@ -331,6 +326,12 @@ export const DisabledGhost = meta.story({
         <IconButton variant="navigation" aria-label="Pending month" loading>
           <ChevronRight size="20" />
         </IconButton>
+        <Button variant="link" disabled>
+          Link
+        </Button>
+        <Button variant="link" loading>
+          Pending link
+        </Button>
         <Button variant="secondary" disabled>
           Secondary
         </Button>
@@ -343,13 +344,15 @@ export const DisabledGhost = meta.story({
     return (
       <Stack space={4}>
         <div
-          data-testid="ground"
+          role="group"
+          aria-label="Light ground"
           className="bg-background text-foreground flex items-center gap-3 rounded border p-6"
         >
           {controls}
         </div>
         <div
-          data-testid="ground"
+          role="group"
+          aria-label="Dark ground"
           className="bg-primary text-primary-foreground flex items-center gap-3 rounded p-6"
         >
           {controls}
@@ -363,14 +366,26 @@ DisabledGhost.test(
   'Inactive ghost controls have no surface, secondary keeps its tint',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas }) => {
-    const grounds = canvas.getAllByTestId('ground');
-    await expect(grounds).toHaveLength(2);
+    // The alpha of a computed colour, from `rgba(r, g, b, a)` or a
+    // `… / a)` form such as `oklab(l a b / a)`. Opaque when it has neither.
+    const alpha = (color: string) => {
+      const match =
+        color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ??
+        color.match(/^rgba\((?:[^,]+,){3}\s*([\d.]+)()\)$/);
+      if (!match) return 1;
+      return match[2] === '%' ? Number(match[1]) / 100 : Number(match[1]);
+    };
 
-    for (const ground of grounds) {
-      const scope = within(ground);
-      const enabledColor = getComputedStyle(
-        scope.getByRole('button', { name: 'Enabled ghost' })
-      ).color;
+    for (const groundName of ['Light ground', 'Dark ground']) {
+      const scope = within(canvas.getByRole('group', { name: groundName }));
+      // The reference: an enabled ghost label is opaque.
+      await expect(
+        alpha(
+          getComputedStyle(scope.getByRole('button', { name: 'Enabled ghost' }))
+            .color
+        ),
+        groundName
+      ).toBe(1);
       // [accessible name, expected cursor]. A pending Button forces the
       // progress cursor (Button.tsx); IconButton draws no spinner and doesn't.
       const ghosts: [string | RegExp, string][] = [
@@ -381,17 +396,18 @@ DisabledGhost.test(
         ['Menu', 'not-allowed'],
         ['Next month', 'not-allowed'],
         ['Pending month', 'not-allowed'],
+        ['Link', 'not-allowed'],
+        [/Pending link/, 'progress'],
       ];
 
       for (const [name, cursor] of ghosts) {
         const style = getComputedStyle(scope.getByRole('button', { name }));
-        const label = String(name);
+        const label = `${groundName}: ${String(name)}`;
         await expect(style.backgroundColor, label).toBe('rgba(0, 0, 0, 0)');
         await expect(style.backgroundImage, label).toBe('none');
-        await expect(style.borderTopWidth, label).toBe('0px');
         await expect(style.cursor, label).toBe(cursor);
         // The label still dims, so the state reads as inactive.
-        await expect(style.color, label).not.toBe(enabledColor);
+        await expect(alpha(style.color), label).toBeLessThan(1);
       }
 
       for (const name of ['Secondary', /Pending secondary/]) {

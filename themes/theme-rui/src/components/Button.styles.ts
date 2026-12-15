@@ -26,8 +26,9 @@ export const Button: ThemeComponent<'Button'> = cva({
       ],
       'destructive-ghost':
         'text-destructive-accent hover:ui-state-hover-ghost disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
-      // Room for the focus ring, layout unchanged.
-      link: 'text-link ui-touch-hitbox p-1 -m-1',
+      // Room for the focus ring, layout unchanged. No surface, so inactive it
+      // keeps none either, like the ghosts.
+      link: 'text-link ui-touch-hitbox p-1 -m-1 disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
     },
     size: {
       default: 'text-sm',
@@ -42,9 +43,10 @@ export const Button: ThemeComponent<'Button'> = cva({
   },
   compoundVariants: [
     {
-      // Pending looks disabled. Ghost variants set their own pending state; two
-      // `pending:` utilities on one element would leave the winner to sort order.
-      variant: ['primary', 'secondary', 'destructive', 'link'],
+      // Pending looks disabled. Ghost and link variants set their own pending
+      // state; two `pending:` utilities on one element would leave the winner to
+      // sort order.
+      variant: ['primary', 'secondary', 'destructive'],
       class: 'pending:ui-state-disabled',
     },
     {
