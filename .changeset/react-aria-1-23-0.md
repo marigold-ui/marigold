@@ -1,0 +1,17 @@
+---
+'@marigold/components': patch
+'@marigold/docs': patch
+---
+
+chore(deps): update React Aria to 1.23.0.
+
+**What changed:**
+
+- `react-aria-components` 1.22.1 → 1.23.0, which pins `react-aria` 3.54.0 and `react-stately` 3.52.0.
+- The `react-aria-components` floor moves to `^1.23.0`.
+- `@react-types/shared` → `^3.37.1`, matching what RAC 1.23.0 declares.
+- The individual `@react-aria/*` and `@react-stately/*` packages had no new release. Their floors stay as they are, and the lockfile resolves them to the same single `react-aria` and `react-stately` copy.
+
+**Impact:**
+
+No API change in Marigold components.
