@@ -445,7 +445,7 @@ When a page with a table opens, its data can take a moment to arrive. Instead of
 
 To show them, set `skeletonRowCount` on `<Table.Body>` in addition to `loading`. Use the number of rows a page holds, so the table already takes up about the room the data will need.
 
-<ComponentDemo name="skeleton-table" />
+<ComponentDemo name="table-skeleton-rows" />
 
 - **The table draws them for you.** You don't build skeleton rows yourself or place a [Skeleton](/components/content/skeleton) in each cell.
 - **They look like your data.** On the very first load, every row is one line of text tall. Once people have seen real rows, later skeleton rows take on their shape: a name with a second line below it gets two bars, a badge turns into a short pill and an icon button into a small square. Rows with taller content, such as buttons or text that wraps, can still grow a little when the first data arrives.
