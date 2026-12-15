@@ -359,12 +359,24 @@ const TableRoot = ({
           // `overflow-x-auto` is the fallback that keeps the table scrolling for
           // a theme that leaves `container` undefined. theme-rui's part sets it
           // too, so don't "clean up" the duplicate.
-          scrolls && ['overflow-x-auto', classNames.container]
+          // A query container too, so the ActionBar can read the visible width.
+          scrolls && ['@container overflow-x-auto', classNames.container]
         )}
       >
         <ResizableTableContainer
           // Containment keeps the measured width from following the table (DST-1836).
-          className="w-full [contain:inline-size]"
+          className={cn(
+            'w-full [contain:inline-size]',
+            // Centres the bar in the visible width and keeps it there while the
+            // columns scroll, instead of centring it on the whole table. Sticky
+            // on both axes, so it stays a child of this box: its focus
+            // clearance watches its parent, and vertical pinning needs a parent
+            // as tall as the table (DST-2067).
+            scrolls && [
+              '[&>[data-actionbar]]:mx-0 [&>[data-actionbar]]:max-w-[100cqw]',
+              '[&>[data-actionbar]]:left-[calc((100cqw-var(--actionbar-width,100cqw))/2)]',
+            ]
+          )}
           style={{ minWidth: minTableWidth }}
         >
           <RACTable

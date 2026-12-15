@@ -2244,6 +2244,88 @@ export const Mobile = meta.story({
 });
 
 /**
+ * A table that scrolls sideways with its `actionBar` open. The bar belongs to
+ * what the reader can see, so it centres in the visible width of the scroll
+ * area and stays there while the columns scroll under it.
+ */
+export const ActionBarWhileScrolling = meta.story({
+  tags: ['component-test'],
+  parameters: { surface: false },
+  render: args => (
+    <div className="w-[390px]">
+      <Panel>
+        <Panel.Header>
+          <Title>Organizers</Title>
+        </Panel.Header>
+        <Panel.Content bleed>
+          <OrganizersTable
+            {...args}
+            aria-label="Organizers with an action bar"
+            rows={6}
+            selectionMode="multiple"
+            actionBar={() => (
+              <ActionBar>
+                <Button>Delete</Button>
+              </ActionBar>
+            )}
+          />
+        </Panel.Content>
+      </Panel>
+    </div>
+  ),
+});
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar in the visible width while the table scrolls',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent, step }) => {
+    const table = canvas.getByRole('grid', {
+      name: 'Organizers with an action bar',
+    });
+    const [first, second] = canvas.getAllByRole('row').slice(1);
+
+    await userEvent.click(within(first).getByRole('checkbox'));
+    await userEvent.click(within(second).getByRole('checkbox'));
+
+    const scroll = await waitFor(() => {
+      const el = table.closest<HTMLElement>('[data-scrolls]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    const bar = await waitFor(() => {
+      const el = canvas
+        .getByRole('toolbar')
+        .closest<HTMLElement>('[data-actionbar]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+
+    // 1px absorbs subpixel rounding.
+    const expectCentredInView = () => {
+      const area = scroll.getBoundingClientRect();
+      const box = bar.getBoundingClientRect();
+
+      expect(box.left).toBeGreaterThanOrEqual(area.left - 1);
+      expect(box.right).toBeLessThanOrEqual(area.right + 1);
+      expect(
+        Math.abs(box.left + box.width / 2 - (area.left + area.width / 2))
+      ).toBeLessThanOrEqual(1);
+    };
+
+    await step('at the start of the scroll', async () => {
+      expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+      await waitFor(expectCentredInView);
+    });
+
+    await step('at the end of the scroll', async () => {
+      scroll.scrollLeft = scroll.scrollWidth;
+      await waitFor(() => expect(scroll.scrollLeft).toBeGreaterThan(0));
+      await waitFor(expectCentredInView);
+    });
+  }
+);
+
+/**
  * A long table in a narrow box with a fixed height, so it scrolls both ways.
  * Which box scrolls on which axis depends on who holds the height. A box that
  * only scrolls vertically leaves the sideways scroll to the table, which fades

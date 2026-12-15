@@ -106,10 +106,14 @@ const ActionBarInner = ({
     internalRef) as React.RefObject<HTMLDivElement | null>;
   const isEntering = useEnterAnimation(ref);
 
-  const reportHeight = useCallback(
-    () => onHeightChange?.(ref.current?.offsetHeight ?? 0),
-    [onHeightChange, ref]
-  );
+  const reportHeight = useCallback(() => {
+    const bar = ref.current;
+    // Its own width, for a container that centres the bar in what it shows,
+    // like a Table that scrolls sideways (DST-2067). Sticky insets can't read
+    // the box they position, so the bar hands it over.
+    bar?.style.setProperty('--actionbar-width', `${bar.offsetWidth}px`);
+    onHeightChange?.(bar?.offsetHeight ?? 0);
+  }, [onHeightChange, ref]);
 
   // Measured before the first paint, so a Table can make room for the bar
   // without a frame where it pushes the content down at full height.
