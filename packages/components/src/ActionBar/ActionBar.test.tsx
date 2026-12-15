@@ -202,6 +202,45 @@ test('useActionBar initializes from defaultSelectedKeys', () => {
   expect(result.current.selectedKeys).toEqual(new Set(['a', 'b']));
 });
 
+test('useActionBar turns an array of default keys into a Set', () => {
+  const { result } = renderHook(() =>
+    useActionBar({ defaultSelectedKeys: ['a', 'b'] })
+  );
+
+  expect(result.current.selectedKeys).toEqual(new Set(['a', 'b']));
+});
+
+test('useActionBar turns a controlled array of keys into a Set', () => {
+  const { result } = renderHook(() =>
+    useActionBar({ selectedKeys: ['a', 'b'] })
+  );
+
+  expect(result.current.selectedKeys).toEqual(new Set(['a', 'b']));
+});
+
+test('useActionBar treats an empty array as no selection', () => {
+  const { result } = renderHook(() =>
+    useActionBar({ defaultSelectedKeys: [] })
+  );
+
+  expect(result.current.selectedKeys).toEqual(new Set());
+});
+
+test('useActionBar keeps all', () => {
+  const { result } = renderHook(() =>
+    useActionBar({ defaultSelectedKeys: 'all' })
+  );
+
+  expect(result.current.selectedKeys).toBe('all');
+});
+
+test('useActionBar hands the actionBar callback a Set for an array', () => {
+  const actionBar = vi.fn(() => <div>bar</div>);
+  renderHook(() => useActionBar({ selectedKeys: ['a', 'b'], actionBar }));
+
+  expect(actionBar).toHaveBeenCalledWith(new Set(['a', 'b']));
+});
+
 test('useActionBar uncontrolled state updates via onSelectionChange', () => {
   const { result } = renderHook(() => useActionBar({}));
 

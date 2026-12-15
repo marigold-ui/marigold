@@ -334,8 +334,8 @@ const TableRoot = ({
 
   const { selectedKeys, onSelectionChange, actionBarHeight, actionBarOverlay } =
     useActionBar({
-      selectedKeys: selectedKeysProp as Selection | undefined,
-      defaultSelectedKeys: defaultSelectedKeysProp as Selection | undefined,
+      selectedKeys: selectedKeysProp,
+      defaultSelectedKeys: defaultSelectedKeysProp,
       onSelectionChange: onSelectionChangeProp,
       actionBar,
     });

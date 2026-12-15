@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, vi } from 'vitest';
 import { announce } from '@react-aria/live-announcer';
 import { theme } from '@marigold/theme-rui';
+import { ActionBar } from '../ActionBar/ActionBar';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia } from '../test.utils';
 import { useTableContext } from './Context';
@@ -1220,5 +1221,60 @@ describe('disabled on Table.Row', () => {
   test('disabled wins over isDisabled', () => {
     renderRow({ disabled: false, isDisabled: true });
     expect(ben()).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('actionBar with selected keys as an array', () => {
+  const SelectableTable = (
+    props: Pick<
+      ComponentProps<typeof Table>,
+      'selectedKeys' | 'defaultSelectedKeys'
+    >
+  ) => (
+    <MarigoldProvider theme={theme}>
+      <Table
+        aria-label="Guests"
+        selectionMode="multiple"
+        actionBar={() => <ActionBar>{null}</ActionBar>}
+        {...props}
+      >
+        <Table.Header>
+          <Table.Column rowHeader>Guest</Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row id={1}>
+            <Table.Cell>Ada</Table.Cell>
+          </Table.Row>
+          <Table.Row id={2}>
+            <Table.Cell>Grace</Table.Cell>
+          </Table.Row>
+          <Table.Row id={3}>
+            <Table.Cell>Linus</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </MarigoldProvider>
+  );
+
+  test('shows the bar for default keys given as an array', () => {
+    render(<SelectableTable defaultSelectedKeys={[1, 2]} />);
+
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+  });
+
+  test('shows the bar for controlled keys given as an array', () => {
+    render(<SelectableTable selectedKeys={[1, 2]} />);
+
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+  });
+
+  test('keeps counting after the selection changes', async () => {
+    render(<SelectableTable defaultSelectedKeys={[1, 2]} />);
+
+    await userEvent.click(
+      within(screen.getByRole('row', { name: /Linus/ })).getByRole('checkbox')
+    );
+
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
   });
 });

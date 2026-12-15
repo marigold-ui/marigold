@@ -1,18 +1,22 @@
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { Key } from '@react-types/shared';
 import type { Selection } from '../types';
+import { useLiftedSelection } from '../utils/useLiftedSelection';
 import { ActionBarContext } from './ActionBarContext';
 
 export interface UseActionBarProps {
   /**
-   * The controlled set of selected keys.
+   * The controlled selected keys. Any iterable works, such as an array or a
+   * `Set`. The hook hands them on as a `Selection`.
    */
-  selectedKeys?: Selection;
+  selectedKeys?: 'all' | Iterable<Key>;
 
   /**
-   * The initial selected keys (uncontrolled).
+   * The initial selected keys (uncontrolled). Any iterable works, such as an
+   * array or a `Set`.
    */
-  defaultSelectedKeys?: Selection;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
 
   /**
    * Handler called when the selection changes.
@@ -46,22 +50,12 @@ export const useActionBar = ({
   onSelectionChange,
   actionBar,
 }: UseActionBarProps): UseActionBarReturn => {
-  // Selection state (controlled/uncontrolled)
-  const isControlled = controlledKeys !== undefined;
-  const [internalKeys, setInternalKeys] = useState<Selection>(
-    () => defaultSelectedKeys ?? new Set()
-  );
-
-  const selectedKeys = isControlled ? controlledKeys : internalKeys;
-
-  const handleSelectionChange = useCallback(
-    (keys: Selection) => {
-      if (!isControlled) {
-        setInternalKeys(keys);
-      }
-      onSelectionChange?.(keys);
-    },
-    [isControlled, onSelectionChange]
+  // Selection state (controlled/uncontrolled). Turns an array or any other
+  // iterable into a Set, so the count and the callback always get a Selection.
+  const [selectedKeys, handleSelectionChange] = useLiftedSelection(
+    controlledKeys,
+    defaultSelectedKeys,
+    onSelectionChange
   );
 
   const clearSelection = useCallback(() => {
@@ -69,11 +63,7 @@ export const useActionBar = ({
   }, [handleSelectionChange]);
 
   const selectedItemCount: number | 'all' =
-    selectedKeys === 'all'
-      ? 'all'
-      : selectedKeys instanceof Set
-        ? selectedKeys.size
-        : 0;
+    selectedKeys === 'all' ? 'all' : selectedKeys.size;
 
   // ActionBar height measurement
   const [actionBarHeight, setActionBarHeight] = useState(0);
