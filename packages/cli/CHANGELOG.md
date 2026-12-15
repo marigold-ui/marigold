@@ -1,5 +1,40 @@
 # @marigold/cli
 
+## 4.0.0-beta.2
+
+### Minor Changes
+
+- f56bafc: feat(DST-1828): `marigold migrate v19` reports uses of the removed `disabled-border` token
+
+  Every `disabled-border` utility and `var(--color-disabled-border)` is reported with `control-edge-disabled` as its replacement. The run doesn't rewrite them.
+
+- f56bafc: feat(DST-2022): `marigold migrate v19` links the migration guide
+
+  The report of `marigold migrate v19` ends with a link to the v19 migration guide, which lists every change, what the codemod does with it and the steps it leaves to you. Before, the report showed only what the codemod changed and warned about, so the manual steps were easy to miss.
+
+  While v19 is in prerelease, the link points to the guide's source on GitHub, because the docs site serves the guide only from 19.0.0 on.
+
+- f56bafc: feat(DST-2038): `marigold migrate v19` warns on three changes it used to miss
+
+  - `keyboardDismissable` on `Tray`, which v19 removed. Use `dismissable`, which also blocks Escape now (DST-2038).
+  - Props of the old internal `Popover` primitive, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, which the new compound `Popover` doesn't have, and a `Popover` with its own `triggerRef`, the old primitive used without a trigger (DST-2039).
+  - Test files (`*.test.*`, `*.spec.*`, `*.cy.*`, `__tests__`) that query the removed `drawer-modal` test id or the mobile `Sidebar` as a `complementary` landmark, which is a `dialog` now (DST-2040). These are reported even when the test doesn't import from `@marigold/`.
+
+  The run only reports these, it doesn't rewrite them. Each needs a decision, described in the migration guide.
+
+- 8c46bce: feat(DST-2044): `marigold migrate v19` warns on a `Popover` outside a `Popover.Trigger`
+
+  In v19 `<Popover>` only works inside a `Popover.Trigger`. The run now reports, with its line, every `<Popover>` from `@marigold/components` that has no `Popover.Trigger` around it in the same file. That is most likely the old internal primitive, which still compiles but renders differently. A `<Popover>` that ends up inside a trigger some other way, through another component or a variable, is reported too, since the run only reads JSX ancestors.
+
+### Patch Changes
+
+- Updated dependencies [f56bafc]
+- Updated dependencies [cd90ada]
+- Updated dependencies [f76b344]
+- Updated dependencies [cdceea2]
+  - @marigold/theme-rui@7.0.0-beta.2
+  - @marigold/components@19.0.0-beta.2
+
 ## 4.0.0-beta.1
 
 ### Minor Changes

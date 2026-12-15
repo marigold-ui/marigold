@@ -1,5 +1,29 @@
 # @marigold/theme-rui
 
+## 7.0.0-beta.2
+
+### Major Changes
+
+- f56bafc: refactor(DST-1828): remove the `disabled-border` token
+
+  `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are removed. Use `control-edge-disabled` instead.
+
+  The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+### Patch Changes
+
+- cd90ada: style(DST-2017): remove stray space below the `Tabs` panel and between wrapped `Page` heading lines
+
+  The `Tabs` panel keeps its top padding but no longer adds 16px below itself, so the gap to the next block is the one the surrounding layout sets. The `Page` title and description use a line height above 1, so their lines no longer touch when they wrap. The gap between a single-line title and its description stays 4px, as before. The header grows by 3px above the title and 3px below the description.
+
+- f76b344: fix(DST-2043): keep a Badge label on one line
+
+  A Badge with a label of more than one word no longer wraps onto a second line inside the pill when its container is narrow. The label now stays on one line, so a Badge wider than its container overflows the container instead of growing taller.
+
+- Updated dependencies [cdceea2]
+  - @marigold/components@19.0.0-beta.2
+  - @marigold/system@19.0.0-beta.2
+
 ## 7.0.0-beta.1
 
 ### Major Changes
