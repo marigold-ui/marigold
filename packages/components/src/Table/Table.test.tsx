@@ -1225,54 +1225,54 @@ describe('disabled on Table.Row', () => {
 });
 
 describe('actionBar with selected keys as an array', () => {
-  const SelectableTable = (
-    props: Pick<
-      ComponentProps<typeof Table>,
-      'selectedKeys' | 'defaultSelectedKeys'
-    >
-  ) => (
-    <MarigoldProvider theme={theme}>
-      <Table
-        aria-label="Guests"
-        selectionMode="multiple"
-        actionBar={() => <ActionBar>{null}</ActionBar>}
-        {...props}
-      >
-        <Table.Header>
-          <Table.Column rowHeader>Guest</Table.Column>
-        </Table.Header>
-        <Table.Body>
-          <Table.Row id={1}>
-            <Table.Cell>Ada</Table.Cell>
-          </Table.Row>
-          <Table.Row id={2}>
-            <Table.Cell>Grace</Table.Cell>
-          </Table.Row>
-          <Table.Row id={3}>
-            <Table.Cell>Linus</Table.Cell>
-          </Table.Row>
-        </Table.Body>
-      </Table>
-    </MarigoldProvider>
+  const keys = ['hans.mueller@example.de', 'fritz.schneider@example.de'];
+  const actionBar = () => <ActionBar>{null}</ActionBar>;
+
+  test.each(['defaultSelectedKeys', 'selectedKeys'] as const)(
+    'shows the bar for %s given as an array',
+    prop => {
+      render(
+        <Basic.Component
+          selectionMode="multiple"
+          actionBar={actionBar}
+          {...{ [prop]: keys }}
+        />
+      );
+
+      expect(screen.getByText('2 selected')).toBeInTheDocument();
+    }
   );
 
-  test('shows the bar for default keys given as an array', () => {
-    render(<SelectableTable defaultSelectedKeys={[1, 2]} />);
+  test('clears a controlled array selection', async () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <Basic.Component
+        selectionMode="multiple"
+        actionBar={actionBar}
+        selectedKeys={keys}
+        onSelectionChange={onSelectionChange}
+      />
+    );
 
-    expect(screen.getByText('2 selected')).toBeInTheDocument();
-  });
+    await userEvent.click(
+      screen.getByRole('button', { name: /clear selection/i })
+    );
 
-  test('shows the bar for controlled keys given as an array', () => {
-    render(<SelectableTable selectedKeys={[1, 2]} />);
-
-    expect(screen.getByText('2 selected')).toBeInTheDocument();
+    expect(onSelectionChange).toHaveBeenCalledWith(new Set());
   });
 
   test('keeps counting after the selection changes', async () => {
-    render(<SelectableTable defaultSelectedKeys={[1, 2]} />);
+    render(
+      <Basic.Component
+        selectionMode="multiple"
+        actionBar={actionBar}
+        defaultSelectedKeys={keys}
+      />
+    );
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
 
     await userEvent.click(
-      within(screen.getByRole('row', { name: /Linus/ })).getByRole('checkbox')
+      within(rowNamed(/Matthias Wolf/)).getByRole('checkbox')
     );
 
     expect(screen.getByText('3 selected')).toBeInTheDocument();

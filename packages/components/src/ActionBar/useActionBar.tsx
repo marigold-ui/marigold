@@ -1,20 +1,17 @@
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Key } from '@react-types/shared';
-import type { Selection } from '../types';
+import type { Key, Selection } from '@react-types/shared';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
 import { ActionBarContext } from './ActionBarContext';
 
 export interface UseActionBarProps {
   /**
-   * The controlled selected keys. Any iterable works, such as an array or a
-   * `Set`. The hook hands them on as a `Selection`.
+   * The controlled selected keys.
    */
   selectedKeys?: 'all' | Iterable<Key>;
 
   /**
-   * The initial selected keys (uncontrolled). Any iterable works, such as an
-   * array or a `Set`.
+   * The initial selected keys (uncontrolled).
    */
   defaultSelectedKeys?: 'all' | Iterable<Key>;
 
@@ -50,8 +47,7 @@ export const useActionBar = ({
   onSelectionChange,
   actionBar,
 }: UseActionBarProps): UseActionBarReturn => {
-  // Selection state (controlled/uncontrolled). Turns an array or any other
-  // iterable into a Set, so the count and the callback always get a Selection.
+  // Selection state (controlled/uncontrolled)
   const [selectedKeys, handleSelectionChange] = useLiftedSelection(
     controlledKeys,
     defaultSelectedKeys,
