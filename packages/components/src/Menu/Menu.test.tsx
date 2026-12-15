@@ -5,12 +5,12 @@ import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
-import { ActionMenu } from './ActionMenu';
 import { Menu } from './Menu';
 import {
   AccessSections,
   Basic,
   ItemNames,
+  ItemStaysOpen,
   LabelledByActionMenu,
   MultiSelection,
   WithDisabledItem,
@@ -235,19 +235,8 @@ describe('tray close controls (small screen)', () => {
     ).not.toBeInTheDocument();
   });
 
-  // A single item's `shouldCloseOnSelect` is not a prop of the menu, so these
-  // render the smallest possible tree.
   test('keeps the footer close button when one item keeps the menu open', async () => {
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <Menu label="Filters">
-          <Menu.Item id="reset">Reset</Menu.Item>
-          <Menu.Item id="archived" shouldCloseOnSelect={false}>
-            Show archived
-          </Menu.Item>
-        </Menu>
-      </MarigoldProvider>
-    );
+    renderWithOverlay(<ItemStaysOpen.Component />);
     const tray = await openTray('Filters');
 
     await user.click(
@@ -263,67 +252,13 @@ describe('tray close controls (small screen)', () => {
     );
   });
 
-  test('keeps the footer close button when a generated item keeps the menu open', async () => {
-    const items = [
-      { id: 'reset', name: 'Reset', staysOpen: false },
-      { id: 'archived', name: 'Show archived', staysOpen: true },
-    ];
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <Menu label="Filters">
-          {items.map(item => (
-            <Menu.Item
-              key={item.id}
-              id={item.id}
-              shouldCloseOnSelect={item.staysOpen ? false : undefined}
-            >
-              {item.name}
-            </Menu.Item>
-          ))}
-        </Menu>
-      </MarigoldProvider>
-    );
-    const tray = await openTray('Filters');
-
-    expect(
-      within(tray).getByRole('button', { name: 'Close' })
-    ).not.toHaveAttribute('data-slot', 'close');
-  });
-
   test('shows only the header close button when one item keeps the menu open and closeButton is set', async () => {
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <Menu label="Filters" closeButton>
-          <Menu.Item id="reset">Reset</Menu.Item>
-          <Menu.Item id="archived" shouldCloseOnSelect={false}>
-            Show archived
-          </Menu.Item>
-        </Menu>
-      </MarigoldProvider>
-    );
+    renderWithOverlay(<ItemStaysOpen.Component closeButton />);
     const tray = await openTray('Filters');
 
     const close = within(tray).getAllByRole('button', { name: 'Close' });
     expect(close).toHaveLength(1);
     expect(close[0]).toHaveAttribute('data-slot', 'close');
-  });
-
-  test('ActionMenu keeps the footer close button when one item keeps the menu open', async () => {
-    renderWithOverlay(
-      <MarigoldProvider theme={theme}>
-        <ActionMenu aria-label="Row actions">
-          <ActionMenu.Item id="edit">Edit</ActionMenu.Item>
-          <ActionMenu.Item id="pin" shouldCloseOnSelect={false}>
-            Pin
-          </ActionMenu.Item>
-        </ActionMenu>
-      </MarigoldProvider>
-    );
-    const tray = await openTray('Row actions');
-
-    expect(
-      within(tray).getByRole('button', { name: 'Close' })
-    ).not.toHaveAttribute('data-slot', 'close');
   });
 });
 

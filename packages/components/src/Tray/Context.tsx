@@ -9,7 +9,7 @@ export interface TrayContextProps {
     description: string;
     content: string;
     actions: string;
-    closeButton: string;
+    closeButton?: string;
   };
   titleId?: string;
   hasTitle?: boolean;

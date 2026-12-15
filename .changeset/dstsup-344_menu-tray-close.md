@@ -12,5 +12,3 @@ feat(DSTSUP-344): menu trays on small screens drop the Close footer, `closeButto
 **Breaking: every tray gets a second hidden dismiss button.** Every bottom sheet a component opens on small screens, such as those of `<Select>`, `<ComboBox>`, `<DatePicker>` and `<Menu>`, now has a hidden dismiss button for screen readers after its content, in addition to the one before it. A test that looks up the hidden button by name across the whole page ("Dismiss", or "Schließen" in German) now finds two. Query inside the sheet's dialog instead, or take the first match. In German the X and the hidden buttons share the name "Schließen", so query the X inside the dialog.
 
 **New: `closeButton` on `<Menu>` and `<ActionMenu>`.** It shows a close button (an X) at the top of the sheet, for example on long menus or icon-only triggers. The Menu docs explain when to use it. A menu that stays open after a pick, with `selectionMode="multiple"` or `shouldCloseOnSelect={false}` on the menu or on any item, keeps the "Close" button below the list, unless `closeButton` moves it to the top.
-
-**Custom themes:** a theme that styles `Tray` must add a `closeButton` style. It can be empty.

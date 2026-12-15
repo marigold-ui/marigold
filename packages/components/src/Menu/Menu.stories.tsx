@@ -662,6 +662,52 @@ export const ItemNames = meta.story({
   ),
 });
 
+// On small screens: one item keeps the menu open, so the tray keeps a close
+// button below the list. The items come from `.map()`, like data-driven menus.
+const filterItems = [
+  { id: 'reset', name: 'Reset filters', staysOpen: false },
+  { id: 'archived', name: 'Show archived', staysOpen: true },
+  { id: 'export', name: 'Export', staysOpen: false },
+];
+
+export const ItemStaysOpen = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  globals: {
+    viewport: { value: 'smallScreen' },
+  },
+  render: args => (
+    <Menu {...args} label="Filters">
+      {filterItems.map(item => (
+        <Menu.Item
+          key={item.id}
+          id={item.id}
+          shouldCloseOnSelect={item.staysOpen ? false : undefined}
+        >
+          {item.name}
+        </Menu.Item>
+      ))}
+    </Menu>
+  ),
+});
+
+ItemStaysOpen.test(
+  'Keeps the tray and its close button after picking the item',
+  async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
+    const tray = await canvas.findByRole('dialog');
+
+    await userEvent.click(
+      within(tray).getByRole('menuitem', { name: 'Show archived' })
+    );
+
+    expect(canvas.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).not.toHaveAttribute('data-slot', 'close');
+  }
+);
+
 export const Mobile = meta.story({
   beforeEach: keepSheetsOpenInChromatic,
   tags: ['component-test'],

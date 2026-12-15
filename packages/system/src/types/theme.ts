@@ -129,15 +129,11 @@ export type Theme = {
       ComponentStyleFunction<string, string>
     >;
     Tray?: Record<
-      | 'container'
-      | 'header'
-      | 'title'
-      | 'description'
-      | 'content'
-      | 'actions'
-      | 'closeButton',
+      'container' | 'header' | 'title' | 'description' | 'content' | 'actions',
       ComponentStyleFunction<string, string>
-    >;
+    > & {
+      closeButton?: ComponentStyleFunction<string, string>;
+    };
     Field?: ComponentStyleFunction<string, string>;
     BooleanField?: Record<
       'container' | 'description',
