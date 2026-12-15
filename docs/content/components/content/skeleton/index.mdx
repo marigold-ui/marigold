@@ -17,7 +17,7 @@ A skeleton is a single placeholder with no parts of its own. You build the shape
 
 - **Placeholder:** The pulsing shape that stands in for one piece of content.
 - **Width and height:** Set by props, so each placeholder can match the size of the content it stands in for.
-- **Rounded variant:** Fully rounded ends, for avatars and badges.
+- **Rounded variant:** Fully rounded ends, for round images and badges.
 
 ## Appearance
 
@@ -30,7 +30,7 @@ The fill is a translucent tint of the surrounding text color, so a skeleton stay
 | Variant   | Description                                            | When to use                                                              |
 | --------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
 | `default` | Slightly rounded corners. This is the default variant. | Text lines, headings, inputs, tags, images and other rectangular blocks. |
-| `rounded` | Fully rounded ends.                                    | Avatars (equal `width` and `height`) and badges.                         |
+| `rounded` | Fully rounded ends.                                    | Round images (equal `width` and `height`) and badges.                    |
 
 ## Usage
 
@@ -40,8 +40,6 @@ A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
 - **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all.
-
-For waits with an unknown result or a running action, see [Alternative components](#alternative-components).
 
 ### Show it while loading
 
@@ -129,7 +127,6 @@ These values match the default theme. Values marked "about" fall between two ste
 | Button          | `9`, small `8`, large `10` | Fixed, such as `24`           | `default` |
 | Badge           | `5`                        | Fixed, such as `16`           | `rounded` |
 | Tag             | `6`                        | Fixed, such as `20`           | `default` |
-| Avatar          | Same as `width`            | Fixed, such as `10`           | `rounded` |
 
 A text line at `4` is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `5` for small text such as card content, `6` for body text.
 
@@ -138,7 +135,7 @@ A text line at `4` is a bar thinner than the line itself. Stack lines with `spac
 How `width` behaves:
 
 - **Values:** a spacing-scale value (`32`), a fraction (`"1/2"`) or `"full"`, the default. Content-based keywords such as `"fit"` or `"auto"` are not accepted, because an empty placeholder has no content to take a size from.
-- **Fixed widths** keep their size in a row, so an avatar stays round next to text lines.
+- **Fixed widths** keep their size in a row, so a round image stays round next to text lines.
 - **Fractions** are relative to the container. A skeleton has no content that could give its container a size.
 - **In a card:** a `<Card>` sizes itself to its content, so it collapses around fractional skeletons. Pass `stretch` and place the card where its width is set, for example in a card grid.
 
@@ -196,18 +193,8 @@ All skeletons on a page pulse in step, also ones that appear later, so a page th
 
 A skeleton fits the first load of content with a known shape. For other waits, these components fit better:
 
-<ul>
-  <li>
-    [Loader](/components/content/loader): When the shape of the result is
-    unknown, or people must not interact with a section or the whole page until
-    a task has finished.
-  </li>
-  <li>
-    [Button](/components/actions/button#loading-state): When an action such as
-    submitting a form is running. The button shows its own pending state with
-    `loading`.
-  </li>
-</ul>
+- [Loader](/components/content/loader): When the shape of the result is unknown, or people must not interact with a section or the whole page until a task has finished.
+- [Button](/components/actions/button#loading-state): When an action such as submitting a form is running. The button shows its own pending state with `loading`.
 
 ## Related
 
