@@ -118,11 +118,55 @@ const FetchingIndicator = () => {
 };
 ```
 
-The snippet passes `isLoading` straight to the table, and that is right for a table with `skeletonRowCount`. Don't delay `loading` to avoid a short skeleton, as [Skeleton: Usage](/components/content/skeleton#usage) advises for other content. While `loading` is false, the empty body shows its empty state, which tells people there is no data.
+The snippet passes `isLoading` straight to the table, and that is right for a table with `skeletonRowCount`. Don't delay `loading` to avoid a short skeleton, as [Delay the skeleton](#delay-the-skeleton) advises for other content. While `loading` is false, the empty body shows its empty state, which tells people there is no data.
 
 Pair this with `placeholderData: keepPreviousData` so filtering and paging keep the previous rows visible instead of flashing an empty table.
 
 How skeleton rows look, when to show them and how the load is announced is covered on the [Skeleton](/components/content/skeleton) page. The [Loading States](/patterns/feedback/loading-states) pattern documents the complementary options, an inline spinner inside a button and a `Loader` over a whole section.
+
+#### Delay the skeleton
+
+A skeleton that appears for a fraction of a second reads as a flicker. Show it only once a load has lasted about a second, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Fast and cached responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception, as described above.
+
+Derive this from `isLoading` with a small hook:
+
+```tsx
+// True once `loading` has lasted `delay`, and then for at least `minDuration`,
+// so a fast response shows no skeleton and a slow one never flashes it.
+const useShowSkeleton = (
+  loading: boolean,
+  { delay = 1000, minDuration = 1000 } = {}
+) => {
+  const [show, setShow] = useState(false);
+  const shownAtRef = useRef(0);
+
+  useEffect(() => {
+    if (loading && !show) {
+      const timer = setTimeout(() => {
+        shownAtRef.current = Date.now();
+        setShow(true);
+      }, delay);
+      return () => clearTimeout(timer);
+    }
+    if (!loading && show) {
+      const remaining = minDuration - (Date.now() - shownAtRef.current);
+      const timer = setTimeout(() => setShow(false), Math.max(0, remaining));
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [loading, show, delay, minDuration]);
+
+  return show;
+};
+```
+
+When you render, check `showSkeleton` before `isLoading`, because the skeleton can stay on screen for its minimum time after the data has arrived. During the first second of a load, render nothing. Fill in the status message only once the skeleton shows, so a fast response announces only its result.
+
+Press "Fast response" and the event appears without a skeleton. Press "Slow response" and the skeleton appears after a second:
+
+<ComponentDemo name="delayed-skeleton" />
+
+The [Skeleton page](/components/content/skeleton#show-it-while-loading) uses the hook in a component that also handles empty and failed loads.
 
 ### Errors and retries
 

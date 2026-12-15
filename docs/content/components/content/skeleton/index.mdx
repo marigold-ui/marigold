@@ -17,7 +17,7 @@ A skeleton is a single placeholder with no parts of its own. You build the shape
 
 - **Placeholder:** The pulsing shape that stands in for one piece of content.
 - **Width and height:** Set by props, so each placeholder can match the size of the content it stands in for.
-- **Rounded variant:** Fully rounded ends, for avatars and badges.
+- **Rounded variant:** Fully rounded ends, for round images and badges.
 
 ## Appearance
 
@@ -30,7 +30,7 @@ The fill is a translucent tint of the surrounding text color, so a skeleton stay
 | Variant   | Description                                            | When to use                                                              |
 | --------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
 | `default` | Slightly rounded corners. This is the default variant. | Text lines, headings, inputs, tags, images and other rectangular blocks. |
-| `rounded` | Fully rounded ends.                                    | Avatars (equal `width` and `height`) and badges.                         |
+| `rounded` | Fully rounded ends.                                    | Round images (equal `width` and `height`) and badges.                    |
 
 ## Usage
 
@@ -39,37 +39,23 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
-
-For waits with an unknown result or a running action, see [Alternative components](#alternative-components).
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
 
 ### Show it while loading
 
-Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility). The snippet waits a second before it shows the skeleton, as recommended under "Short waits", and fills in the status message only then.
+Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
+
+A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
 ```tsx
-// True once `loading` has lasted a second, so a fast response never
-// shows a skeleton.
-const useShowSkeleton = (loading: boolean) => {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!loading) {
-      setShow(false);
-      return;
-    }
-    const timer = setTimeout(() => setShow(true), 1000);
-    return () => clearTimeout(timer);
-  }, [loading]);
-  return show;
-};
-
 const EventsContent = ({
   events,
   isLoading,
   isError,
   showSkeleton,
 }: EventsContentProps) => {
-  if (isLoading) return showSkeleton ? <EventsSkeleton /> : null;
+  if (showSkeleton) return <EventsSkeleton />;
+  if (isLoading) return null;
   if (isError) return <ErrorState title="Events could not be loaded" />;
   if (events.length === 0) return <EmptyState title="No events yet" />;
   return <EventList events={events} />;
@@ -83,11 +69,11 @@ const Events = () => {
   // Empty until the skeleton shows, so the region is already in place
   // when its text first changes.
   let status = '';
-  if (isLoading) {
-    status = showSkeleton ? 'Loading events…' : '';
+  if (showSkeleton) {
+    status = 'Loading events…';
   } else if (isError) {
     status = 'Events could not be loaded';
-  } else {
+  } else if (!isLoading) {
     status = events.length === 1 ? '1 event' : `${events.length} events`;
   }
 
@@ -105,11 +91,9 @@ const Events = () => {
 };
 ```
 
-Press "Reload" to watch the skeleton make way for the card in the same place and size:
+Press a button to try each outcome. The skeleton makes way for the card, the empty state or the error state in the same place:
 
 <ComponentDemo name="skeleton-loading" />
-
-A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails.
 
 ### Mirror the layout
 
@@ -129,7 +113,6 @@ These values match the default theme. Values marked "about" fall between two ste
 | Button          | `9`, small `8`, large `10` | Fixed, such as `24`           | `default` |
 | Badge           | `5`                        | Fixed, such as `16`           | `rounded` |
 | Tag             | `6`                        | Fixed, such as `20`           | `default` |
-| Avatar          | Same as `width`            | Fixed, such as `10`           | `rounded` |
 
 A text line at `4` is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `5` for small text such as card content, `6` for body text.
 
@@ -138,7 +121,7 @@ A text line at `4` is a bar thinner than the line itself. Stack lines with `spac
 How `width` behaves:
 
 - **Values:** a spacing-scale value (`32`), a fraction (`"1/2"`) or `"full"`, the default. Content-based keywords such as `"fit"` or `"auto"` are not accepted, because an empty placeholder has no content to take a size from.
-- **Fixed widths** keep their size in a row, so an avatar stays round next to text lines.
+- **Fixed widths** keep their size in a row, so a round image stays round next to text lines.
 - **Fractions** are relative to the container. A skeleton has no content that could give its container a size.
 - **In a card:** a `<Card>` sizes itself to its content, so it collapses around fractional skeletons. Pass `stretch` and place the card where its width is set, for example in a card grid.
 
@@ -195,18 +178,8 @@ All skeletons on a page pulse in step, also ones that appear later, so a page th
 
 A skeleton fits the first load of content with a known shape. For other waits, these components fit better:
 
-<ul>
-  <li>
-    [Loader](/components/content/loader): When the shape of the result is
-    unknown, or people must not interact with a section or the whole page until
-    a task has finished.
-  </li>
-  <li>
-    [Button](/components/actions/button#loading-state): When an action such as
-    submitting a form is running. The button shows its own pending state with
-    `loading`.
-  </li>
-</ul>
+- [Loader](/components/content/loader): When the shape of the result is unknown, or people must not interact with a section or the whole page until a task has finished.
+- [Button](/components/actions/button#loading-state): When an action such as submitting a form is running. The button shows its own pending state with `loading`.
 
 ## Related
 
