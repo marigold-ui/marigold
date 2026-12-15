@@ -39,14 +39,12 @@ export interface MenuTrayProps {
  * Pointing `aria-labelledby` at the trigger names the tray from whatever the
  * trigger shows, without adding a visible title.
  *
- * Closing (DSTSUP-344): by default there is no visible close. A short menu
- * closes when an item is picked, on a press outside, a swipe or Escape, and
- * screen readers get the hidden dismiss buttons `<Tray>` renders at both ends.
- * A menu that stays open after a pick (multiple selection, or
- * `shouldCloseOnSelect={false}`) keeps a close button below the list. So does
- * a menu with a single
- * item that sets `shouldCloseOnSelect={false}`: the item reports itself
- * through `MenuTrayContext`.
+ * Closing (DSTSUP-344, ADR-0013): there is no visible close. A menu closes
+ * when an item is picked, on a press outside, a swipe or Escape, and screen
+ * readers get the hidden dismiss buttons `<Tray>` renders at both ends. A menu
+ * that stays open after a pick (multiple selection, or
+ * `shouldCloseOnSelect={false}` on the menu or on a single item) keeps a close
+ * button below the list. Items report themselves through `MenuTrayContext`.
  */
 export const MenuTray = ({
   'aria-label': ariaLabel,

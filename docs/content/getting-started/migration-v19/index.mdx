@@ -191,10 +191,14 @@ The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+
 - Escape and a press outside are ignored while the tray slides in.
 - A search field in a tray takes focus only after the slide-in.
 - The tray moves above the on-screen keyboard.
+- The tray of a `Menu` or `ActionMenu` has no "Close" button below the list any more. It closes when an item is picked, on a swipe, Escape or a press outside. A menu that stays open after a pick, with `selectionMode="multiple"` or `shouldCloseOnSelect={false}` on the menu or on an item, keeps the button.
+- Every tray has a second hidden dismiss button for screen readers, after its content.
 
 **Gotchas.**
 
 - End-to-end tests that press Escape or click outside right after opening a tray may need to wait for the slide-in.
+- Tests that click "Close" in a menu's tray fail. Close it with Escape or a press outside instead.
+- A test that looks up the hidden "Dismiss" button across the whole page finds two in an open tray. Query inside the tray's dialog, or take the first match.
 
 ### A3. Styling and `@marigold/system`
 

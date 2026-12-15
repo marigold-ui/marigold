@@ -146,7 +146,7 @@ describe('tray close controls (small screen)', () => {
     return screen.findByRole('dialog');
   };
 
-  test('shows no visible close control by default', async () => {
+  test('shows no visible close control', async () => {
     renderWithOverlay(<Basic.Component />);
     const tray = await openTray('Hogwarts Houses');
 

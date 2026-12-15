@@ -828,7 +828,7 @@ Mobile.test('Mobile Menu close with Escape', async ({ canvas, step }) => {
   });
 });
 
-Mobile.test('Shows no visible close by default', async ({ canvas }) => {
+Mobile.test('Shows no visible close', async ({ canvas }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
   const tray = await canvas.findByRole('dialog');
 
