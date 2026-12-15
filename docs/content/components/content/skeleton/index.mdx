@@ -54,6 +54,8 @@ A skeleton is not the right choice for every wait:
 
 Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
 
+Show right away what doesn't depend on the data, such as the card or panel around the content and its title. Put the skeleton only where the data goes. Then the empty state and the error state appear in the same frame, and the outline doesn't change while the content loads.
+
 A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
 ```tsx
@@ -87,20 +89,25 @@ const Events = () => {
   }
 
   return (
-    <>
-      <VisuallyHidden role="status">{status}</VisuallyHidden>
-      <EventsContent
-        events={events}
-        isLoading={isLoading}
-        isError={isError}
-        showSkeleton={showSkeleton}
-      />
-    </>
+    <Card>
+      <Card.Header>
+        <Title>Upcoming events</Title>
+      </Card.Header>
+      <Card.Content>
+        <VisuallyHidden role="status">{status}</VisuallyHidden>
+        <EventsContent
+          events={events}
+          isLoading={isLoading}
+          isError={isError}
+          showSkeleton={showSkeleton}
+        />
+      </Card.Content>
+    </Card>
   );
 };
 ```
 
-Press a button to try each outcome. The skeleton makes way for the card, the empty state or the error state in the same place:
+Press a button to try each outcome. The card and its title stay in place, and inside it the skeleton makes way for the event, the empty state or the error state:
 
 <ComponentDemo name="skeleton-loading" />
 
