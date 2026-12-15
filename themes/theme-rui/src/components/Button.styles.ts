@@ -8,6 +8,8 @@ export const Button: ThemeComponent<'Button'> = cva({
     'pressed:not-aria-expanded:scale-[0.97] pressed:not-aria-expanded:duration-90',
   ],
   variants: {
+    // A new variant needs a pending look: add it to the `pending:ui-state-disabled`
+    // compound below, or give it `pending:ui-state-disabled-ghost` if it has no surface.
     variant: {
       primary: [
         'ui-contrast',
@@ -43,9 +45,8 @@ export const Button: ThemeComponent<'Button'> = cva({
   },
   compoundVariants: [
     {
-      // Pending looks disabled. Ghost and link variants set their own pending
-      // state; two `pending:` utilities on one element would leave the winner to
-      // sort order.
+      // Pending looks disabled. Ghost and link set their own pending state; two
+      // `pending:` utilities would race on sort order.
       variant: ['primary', 'secondary', 'destructive'],
       class: 'pending:ui-state-disabled',
     },
