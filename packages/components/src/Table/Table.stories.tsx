@@ -2242,12 +2242,8 @@ export const NarrowWithHiddenLabel = meta.story({
   ),
 });
 
-// An absolutely positioned element in a cell, like this hidden label, takes
-// the nearest positioned ancestor as its containing block. Unless that is the
-// scroll area, the area neither clips nor scrolls it, and it widens whatever
-// is positioned outside the table, the page included (DST-2066). Firefox does
-// not count such an element into the outer box's scroll width the way
-// Chromium does, so the test asserts the containing block itself.
+// A hidden label must stay inside the scroll area, or it widens the page.
+// Firefox leaves it out of the outer scroll width, so assert its containing block.
 NarrowWithHiddenLabel.test(
   'Keeps a hidden column label inside the scroll area',
   async ({ canvas }) => {

@@ -358,10 +358,8 @@ const TableRoot = ({
           'w-full',
           // `overflow-x-auto` is the fallback that keeps the table scrolling for
           // a theme that leaves `container` undefined. theme-rui's part sets it
-          // too, so don't "clean up" the duplicate. `relative` makes the scroll
-          // area the containing block of anything absolutely positioned in a
-          // cell, such as a hidden column label. Otherwise that element escapes
-          // the scroll area and widens the page (DST-2066).
+          // too, so don't "clean up" the duplicate. `relative` keeps absolutely
+          // positioned content, like a hidden column label, inside the scroll area.
           scrolls && ['relative overflow-x-auto', classNames.container]
         )}
       >
