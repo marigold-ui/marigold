@@ -1086,6 +1086,7 @@
         "HelpText",
         "Label",
         "ListView",
+        "Skeleton",
         "TextValue",
         "icons",
         "intl",
@@ -1684,6 +1685,7 @@
         "HiddenSelection",
         "Label",
         "SelectList",
+        "Skeleton",
         "icons",
         "intl",
         "utils"
