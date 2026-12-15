@@ -55,7 +55,6 @@
     "ActionMenu": {
       "components": [
         "Button",
-        "CloseButton",
         "Description",
         "Menu",
         "Overlay",
@@ -1164,7 +1163,6 @@
     "Menu": {
       "components": [
         "Button",
-        "CloseButton",
         "Description",
         "Menu",
         "Overlay",

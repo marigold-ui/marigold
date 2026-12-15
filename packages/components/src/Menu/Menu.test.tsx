@@ -162,56 +162,16 @@ describe('tray close controls (small screen)', () => {
     expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
   });
 
-  test('shows a close button in the header with closeButton', async () => {
-    renderWithOverlay(<Basic.Component closeButton />);
-    const tray = await openTray('Hogwarts Houses');
-
-    const close = within(tray).getByRole('button', { name: 'Close' });
-    expect(close).toHaveAttribute('data-slot', 'close');
-    expect(close).toBe(within(tray).getAllByRole('button')[0]);
-  });
-
-  test('closes the tray from the close button', async () => {
-    renderWithOverlay(<Basic.Component closeButton />);
-    const tray = await openTray('Hogwarts Houses');
-
-    await user.click(within(tray).getByRole('button', { name: 'Close' }));
-
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    );
-  });
-
-  test('ActionMenu shows a close button with closeButton', async () => {
-    renderWithOverlay(<AccessSections.Component closeButton />);
-    const tray = await openTray('Filial-Aktionen');
-
-    expect(within(tray).getByRole('button', { name: 'Close' })).toHaveAttribute(
-      'data-slot',
-      'close'
-    );
-  });
-
   test('keeps the footer close button for multiple selection', async () => {
     renderWithOverlay(<MultiSelection.Component />);
     const tray = await openTray('Choose');
 
     const close = within(tray).getByRole('button', { name: 'Close' });
-    expect(close).not.toHaveAttribute('data-slot', 'close');
 
     await user.click(close);
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
-  });
-
-  test('shows only the header close button for multiple selection with closeButton', async () => {
-    renderWithOverlay(<MultiSelection.Component closeButton />);
-    const tray = await openTray('Choose');
-
-    const close = within(tray).getAllByRole('button', { name: 'Close' });
-    expect(close).toHaveLength(1);
-    expect(close[0]).toHaveAttribute('data-slot', 'close');
   });
 
   test('keeps the footer close button when picking an item keeps the menu open', async () => {
@@ -222,8 +182,9 @@ describe('tray close controls (small screen)', () => {
       within(tray).getByRole('menuitem', { name: 'Gryffindor' })
     );
 
-    const close = within(tray).getByRole('button', { name: 'Close' });
-    expect(close).not.toHaveAttribute('data-slot', 'close');
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).toBeInTheDocument();
   });
 
   test('drops the footer when a multiple selection menu closes on each pick', async () => {
@@ -244,21 +205,11 @@ describe('tray close controls (small screen)', () => {
     );
 
     const close = within(tray).getByRole('button', { name: 'Close' });
-    expect(close).not.toHaveAttribute('data-slot', 'close');
 
     await user.click(close);
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
-  });
-
-  test('shows only the header close button when one item keeps the menu open and closeButton is set', async () => {
-    renderWithOverlay(<ItemStaysOpen.Component closeButton />);
-    const tray = await openTray('Filters');
-
-    const close = within(tray).getAllByRole('button', { name: 'Close' });
-    expect(close).toHaveLength(1);
-    expect(close[0]).toHaveAttribute('data-slot', 'close');
   });
 });
 

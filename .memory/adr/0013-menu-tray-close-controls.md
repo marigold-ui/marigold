@@ -8,7 +8,7 @@ applies_to:
   - 'packages/components/src/Overlay/Sheet.tsx'
 ---
 
-# 0013. The menu tray shows no visible close by default, an opt-in X in the header, and a footer only for multiple selection
+# 0013. The menu tray shows no visible close, and a footer only when it stays open after a pick
 
 ## Context
 
@@ -18,28 +18,26 @@ Research for the request: Material 3 and Apple close short sheets by tapping out
 
 ## Decision
 
-- `<Menu>` and `<ActionMenu>` take `closeButton?: boolean`, default `false`, the same prop as on `<Dialog>` and `<Drawer>`. It only affects the small-screen tray.
-- `closeButton` set: an X in the tray's title row, no footer.
-- Otherwise, when a pick does not close the menu (`selectionMode="multiple"`, or `shouldCloseOnSelect={false}` on the menu, with React Aria's default `shouldCloseOnSelect ?? selectionMode !== 'multiple'`, or `shouldCloseOnSelect={false}` on any item): the footer "Close" button stays.
+- When a pick does not close the menu (`selectionMode="multiple"`, or `shouldCloseOnSelect={false}` on the menu, with React Aria's default `shouldCloseOnSelect ?? selectionMode !== 'multiple'`, or `shouldCloseOnSelect={false}` on any item): the footer "Close" button stays.
 - Otherwise: no visible close. The tray closes when an item is picked, on a press outside, a swipe or Escape.
 - Every `<Tray>` gets a second hidden dismiss button after the dialog whenever it can be dismissed. React Aria's modal renders only one, before the dialog, and VoiceOver on iOS moves through the tray by swiping, so screen reader users can now leave from either end. The internal `<Sheet>` renders it through `dismissButtonAfter`, which only `<Tray>` sets. `<Drawer>` and the mobile `<Sidebar>` always show a visible close and keep a single hidden one.
 - The second button sits outside the dialog, like React Aria's. In German React Aria labels it "Schließen", the same as a visible close button, so inside the dialog it would make a query such as `within(dialog).getByRole('button', { name: 'Schließen' })` ambiguous.
-- The X uses the same "Close" label as the footer button, so a consumer test that finds the button by that name keeps working after turning `closeButton` on.
-- The docs tell teams when to turn `closeButton` on (long menus, icon-only triggers, audiences that need a visible control) and say that this departs from the Nielsen Norman Group recommendation.
+- No `closeButton` prop for now. Up to v18 nobody asked for a visible X in a menu tray, and the requester (DSTSUP-344) is happy without one. The research backs the default but is not evidence that the X is needed. We add it when real feedback shows people get stuck, for example on long menus or with voice or switch control.
 
 ## Alternatives rejected
 
 - **Keep the footer.** It is the look the request is about, and no current system puts a lone close button below a short list.
 - **A three-value prop (`footer` | `header` | `none`).** It exposes a layout choice the system should own and lets teams pick a footer where it does not help. The footer survives only where it has a job: multiple selection.
 - **A footer that consumers can configure** (label, slot). Same problem, more API, and it pulls the menu tray toward a general dialog.
-- **An X that appears above a number of items.** The right threshold depends on item height, descriptions and screen size, so any number would be wrong somewhere, and the tray would change shape when items are added. Teams turn `closeButton` on themselves, guided by the docs.
+- **An opt-in X (`closeButton`), as on `<Dialog>` and `<Drawer>`.** Built and then removed before release: no team has asked for it, and adding an optional prop later is not breaking, while removing one is.
+- **An X that appears above a number of items.** The right threshold depends on item height, descriptions and screen size, so any number would be wrong somewhere, and the tray would change shape when items are added.
 - **A visible close everywhere, as Nielsen Norman Group, SAP Fiori and Primer suggest.** For a short menu every item is already an exit, and the review that started this asked for less chrome, not more.
 
 ## Consequences
 
-- Breaking for v19: menus without multiple selection lose their footer. Consumer tests that click "Close" in a menu tray fail, and a codemod can't fix them. They can close the tray another way, or set `closeButton`.
+- Breaking for v19: menus without multiple selection lose their footer. Consumer tests that click "Close" in a menu tray fail, and a codemod can't fix them. They can close the tray another way, for example with Escape.
 - There is no header slot for a title or custom content. That was part of the request and stays out of scope.
 - The tray can't read item props, so a `Menu.Item` with `shouldCloseOnSelect={false}` reports itself to the tray through an internal context (`MenuTrayContext`), before paint. This only works for Marigold's own `Menu.Item`, which every menu uses.
 - The other trays (Select, ComboBox, DatePicker and the rest) keep their footers. They get the second hidden dismiss button only.
 - A query over the whole page for the hidden button by name (`screen.getByRole('button', { name: 'Dismiss' })`) now finds two in an open tray.
-- No study measures whether users find tap-outside or swipe-to-close. If product research shows people get stuck, the default is the thing to revisit.
+- No study measures whether users find tap-outside or swipe-to-close. If product feedback shows people get stuck, an opt-in `closeButton` is the first thing to add.

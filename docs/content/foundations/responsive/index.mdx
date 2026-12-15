@@ -133,7 +133,7 @@ Below 640px, components that open a floating list or panel open it as a tray ins
 - **A slow swipe has to move the tray halfway down the screen.** A tray shorter than that has to leave the screen entirely. Released earlier, the tray springs back up. A quick flick closes it from anywhere.
 - **Escape and a press outside close it once it is fully open.** While it is still sliding in, both are ignored, so a double tap on the trigger opens the tray instead of closing it again.
 - **Focus moves into the tray** when it opens and returns to the trigger when it closes.
-- **Screen reader users can leave from either end.** A hidden dismiss button sits before and after the tray's content. A menu's tray shows no visible close by default, see [closing on small screens](/components/overlay/menu#closing-on-small-screens).
+- **Screen reader users can leave from either end.** A hidden dismiss button sits before and after the tray's content. A menu's tray shows no visible close unless it stays open after a pick, see [closing on small screens](/components/overlay/menu#closing-on-small-screens).
 - **The tray stays above the on-screen keyboard.** When a text field in it opens the keyboard, the tray moves up and shrinks to the space left, so the results and actions stay in view.
 
 A [drawer](/components/overlay/drawer) rises from the bottom too, at almost full height with a strip of the page left showing above it. It closes the same way as a tray: a swipe down, Escape or a press on the dimmed page. Its close button always shows, and a drawer holding unsaved changes can turn the swipe, Escape and the press outside off together with `keyboardDismissable={false}`.

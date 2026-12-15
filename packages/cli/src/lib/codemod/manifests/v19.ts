@@ -88,15 +88,7 @@ export const v19: MigrationManifest = {
       'progressFill',
       'currentIndicator',
     ],
-    Tray: [
-      'container',
-      'header',
-      'title',
-      'description',
-      'content',
-      'actions',
-      'closeButton',
-    ],
+    Tray: ['container', 'header', 'title', 'description', 'content', 'actions'],
     Sheet: ['backdrop', 'container', 'content', 'dragHandle'],
     Sidebar: (v18.slots.Sidebar ?? []).filter(
       slot => slot !== 'overlay' && slot !== 'modal'

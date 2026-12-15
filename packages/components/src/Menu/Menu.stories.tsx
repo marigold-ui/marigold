@@ -452,8 +452,8 @@ MultiSelection.test('Toggles selection on click', async ({ canvas }) => {
 export const AccessSections = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
-  render: args => (
-    <ActionMenu aria-label="Filial-Aktionen" closeButton={args.closeButton}>
+  render: () => (
+    <ActionMenu aria-label="Filial-Aktionen">
       <ActionMenu.Item id="edit">Bearbeiten</ActionMenu.Item>
       <ActionMenu.Section title="Master-Aktionen">
         <ActionMenu.Item id="move" variant="master">
@@ -704,7 +704,7 @@ ItemStaysOpen.test(
     expect(canvas.getByRole('dialog')).toBeInTheDocument();
     expect(
       within(tray).getByRole('button', { name: 'Close' })
-    ).not.toHaveAttribute('data-slot', 'close');
+    ).toBeInTheDocument();
   }
 );
 
@@ -836,35 +836,6 @@ Mobile.test('Shows no visible close by default', async ({ canvas }) => {
     within(tray).queryByRole('button', { name: 'Close' })
   ).not.toBeInTheDocument();
 });
-
-Mobile.test(
-  'Closes from the close button in the header',
-  {
-    args: { closeButton: true },
-    // The open tray with its X is the visual state this story guards.
-    parameters: { chromatic: { disableSnapshot: false } },
-  },
-  async ({ canvas, step }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
-    const tray = await canvas.findByRole('dialog');
-    await waitFor(() => expect(tray).toBeVisible());
-
-    const close = within(tray).getByRole('button', { name: 'Close' });
-    await step('Shows the close button above the items', async () => {
-      expect(close).toBeVisible();
-      expect(close.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        within(tray).getByText('Home').getBoundingClientRect().top
-      );
-    });
-
-    await step('Closes the tray', async () => {
-      await userEvent.click(close);
-      await waitFor(() =>
-        expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
-      );
-    });
-  }
-);
 
 Mobile.test(
   'Stays open and keeps the footer close for multiple selection',

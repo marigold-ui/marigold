@@ -177,15 +177,9 @@ Because a kebab hides its actions behind an extra click, keep it for secondary a
 
 ### Closing on small screens
 
-On small screens the menu's bottom sheet has no visible close button by default. It closes the way people expect a short menu to close: picking an item, tapping outside, swiping it down or pressing Escape. Screen reader users get a hidden dismiss button at the start and the end of the sheet, so they can leave from wherever they are.
+On small screens the menu's bottom sheet has no visible close button. It closes the way people expect a short menu to close: picking an item, tapping outside, swiping it down or pressing Escape. Screen reader users get a hidden dismiss button at the start and the end of the sheet, so they can leave from wherever they are.
 
-Set `closeButton` to add a close button (an X) to the top of the sheet. It has no effect on larger screens. Turn it on when the sheet alone does not make the way out obvious:
-
-- **Long menus**: the sheet fills most of the screen, little backdrop is left to tap, and swiping down competes with scrolling the list.
-- **Icon-only triggers**: the sheet has no visible title, so nothing tells people what they opened or how to leave.
-- **Audiences that need a visible control**: people less confident with phones, and people who use voice or switch control, look for a button they can name or reach.
-
-A menu that stays open after a pick keeps a close button below the list. That is a menu with `selectionMode="multiple"`, or with `shouldCloseOnSelect={false}` on the menu or on any of its items. With `closeButton` that button moves to the top instead.
+A menu that stays open after a pick keeps a close button below the list. That is a menu with `selectionMode="multiple"`, or with `shouldCloseOnSelect={false}` on the menu or on any of its items.
 
 A destructive item needs no extra cancel button in the sheet. It should open a [confirmation dialog](#confirming-and-collecting-input) before anything happens.
 
