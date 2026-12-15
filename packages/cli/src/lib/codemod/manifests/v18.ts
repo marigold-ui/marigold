@@ -59,6 +59,7 @@ export const v18: MigrationManifest = {
     CloseButton: null,
     Collapsible: ['container', 'trigger', 'content'],
     ContextualHelp: ['trigger', 'container', 'title', 'description', 'content'],
+    DataList: ['container', 'item', 'label', 'value', 'group'],
     DateField: ['segment', 'field', 'input', 'action'],
     Dialog: [
       'closeButton',
