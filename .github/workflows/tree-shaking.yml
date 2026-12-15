@@ -1,4 +1,4 @@
-name: Size Limit
+name: Tree-shaking
 
 on:
   push:
@@ -22,8 +22,8 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  size-limit:
-    name: Size Limit
+  tree-shaking:
+    name: Tree-shaking
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -42,6 +42,8 @@ jobs:
       - name: Build packages
         run: pnpm build
 
-      # Action — fails when any component exceeds its budget in .size-limit.json
-      - name: Check bundle size
-        run: pnpm --filter @marigold/components size
+      # Fails when an unused import bundles to anything, when the barrel carries
+      # code, or when an export pulls in other modules than
+      # scripts/check-tree-shaking.snapshot.json records.
+      - name: Check tree-shaking
+        run: pnpm check:tree-shaking
