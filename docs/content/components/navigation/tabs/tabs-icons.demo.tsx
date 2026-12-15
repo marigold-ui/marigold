@@ -2,7 +2,7 @@ import { CalendarClock, CalendarX, History } from 'lucide-react';
 import { Tabs, TabsProps } from '@marigold/components';
 
 export default (props: TabsProps) => (
-  <Tabs aria-label="tabs" {...props}>
+  <Tabs {...props}>
     <Tabs.List aria-label="Events">
       <Tabs.Item id="upcoming">
         <CalendarClock /> Upcoming
