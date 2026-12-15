@@ -1489,6 +1489,113 @@ SkeletonRowsWrappedColumn.test(
   }
 );
 
+const venues = [
+  { id: 1, name: 'Concert hall' },
+  { id: 2, name: 'Jazz club' },
+];
+
+const NumericIdSkeletonTable = ({
+  skeletonRowCount = 3,
+  ...args
+}: TableProps & { skeletonRowCount?: number }) => {
+  const [rows, setRows] = useState<typeof venues>([]);
+
+  return (
+    <Stack space={4}>
+      <Table aria-label="Venues" loading={rows.length === 0} {...args}>
+        <Table.Header>
+          <Table.Column rowHeader>Name</Table.Column>
+        </Table.Header>
+        <Table.Body
+          items={rows}
+          skeletonRowCount={skeletonRowCount}
+          emptyState={() => <Text>No venues.</Text>}
+        >
+          {venue => (
+            <Table.Row id={venue.id}>
+              <Table.Cell>{venue.name}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+      <Button onPress={() => setRows(venues)}>Finish load</Button>
+    </Stack>
+  );
+};
+
+/** Rows with numeric ids, which must not collide with the skeleton rows' ids. */
+export const SkeletonRowsNumericIds = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => <NumericIdSkeletonTable {...args} />,
+});
+
+SkeletonRowsNumericIds.test(
+  'Swaps the skeleton rows for rows with numeric ids',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Finish load' }));
+
+    await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(3);
+  }
+);
+
+SkeletonRowsNumericIds.test(
+  'Shows the empty state for a negative count',
+  {
+    render: args => <NumericIdSkeletonTable {...args} skeletonRowCount={-3} />,
+  },
+  async ({ canvas }) => {
+    await expect(canvas.getByText('No venues.')).toBeInTheDocument();
+  }
+);
+
+SkeletonRowsNumericIds.test(
+  'Rounds a fractional count down',
+  {
+    render: args => <NumericIdSkeletonTable {...args} skeletonRowCount={2.7} />,
+  },
+  async ({ canvas }) => {
+    // Header plus two skeleton rows.
+    await expect(canvas.getAllByRole('row')).toHaveLength(3);
+  }
+);
+
+function* venueItems() {
+  yield { id: 'hall', name: 'Concert hall' };
+  yield { id: 'club', name: 'Jazz club' };
+  yield { id: 'arena', name: 'Arena' };
+}
+
+/** Items from a generator, which can be read only once. */
+export const SkeletonRowsGeneratorItems = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { loading: true },
+  render: args => (
+    <Table aria-label="Venues" {...args}>
+      <Table.Header>
+        <Table.Column rowHeader>Name</Table.Column>
+      </Table.Header>
+      <Table.Body items={venueItems()} skeletonRowCount={3}>
+        {venue => (
+          <Table.Row id={venue.id}>
+            <Table.Cell>{venue.name}</Table.Cell>
+          </Table.Row>
+        )}
+      </Table.Body>
+    </Table>
+  ),
+});
+
+SkeletonRowsGeneratorItems.test(
+  'Keeps every row of a one-shot iterable while loading',
+  async ({ canvas }) => {
+    await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(4);
+  }
+);
+
 export const Sorting = meta.story({
   tags: ['component-test'],
   render: function Render(args) {
