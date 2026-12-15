@@ -2448,6 +2448,20 @@ ActionBarWhileScrolling.test(
     const bar = await waitFor(() => barOf(table));
 
     await waitFor(() => expectCentredIn(bar, scroll));
+    // It stays clear of the edge fade on both sides, so no action sits faded.
+    const fade = parseFloat(
+      getComputedStyle(scroll).getPropertyValue('--table-edge-fade')
+    );
+    expect(fade).toBeGreaterThan(0);
+    const fadePx =
+      fade * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const barRect = bar.getBoundingClientRect();
+    const areaRect = scroll.getBoundingClientRect();
+    const areaLeft = areaRect.left + scroll.clientLeft;
+    expect(barRect.left - areaLeft).toBeGreaterThanOrEqual(fadePx - 1);
+    expect(
+      areaLeft + scroll.clientWidth - barRect.right
+    ).toBeGreaterThanOrEqual(fadePx - 1);
     // The actions it can't show scroll inside the bar instead.
     const toolbar = within(bar).getByRole('toolbar');
     expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
