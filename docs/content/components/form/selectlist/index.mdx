@@ -222,9 +222,19 @@ When the list is empty because of an active filter or search, surface a "Clear f
   </Dont>
 </GuidelineTiles>
 
-### Loading
+### While the options load [#skeleton-options]
 
-When the options come from the server, set `loading` while they load. The list is marked busy and the load is announced to screen readers. The list doesn't announce when the options arrive, and screen readers don't read out new options on their own, so add a status message that announces the result, such as "4 ticket types", as described on the [Skeleton page](/components/content/skeleton#accessibility). For the first load, also set `skeletonOptionCount`: the list then shows that many [skeleton options](/components/content/skeleton#in-a-list) instead of the empty state, so the field keeps its place and nobody mistakes the wait for an empty list. Nobody can select a skeleton option.
+When the options come from the server, they can take a moment to arrive. Instead of an empty list, show skeleton options: the field keeps its place, and nobody mistakes the wait for a list without options.
+
+To show them, set `skeletonOptionCount` in addition to `loading`. Use the number of options you expect, so the field already takes up about the room the options will need.
+
+- **The list draws them for you.** You don't build skeleton options yourself or place a [Skeleton](/components/content/skeleton) in each option.
+- **They look like your options.** On the very first load, each skeleton option is one line tall. Once people have seen real options, later skeleton options take on their average height, with a second bar when most options had a description.
+- **They can't be selected.** People can't select a skeleton option, and "select all" does nothing until the data has arrived.
+
+`loading` marks the list as busy and tells screen readers that it is loading. Screen readers don't read out the new options on their own, so add a status message that announces the result, such as "4 ticket types", as described under [Skeleton: Accessibility](/components/content/skeleton#accessibility).
+
+Show the skeleton options as soon as the request starts. Other skeletons wait about a second before they appear, as described under [Skeleton: Usage](/components/content/skeleton#usage), but a list that waits shows its empty state in the meantime, and that tells people there are no options.
 
 ## Accessibility
 

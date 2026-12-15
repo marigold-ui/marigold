@@ -48,7 +48,7 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query. Tables and lists that draw their own skeleton are the exception: set `loading` as soon as the fetch starts. If you hold it back, they show their empty state during the wait, which tells people there is no data.
 
 ### Show it while loading
 
@@ -132,13 +132,9 @@ How `width` behaves:
 
 A table draws its own skeleton rows while its first page loads, so you don't build them from `<Skeleton>`. The header and the columns stay in place. See [Table: While the first page loads](/components/collection/table#skeleton-rows).
 
-### In a list
+### Loading a list
 
-A `<SelectList>` and a `<ListView>` render their skeleton items themselves, the same way a table renders its skeleton rows.
-
-- **Set `loading`** on the list, and `skeletonOptionCount` on a `<SelectList>` or `skeletonItemCount` on a `<ListView>`, while the first load runs. As long as the list has no items, it shows that many skeleton items instead of the empty state, and the list announces the load to screen readers.
-- **Shape is automatic.** Before the first load, an item shows one bar where its label goes. Once the list has shown real items, later skeleton items take their average height and add a description bar if most items had a description.
-- **Selection stays out of the way.** Nobody can select or open a skeleton item, and "select all" is disabled until the data has arrived.
+A `<ListView>` and a `<SelectList>` draw their own skeleton items while their first items load, so you don't build them from `<Skeleton>`. See [ListView: While the items load](/components/collection/listview#skeleton-items) and [SelectList: While the options load](/components/form/selectlist#skeleton-options).
 
 <GuidelineTiles>
   <Do>
@@ -161,7 +157,7 @@ A skeleton carries no information, so it is always hidden from assistive technol
 
 Instead, announce the load once for the whole region that is loading:
 
-- **In a table or a list:** set `loading` on the `<Table>`, as described under [Table: Loading state](/components/collection/table#loading-state), or on the `<SelectList>` or `<ListView>`, as described under [In a list](#in-a-list). The component announces only that it is loading, so add a status message as described below that stays empty while it loads and then announces the result, such as "24 events".
+- **In a table or a list:** set `loading` on the `<Table>`, `<ListView>` or `<SelectList>`, as described under [Table: Loading state](/components/collection/table#loading-state), [ListView: While the items load](/components/collection/listview#skeleton-items) and [SelectList: While the options load](/components/form/selectlist#skeleton-options). The component announces only that it is loading, so add a status message as described below that stays empty while it loads and then announces the result, such as "24 events".
 - **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it empty from the start and change only its text: "Loading events…" once the skeleton shows, then "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container, so a region that is rendered with "Loading events…" already in it stays silent.
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
