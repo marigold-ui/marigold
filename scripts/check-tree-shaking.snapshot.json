@@ -1739,7 +1739,7 @@
       ]
     },
     "Skeleton": {
-      "components": ["Skeleton"],
+      "components": ["Skeleton", "utils"],
       "system": [
         "defaultTheme",
         "hooks/useClassNames",
@@ -1844,6 +1844,7 @@
         "Label",
         "Menu",
         "Overlay",
+        "Skeleton",
         "Table",
         "Title",
         "icons",
