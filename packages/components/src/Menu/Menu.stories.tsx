@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { expect, spyOn, userEvent, waitFor } from 'storybook/test';
-import preview from '.storybook/preview';
+import { keepSheetsOpenInChromatic } from '.storybook/chromatic';
+import preview, { smallScreenWidth } from '.storybook/preview';
 import { Key } from '@react-types/shared';
 import { ClipboardPaste, Copy, Delete, Scissors } from '@marigold/icons';
 import { Description } from '../Description/Description';
@@ -618,9 +619,59 @@ DisabledWithDescription.test(
   }
 );
 
-export const Mobile = meta.story({
+// Each way of writing an item's label, for the accessible-name tests.
+export const ItemNames = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <Menu {...args} label="Actions">
+      <Menu.Item id="duplicate" textValue="Duplicate">
+        Duplicate
+        <Description>Creates a copy next to the original.</Description>
+      </Menu.Item>
+      <Menu.Item id="copy" textValue="Copy">
+        <Copy />
+        Co{'py'}
+        <Description>Copies to the clipboard.</Description>
+      </Menu.Item>
+      <Menu.Item id="paste" textValue="Paste">
+        <TextValue>Paste</TextValue>
+        <Description>Inserts from the clipboard.</Description>
+      </Menu.Item>
+      <Menu.Item id="rename" textValue="Rename">
+        {() => (
+          <>
+            Rename
+            <Description>Changes the name.</Description>
+          </>
+        )}
+      </Menu.Item>
+      <Menu.Item id="move" variant="master" textValue="Move">
+        <TextValue>Move</TextValue>
+      </Menu.Item>
+      <Menu.Item id="archive" variant="master" textValue="Archive">
+        {() => (
+          <>
+            <TextValue>Archive</TextValue>
+            <Description>Hides it from the list.</Description>
+          </>
+        )}
+      </Menu.Item>
+    </Menu>
+  ),
+});
+
+export const Mobile = meta.story({
+  beforeEach: keepSheetsOpenInChromatic,
+  tags: ['component-test'],
+  // Chromatic ignores the viewport global, so pin its capture to phone width.
+  parameters: {
+    chromatic: {
+      disableSnapshot: true,
+      viewports: [smallScreenWidth],
+      cropToViewport: true,
+    },
+  },
   globals: {
     viewport: { value: 'smallScreen' },
   },

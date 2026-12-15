@@ -1,8 +1,9 @@
-import type { ReactNode, Ref } from 'react';
+import { type ReactNode, type Ref, use } from 'react';
 import type RAC from 'react-aria-components';
 import { Text } from 'react-aria-components/Text';
 import type { AriaLabelingProps } from '@marigold/types';
 import type { SlotProps } from '../types';
+import { ItemLabelContext } from '../utils/ItemLabelContext';
 
 type RemovedProps = 'className' | 'style' | 'elementType' | 'slot';
 
@@ -29,13 +30,25 @@ const TextValue = ({
   children,
   ref,
   ...props
-}: TextValueProps) => (
-  // `slot` may be `null` (opt out of inherited slot context). RAC's
-  // `TextProps` narrows slot to `string`, but `useContextProps` (used
-  // internally by `<Text>`) accepts `null` at runtime.
-  <Text elementType={as} slot={slot as string | undefined} ref={ref} {...props}>
-    {children}
-  </Text>
-);
+}: TextValueProps) => {
+  const decorate = use(ItemLabelContext);
+
+  return (
+    // `slot` may be `null` (opt out of inherited slot context). RAC's
+    // `TextProps` narrows slot to `string`, but `useContextProps` (used
+    // internally by `<Text>`) accepts `null` at runtime.
+    <Text
+      elementType={as}
+      slot={slot as string | undefined}
+      ref={ref}
+      {...props}
+    >
+      {/* Reset, so a nested TextValue doesn't decorate a second time. */}
+      <ItemLabelContext value={null}>
+        {slot === 'label' && decorate ? decorate(children) : children}
+      </ItemLabelContext>
+    </Text>
+  );
+};
 
 export { TextValue };

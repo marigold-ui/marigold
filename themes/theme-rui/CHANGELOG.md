@@ -1,5 +1,330 @@
 # @marigold/theme-rui
 
+## 7.0.0-beta.1
+
+### Major Changes
+
+- e1c21d5: feat(DST-1866): open the Drawer as a swipeable bottom sheet on small screens
+
+  On small screens the `Drawer` now rises from the bottom as a sheet, built on the same internal `Sheet` as the tray. It fills almost the full height, leaves a strip of the dimmed page showing above it and has a handle at its top edge. The desktop Drawer looks and behaves as before.
+
+  What changes for users on small screens:
+
+  - A swipe down closes the drawer. When the content scrolls, the first swipe scrolls it back to the top and the next one closes it.
+  - Escape and a press on the dimmed page close it too. Before, only Escape and the close button did.
+  - `keyboardDismissable={false}` now works on small screens and turns off the swipe, Escape and the press outside together. Before, it was ignored there.
+  - The close button always shows, whatever `closeButton` is set to, so there is always a one-tap way out. It has a full touch target there.
+
+  Check two kinds of drawers. A drawer with its own close control in its content now shows two on small screens, so remove one or hide yours there. A drawer with a form now closes on a swipe or a press outside, so set `keyboardDismissable={false}` while the form has unsaved changes.
+
+  The docs describe how to protect unsaved changes: set `keyboardDismissable={false}` while a form is dirty and confirm with `useConfirmation` on the close button and "Cancel".
+
+  **Changed DOM.** On small screens the drawer is a single `dialog` named by its title, as before, but the element carrying `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. Tests that look the drawer up by role and name keep working. Tests or styles that rely on its old full-screen wrapper need updating. On every screen size the drawer's overlay no longer carries `data-testid="drawer-modal"`, so look the drawer up by role and name instead.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  On small screens `Sheet` draws the drawer's surface and its drag handle. The handle of every bottom sheet is now one `Sheet.dragHandle` slot, so the Tray's moves there too.
+
+  1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+  2. Move a customized `Tray.dragHandle` to `Sheet.dragHandle` and remove it from `Tray`. The handle no longer sits in the tray's grid, so give `Tray.container` three rows (title, content, actions), for example `grid-rows-[auto_1fr_auto]`.
+  3. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+  `marigold migrate v19` adds a `Sheet` theme component with theme-rui's handle when your theme has none, and warns about the surface styles and the moved handle. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+### Minor Changes
+
+- 3f1fdd1: feat(DST-1801): `Accordion` takes `space`, `p`, `px` and `py` for the spacing of every item
+
+  Set spacing once on the root instead of wrapping each panel's children in `Inset` or `Stack`. `space` sets the gap between the children of each `Accordion.Content`, `py` the content's vertical padding, and `px` the horizontal padding of header and content together, so the title stays aligned with the content. `p` takes an inset token and cannot be combined with `px` or `py`. An explicit `px` wins over the inset of a bled container. Without the props, Accordions render as before. The props need this version of `@marigold/theme-rui`, so update both packages together.
+
+  `AccordionProps` is now a type alias instead of an interface, as `CardProps` is, because `p` and `px`/`py` are mutually exclusive. Using it as a type, or spreading it into `<Accordion>`, works as before. Code that declares `interface MyProps extends AccordionProps` needs `type MyProps = AccordionProps & { … }` instead.
+
+- 4fa2823: feat(DST-1864): let a Divider run edge to edge in surface content
+
+  A horizontal `Divider` placed between sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. This works when the divider is a direct child of the content, or of a `Stack` that is a direct child of it, also when both sit inside a full-width or `unstyled` form. Dividers nested deeper, in a `Stack` aligned left, center or right, in a form with a `maxWidth` other than `full`, or in bled content look the same as before.
+
+  Existing dividers pick up the new look without code changes. There is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `div`. If you removed a divider because it stopped short of the edges, you can put it back.
+
+- 080a4d4: feat(DST-2041): lay out two-line CommandPalette rows with trailing content
+
+  A long label in a CommandPalette row now truncates at the end of its text instead of pushing the row out of the palette. A Badge in the label stays whole. Trailing content, any element in a row without a slot, sits at the end of the row. The icon and the trailing content line up with the label, and the description goes below them. Rows without a description keep their height.
+
+### Patch Changes
+
+- 2aef241: fix(DST-1615): scroll a `ToggleButton.Group` instead of overflowing narrow screens
+
+  When the buttons of a `ToggleButton.Group` don't fit, the group stays as wide as its container and the buttons scroll horizontally inside it, with a fade at the edge that has more buttons. Moving focus with the arrow keys scrolls the focused button into view, and a vertical mouse wheel scrolls the row. Groups that fit look the same as before.
+
+  The keyboard focus ring of a button inside a group now lines up with the group's border, so the scrolling group can't cut it off. A standalone `ToggleButton` keeps its current focus ring. Nothing changes in the component API or the rendered markup.
+
+- 027dae8: style(DST-1995): unselected `SegmentedControl` options meet WCAG AA contrast
+
+  Unselected options on the default track now use `text-secondary-bold`, so their labels reach at least 4.7:1 on every page background instead of 3.1–3.9:1. The ghost variant has no track and keeps `text-secondary`.
+
+- 0ebd73f: fix(DST-2035): TopNavigation draws its bottom line inside the bar, so the bar stays `--spacing-topbar` tall
+
+  The line was a `border-b`, which added 1px on top of full-height content. With a `SidebarRail`, whose height is the viewport minus `--spacing-topbar`, the page then scrolled by 1px and the rail sat 1px under the line. The line is now a border on a pseudo-element pinned to the bottom of the bar, so it looks the same as before and stays visible in forced-colors mode (Windows High Contrast). For that, a non-sticky TopNavigation (`sticky={false}`) is now `position: relative`.
+
+- Updated dependencies [2aef241]
+- Updated dependencies [3f1fdd1]
+- Updated dependencies [4fa2823]
+- Updated dependencies [e1c21d5]
+- Updated dependencies [fb444fc]
+- Updated dependencies [3c3b37e]
+- Updated dependencies [adaed2c]
+- Updated dependencies [52a8d98]
+- Updated dependencies [99d4a5c]
+- Updated dependencies [3950e5f]
+- Updated dependencies [a34b275]
+- Updated dependencies [f51d115]
+- Updated dependencies [45f5af0]
+- Updated dependencies [8648034]
+- Updated dependencies [297b4ac]
+- Updated dependencies [ca67814]
+- Updated dependencies [0ebd73f]
+- Updated dependencies [080a4d4]
+- Updated dependencies [080a4d4]
+  - @marigold/components@19.0.0-beta.1
+  - @marigold/system@19.0.0-beta.1
+
+## 7.0.0-beta.0
+
+### Major Changes
+
+- 3b1173a: feat(DST-1485): add a general-purpose `Popover` for arbitrary content
+
+  `<Popover>` opens a floating panel next to a trigger and holds any content: a list whose rows have their own controls, a search over such a list, or a short optional form. Until now the only "button opens a panel" component was `Menu`, whose items can't contain interactive controls, so panels like a notifications list had no accessible way to be built.
+
+  ```tsx
+  <Popover.Trigger>
+    <Button size="icon" aria-label="Notifications">
+      <Bell />
+    </Button>
+    <Popover placement="bottom end" size="large">
+      <Title>Notifications</Title>
+      <Popover.Content>
+        <ListView aria-label="Notifications">…</ListView>
+      </Popover.Content>
+    </Popover>
+  </Popover.Trigger>
+  ```
+
+  - `<Popover.Trigger>` wraps the trigger and the panel, like `Dialog.Trigger`. Its `dismissable` and `keyboardDismissable` props control how the panel closes. Both default to `true`.
+  - `<Popover>` renders a positioned panel on larger screens and a tray on small ones. `size` sets the panel's width: `small`, `medium` (the default), `large`, or `fit` to size it to its content. A `<Title>` and `<Description>` inside it form the header, and the title becomes the panel's accessible name.
+  - `<Popover.Content>` holds the body. If the window is too small for it, only the content scrolls and the header stays in place. Without it, the popover lays out all its children as the body. A `ListView` placed directly inside reaches the popover's edges by itself, and sits flush at the bottom and under a search. For other content, `bleed` removes the horizontal padding, like in `Drawer.Content` and `Panel.Content`.
+  - `<Popover>` is modal by default, following React Aria: focus stays inside and the rest of the page is hidden from assistive technology, while the page stays visible and a press outside or Escape closes the panel. `nonModal` keeps the page interactive, for panels without focusable controls. A non-modal popover now also closes on a press outside of it, not only when focus leaves it.
+  - `<Popover.Search>` sits next to `<Popover.Content>` and filters the list in it as the user types, for lists whose rows people act on in place. It is a borderless row spanning the popover that stays in view above the results. Under a `<Title>` it sits between two dividers, and without one it becomes the popover's header.
+
+  **BREAKING CHANGE:** the `Popover` theme entry is now a set of slots, and the `Popover` export is a different component.
+
+  - **Theme:** `Popover` used to be a single style. It is now an object with the slots `container`, `body`, `title`, `description`, `search` and `content`. The existing surface styles live in `container`, which every popover uses: the dropdowns of `Select`, `ComboBox`, `Autocomplete` and `TagField`, `Menu`, `ActionMenu`, the date pickers and the new `Popover`. A theme that still defines `Popover` as a single style throws as soon as a page renders one of these. `@marigold/theme-rui` is already updated.
+  - **Export:** `Popover` from `@marigold/components` used to be the internal overlay primitive behind those components. It now is the new component. The primitive is no longer exported. It was marked internal and undocumented, so no app code should import it.
+
+  ### Migrating a custom theme
+
+  Every theme maintained outside this repository that defines `Popover` needs this change. After upgrading, run `marigold migrate` from the project root. On 19.x it proposes the v19 migration, which does the change below. To do it by hand, move the existing styles into `container` and add the new slots:
+
+  ```ts
+  // Before
+  export const Popover: ThemeComponent<'Popover'> = cva({
+    base: ['bg-white shadow-lg', 'placement-bottom:mt-1'],
+  });
+
+  // After
+  export const Popover: ThemeComponent<'Popover'> = {
+    container: cva({
+      base: ['bg-white shadow-lg', 'placement-bottom:mt-1'],
+    }),
+    body: cva({}),
+    title: cva({}),
+    description: cva({}),
+    search: cva({}),
+    content: cva({}),
+  };
+  ```
+
+  Empty slots keep the existing dropdowns and menus working. The new `<Popover>` component needs real styles in `body`, `title`, `description`, `search` and `content` to get padding, widths and the header layout. Copy them from [theme-rui's `Popover.styles.ts`](https://github.com/marigold-ui/marigold/blob/main/themes/theme-rui/src/components/Popover.styles.ts) and adjust them to the theme. Run the typechecker afterwards. The slot record in `@marigold/system` is exhaustive, so it flags a missing slot.
+
+- 0ae0ce2: feat(DST-1839): give `Stepper` a compact layout on small screens and animated step changes
+
+  On phones the stepper no longer overflows its container. Below the small-screen breakpoint it switches on its own to a track with one segment per step, with a "Step 2 of 4" counter and the name of the current step below it, so any number of steps fits and the user always sees where they are. Finished steps stay tappable, and a step that failed turns red with a warning icon above its segment. `hideLabels` now only affects large screens, because small screens show the current step's label anyway.
+
+  Moving to another step now fills the line toward it and glides the highlight to the new step, with the same timing as the `Tabs` indicator. The motion is turned off when the user prefers reduced motion. A failed step that is current now gets the current outline on large screens too, with its warning icon inside, instead of a red outline.
+
+  Nothing changes in the component API, and apps using `@marigold/theme-rui` need no code changes. Upgrade `@marigold/components` and `@marigold/theme-rui` together.
+
+  **BREAKING CHANGE:** the `Stepper` theme entry has six new required slots.
+
+  - **Before:** `Stepper` had the slots `container`, `item`, `link`, `marker`, `label`, `connector` and `count`.
+  - **After:** it also has `root`, `summary`, `currentLabel`, `segment`, `progressFill` and `currentIndicator`. The stepper's layout, the small-screen parts and the outline of the current marker now come from these slots. `@marigold/theme-rui` is already updated.
+
+  ### Migrating a custom theme
+
+  Every theme maintained outside this repository that defines `Stepper` needs the six new slots. After upgrading, run `marigold migrate` from the project root. It adds them with styles that keep the theme's current row on every screen size. The component hides the small-screen parts until a theme styles them, so most slots start empty. Only `summary` needs styles, to keep the `hideLabels` counter visible.
+
+  ```ts
+  root: cva({}),
+  summary: cva({ base: 'items-center gap-x-2 in-data-hide-labels:flex' }),
+  currentLabel: cva({}),
+  segment: cva({}),
+  progressFill: cva({}),
+  currentIndicator: cva({}),
+  ```
+
+  To get the compact layout on small screens as well, copy these slots and the `max-sm:` rules on the existing ones from [theme-rui's `Stepper.styles.ts`](https://github.com/marigold-ui/marigold/blob/main/themes/theme-rui/src/components/Stepper.styles.ts), then move the current marker's fill into `currentIndicator`. Only move the fill together with the `max-sm:` rules. On small screens the component renders `currentIndicator` inside the segment, so a theme that keeps its row there would lose the current step's fill. Run the typechecker afterwards. The slot record in `@marigold/system` is exhaustive, so it flags a missing slot.
+
+- bfbfe77: refactor(DST-1865): build the mobile tray on React Aria's `Sheet`
+
+  The bottom sheet behind Select, ComboBox, Autocomplete, TagField, DatePicker, DateRangePicker, Menu, ActionMenu and the Calendar presets on small screens now runs on React Aria's `Sheet` through a new internal `Sheet` primitive, instead of its own `motion` drag handling. The components and their props are unchanged.
+
+  What changes for users of those components on small screens:
+
+  - A downward swipe anywhere on the tray closes it, not only on the drag handle. When the content can scroll, it scrolls first.
+  - The backdrop fades with the swipe.
+  - Focus returns to the trigger on close, also without reduced motion.
+  - Escape and a press outside are ignored while the tray slides in, so a double tap on the trigger opens it instead of closing it again.
+  - Opening the mobile ComboBox, Autocomplete or TagField no longer scrolls the page behind the tray.
+  - The tray moves above the on-screen keyboard instead of staying behind it, so the results and actions stay in view while typing.
+  - The search field in a tray uses 16px text, so iOS Safari no longer zooms in when it gets focus.
+
+  The [Responsive](/foundations/responsive#overlays-on-small-screens) foundations page describes how the tray behaves.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`. An older theme without `Sheet` styles makes the tray throw on small screens.
+
+  ### Custom theme migration
+
+  This release adds a new required theme component, `Sheet`, and removes the `overlay` slot from the `Tray` theme component. **Custom themes must be updated, or every tray-based component throws on small screens.**
+
+  Without a `Sheet` entry, the page throws as soon as a Select, ComboBox, Autocomplete, TagField, DatePicker, DateRangePicker, Menu or ActionMenu renders on a small screen, even before it opens:
+
+  ```
+  Error: Component "Sheet" is missing styles in the current theme.
+  ```
+
+  1. Add a `Sheet` theme component. `backdrop` dims the page behind the tray, `container` is the tray surface and `content` is the dialog inside it:
+
+     ```ts
+     import { cva } from '@marigold/system';
+
+     export const Sheet = {
+       backdrop: cva({
+         base: "data-[stack-index='0']:bg-overlay-backdrop",
+       }),
+       container: cva({
+         base: [
+           'w-full border-0 inset-shadow-black inset-shadow-sm/20',
+           'rounded-b-none ui-surface shadow-elevation-overlay outline-hidden',
+         ],
+       }),
+       content: cva({ base: 'outline-hidden' }),
+     };
+     ```
+
+  2. Remove `overlay` from your `Tray` theme component. Its backdrop styles belong in `Sheet.backdrop`. Positioning such as `fixed inset-0` is no longer needed.
+  3. Move the surface styles (background, border, shadow, rounding) from `Tray.container` to `Sheet.container`. `Tray.container` only lays out the grid inside the tray now, for example `grid grid-rows-[auto_auto_1fr_auto]`.
+  4. Replace `group-[[role=dialog]]/tray:` with `group-data-tray/tray:` wherever your theme styles something inside a tray, as the ListBox and Calendar styles do. The tray's group moved off the dialog element, so the old selector silently matches nothing and the list or calendar in a tray gets its ring and padding back.
+  5. Keep theme-rui's `@keyframes fade-in` and its `--animate-fade-in` variable, which a theme copied from theme-rui already has. The backdrop fades with the swipe through these keyframes. Without them the page still dims, but the dim does not follow the tray.
+
+  `marigold migrate v19` does steps 1 and 4 for you: it adds the `Sheet` theme component with these styles when your theme has a `Tray`, rewrites the tray selector in theme files that import from `@marigold/`, and warns that `Tray.overlay` and the surface styles have moved, since steps 2 and 3 depend on your customizations. A selector in a plain CSS file needs step 4 by hand.
+
+  The tray sets `--sheet-chrome` on its dialog, the height its handle, title and actions take up. Theme styles that give tray content a fixed height can use `calc(var(--sheet-available) - var(--sheet-chrome))` instead of a hard-coded offset.
+
+- 6d5702b: refactor(DST-1867): render the mobile Sidebar drawer through the internal `Sheet`
+
+  On small screens the `Sidebar` (single column and `Sidebar.Rail`) now opens as a full-width sheet from the start edge, built on the same internal `Sheet` as the tray. Props and the desktop sidebar are unchanged.
+
+  What changes for users on small screens:
+
+  - A swipe toward the start edge closes the drawer. Swiping up and down still scrolls the navigation, and drilling into a section slides inside the drawer without moving it.
+  - The slide in and out follows the swipe and mirrors in right-to-left languages, where the drawer comes from the right.
+  - Escape, the close button, tapping a link and <kbd>Cmd+B</kbd> / <kbd>Ctrl+B</kbd> close it as before, and focus returns to the toggle.
+
+  **Changed accessibility contract.** The open drawer is now a `dialog` named "Sidebar" ("Seitenleiste" in German). The `aside` inside it no longer carries that name, so it is no longer announced as a named complementary landmark. Tests that look the mobile drawer up by its landmark, for example `getByRole('complementary', { name: 'Sidebar' })`, need `getByRole('dialog', { name: 'Sidebar' })` instead. The desktop sidebar keeps its named `aside`.
+
+  Update `@marigold/theme-rui` together with `@marigold/components`.
+
+  ### Custom theme migration
+
+  The `Sidebar` theme component loses its `overlay` and `modal` slots, and theme-rui no longer defines `animate-slide-in-left` / `animate-slide-out-left`.
+
+  1. Remove `overlay` and `modal` from your `Sidebar` theme component. The backdrop, surface, shadow and slide now come from `Sheet`. Keep styling the drawer's contents through `Sidebar.root`.
+  2. Remove any `animate-slide-in-left` / `animate-slide-out-left` classes and the `--animate-slide-in-left`, `--animate-slide-out-left` and `@keyframes slide-in-left` definitions from your theme, unless your own app uses them.
+  3. If your `Sheet.container` styles only bottom sheets, scope them to `data-[position=bottom]:` and give the drawer its own look with `data-[position=left]:` / `data-[position=right]:`. theme-rui squares the drawer's corners and keeps the lit top rim on bottom sheets only:
+
+     ```ts
+     container: cva({
+       base: [
+         'w-full border-0 ui-surface shadow-elevation-overlay outline-hidden',
+         'data-[position=bottom]:rounded-b-none',
+         'data-[position=bottom]:inset-shadow-black data-[position=bottom]:inset-shadow-sm/20',
+         'data-[position=left]:rounded-none data-[position=right]:rounded-none',
+       ],
+     }),
+     ```
+
+  `marigold migrate v19` adds a `Sheet` theme component with these styles when your theme has a `Tray` or a `Sidebar`, and warns that `Sidebar.overlay` and `Sidebar.modal` have moved. Steps 1 to 3 depend on your customizations, so make them by hand.
+
+### Minor Changes
+
+- db282aa: feat(DST-1949): add CommandPalette
+
+  `CommandPalette` is a searchable list of pages and actions that opens with ⌘K (Ctrl+K on Windows and Linux). It opens as a centred dialog on larger screens and as a tray on small ones. The first row is always active, so Enter runs the top match.
+
+  `CommandPalette.Trigger` holds the open state and the shortcut, like `Dialog.Trigger`, and opens the palette from `CommandPalette.Button` or any other button inside it. The palette takes `CommandPalette.Group` and `CommandPalette.Item` as children, and props for the placeholder, the empty state and loading. Each `CommandPalette.Item` needs an `id`, which `onAction` receives. Results are filtered as the user types. Pass `filter={false}` to the palette to load all results yourself, or to a group whose rows come from a server search while the other groups keep the built-in match, and set `loading` while they load. `onSearchChange` hands the term to a server search once people pause typing. A group with a `prefix`, such as `e:` for events, narrows the search to that group when people type it, and the term arrives without the prefix. Enter pressed while server results are still on their way runs the first of the new rows. Screen readers hear when a search finds nothing and when loading takes longer than a second. With `more`, for example "More events…", the group ends with a row that narrows the search to it.
+
+  `Menu.Item` now derives its `textValue` from plain-text children. Typeahead in a `Menu` therefore works without setting `textValue` by hand.
+
+  The `Sidebar` shortcut now follows the same rules as the palette's. It listens for ⌘B on Apple devices and Ctrl+B elsewhere, no longer both, so Ctrl+B on a Mac moves the cursor in text fields again. It also leaves the key to a field that handles it first, for example a rich-text editor that binds it to bold.
+
+  The theme adds a `--text-2xs` token (10px), a step below `text-xs`, used by the palette's key caps.
+
+  The CLI knows the new component and its theme slots.
+
+- 0d96d86: feat(DSTSUP-299): NumberField can show its maximum next to the value
+
+  Set `showMaxValue` on a `NumberField` with a `maxValue` to show the value and the maximum together, for example "1 / 2". Screen readers hear "of 2" as part of the field's description when focus enters the field. The maximum uses the field's `formatOptions`. Nothing is shown without a finite `maxValue` or without the prop. `NumberField` has a new required `maxValue` theme slot, and `marigold migrate v19` adds it to consumer themes.
+
+### Patch Changes
+
+- f46e8fa: style(DSTSUP-337): more space between rail entries, and sidebar group headings in full ink
+
+  Users reported that the sidebar's entries run together and that the group headings in the panel read weaker than the links below them.
+
+  - **Rail:** the entries, including the pinned footer entries, are now 6px apart instead of 2px, using the `tight` spacing token. The tiles and their hover and current fills keep their size, on the collapsed rail too. A rail with many sections is a few pixels taller per entry and starts to scroll sooner.
+  - **Group headings:** `Sidebar.GroupLabel` captions now use `foreground` instead of `secondary`, the same ink as the links. Size, weight and the space above them still mark them as headings.
+
+  Rail labels keep their size and colour.
+
+- 1904db5: fix(DSTSUP-339): keep button outlines sharp while pressed, and ease the press
+
+  A pressed primary, secondary or destructive button, or a menu trigger, shrank as a whole. That blurred its 1px outline whenever an edge landed between device pixels and left a light seam between outline and fill, so the button looked cut off. The label still shrinks, but the frame now stays in place and its outline moves inside, so the button reads 1px smaller on every side without blurring. The corners of these buttons and of the action bar also no longer show a faint light seam at rest.
+
+  These surfaces now paint their fill and outline on a `::before` and form their own stacking context.
+
+  The press also no longer jumps. Every button variant now eases into the pressed state in 90ms and back out in 180ms. Nothing to change on your side.
+
+- 1904db5: fix(DSTSUP-339): keep the focus ring of a control in a truncated table cell visible
+
+  In a `Table` with `overflow="truncate"`, or a cell with that override, the cell clipped the top and bottom of the focus ring of a button or link inside it. The ring now shows in full. Cell size and where text truncates are unchanged, and the expand chevron of an expandable row keeps its full click target. Nothing to change on your side.
+
+- Updated dependencies [d94a9a3]
+- Updated dependencies [d94a9a3]
+- Updated dependencies [3b1173a]
+- Updated dependencies [3244580]
+- Updated dependencies [70de810]
+- Updated dependencies [0ae0ce2]
+- Updated dependencies [bfbfe77]
+- Updated dependencies [6d5702b]
+- Updated dependencies [3250bc7]
+- Updated dependencies [db282aa]
+- Updated dependencies [75963a6]
+- Updated dependencies [0d96d86]
+- Updated dependencies [1904db5]
+  - @marigold/system@19.0.0-beta.0
+  - @marigold/components@19.0.0-beta.0
+
 ## 6.4.2
 
 ### Patch Changes

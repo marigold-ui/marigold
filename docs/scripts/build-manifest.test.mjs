@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { cleanProse, parseComponentDoc, stripTags } from './build-manifest.mjs';
+import {
+  cleanProse,
+  isSearchable,
+  parseComponentDoc,
+  stripTags,
+} from './build-manifest.mjs';
 
 // Unit coverage for the MDX → searchable-prose extraction behind
 // public/component-search.json. The regex stripping is best-effort, so these
@@ -148,5 +153,18 @@ describe('parseComponentDoc', () => {
     ].join('\n');
 
     expect(parseComponentDoc(withTildeFence).headings).toEqual(['Usage']);
+  });
+});
+
+describe('isSearchable', () => {
+  test('indexes component pages and the migration guides', () => {
+    expect(isSearchable(['components', 'form', 'combobox'])).toBe(true);
+    expect(isSearchable(['getting-started', 'migration-v19'])).toBe(true);
+  });
+
+  test('leaves other pages out', () => {
+    expect(isSearchable(['getting-started', 'cli'])).toBe(false);
+    expect(isSearchable(['getting-started', 'migration-notes'])).toBe(false);
+    expect(isSearchable(['foundations', 'responsive'])).toBe(false);
   });
 });

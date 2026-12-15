@@ -573,7 +573,7 @@ ControlEdge.test(
 );
 
 // Translucent because each solid rung matches one of the three grounds exactly:
-// `disabled-surface` is the page ground, `disabled-border` the `selected` fill.
+// charcoal-100 is the page ground, charcoal-300 the `selected` fill.
 const ControlEdgeDisabledSpecimen = () => (
   <Inline space="regular">
     <Checkbox label="Checkbox" checked disabled />
@@ -606,9 +606,8 @@ export const ControlEdgeDisabled = meta.story({
         The same edge dimmed: <code>--color-control-edge-disabled</code>, which
         is <code>--color-control-border</code> stepped &minus;0.06. It stays
         translucent because a disabled mark has three grounds to survive, and
-        the picked row is the hard one: its <code>selected</code> fill and{' '}
-        <code>disabled-border</code> are the same palette step, so an opaque
-        edge there is not dim but gone.
+        the picked row is the hard one: its <code>selected</code> fill is
+        charcoal-300, so an opaque charcoal-300 edge there is not dim but gone.
       </p>
       <ControlEdgeDisabledSpecimen />
     </Stack>

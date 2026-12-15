@@ -1,0 +1,435 @@
+---
+title: Migrating to v19
+description: Upgrade an app or a custom theme from Marigold 18 to 19, step by step, with what the codemod does for you.
+badge: new
+---
+
+This guide takes an app, or a theme maintained outside this repository, from Marigold **18** to **19**. Read it top to bottom, as a person or as an AI agent. Every entry says what changed, shows a before and after, explains why, and lists the gotchas.
+
+Each change was checked against the v19 source and against a real `marigold migrate v19` run, as a dry run and applied, on an app and on a standalone theme package. The tags say what that run does, not what it should do.
+
+## How to use this guide
+
+Point your agent at this page, `marigold docs migration-v19` from the CLI, together with `marigold docs <Component>` for the current props.
+
+1. **Upgrade the packages together.** Bump `@marigold/components`, `@marigold/system` and `@marigold/theme-rui` (or your own theme's `@marigold/system`) to 19 in one go. A v19 component with a v18 theme throws on small screens, see [B1](#b1-new-required-sheet-theme-component-auto).
+2. **Run the codemod.** From the package that declares `@marigold/components`, or `@marigold/system` for a standalone theme package, run `marigold migrate v19 . --dry-run` and read the report. Then run `marigold migrate v19 .` to apply it. It edits what it can and warns about the rest.
+3. **Run your typechecker.** The slot records in `@marigold/system` are exhaustive, so the typechecker lists every theme slot that is missing or gone, and every removed prop or export the codemod left alone.
+4. **Work through the entries below** that the report or the typechecker points at, then the `[manual]` ones, which neither can see.
+5. **Commit** the code together with the `"marigold": { "migrated": "v19" }` field the applied run adds to your `package.json`.
+
+### What the codemod does and what you do
+
+| Tag             | Meaning                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| **`[auto]`**    | The codemod edits this for you. Documented so you understand it and can catch the cases it leaves out. |
+| **`[flagged]`** | The codemod finds it and prints a warning, but does not change it. You apply the fix.                  |
+| **`[manual]`**  | Neither the codemod nor, in most cases, the typechecker sees this. You find and change it by hand.     |
+| **`[adopt]`**   | Not required. Guidance for taking on something new in v19.                                             |
+
+Run in a terminal, the codemod lists the steps that would change something and lets you pick. To apply only some of them in a script, pass their names to `--only`. The v19 steps for application code are `date-imports`, `combobox-value-props`, `system-svg` and `system-text-class-maps`. A theme package needs `scaffold-components` (adds the `Sheet` styles), `restructure-to-slots` (moves the `Popover` styles into slots), `stub-missing-slots` (adds the slots that are new in v19, such as those of `Stepper` and `NumberField`) and `tray-group-selector` (rewrites theme selectors). A run that leaves any of these out is still recorded as done.
+
+## Section A: App developers
+
+### A1. Forms
+
+#### A1.1 Date values and helpers come from `@marigold/components` `[auto]` `[adopt]`
+
+**What changed.** `@marigold/components` re-exports what an app needs to give a value to `DatePicker`, `DateField`, `DateRangePicker`, `Calendar`, `RangeCalendar` and `TimeField`:
+
+- the classes `CalendarDate`, `CalendarDateTime`, `ZonedDateTime` and `Time`
+- the helpers `parseDate`, `parseDateTime`, `parseZonedDateTime`, `parseTime`, `parseAbsoluteToLocal`, `today`, `now`, `getLocalTimeZone`, `fromDate`, `toCalendarDate`, `toCalendarDateTime`, `toTime`, `isSameDay`, `isWeekend`, `minDate` and `maxDate`
+- the types `DateValue`, `TimeValue` and `DateDuration`
+- `useLocale`, which reads the locale `I18nProvider` sets, for helpers that need one, such as `isWeekend(date, locale)`
+
+The codemod step `date-imports` moves these imports for you and merges them into an existing `@marigold/components` import.
+
+```diff
+- import { DatePicker } from '@marigold/components';
+- import { parseDate, type DateValue } from '@internationalized/date';
++ import { DatePicker, parseDate, type DateValue } from '@marigold/components';
+```
+
+**Why.** These names used to need a direct install of `@internationalized/date`, and the docs wrongly called it a peer dependency. It has always been a regular dependency of `@marigold/components`, so the app does not need its own copy.
+
+**Gotchas.**
+
+- Nothing breaks if you skip this. Imports from `@internationalized/date` keep working, since the values are the same.
+- Marigold re-exports a fixed list, not the whole package. Anything else, such as `DateFormatter`, another calendar system or `startOfWeek`, stays on `@internationalized/date`, and so does a namespace import (`import * as date from '@internationalized/date'`). The codemod leaves those where they are. For formatting a date, `<DateFormat>` usually replaces `DateFormatter`.
+- The codemod does not move `useLocale` from `@react-aria/i18n`. Import it from `@marigold/components` by hand: it reads the same context as `I18nProvider`, which the `@react-aria/i18n` copy does not always do.
+- The codemod does not touch `package.json`. Once nothing imports `@internationalized/date` any more, remove it from your dependencies yourself.
+
+#### A1.2 `value` means the selected option on `ComboBox` and `Autocomplete` `[auto]` `[flagged]` `[manual]`
+
+**What changed.** `<ComboBox>` and `<Autocomplete>` use `value`, `defaultValue` and `onChange` for the selected option's key, the same as `<Select>` and React Aria. The input text moved to `inputValue`, `defaultInputValue` and `onInputChange`. Use the new `value` props in place of `selectedKey`, `defaultSelectedKey` and `onSelectionChange`, which React Aria has deprecated.
+
+```diff
+  <ComboBox
+-   value={filterText}
+-   onChange={setFilterText}
+-   selectedKey={animal}
+-   onSelectionChange={setAnimal}
++   inputValue={filterText}
++   onInputChange={setFilterText}
++   value={animal}
++   onChange={setAnimal}
+    label="Animal"
+  >
+```
+
+The codemod step `combobox-value-props` renames both prop sets on every `ComboBox` and `Autocomplete` element in one pass, so `value` becomes `inputValue` before `selectedKey` becomes `value`. It skips elements that already use `inputValue`.
+
+**Why.** The old names meant the opposite of the same names on `Select` and in React Aria, which led agents and people to wire the wrong state.
+
+**Gotchas.**
+
+- **Spread props** get a warning but no change. A react-hook-form `{...field}` spread now hands the field's string to the selected key, and the typechecker reports `onChange` as incompatible. Pass the handler explicitly: `inputValue={field.value} onInputChange={field.onChange}` for the text, or `value={field.value} onChange={field.onChange}` for a selection.
+- **Your own wrapper components** that take `value` and `onChange` and pass them on are renamed on the inner `ComboBox`, but their callers are not. That is correct when the wrapper's `value` meant the text, as before. If you want the wrapper to follow the new meaning, rename its props and its callers by hand. Neither the codemod nor the typechecker flags the callers.
+- **A string `value` still compiles,** because a key can be a string. It is then looked up as an option `id`, and the input stays empty. Check every `value` the codemod did not touch, for example one set in a wrapper or a spread.
+- Run the codemod once. The applied run records `v19` in `package.json`, and a second named run refuses to start, so it cannot rename the new `value` to `inputValue` again.
+
+#### A1.3 `Autocomplete` runs `onSubmit` together with `onChange` `[manual]`
+
+**What changed.** When an option is picked, `<Autocomplete>` calls both your selection handler and `onSubmit`. In v18 a consumer `onSelectionChange` replaced the handler that called `onSubmit`, so `onSubmit` never ran for a picked option. The codemod renames `onSelectionChange` to `onChange` (A1.2), and from then on both run.
+
+**Why.** `onSubmit` is how an `Autocomplete` reports a search, so it should not depend on whether you also listen to the selection.
+
+**Gotchas.**
+
+- An `Autocomplete` that sets `onSelectionChange` (now `onChange`) and `onSubmit` and does the same work in each, such as a navigation, now does it twice. Keep the work in one of them.
+- Neither the codemod nor the typechecker reports this.
+
+#### A1.4 `NumberField` can show its maximum `[adopt]`
+
+`showMaxValue` on a `NumberField` with a finite `maxValue` shows the value and the maximum together, for example "1 / 2". Nothing changes without the prop. A custom theme needs the new `maxValue` slot, see [B7](#b7-numberfield-maxvalue-slot-auto).
+
+### A2. Overlays
+
+#### A2.1 `Popover` is a new public component, the internal primitive is gone `[flagged]` `[manual]`
+
+**What changed.** `Popover` from `@marigold/components` used to be the internal overlay primitive behind `Select`, `ComboBox`, `Menu` and the date pickers. It was marked internal and undocumented. In v19 the name belongs to a new compound component for arbitrary content next to a trigger:
+
+```tsx
+<Popover.Trigger>
+  <Button size="icon" aria-label="Notifications">
+    <Bell />
+  </Button>
+  <Popover placement="bottom end" size="large">
+    <Title>Notifications</Title>
+    <Popover.Content>
+      <ListView aria-label="Notifications">…</ListView>
+    </Popover.Content>
+  </Popover>
+</Popover.Trigger>
+```
+
+The primitive is no longer exported.
+
+**Why.** Until now the only "button opens a panel" component was `Menu`, whose items can't hold interactive controls.
+
+**Gotchas.**
+
+- Rebuild a panel that used the old primitive with `Popover.Trigger` and `Popover`, see `marigold docs Popover`, or with the component it was built for.
+- A `<Popover>` that sets one of the old props (`open`, `keyboardDismissDisabled`, `matchTriggerWidth`, `isNonModal`, `trigger`, `UNSTABLE_portalContainer`, `render`) no longer compiles, and the codemod warns on it. It also warns on a `<Popover>` with its own `triggerRef`, which still compiles.
+- A `<Popover>` that sets none of these, or passes them through a spread, still compiles. It now renders the new component: a modal dialog, a tray on small screens, no longer as wide as its trigger. The codemod warns on every `<Popover>` that isn't inside a `<Popover.Trigger>` in the same file, with its line. When it ends up inside a trigger some other way, through another component or a variable, the warning is a false alarm, and the run can't tell.
+- The new `Popover` is modal by default. Pass `nonModal` for a panel without focusable controls.
+- A custom theme needs real styles in the new `Popover` slots before this component looks right, see [B5](#b5-popover-is-a-set-of-slots-auto-manual).
+
+#### A2.2 `Tray` lost `keyboardDismissable`, `dismissable` covers all ways to close `[flagged]` `[manual]`
+
+**What changed.** `Tray` now renders on an internal `Sheet`, and its props come from there. `keyboardDismissable` is gone. `dismissable` turns the swipe, Escape and a press outside on or off together. Escape and a press outside can't be set separately any more.
+
+```diff
+- <Tray keyboardDismissable={false}>
++ <Tray dismissable={false}>
+```
+
+**Why.** On a bottom sheet a swipe, Escape and a press outside are one gesture family. Allowing one while blocking another left the tray half closable.
+
+**Gotchas.**
+
+- The codemod and the typechecker report `keyboardDismissable` on `Tray`. The codemod doesn't rewrite it, because `dismissable={false}` blocks more than `keyboardDismissable={false}` did. Drop `keyboardDismissable={true}`, it was the default. Passed through a spread, the prop reaches neither: it compiles and is ignored, so Escape closes that tray again.
+- `dismissable={false}` used to block only a press outside, and Escape still closed the tray. It now blocks Escape and the swipe too. Make sure a non-dismissable tray has a button that closes it.
+- The release note of DST-1865 says the props are unchanged. That is true for the components that use a tray on small screens (`Select`, `ComboBox`, `Menu` and the others), not for `Tray` itself.
+
+#### A2.3 `Drawer` opens as a bottom sheet on small screens `[flagged]` `[manual]`
+
+**What changed.** On small screens the `Drawer` rises from the bottom as a sheet with a handle at its top edge. The desktop Drawer is unchanged. On small screens:
+
+- A swipe down closes it, and so do Escape and a press on the dimmed page. Before, only Escape and the close button did.
+- `keyboardDismissable={false}` now works there and turns off the swipe, Escape and the press outside together. Before, it was ignored on small screens.
+- The close button always shows, whatever `closeButton` is set to.
+
+**Changed DOM.** The element with `role="dialog"` is now the sheet, and the drawer's parts sit in a plain element inside it. On every screen size the drawer no longer carries `data-testid="drawer-modal"`.
+
+**Why.** A drawer that fills the screen on a phone had no gesture to close it and no visible way out when `closeButton` was off.
+
+**Gotchas.**
+
+- A drawer with its own close control in its content shows two on small screens. Remove one, or hide yours below `sm`.
+- A drawer with a form now closes on a swipe or a press outside. Set `keyboardDismissable={false}` while the form has unsaved changes, and confirm with `useConfirmation` on the close button and "Cancel".
+- Tests that use `getByTestId('drawer-modal')` fail. Look the drawer up with `getByRole('dialog', { name: '<title>' })`. The codemod warns on test files that mention `drawer-modal`: `*.test.*`, `*.spec.*`, Cypress `*.cy.*` and files in `__tests__`, inside the folder it migrates. Search shared helpers, page objects and a separate end-to-end package by hand. Tests and styles that rely on the old full-screen wrapper need updating by hand too.
+
+#### A2.4 The mobile `Sidebar` is a dialog, and its shortcut follows the platform `[flagged]` `[manual]`
+
+**What changed.** On small screens the `Sidebar` (single column and `Sidebar.Rail`) opens as a sheet from the start edge and closes with a swipe toward that edge. The open drawer is a `dialog` named "Sidebar" ("Seitenleiste" in German). The `aside` inside it no longer carries that name, so it isn't announced as a named landmark there. The desktop sidebar keeps its named `aside`.
+
+The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+B</kbd> elsewhere, no longer both. It also leaves the key to a focused field that handles it first, such as a rich-text editor.
+
+**Why.** The mobile drawer had its own slide and backdrop, with no swipe, and <kbd>Ctrl+B</kbd> on a Mac stole the cursor movement in text fields.
+
+**Gotchas.**
+
+- Tests that find the mobile drawer with `getByRole('complementary', { name: 'Sidebar' })` need `getByRole('dialog', { name: 'Sidebar' })`. The codemod warns on the same test files as in [A2.3](#a23-drawer-opens-as-a-bottom-sheet-on-small-screens-flagged-manual) when they query `complementary` with the name "Sidebar" or "Seitenleiste". A name from a variable isn't recognized. A query for the desktop sidebar is still right, so check which one the test means.
+- Tests that press <kbd>Ctrl+B</kbd> to toggle the sidebar on a simulated Mac, or <kbd>Cmd+B</kbd> elsewhere, no longer toggle it.
+
+#### A2.5 Trays on small screens behave differently, with no code change `[manual]`
+
+`Select`, `ComboBox`, `Autocomplete`, `TagField`, `DatePicker`, `DateRangePicker`, `Menu`, `ActionMenu` and the calendar presets open a tray on small screens, as before. Their props are unchanged. What a user, or an end-to-end test, notices:
+
+- A downward swipe anywhere on the tray closes it, not only on the handle. Scrollable content scrolls first.
+- Escape and a press outside are ignored while the tray slides in.
+- A search field in a tray takes focus only after the slide-in.
+- The tray moves above the on-screen keyboard.
+
+**Gotchas.**
+
+- End-to-end tests that press Escape or click outside right after opening a tray may need to wait for the slide-in.
+
+### A3. Styling and `@marigold/system`
+
+#### A3.1 `<SVG>` removed from `@marigold/system` `[auto]` `[flagged]`
+
+**What changed.** `<SVG>` and `SVGProps` are no longer exported. Use an icon from `@marigold/icons`, or a native `<svg>`.
+
+The codemod step `system-svg` turns each `<SVG>` into an `<svg>` that renders the same: `size` becomes `width` and `height` (24 without `size`), `color` becomes a `text-*` class, and `flex-none fill-current` is added in front of your own classes.
+
+```diff
+- <SVG size={32} color="info-accent" viewBox="0 0 24 24">
++ <svg className="flex-none fill-current text-info-accent" width={32} height={32} viewBox="0 0 24 24">
+    <path d="…" />
+- </SVG>
++ </svg>
+```
+
+**Why.** `<SVG>` was the base for icons before `@marigold/icons`. A native `<svg>` with Tailwind classes does the same job.
+
+**Gotchas.** The codemod reports these and leaves them to you:
+
+- `SVGProps` imports. It removes the `SVG` import but keeps `type SVGProps`, so the file fails to build until you replace it with `ComponentProps<'svg'>` from React.
+- Spread props. A `size` or `color` in the spread is not an SVG attribute, and a `className` in it replaces `flex-none fill-current`. Combine them with `cn()`.
+- A `color` or `className` that is not a string literal, re-exports such as `export * from '@marigold/system'`, and `SVG` used as a value.
+
+#### A3.2 `fontWeight` and `textSize` removed from `@marigold/system` `[auto]` `[flagged]`
+
+**What changed.** The class maps `fontWeight` and `textSize`, deprecated in v18, are no longer exported. The `FontWeightProp` and `FontSizeProp` types and the `weight` and `fontSize` props on `<Text>` are unchanged.
+
+The codemod step `system-text-class-maps` keeps your app building: it replaces the import with a copy of the map under the same name in each file that imports it.
+
+**Why.** Components stopped reading these maps in v18.
+
+**Gotchas.**
+
+- The copied maps are a stopgap. Replace each use with the `weight` or `fontSize` prop on `<Text>`, or with the Tailwind class, for example `font-bold` for `fontWeight.bold`, then delete the copy.
+
+  ```tsx
+  <h1 className={cn('font-bold', 'text-2xl')}>Title</h1>
+  ```
+
+- A re-export such as `export { fontWeight } from '@marigold/system'` and namespace access such as `system.fontWeight` get a warning and need a manual change.
+
+#### A3.3 The `disabled-border` token is removed `[flagged]` `[manual]`
+
+**What changed.** `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are gone. Use `control-edge-disabled`, the translucent disabled edge that Checkbox and Radio draw:
+
+```diff
+- <div className="border border-disabled-border">
++ <div className="border border-control-edge-disabled">
+```
+
+**Why.** The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+**Gotchas.**
+
+- The codemod reports every `disabled-border` utility and `var(--color-disabled-border)` with its replacement, and doesn't rewrite them. A class name built from parts, such as `` `border-${tone}-border` ``, isn't found.
+- A utility for a token that doesn't exist draws nothing and raises no error, so a missed usage shows up as a missing edge, not a build failure.
+- A theme or app that defines `--color-disabled-border` itself keeps it, and the codemod doesn't report its usages.
+
+### A4. Layout and navigation, no code change
+
+#### A4.1 `Stepper` on small screens `[manual]`
+
+Below the small-screen breakpoint the `Stepper` switches to a track with one segment per step, a "Step 2 of 4" counter and the name of the current step. `hideLabels` now only affects large screens. The component API is unchanged.
+
+**Gotchas.**
+
+- Tests that assert on step labels or markers at a small viewport see the compact layout instead.
+- A custom theme keeps its current row on every screen size until it adopts the new slots, see [B6](#b6-stepper-has-six-new-slots-auto-adopt).
+
+#### A4.2 `CommandPalette` `[adopt]`
+
+`CommandPalette` is new: a searchable list of pages and actions that opens with <kbd>Cmd+K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux). See `marigold docs CommandPalette`. With a custom theme, add its styles first, see [B8](#b8-commandpalette-adopt).
+
+### A5. The CLI
+
+#### A5.1 `marigold migrate` records applied migrations `[manual]`
+
+**What changed.** An applied run writes `"marigold": { "migrated": "v19" }` into the `package.json` that declares `@marigold/components`, or `@marigold/system` in a standalone theme package. A bare `marigold migrate` proposes only migrations newer than that, and only once their major version is installed.
+
+**Gotchas.** This breaks scripts that call the CLI:
+
+- An applied run on a subfolder, such as `src` or a theme directory, or on a monorepo root, exits with code `1` and names the package folder to run it on. `--dry-run` still works on any path.
+- Running a recorded migration by name prints a warning, changes nothing and exits with code `1`.
+- In a monorepo, migrate each package that declares `@marigold/components` or `@marigold/system`.
+
+## Section B: Custom theme authors
+
+This section is for themes maintained outside this repository. Apps on `@marigold/theme-rui` get all of it by upgrading the theme. Run the codemod on the theme package, then the typechecker.
+
+### B1. New required `Sheet` theme component `[auto]`
+
+**What changed.** The mobile tray, the mobile `Drawer` and the mobile `Sidebar` render inside a new `Sheet`, which owns the backdrop, the surface and the drag handle. It has the slots `backdrop`, `container`, `content` and `dragHandle`. Without it, every tray-based component throws on small screens as soon as it renders, even before it opens:
+
+```
+Error: Component "Sheet" is missing styles in the current theme.
+```
+
+The codemod creates `Sheet.styles.ts` with theme-rui's styles and adds it to your theme's `index.ts` when your theme defines `Tray`, `Sidebar` or `Drawer`:
+
+```ts
+export const Sheet: ThemeComponent<'Sheet'> = {
+  backdrop: cva({ base: "data-[stack-index='0']:bg-overlay-backdrop" }),
+  container: cva({
+    base: [
+      'w-full border-0 ui-surface shadow-elevation-overlay outline-hidden',
+      'data-[position=bottom]:rounded-b-none',
+      'data-[position=bottom]:inset-shadow-black data-[position=bottom]:inset-shadow-sm/20',
+      'data-[position=left]:rounded-none data-[position=right]:rounded-none',
+    ],
+  }),
+  content: cva({ base: 'outline-hidden' }),
+  dragHandle: cva({ base: 'bg-border mx-auto mt-2 h-1.5 w-12 rounded-full' }),
+};
+```
+
+**Gotchas.**
+
+- The scaffold uses theme-rui's tokens (`bg-overlay-backdrop`, `ui-surface`, `shadow-elevation-overlay`, `bg-border`). Adjust it if your theme names them differently.
+- Keep theme-rui's `@keyframes fade-in` and `--animate-fade-in`. The backdrop fades with the swipe through them. Without them the page still dims, but the dim does not follow the swipe.
+- `Sheet.container` styles every sheet. Scope bottom-only looks to `data-[position=bottom]:` and give the side drawer its own with `data-[position=left]:` and `data-[position=right]:`, as above.
+
+### B2. `Tray`: `overlay` and `dragHandle` removed, `container` is layout only `[auto]` `[flagged]` `[manual]`
+
+**What changed.**
+
+1. `Tray.overlay` is gone. Its backdrop styles belong in `Sheet.backdrop`. Positioning such as `fixed inset-0` is no longer needed.
+2. `Tray.dragHandle` is gone. A customized handle moves to `Sheet.dragHandle`.
+3. The surface styles (background, border, shadow, rounding) move from `Tray.container` to `Sheet.container`. `Tray.container` only lays out the tray. The handle no longer sits in its grid, so give it three rows (title, content, actions), for example `grid grid-rows-[auto_1fr_auto]`, or the content row stops stretching.
+4. The tray's `group/tray` moved off the dialog. Replace `group-[[role=dialog]]/tray:` with `group-data-tray/tray:` wherever your theme styles something inside a tray, as the `ListBox` and `Calendar` styles do.
+
+The codemod does step 4 in theme files that import from `@marigold/`, and warns about steps 1 to 3, which depend on your customizations. The typechecker reports `overlay` and `dragHandle` as unknown slots until you remove them.
+
+**Gotchas.**
+
+- A `group-[[role=dialog]]/tray:` selector in a plain CSS file is not rewritten. Search for it by hand. The old selector silently matches nothing, so the list or calendar in a tray gets its ring and padding back.
+- Theme styles that give tray content a fixed height can use `calc(var(--sheet-available) - var(--sheet-chrome))` instead of a hard-coded offset.
+
+### B3. `Drawer`: keep the surface behind `sm:` `[flagged]` `[manual]`
+
+**What changed.** On small screens `Sheet` draws the drawer's surface and handle. The `Drawer` slots are unchanged.
+
+1. Keep the surface styles of `Drawer.container` (background, ring, rounding, shadow, `h-full` and the `size` widths) behind `sm:`, or the sheet shows a second frame inside it.
+2. Below `sm` the close button is a full touch target. theme-rui uses `max-sm:top-1.5 max-sm:right-1 max-sm:size-touch-target`.
+
+The codemod warns on the `Drawer` theme file. It cannot tell which classes are surface styles.
+
+### B4. `Sidebar`: `overlay` and `modal` removed `[flagged]` `[manual]`
+
+**What changed.** The mobile sidebar renders through `Sheet` from the start edge.
+
+1. Remove `overlay` and `modal` from your `Sidebar` theme component. The backdrop, surface, shadow and slide come from `Sheet`. Keep styling the drawer's contents through `Sidebar.root`.
+2. Remove `animate-slide-in-left` and `animate-slide-out-left` classes, and the `--animate-slide-in-left`, `--animate-slide-out-left` and `@keyframes slide-in-left` definitions, unless your app uses them. theme-rui no longer defines them.
+
+The codemod warns about both slots, and the typechecker reports them as unknown.
+
+### B5. `Popover` is a set of slots `[auto]` `[manual]`
+
+**What changed.** `Popover` used to be a single style. It is now an object with the slots `container`, `body`, `title`, `description`, `search` and `content`. The old surface lives in `container`, which every dropdown, menu and date picker uses.
+
+The codemod moves your existing style into `container` and stubs the other slots:
+
+```ts
+// Before
+export const Popover: ThemeComponent<'Popover'> = cva({
+  base: ['bg-white shadow-lg', 'placement-bottom:mt-1'],
+});
+
+// After the codemod
+export const Popover: ThemeComponent<'Popover'> = {
+  container: cva({
+    base: ['bg-white shadow-lg', 'placement-bottom:mt-1'],
+  }),
+  body: cva({}),
+  title: cva({}),
+  description: cva({}),
+  search: cva({}),
+  content: cva({}),
+};
+```
+
+**Gotchas.**
+
+- A theme that still defines `Popover` as a single style throws as soon as a page renders a dropdown.
+- Empty slots keep the dropdowns and menus working. The new `<Popover>` component ([A2.1](#a21-popover-is-a-new-public-component-the-internal-primitive-is-gone-flagged-manual)) needs real styles in `body`, `title`, `description`, `search` and `content` for its padding, widths and header. Copy them from theme-rui's `Popover.styles.ts` and adjust them.
+
+### B6. `Stepper` has six new slots `[auto]` `[adopt]`
+
+**What changed.** `Stepper` gained `root`, `summary`, `currentLabel`, `segment`, `progressFill` and `currentIndicator`. The codemod adds them with styles that keep your current row on every screen size. Only `summary` gets styles, to keep the `hideLabels` counter visible:
+
+```ts
+root: cva({}),
+summary: cva({ base: 'items-center gap-x-2 in-data-hide-labels:flex' }),
+currentLabel: cva({}),
+segment: cva({}),
+progressFill: cva({}),
+currentIndicator: cva({}),
+```
+
+**Adopting the compact layout.** Copy these slots and the `max-sm:` rules on the existing slots from theme-rui's `Stepper.styles.ts`, then move the current marker's fill into `currentIndicator`. Only move the fill together with the `max-sm:` rules: on small screens the component renders `currentIndicator` inside the segment, so a theme that keeps its row there loses the current step's fill.
+
+### B7. `NumberField` `maxValue` slot `[auto]`
+
+`NumberField` has a new required `maxValue` slot, for `showMaxValue`. The codemod stubs it as `cva({})`. Style it if your app uses `showMaxValue`. theme-rui's `NumberField.styles.ts` has an example.
+
+### B8. `CommandPalette` `[adopt]`
+
+`CommandPalette` is optional in the theme type, so the codemod does not scaffold it. A page that renders it with a theme that lacks it throws a missing-styles error. Before your app uses it:
+
+- Copy `CommandPalette.styles.ts` from theme-rui and add it to your theme's `index.ts`.
+- Add the `--text-2xs` token (`0.625rem`), used by the key caps.
+- Add the `--animate-scale-in` and `--animate-scale-out` animations with their `@keyframes scale-in` and `scale-out`, and the `quick` variant of `Underlay`, which the palette's dialog uses.
+
+### B9. What the codemod can't see in a theme `[manual]`
+
+- A spread in a theme component (for example `...Calendar` in `RangeCalendar`) hides its slots. The codemod warns and lists the slots to check in the spread source.
+- Plain CSS files are not rewritten. Search them for `group-[[role=dialog]]/tray:` and the removed slide animations.
+
+## Verification checklist
+
+- [ ] `@marigold/components`, `@marigold/system` and the theme upgraded to 19 together
+- [ ] `marigold migrate v19 . --dry-run` run from the package folder and the report read, then applied
+- [ ] `package.json` has `"marigold": { "migrated": "v19" }`, committed with the code
+- [ ] `SVGProps` replaced with `ComponentProps<'svg'>`, `<SVG>` spreads checked for `size`, `color` and `className`
+- [ ] Copied `fontWeight` and `textSize` maps replaced with `<Text>` props or Tailwind classes
+- [ ] `ComboBox` and `Autocomplete`: spreads passed explicitly, wrapper components and their callers checked, no string `value` left that means the text
+- [ ] `Autocomplete` with both `onChange` and `onSubmit` doing the same work fixed
+- [ ] No import of the old `Popover` primitive left
+- [ ] `Tray keyboardDismissable` replaced with `dismissable`, and a non-dismissable tray has a close button
+- [ ] Drawers checked on a small screen: one close control, forms protected with `keyboardDismissable={false}` while dirty
+- [ ] Tests updated: no `drawer-modal` test id, the mobile sidebar found as `dialog`, shortcuts per platform
+- [ ] Theme: `Sheet` exists, `Tray.overlay`, `Tray.dragHandle`, `Sidebar.overlay` and `Sidebar.modal` removed, `Tray.container` layout only, `Drawer.container` surface behind `sm:`
+- [ ] Theme: `group-[[role=dialog]]/tray:` gone from TypeScript and CSS files
+- [ ] Theme: `Popover` slots styled if the app uses the new `<Popover>`
+- [ ] No `disabled-border` utility or `var(--color-disabled-border)` left, replaced with `control-edge-disabled`. A leftover draws no edge and the build stays green
+- [ ] The typechecker passes. The slot records are exhaustive, so a clean run means no slot is missing or left over.
+- [ ] The app builds, and the overlays work on a phone-sized viewport
