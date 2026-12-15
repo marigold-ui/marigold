@@ -1,3 +1,4 @@
+import { events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import { venueById } from '@/lib/data/venues';
 import {
@@ -20,6 +21,7 @@ const appShellDocs = {
 const appShellItems: NavNode[] = [
   { kind: 'Item', slug: '', label: 'Dashboard', ...appShellDocs },
   { kind: 'Item', slug: 'analytics', label: 'Analytics', ...appShellDocs },
+  { kind: 'Item', slug: 'events', label: 'Events', ...appShellDocs },
   { kind: 'Item', slug: 'venues', label: 'Venues', ...appShellDocs },
   {
     kind: 'Item',
@@ -105,10 +107,15 @@ const tiles: RailTile[] = [
 export const config: ShellConfig = {
   base: '/examples',
   tiles,
-  // Label the dynamic `users/[id]` and `venues/[id]` segments with the
-  // member's or the venue's name.
-  resolveLabel: id =>
-    people.find(person => person.id === id)?.name ?? venueById(id)?.name,
+  // Label the dynamic `users/[id]`, `events/[id]` and `venues/[id]` segments
+  // with the user's, the event's or the venue's name.
+  resolveLabel: (id, parent) => {
+    if (parent === 'users')
+      return people.find(person => person.id === id)?.name;
+    if (parent === 'events') return events.find(event => event.id === id)?.name;
+    if (parent === 'venues') return venueById(id)?.name;
+    return undefined;
+  },
 };
 
 // Flatten a section's nav tree into demo entries. Plain groupings ("Management")
