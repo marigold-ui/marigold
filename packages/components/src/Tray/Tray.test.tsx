@@ -30,6 +30,41 @@ test('tray content is not visible when closed', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
+// Runs with animations on, so the exit animation delays the unmount.
+describe('focus returns to the trigger with animations on', () => {
+  test('after Escape', async () => {
+    expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(
+      false
+    );
+    renderWithOverlay(<Basic.Component />);
+    const trigger = screen.getByRole('button', { name: 'Open Tray' });
+    await user.tab();
+    await user.keyboard('{Enter}');
+    await screen.findByRole('dialog');
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  test('after the close button', async () => {
+    renderWithOverlay(<Basic.Component />);
+    const trigger = screen.getByRole('button', { name: 'Open Tray' });
+    await user.click(trigger);
+    await screen.findByRole('dialog');
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+});
+
 test('calls onOpenChange callback when closing', async () => {
   renderWithOverlay(<DismissControlsWithCallbacks.Component />);
   await user.click(screen.getByRole('button', { name: 'Open Tray' }));
