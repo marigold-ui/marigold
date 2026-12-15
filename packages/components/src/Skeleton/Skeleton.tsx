@@ -28,30 +28,42 @@ type ContentSize = 'auto' | 'fit' | 'min' | 'max';
 export interface SkeletonProps {
   /**
    * Width of the placeholder. Accepts spacing-scale values (`32`), fractions
-   * (`"1/2"`) and `"full"`.
-   * @default full
+   * (`"1/2"`) and `"full"`. Overrides the width of the variant.
+   * @default set by the variant, mostly `"full"`
    */
   width?: Exclude<WidthProp['width'], ContentSize>;
   /**
    * Height of the placeholder, on the spacing scale. Half steps are strings
-   * (`"3.5"`). The default is a text bar, slightly thinner than a line of
-   * body text.
-   * @default 4
+   * (`"3.5"`). Overrides the height of the variant.
+   * @default set by the variant
    */
   height?: Exclude<HeightProp['height'], ContentSize>;
   /**
-   * Visual variant of the component. `rounded` fully rounds the ends, for
-   * avatars (equal `width` and `height`) and pills. Which values exist is
-   * defined by the theme and listed in the "Appearance" section of the
-   * component's documentation.
+   * What the placeholder stands in for. Each variant takes that component's
+   * size from the theme, such as `button` or `badge`. `rounded` fully rounds
+   * the ends, for round images (equal `width` and `height`) and pills. Which
+   * values exist is defined by the theme and listed in the "Appearance"
+   * section of the component's documentation.
+   * @default text
+   */
+  variant?:
+    | 'text'
+    | 'label'
+    | 'description'
+    | 'title'
+    | 'field'
+    | 'button'
+    | 'badge'
+    | 'tag'
+    | 'rounded'
+    | (string & {});
+  /**
+   * Size of the component it stands in for, such as `small` for a small
+   * button. Which values exist is defined by the theme and listed in the
+   * "Appearance" section of the component's documentation.
    * @default default
    */
-  variant?: 'default' | 'rounded' | (string & {});
-  /**
-   * Size of the component. Which values exist is defined by the theme
-   * and listed in the "Appearance" section of the component's documentation.
-   */
-  size?: string & {};
+  size?: 'default' | 'small' | 'large' | (string & {});
   /** Ref to the DOM element the component renders. */
   ref?: Ref<HTMLDivElement>;
 }
@@ -60,8 +72,8 @@ export interface SkeletonProps {
 // ---------------
 export const Skeleton = ({
   ref,
-  width = 'full',
-  height = 4,
+  width,
+  height,
   variant,
   size,
 }: SkeletonProps) => {
@@ -78,15 +90,19 @@ export const Skeleton = ({
       aria-hidden="true"
       onAnimationStart={e => syncPulse(e.currentTarget)}
       className={cn(
-        'h-(--height) w-(--width)',
-        // An empty box has no min-content, so a flex row would squeeze a fixed size.
-        width !== 'full' && !isFraction(`${width}`) && 'shrink-0',
-        alignInCell,
-        classNames
+        classNames,
+        // After the theme, so a prop overrides the size of the variant.
+        width !== undefined && 'w-(--width)',
+        height !== undefined && 'h-(--height)',
+        // An empty box has no min-content, so a flex row would squeeze a fixed
+        // size. A relative one may shrink, even where the variant is fixed.
+        width !== undefined &&
+          (width === 'full' || isFraction(`${width}`) ? 'shrink' : 'shrink-0'),
+        alignInCell
       )}
       style={{
-        ...createWidthVar('width', width),
-        ...createHeightVar('height', height),
+        ...(width !== undefined && createWidthVar('width', width)),
+        ...(height !== undefined && createHeightVar('height', height)),
       }}
     />
   );

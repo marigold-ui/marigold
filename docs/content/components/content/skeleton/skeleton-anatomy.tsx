@@ -4,7 +4,7 @@ export const SkeletonAnatomy = () => (
     className="mx-auto h-auto w-full max-w-[90%]"
     xmlns="http://www.w3.org/2000/svg"
     role="img"
-    aria-label="Anatomy of Skeleton: a single placeholder whose width and height are set by props, shown as a line and as the rounded variant"
+    aria-label="Anatomy of Skeleton: a single placeholder whose width and height come from its variant or from props, shown as a line and as the rounded variant"
   >
     {/* Default placeholder: a line */}
     <rect
