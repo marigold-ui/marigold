@@ -2325,6 +2325,15 @@ export const ActionBarWhileScrolling = meta.story({
         width="w-[390px]"
         scrollToEnd
       />
+      <div dir="rtl">
+        <I18nProvider locale="he-IL">
+          <ActionBarCase
+            {...args}
+            title="Scrolls, right to left"
+            width="w-[390px]"
+          />
+        </I18nProvider>
+      </div>
       <ActionBarCase
         {...args}
         title="Bar wider than the visible width"
@@ -2344,17 +2353,26 @@ const barOf = (table: HTMLElement) => {
   return bar!;
 };
 
-// 1px absorbs subpixel rounding.
+// What the reader sees of a box: inside its borders and without a scrollbar,
+// which is what the bar centres in. 1px absorbs subpixel rounding.
 const expectCentredIn = (bar: HTMLElement, area: HTMLElement) => {
   const box = bar.getBoundingClientRect();
-  const view = area.getBoundingClientRect();
+  const left = area.getBoundingClientRect().left + area.clientLeft;
+  const right = left + area.clientWidth;
 
-  expect(box.left).toBeGreaterThanOrEqual(view.left - 1);
-  expect(box.right).toBeLessThanOrEqual(view.right + 1);
+  expect(box.left).toBeGreaterThanOrEqual(left - 1);
+  expect(box.right).toBeLessThanOrEqual(right + 1);
   expect(
-    Math.abs(box.left + box.width / 2 - (view.left + view.width / 2))
+    Math.abs(box.left + box.width / 2 - (left + right) / 2)
   ).toBeLessThanOrEqual(1);
 };
+
+const scrollAreaOf = (table: HTMLElement) =>
+  waitFor(() => {
+    const el = table.closest<HTMLElement>('[data-scrolls]');
+    expect(el).not.toBeNull();
+    return el!;
+  });
 
 ActionBarWhileScrolling.test(
   'Centres the action bar on a table that fits',
@@ -2372,22 +2390,48 @@ ActionBarWhileScrolling.test(
   'Centres the action bar in the visible width while the table scrolls',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, step }) => {
-    const table = canvas.getByRole('grid', { name: 'Scrolls, at the start' });
-    const scroll = await waitFor(() => {
-      const el = table.closest<HTMLElement>('[data-scrolls]');
-      expect(el).not.toBeNull();
-      return el!;
-    });
-    const bar = await waitFor(() => barOf(table));
-
     await step('at the start of the scroll', async () => {
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the start' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
       expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+      expect(scroll.scrollLeft).toBe(0);
       await waitFor(() => expectCentredIn(bar, scroll));
     });
 
     await step('at the end of the scroll', async () => {
-      scroll.scrollLeft = scroll.scrollWidth;
-      await waitFor(() => expect(scroll.scrollLeft).toBeGreaterThan(0));
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the end' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
+      // The story scrolls this one to the end itself.
+      await waitFor(() =>
+        expect(scroll.scrollLeft + scroll.clientWidth).toBeGreaterThanOrEqual(
+          scroll.scrollWidth - 1
+        )
+      );
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar right to left too',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    const table = canvas.getByRole('grid', { name: 'Scrolls, right to left' });
+    const scroll = await scrollAreaOf(table);
+    const bar = await waitFor(() => barOf(table));
+
+    await step('at the start of the scroll', async () => {
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+
+    await step('at the end of the scroll', async () => {
+      // Right to left, scrolling toward the end runs negative.
+      scroll.scrollLeft = -scroll.scrollWidth;
+      await waitFor(() => expect(scroll.scrollLeft).toBeLessThan(0));
       await waitFor(() => expectCentredIn(bar, scroll));
     });
   }
@@ -2400,11 +2444,7 @@ ActionBarWhileScrolling.test(
     const table = canvas.getByRole('grid', {
       name: 'Bar wider than the visible width',
     });
-    const scroll = await waitFor(() => {
-      const el = table.closest<HTMLElement>('[data-scrolls]');
-      expect(el).not.toBeNull();
-      return el!;
-    });
+    const scroll = await scrollAreaOf(table);
     const bar = await waitFor(() => barOf(table));
 
     await waitFor(() => expectCentredIn(bar, scroll));

@@ -273,6 +273,15 @@ const TableRoot = ({
     const container = containerRef.current;
     if (!container || minTableWidth === undefined) return;
 
+    // What the reader sees of the table, without a scrollbar, for centring
+    // the ActionBar while the table scrolls (DST-2067). Written here rather
+    // than read with container query units: `container-type` contains this
+    // box, which collapses a table in a `w-fit` parent to nothing.
+    container.style.setProperty(
+      '--table-visible-width',
+      `${container.clientWidth}px`
+    );
+
     // Only a `Scrollable` is left alone: it scrolls sideways and has a height
     // of its own for a sticky header to pin to. Reading `overflow-x` instead
     // would catch every vertical scroller too, because CSS computes it to
@@ -359,8 +368,7 @@ const TableRoot = ({
           // `overflow-x-auto` is the fallback that keeps the table scrolling for
           // a theme that leaves `container` undefined. theme-rui's part sets it
           // too, so don't "clean up" the duplicate.
-          // A query container too, so the ActionBar can read the visible width.
-          scrolls && ['@container overflow-x-auto', classNames.container]
+          scrolls && ['overflow-x-auto', classNames.container]
         )}
       >
         <ResizableTableContainer
@@ -372,9 +380,13 @@ const TableRoot = ({
             // on both axes, so it stays a child of this box: its focus
             // clearance watches its parent, and vertical pinning needs a parent
             // as tall as the table (DST-2067).
+            // Logical insets, so it centres the same way right to left, and
+            // clear of the scroll area's edge fade, which would otherwise sit
+            // over a bar as wide as the view for as long as it scrolls.
             scrolls && [
-              '[&>[data-actionbar]]:mx-0 [&>[data-actionbar]]:max-w-[100cqw]',
-              '[&>[data-actionbar]]:left-[calc((100cqw-var(--actionbar-width,100cqw))/2)]',
+              '[&>[data-actionbar]]:mx-0',
+              '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--sc-mask-width,0px))]',
+              '[&>[data-actionbar]]:start-[calc((var(--table-visible-width)-var(--actionbar-width,var(--table-visible-width)))/2)]',
             ]
           )}
           style={{ minWidth: minTableWidth }}
