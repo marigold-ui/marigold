@@ -14,4 +14,5 @@ chore(deps): update React Aria to 1.23.0.
 
 **Impact:**
 
-No API change in Marigold components.
+- `Select` and `TagField` no longer accept `excludeFromTabOrder` in their types. React Aria 1.23 removed it from its select props because it never had an effect.
+- No other API change in Marigold components.
