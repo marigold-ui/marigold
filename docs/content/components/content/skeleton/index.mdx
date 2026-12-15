@@ -39,35 +39,23 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query.
 
 ### Show it while loading
 
-Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility). The snippet waits a second before it shows the skeleton, as recommended under "Short waits", and fills in the status message only then.
+Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
+
+`useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
 ```tsx
-// True once `loading` has lasted a second, so a fast response never
-// shows a skeleton.
-const useShowSkeleton = (loading: boolean) => {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    if (!loading) {
-      setShow(false);
-      return;
-    }
-    const timer = setTimeout(() => setShow(true), 1000);
-    return () => clearTimeout(timer);
-  }, [loading]);
-  return show;
-};
-
 const EventsContent = ({
   events,
   isLoading,
   isError,
   showSkeleton,
 }: EventsContentProps) => {
-  if (isLoading) return showSkeleton ? <EventsSkeleton /> : null;
+  if (showSkeleton) return <EventsSkeleton />;
+  if (isLoading) return null;
   if (isError) return <ErrorState title="Events could not be loaded" />;
   if (events.length === 0) return <EmptyState title="No events yet" />;
   return <EventList events={events} />;
@@ -81,11 +69,11 @@ const Events = () => {
   // Empty until the skeleton shows, so the region is already in place
   // when its text first changes.
   let status = '';
-  if (isLoading) {
-    status = showSkeleton ? 'Loading events…' : '';
+  if (showSkeleton) {
+    status = 'Loading events…';
   } else if (isError) {
     status = 'Events could not be loaded';
-  } else {
+  } else if (!isLoading) {
     status = events.length === 1 ? '1 event' : `${events.length} events`;
   }
 
