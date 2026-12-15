@@ -59,33 +59,26 @@
         "Menu",
         "Overlay",
         "ProgressCircle",
+        "TextValue",
         "Title",
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
         "hooks/useSmallScreen",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -99,7 +92,7 @@
       "packages": []
     },
     "AppShell": {
-      "components": ["AppShell", "Page", "Sidebar", "intl"],
+      "components": ["AppShell", "Page", "Sidebar", "intl", "utils"],
       "system": [
         "defaultTheme",
         "hooks/resolveScreens",
@@ -144,12 +137,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -163,10 +153,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -191,7 +177,8 @@
         "IconButton",
         "Overlay",
         "icons",
-        "intl"
+        "intl",
+        "utils"
       ],
       "system": [
         "defaultTheme",
@@ -213,12 +200,10 @@
     "Button": {
       "components": ["Button", "ProgressCircle", "intl"],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -256,17 +241,15 @@
         "IconButton",
         "ListBox",
         "Menu",
+        "Overlay",
         "ProgressCircle",
         "Title",
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -281,16 +264,22 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
         "tailwind-merge",
         "use-sync-external-store"
       ]
+    },
+    "CalendarDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "CalendarDateTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
     },
     "Card": {
       "components": ["Card", "utils"],
@@ -431,12 +420,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -450,10 +436,42 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
+        "react-aria",
+        "react-aria-components",
+        "react-stately",
+        "tailwind-merge",
+        "use-sync-external-store"
+      ]
+    },
+    "CommandPalette": {
+      "components": [
+        "Button",
+        "CommandPalette",
+        "Description",
+        "Keyboard",
+        "Menu",
+        "Overlay",
+        "ProgressCircle",
+        "TextValue",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "utils"
+      ],
+      "system": [
+        "defaultTheme",
+        "hooks/resolveScreens",
+        "hooks/useClassNames",
+        "hooks/useSmallScreen",
+        "hooks/useTheme",
+        "utils/className.utils"
+      ],
+      "packages": [
+        "@internationalized/number",
+        "@internationalized/string",
+        "clsx",
+        "cva",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -481,12 +499,10 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -515,12 +531,10 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -621,12 +635,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -641,10 +652,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -672,12 +679,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -692,10 +696,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -858,7 +858,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
@@ -1112,12 +1111,10 @@
     "Loader": {
       "components": ["Loader", "Overlay", "ProgressCircle", "intl"],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -1146,12 +1143,10 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -1172,33 +1167,26 @@
         "Menu",
         "Overlay",
         "ProgressCircle",
+        "TextValue",
         "Title",
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
         "hooks/useSmallScreen",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1243,6 +1231,7 @@
         "Label",
         "NumberField",
         "icons",
+        "intl",
         "utils"
       ],
       "system": [
@@ -1335,32 +1324,52 @@
       ]
     },
     "Popover": {
-      "components": ["Button", "Overlay"],
+      "components": [
+        "Button",
+        "Description",
+        "FieldBase",
+        "HelpText",
+        "Input",
+        "Label",
+        "Menu",
+        "Overlay",
+        "Popover",
+        "ProgressCircle",
+        "SearchField",
+        "Title",
+        "Tray",
+        "icons",
+        "intl",
+        "utils"
+      ],
       "system": [
         "defaultTheme",
+        "hooks/resolveScreens",
         "hooks/useClassNames",
+        "hooks/useSmallScreen",
         "hooks/useTheme",
-        "utils/className.utils"
+        "utils/className.utils",
+        "utils/css-variables.utils"
       ],
       "packages": [
+        "@internationalized/number",
         "@internationalized/string",
         "clsx",
         "cva",
         "react-aria",
         "react-aria-components",
         "react-stately",
-        "tailwind-merge"
+        "tailwind-merge",
+        "use-sync-external-store"
       ]
     },
     "ProgressCircle": {
       "components": ["ProgressCircle", "intl"],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -1447,18 +1456,16 @@
         "Label",
         "ListBox",
         "Menu",
+        "Overlay",
         "ProgressCircle",
         "RangeCalendar",
         "Title",
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -1473,10 +1480,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1508,7 +1511,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
@@ -1529,12 +1531,10 @@
     "SearchInput": {
       "components": ["Input", "ProgressCircle", "icons", "intl"],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -1643,12 +1643,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -1662,10 +1659,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1708,7 +1701,9 @@
     },
     "Sidebar": {
       "components": [
+        "Button",
         "CloseButton",
+        "Overlay",
         "Sidebar",
         "Tooltip",
         "icons",
@@ -1776,10 +1771,19 @@
       "packages": ["clsx", "cva", "tailwind-merge"]
     },
     "Stepper": {
-      "components": ["Stepper", "icons", "intl"],
+      "components": [
+        "Stepper",
+        "icons",
+        "intl",
+        "lazyMotion",
+        "motionFeatures",
+        "motionTransitions"
+      ],
       "system": [
         "defaultTheme",
+        "hooks/resolveScreens",
         "hooks/useClassNames",
+        "hooks/useSmallScreen",
         "hooks/useTheme",
         "utils/className.utils"
       ],
@@ -1787,6 +1791,10 @@
         "@internationalized/string",
         "clsx",
         "cva",
+        "framer-motion",
+        "motion",
+        "motion-dom",
+        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1840,7 +1848,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -1865,7 +1872,13 @@
       ]
     },
     "Tabs": {
-      "components": ["Tabs", "lazyMotion", "motionFeatures", "utils"],
+      "components": [
+        "Tabs",
+        "lazyMotion",
+        "motionFeatures",
+        "motionTransitions",
+        "utils"
+      ],
       "system": [
         "defaultTheme",
         "hooks/useClassNames",
@@ -1902,7 +1915,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
@@ -1941,12 +1953,9 @@
         "Tray",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/resolveScreens",
         "hooks/useClassNames",
@@ -1960,10 +1969,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1986,7 +1991,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
@@ -2081,7 +2085,7 @@
       ]
     },
     "TextValue": {
-      "components": ["TextValue"],
+      "components": ["TextValue", "utils"],
       "system": [],
       "packages": ["clsx", "react-aria", "react-aria-components"]
     },
@@ -2094,6 +2098,11 @@
       "components": ["Tiles", "utils"],
       "system": ["utils/className.utils", "utils/css-variables.utils"],
       "packages": ["clsx", "cva", "tailwind-merge"]
+    },
+    "Time": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
     },
     "TimeField": {
       "components": [
@@ -2240,10 +2249,9 @@
         "Button",
         "Description",
         "Menu",
+        "Overlay",
         "Title",
         "Tray",
-        "lazyMotion",
-        "motionFeatures",
         "utils"
       ],
       "system": [
@@ -2256,10 +2264,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -2289,10 +2293,95 @@
       "system": [],
       "packages": ["clsx", "react-aria", "react-stately"]
     },
+    "ZonedDateTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "fromDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "getLocalTimeZone": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "isSameDay": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "isWeekend": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "maxDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "minDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "now": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "parseAbsoluteToLocal": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "parseDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "parseDateTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
     "parseFormData": {
       "components": ["utils"],
       "system": [],
       "packages": []
+    },
+    "parseTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "parseZonedDateTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "toCalendarDate": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "toCalendarDateTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "toTime": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
+    },
+    "today": {
+      "components": [],
+      "system": [],
+      "packages": ["@internationalized/date"]
     },
     "useActionBar": {
       "components": ["ActionBar"],
@@ -2348,6 +2437,11 @@
       "system": [],
       "packages": ["react-stately"]
     },
+    "useLocale": {
+      "components": [],
+      "system": [],
+      "packages": ["react-aria"]
+    },
     "usePageFocus": {
       "components": ["Page"],
       "system": [],
@@ -2361,12 +2455,10 @@
     "useToast": {
       "components": ["Button", "ProgressCircle", "Toast", "intl"],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useTheme",
-        "utils/className.utils",
-        "utils/css-variables.utils"
+        "utils/className.utils"
       ],
       "packages": [
         "@internationalized/number",
@@ -2396,7 +2488,6 @@
         "utils"
       ],
       "system": [
-        "components/SVG/SVG",
         "defaultTheme",
         "hooks/useClassNames",
         "hooks/useStateProps",
