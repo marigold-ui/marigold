@@ -56,6 +56,17 @@ export interface MenuProps
   children?: ReactNode;
 
   /**
+   * Show a close button (X) in the header of the tray the menu opens as on
+   * small screens. Without it the tray has no visible close: it closes when
+   * an item is picked, on a press outside, a swipe or Escape. A menu that stays
+   * open after a pick (`selectionMode="multiple"`, or
+   * `shouldCloseOnSelect={false}` on the menu or on any item) keeps a close
+   * button below the list instead. Has no effect on larger screens.
+   * @default false
+   */
+  closeButton?: boolean;
+
+  /**
    * Whether the menu trigger is disabled.
    */
   disabled?: boolean;
@@ -69,6 +80,7 @@ const Menu = ({
   disabled,
   open,
   placement,
+  closeButton,
   'aria-label': ariaLabel,
   ...props
 }: MenuProps) => {
@@ -111,6 +123,9 @@ const Menu = ({
           aria-label={ariaLabel}
           aria-labelledby={props['aria-labelledby']}
           nameFromTrigger
+          closeButton={closeButton}
+          selectionMode={props.selectionMode}
+          shouldCloseOnSelect={props.shouldCloseOnSelect}
         >
           <RACMenu {...props} className={classNames.container}>
             {children}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, spyOn, userEvent, waitFor } from 'storybook/test';
+import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { keepSheetsOpenInChromatic } from '.storybook/chromatic';
 import preview, { smallScreenWidth } from '.storybook/preview';
 import { Key } from '@react-types/shared';
@@ -402,13 +402,14 @@ Basic.test(
 export const MultiSelection = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
-  render: function Render() {
+  render: function Render(args) {
     const [selectedKeys, setSelectedKeys] = useState(() => new Set());
     const selected = Array.from(selectedKeys);
 
     return (
       <>
         <Menu
+          {...args}
           label="Choose"
           selectionMode="multiple"
           selectedKeys={selectedKeys as Iterable<Key>}
@@ -451,8 +452,8 @@ MultiSelection.test('Toggles selection on click', async ({ canvas }) => {
 export const AccessSections = meta.story({
   tags: ['component-test'],
   parameters: { chromatic: { disableSnapshot: true } },
-  render: () => (
-    <ActionMenu aria-label="Filial-Aktionen">
+  render: args => (
+    <ActionMenu aria-label="Filial-Aktionen" closeButton={args.closeButton}>
       <ActionMenu.Item id="edit">Bearbeiten</ActionMenu.Item>
       <ActionMenu.Section title="Master-Aktionen">
         <ActionMenu.Item id="move" variant="master">
@@ -780,6 +781,70 @@ Mobile.test('Mobile Menu close with Escape', async ({ canvas, step }) => {
     });
   });
 });
+
+Mobile.test('Shows no visible close by default', async ({ canvas }) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
+  const tray = await canvas.findByRole('dialog');
+
+  expect(
+    within(tray).queryByRole('button', { name: 'Close' })
+  ).not.toBeInTheDocument();
+});
+
+Mobile.test(
+  'Closes from the close button in the header',
+  {
+    args: { closeButton: true },
+    // The open tray with its X is the visual state this story guards.
+    parameters: { chromatic: { disableSnapshot: false } },
+  },
+  async ({ canvas, step }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
+    const tray = await canvas.findByRole('dialog');
+    await waitFor(() => expect(tray).toBeVisible());
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+    await step('Shows the close button above the items', async () => {
+      expect(close).toBeVisible();
+      expect(close.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        within(tray).getByText('Home').getBoundingClientRect().top
+      );
+    });
+
+    await step('Closes the tray', async () => {
+      await userEvent.click(close);
+      await waitFor(() =>
+        expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
+      );
+    });
+  }
+);
+
+Mobile.test(
+  'Stays open and keeps the footer close for multiple selection',
+  { args: { selectionMode: 'multiple' } },
+  async ({ canvas, step }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
+    const tray = await canvas.findByRole('dialog');
+    await waitFor(() => expect(tray).toBeVisible());
+
+    await step('Stays open after a pick', async () => {
+      await userEvent.click(
+        within(tray).getByRole('menuitemcheckbox', { name: 'Home' })
+      );
+      expect(canvas.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    await step('Closes from the footer button', async () => {
+      await userEvent.click(
+        within(tray).getByRole('button', { name: 'Close' })
+      );
+      await waitFor(() =>
+        expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
+      );
+    });
+  }
+);
 
 export const Advanced = meta.story({
   tags: ['component-test'],

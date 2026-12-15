@@ -1,16 +1,18 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
+import { ActionMenu } from './ActionMenu';
 import { Menu } from './Menu';
 import {
   AccessSections,
   Basic,
   ItemNames,
   LabelledByActionMenu,
+  MultiSelection,
   WithDisabledItem,
 } from './Menu.stories';
 import type { MenuItemProps } from './MenuItem';
@@ -135,6 +137,193 @@ describe('tray accessible name (small screen)', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('tray close controls (small screen)', () => {
+  const openTray = async (name: string) => {
+    await user.click(screen.getByRole('button', { name }));
+    return screen.findByRole('dialog');
+  };
+
+  test('shows no visible close control by default', async () => {
+    renderWithOverlay(<Basic.Component />);
+    const tray = await openTray('Hogwarts Houses');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('keeps the hidden dismiss buttons by default', async () => {
+    renderWithOverlay(<Basic.Component />);
+    await openTray('Hogwarts Houses');
+
+    expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
+  });
+
+  test('shows a close button in the header with closeButton', async () => {
+    renderWithOverlay(<Basic.Component closeButton />);
+    const tray = await openTray('Hogwarts Houses');
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+    expect(close).toHaveAttribute('data-slot', 'close');
+    expect(close).toBe(within(tray).getAllByRole('button')[0]);
+  });
+
+  test('closes the tray from the close button', async () => {
+    renderWithOverlay(<Basic.Component closeButton />);
+    const tray = await openTray('Hogwarts Houses');
+
+    await user.click(within(tray).getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('ActionMenu shows a close button with closeButton', async () => {
+    renderWithOverlay(<AccessSections.Component closeButton />);
+    const tray = await openTray('Filial-Aktionen');
+
+    expect(within(tray).getByRole('button', { name: 'Close' })).toHaveAttribute(
+      'data-slot',
+      'close'
+    );
+  });
+
+  test('keeps the footer close button for multiple selection', async () => {
+    renderWithOverlay(<MultiSelection.Component />);
+    const tray = await openTray('Choose');
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+    expect(close).not.toHaveAttribute('data-slot', 'close');
+
+    await user.click(close);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('shows only the header close button for multiple selection with closeButton', async () => {
+    renderWithOverlay(<MultiSelection.Component closeButton />);
+    const tray = await openTray('Choose');
+
+    const close = within(tray).getAllByRole('button', { name: 'Close' });
+    expect(close).toHaveLength(1);
+    expect(close[0]).toHaveAttribute('data-slot', 'close');
+  });
+
+  test('keeps the footer close button when picking an item keeps the menu open', async () => {
+    renderWithOverlay(<Basic.Component shouldCloseOnSelect={false} />);
+    const tray = await openTray('Hogwarts Houses');
+
+    await user.click(
+      within(tray).getByRole('menuitem', { name: 'Gryffindor' })
+    );
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+    expect(close).not.toHaveAttribute('data-slot', 'close');
+  });
+
+  test('drops the footer when a multiple selection menu closes on each pick', async () => {
+    renderWithOverlay(<MultiSelection.Component shouldCloseOnSelect />);
+    const tray = await openTray('Choose');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
+  });
+
+  // A single item's `shouldCloseOnSelect` is not a prop of the menu, so these
+  // render the smallest possible tree.
+  test('keeps the footer close button when one item keeps the menu open', async () => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Filters">
+          <Menu.Item id="reset">Reset</Menu.Item>
+          <Menu.Item id="archived" shouldCloseOnSelect={false}>
+            Show archived
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+    const tray = await openTray('Filters');
+
+    await user.click(
+      within(tray).getByRole('menuitem', { name: 'Show archived' })
+    );
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+    expect(close).not.toHaveAttribute('data-slot', 'close');
+
+    await user.click(close);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('keeps the footer close button when a generated item keeps the menu open', async () => {
+    const items = [
+      { id: 'reset', name: 'Reset', staysOpen: false },
+      { id: 'archived', name: 'Show archived', staysOpen: true },
+    ];
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Filters">
+          {items.map(item => (
+            <Menu.Item
+              key={item.id}
+              id={item.id}
+              shouldCloseOnSelect={item.staysOpen ? false : undefined}
+            >
+              {item.name}
+            </Menu.Item>
+          ))}
+        </Menu>
+      </MarigoldProvider>
+    );
+    const tray = await openTray('Filters');
+
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).not.toHaveAttribute('data-slot', 'close');
+  });
+
+  test('shows only the header close button when one item keeps the menu open and closeButton is set', async () => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <Menu label="Filters" closeButton>
+          <Menu.Item id="reset">Reset</Menu.Item>
+          <Menu.Item id="archived" shouldCloseOnSelect={false}>
+            Show archived
+          </Menu.Item>
+        </Menu>
+      </MarigoldProvider>
+    );
+    const tray = await openTray('Filters');
+
+    const close = within(tray).getAllByRole('button', { name: 'Close' });
+    expect(close).toHaveLength(1);
+    expect(close[0]).toHaveAttribute('data-slot', 'close');
+  });
+
+  test('ActionMenu keeps the footer close button when one item keeps the menu open', async () => {
+    renderWithOverlay(
+      <MarigoldProvider theme={theme}>
+        <ActionMenu aria-label="Row actions">
+          <ActionMenu.Item id="edit">Edit</ActionMenu.Item>
+          <ActionMenu.Item id="pin" shouldCloseOnSelect={false}>
+            Pin
+          </ActionMenu.Item>
+        </ActionMenu>
+      </MarigoldProvider>
+    );
+    const tray = await openTray('Row actions');
+
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).not.toHaveAttribute('data-slot', 'close');
   });
 });
 
