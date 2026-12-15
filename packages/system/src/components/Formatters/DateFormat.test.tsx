@@ -32,9 +32,18 @@ test('allows opting out of tabular digits', () => {
   const date = screen.getByText('07.11.2021');
 
   expect(date).not.toHaveClass('tabular-nums');
-  expect(date).toHaveClass('whitespace-nowrap');
   // No empty `class=""` left behind when the only class is opted out of.
   expect(date).not.toHaveAttribute('class', '');
+});
+
+test('keeps the value on one line', () => {
+  render(
+    <I18nProvider locale="ru-RU">
+      <DateFormat value={new Date('2021-11-07T07:45:00Z')} />
+    </I18nProvider>
+  );
+
+  expect(screen.getByText('07.11.2021')).toHaveClass('whitespace-nowrap');
 });
 
 test('formats a date range', () => {

@@ -1,5 +1,6 @@
 ---
 '@marigold/system': patch
+'@marigold/docs': patch
 ---
 
 fix(DST-2055): keep formatted numbers and dates on one line
