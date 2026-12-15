@@ -63,7 +63,7 @@ const useEventDetails = ({ id, duration }: Request) =>
 const EventSkeleton = () => (
   <Card aria-hidden="true" stretch>
     <Card.Header>
-      <Skeleton width="1/2" height={5} />
+      <Skeleton variant="title" />
     </Card.Header>
     <Card.Content>
       <Skeleton height={5} />

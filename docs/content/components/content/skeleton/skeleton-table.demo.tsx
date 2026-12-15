@@ -1,10 +1,10 @@
 import { Skeleton, Table } from '@marigold/components';
 
 const columns = [
-  { name: 'Event', width: '3/4', variant: 'default' },
-  { name: 'Venue', width: 'full', variant: 'default' },
-  { name: 'Date', width: '1/2', variant: 'default' },
-  { name: 'Status', width: 16, variant: 'rounded' },
+  { name: 'Event', width: '3/4', variant: 'text' },
+  { name: 'Venue', width: 'full', variant: 'text' },
+  { name: 'Date', width: '1/2', variant: 'text' },
+  { name: 'Status', width: 16, variant: 'badge' },
 ] as const;
 
 const rows = Array.from({ length: 5 }, (_, i) => `skeleton-${i}`);

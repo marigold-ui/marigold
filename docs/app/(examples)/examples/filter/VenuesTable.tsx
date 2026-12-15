@@ -56,7 +56,7 @@ const NoDataEmptyState = () => (
 // Placeholder rows for the initial fetch (`isLoading`), rendered inside the
 // real table so the header and column widths stay put. Background refetches
 // keep the previous rows on screen and show FetchingIndicator instead.
-type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant'>;
+type Placeholder = Pick<SkeletonProps, 'width' | 'height' | 'variant' | 'size'>;
 
 // `secondLine` mirrors a cell that always holds two lines of text. Two bars
 // with a `related` gap are as tall as the two lines, so the row doesn't jump.
@@ -70,8 +70,8 @@ const skeletonCells: ReadonlyArray<
   { column: 'price', width: '3/4' },
   { column: 'rating', width: '1/2' },
   { column: 'available', width: '3/4' },
-  { column: 'amenities', width: 16, height: 5, variant: 'rounded' },
-  { column: 'actions', width: 8, height: 8 }, // Small button
+  { column: 'amenities', variant: 'badge' },
+  { column: 'actions', variant: 'button', size: 'small', width: 8 }, // Small icon button
 ];
 
 const skeletonRowIds = (count: number) =>

@@ -10,15 +10,18 @@ import { Table } from '../Table/Table';
 import { Tag } from '../TagGroup/Tag';
 import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
+import { Title } from '../Title/Title';
 import { alphaOf } from '../contrast.utils';
 import { fillOf } from '../control.utils';
 import { Skeleton, type SkeletonProps } from './Skeleton';
 
-// Placeholders are aria-hidden, so role queries can't reach them. Each one
-// carries its own size variables, which nothing else in these stories sets.
+// Placeholders are aria-hidden, so role queries can't reach them. The pulse
+// tells them apart from other hidden boxes, such as a table's.
 const skeletonsIn = (root: HTMLElement) =>
   Array.from(
-    root.querySelectorAll<HTMLElement>('[aria-hidden="true"][style*="--width"]')
+    root.querySelectorAll<HTMLElement>(
+      'div[aria-hidden="true"][class*="animate-pulse"]'
+    )
   );
 
 const meta = preview.meta({
@@ -34,8 +37,22 @@ const meta = preview.meta({
       description: 'Spacing-scale value',
     },
     variant: {
+      control: { type: 'select' },
+      options: [
+        'text',
+        'label',
+        'description',
+        'title',
+        'field',
+        'button',
+        'badge',
+        'tag',
+        'rounded',
+      ],
+    },
+    size: {
       control: { type: 'radio' },
-      options: ['default', 'rounded'],
+      options: ['default', 'small', 'large'],
     },
   },
 });
@@ -69,8 +86,8 @@ export const Sizes = meta.story({
 });
 
 /**
- * The `rounded` variant fully rounds the ends: a circle for an avatar when
- * width and height match, a pill for a badge.
+ * The `rounded` variant fully rounds the ends: a circle for a round image when
+ * width and height match. A badge has a variant of its own.
  */
 export const Rounded = meta.story({
   tags: ['component-test'],
@@ -82,7 +99,7 @@ export const Rounded = meta.story({
         <Skeleton width={40} />
         <Skeleton width={24} height={3} />
       </Stack>
-      <Skeleton width={16} height={5} variant="rounded" />
+      <Skeleton variant="badge" />
     </Inline>
   ),
 });
@@ -91,12 +108,12 @@ Rounded.test(
   'turns a square into a circle',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvasElement }) => {
-    const [avatar] = skeletonsIn(canvasElement);
-    const { width, height } = avatar.getBoundingClientRect();
+    const [image] = skeletonsIn(canvasElement);
+    const { width, height } = image.getBoundingClientRect();
 
     await expect(width).toBe(height);
     await expect(
-      parseFloat(getComputedStyle(avatar).borderTopLeftRadius)
+      parseFloat(getComputedStyle(image).borderTopLeftRadius)
     ).toBeGreaterThanOrEqual(width / 2);
   }
 );
@@ -152,8 +169,8 @@ export const Composition = meta.story({
   render: () => (
     <Stack space="group">
       <Stack space="tight">
-        <Skeleton width={32} height="3.5" />
-        <Skeleton height={9} />
+        <Skeleton variant="label" />
+        <Skeleton variant="field" />
       </Stack>
       <div className="w-80">
         <Card aria-hidden="true" stretch>
@@ -161,7 +178,7 @@ export const Composition = meta.story({
             <Inline space="related" alignY="center" noWrap>
               <Skeleton width={12} height={12} variant="rounded" />
               <Stack space="related" stretch>
-                <Skeleton width="1/2" height={5} />
+                <Skeleton variant="title" />
                 <Skeleton />
                 <Skeleton width="3/4" />
               </Stack>
@@ -177,9 +194,9 @@ Composition.test(
   'keeps a fixed size in a row that has no room to spare',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvasElement }) => {
-    // After the label and the input comes the card's avatar.
-    const avatar = skeletonsIn(canvasElement)[2];
-    const { width, height } = avatar.getBoundingClientRect();
+    // After the label and the input comes the card's round image.
+    const image = skeletonsIn(canvasElement)[2];
+    const { width, height } = image.getBoundingClientRect();
 
     await expect(width).toBeGreaterThan(0);
     await expect(width).toBe(height);
@@ -188,78 +205,84 @@ Composition.test(
 
 type Canvas = ReturnType<typeof within>;
 
-// The size table on the docs page, row by row. Only the rows that claim an
-// exact height: text bars are thinner than their line on purpose, and a
-// title or a description falls between two steps of the scale.
+// The variants from the docs page, each next to the component it stands in
+// for, plus the full-line heights the page gives for text. Only rows that
+// claim an exact height: a text bar is thinner than its line on purpose.
 const sizeTable: {
   standsInFor: string;
-  height: SkeletonProps['height'];
-  width: SkeletonProps['width'];
-  variant?: SkeletonProps['variant'];
+  props: Pick<SkeletonProps, 'variant' | 'size' | 'height' | 'width'>;
   component: ReactNode;
   find: (row: Canvas) => HTMLElement;
 }[] = [
   {
     standsInFor: 'Small text, full line',
-    height: 5,
-    width: '3/4',
+    props: { height: 5, width: '3/4' },
     component: <Text size="sm">Stadtpark, Bielefeld</Text>,
     find: row => row.getByText('Stadtpark, Bielefeld'),
   },
   {
     standsInFor: 'Body text, full line',
-    height: 6,
-    width: '3/4',
+    props: { height: 6, width: '3/4' },
     component: <Text>Summer Open Air</Text>,
     find: row => row.getByText('Summer Open Air'),
   },
   {
     standsInFor: 'Label',
-    height: '3.5',
-    width: 32,
+    props: { variant: 'label' },
     component: <TextField label="Venue" />,
     find: row => row.getByText('Venue'),
   },
   {
+    standsInFor: 'Description',
+    props: { variant: 'description' },
+    component: <TextField aria-label="Venue" description="As on the ticket" />,
+    find: row => row.getByText('As on the ticket'),
+  },
+  {
+    standsInFor: 'Card title',
+    props: { variant: 'title' },
+    component: (
+      <Card>
+        <Card.Header>
+          <Title>Summer Open Air</Title>
+        </Card.Header>
+      </Card>
+    ),
+    find: row => row.getByText('Summer Open Air'),
+  },
+  {
     standsInFor: 'Input',
-    height: 9,
-    width: 'full',
+    props: { variant: 'field' },
     component: <TextField aria-label="Venue" />,
     find: row => row.getByRole('textbox'),
   },
   {
     standsInFor: 'Button',
-    height: 9,
-    width: 24,
+    props: { variant: 'button' },
     component: <Button>Save</Button>,
     find: row => row.getByRole('button'),
   },
   {
     standsInFor: 'Small button',
-    height: 8,
-    width: 24,
+    props: { variant: 'button', size: 'small' },
     component: <Button size="small">Edit</Button>,
     find: row => row.getByRole('button'),
   },
   {
     standsInFor: 'Large button',
-    height: 10,
-    width: 24,
+    props: { variant: 'button', size: 'large' },
     component: <Button size="large">Buy</Button>,
     find: row => row.getByRole('button'),
   },
   {
     standsInFor: 'Badge',
-    height: 5,
-    width: 16,
-    variant: 'rounded',
+    props: { variant: 'badge' },
     component: <Badge>Draft</Badge>,
     find: row => row.getByText('Draft'),
   },
   {
     standsInFor: 'Tag',
-    height: 6,
-    width: 20,
+    props: { variant: 'tag' },
     component: (
       <Tag.Group aria-label="Genres">
         <Tag id="jazz">Jazz</Tag>
@@ -269,7 +292,7 @@ const sizeTable: {
   },
 ];
 
-// The props as JSX, as the docs table writes them: `height={9} width="full"`.
+// The props as JSX, as the docs write them: `variant="button" size="small"`.
 const propsOf = (props: Record<string, string | number | undefined>) =>
   Object.entries(props)
     .filter(([, value]) => value !== undefined)
@@ -279,10 +302,9 @@ const propsOf = (props: Record<string, string | number | undefined>) =>
     .join(' ');
 
 /**
- * The size table from the docs page: each row shows the real component and
- * the skeleton that stands in for it, with the props the table gives. Both
- * must be equally tall, which the test checks, so a theme change can't leave
- * the docs table wrong.
+ * Each variant next to the real component it stands in for. Both must be
+ * equally tall, which the test checks, so a theme change to a component
+ * can't leave its skeleton behind.
  */
 export const SizeTable = meta.story({
   tags: ['component-test'],
@@ -294,7 +316,7 @@ export const SizeTable = meta.story({
           {heading}
         </Text>
       ))}
-      {sizeTable.map(({ standsInFor, component, height, width, variant }) => (
+      {sizeTable.map(({ standsInFor, component, props }) => (
         <div
           key={standsInFor}
           role="group"
@@ -303,8 +325,10 @@ export const SizeTable = meta.story({
         >
           <Text size="sm">{standsInFor}</Text>
           <div>{component}</div>
-          <Skeleton height={height} width={width} variant={variant} />
-          <code className="text-xs">{propsOf({ height, width, variant })}</code>
+          <div>
+            <Skeleton {...props} />
+          </div>
+          <code className="text-xs">{propsOf(props)}</code>
         </div>
       ))}
     </div>
