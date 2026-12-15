@@ -86,19 +86,16 @@
   "devDependencies": {
     "@marigold/icons": "workspace:*",
     "@marigold/tsconfig": "workspace:*",
-    "@size-limit/preset-small-lib": "^12.1.0",
     "@types/react": "19.3.3",
     "lucide-react": "^1.28.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-error-boundary": "6.1.6",
-    "size-limit": "^12.1.0",
     "tsdown": "0.23.8"
   },
   "scripts": {
     "build": "tsdown",
     "watch": "tsdown --watch",
-    "size": "size-limit",
     "clean": "rm -rf node_modules && rm -rf dist"
   }
 }
