@@ -59,16 +59,28 @@ test('rejects content-based sizes, which draw nothing on an empty box', () => {
   expect(getSkeletons()).toHaveLength(2);
 });
 
-test('defaults to full width and a text bar', () => {
+test('defaults to a full-width text bar from the theme', () => {
   render(<Sizes.Component />);
 
-  // The second placeholder in the story sets neither width nor height.
-  const skeleton = getSkeletons()[1];
+  // The first placeholder in the story is a third wide, the second sets
+  // neither width nor height.
+  const [third, skeleton] = getSkeletons();
 
-  expect(skeleton.style.getPropertyValue('--width')).toBe('100%');
-  expect(skeleton.style.getPropertyValue('--height')).toBe(
-    'calc(var(--spacing) * 4)'
+  expect(skeleton.getAttribute('style') ?? '').not.toMatch(/--width|--height/);
+  expect(skeleton.getBoundingClientRect().width).toBeCloseTo(
+    third.getBoundingClientRect().width * 3,
+    0
   );
+  expect(skeleton.getBoundingClientRect().height).toBe(16);
+});
+
+test('lets width and height override the size of the variant', () => {
+  render(<Basic.Component variant="button" width={40} height={12} />);
+
+  const { width, height } = getSkeletons()[0].getBoundingClientRect();
+
+  expect(width).toBe(160);
+  expect(height).toBe(48);
 });
 
 test('styles the rounded variant differently from the default', () => {

@@ -349,7 +349,7 @@ export const LoadingSkeleton = meta.story({
       <Card aria-hidden="true" stretch {...args}>
         <Card.Content>
           <Stack space="related">
-            <Skeleton width="1/2" height={5} />
+            <Skeleton variant="title" />
             <Skeleton />
             <Skeleton width="3/4" />
           </Stack>

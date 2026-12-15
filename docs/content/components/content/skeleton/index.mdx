@@ -16,8 +16,8 @@ The `<Skeleton>` component draws a soft, pulsing shape where content will appear
 A skeleton is a single placeholder with no parts of its own. You build the shape of a whole view by combining several of them.
 
 - **Placeholder:** The pulsing shape that stands in for one piece of content.
-- **Width and height:** Set by props, so each placeholder can match the size of the content it stands in for.
-- **Rounded variant:** Fully rounded ends, for round images and badges.
+- **Width and height:** Set by the variant, which takes the size of the component the placeholder stands in for. The `width` and `height` props override it.
+- **Rounded variant:** Fully rounded ends, for round images.
 
 ## Appearance
 
@@ -27,10 +27,19 @@ A skeleton is a single placeholder with no parts of its own. You build the shape
 
 The fill is a translucent tint of the surrounding text color, so a skeleton stays visible on the page background, a white surface and a tinted row alike.
 
-| Variant   | Description                                            | When to use                                                              |
-| --------- | ------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `default` | Slightly rounded corners. This is the default variant. | Text lines, headings, inputs, tags, images and other rectangular blocks. |
-| `rounded` | Fully rounded ends.                                    | Round images (equal `width` and `height`) and badges.                    |
+Each variant stands in for one kind of content and takes its size from the theme, so it stays as tall as the real component when the theme changes. `width` and `height` override the size, for example to make the last line of a paragraph shorter.
+
+| Variant       | Stands in for                                           | Size                                                        |
+| ------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
+| `text`        | A line of text. This is the default variant.            | Full width, a bar slightly thinner than a line of body text |
+| `label`       | The label of a field                                    | As tall as a label, fixed width                             |
+| `description` | The description below a field                           | As tall as a description, two thirds wide                   |
+| `title`       | The title of a card                                     | As tall as a card title, half wide                          |
+| `field`       | An input or a select                                    | As tall as a field, full width                              |
+| `button`      | A button. Use `size="small"` or `size="large"` to match | As tall as the button, fixed width                          |
+| `badge`       | A badge                                                 | As tall as a badge, fixed width, fully rounded              |
+| `tag`         | A tag                                                   | As tall as a tag, fixed width                               |
+| `rounded`     | A round image, with equal `width` and `height`          | Like `text`, with fully rounded ends                        |
 
 ## Usage
 
@@ -44,6 +53,8 @@ A skeleton is not the right choice for every wait:
 ### Show it while loading
 
 Render the skeleton in place of the content while it loads, and the content once it has arrived. Next to it, keep one status message for the region, as described under [Accessibility](#accessibility).
+
+Show right away what doesn't depend on the data, such as the card or panel around the content and its title. Put the skeleton only where the data goes. Then the empty state and the error state appear in the same frame, and the outline doesn't change while the content loads.
 
 A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
@@ -78,49 +89,41 @@ const Events = () => {
   }
 
   return (
-    <>
-      <VisuallyHidden role="status">{status}</VisuallyHidden>
-      <EventsContent
-        events={events}
-        isLoading={isLoading}
-        isError={isError}
-        showSkeleton={showSkeleton}
-      />
-    </>
+    <Card>
+      <Card.Header>
+        <Title>Upcoming events</Title>
+      </Card.Header>
+      <Card.Content>
+        <VisuallyHidden role="status">{status}</VisuallyHidden>
+        <EventsContent
+          events={events}
+          isLoading={isLoading}
+          isError={isError}
+          showSkeleton={showSkeleton}
+        />
+      </Card.Content>
+    </Card>
   );
 };
 ```
 
-Press a button to try each outcome. The skeleton makes way for the card, the empty state or the error state in the same place:
+Press a button to try each outcome. The card and its title stay in place, and inside it the skeleton makes way for the event, the empty state or the error state:
 
 <ComponentDemo name="skeleton-loading" />
 
 ### Mirror the layout
 
-Build the skeleton from the same layout components and the same spacing as the real content, and keep it next to the component it stands in for, so the two don't drift apart. Make the last line of a paragraph shorter so it reads as text.
+Build the skeleton from the same layout components and the same spacing as the real content, and keep it next to the component it stands in for, so the two don't drift apart. Pick the [variant](#appearance) for each piece of content, and make the last line of a paragraph shorter so it reads as text.
 
 <ComponentDemo name="skeleton-composition" />
 
-These values match the default theme. Values marked "about" fall between two steps of the scale, as explained below the table.
+A `text` line is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `height={5}` for small text such as card content, `height={6}` for body text.
 
-| Stands in for   | `height`                   | `width`                       | `variant` |
-| --------------- | -------------------------- | ----------------------------- | --------- |
-| Text line       | `4`                        | A fraction, last line shorter | `default` |
-| Label           | `"3.5"`                    | Fixed, such as `32`           | `default` |
-| Description     | About `"3.5"`              | A fraction, such as `"2/3"`   | `default` |
-| Title           | About `5`                  | A fraction, such as `"1/2"`   | `default` |
-| Input or select | `9`                        | `"full"`                      | `default` |
-| Button          | `9`, small `8`, large `10` | Fixed, such as `24`           | `default` |
-| Badge           | `5`                        | Fixed, such as `16`           | `rounded` |
-| Tag             | `6`                        | Fixed, such as `20`           | `default` |
-
-A text line at `4` is a bar thinner than the line itself. Stack lines with `space="related"` to match the rhythm of body text. Where the layout must not shift at all, use the full line height instead: `5` for small text such as card content, `6` for body text.
-
-`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`. A bordered badge is exactly `5` tall. Some components fall between two steps: a title and a filled badge, such as `success`, are 18px, between `4` and `5`, and a field description is 15px, between `"3.5"` and `4`. Pick the step that keeps the surrounding layout steady.
+`height` takes a spacing-scale value. Half steps are strings, such as `height="3.5"`.
 
 How `width` behaves:
 
-- **Values:** a spacing-scale value (`32`), a fraction (`"1/2"`) or `"full"`, the default. Content-based keywords such as `"fit"` or `"auto"` are not accepted, because an empty placeholder has no content to take a size from.
+- **Values:** a spacing-scale value (`32`), a fraction (`"1/2"`) or `"full"`. Without `width`, the variant decides, and most variants are full width. Content-based keywords such as `"fit"` or `"auto"` are not accepted, because an empty placeholder has no content to take a size from.
 - **Fixed widths** keep their size in a row, so a round image stays round next to text lines.
 - **Fractions** are relative to the container. A skeleton has no content that could give its container a size.
 - **In a card:** a `<Card>` sizes itself to its content, so it collapses around fractional skeletons. Pass `stretch` and place the card where its width is set, for example in a card grid.

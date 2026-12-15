@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState, useTransition } from 'react';
 import {
   Badge,
@@ -13,40 +14,36 @@ import {
   VisuallyHidden,
 } from '@marigold/components';
 
-// Mirrors EventCard: title, two lines of text, a badge. Same layout, same gaps,
-// and text lines as tall as the card's line height. The title and the badge are
-// 18px, off the scale: one placeholder is 2px taller, one 2px shorter, so the
-// card keeps its height.
-const EventCardSkeleton = () => (
-  <Card aria-hidden="true" stretch>
+// The card and its title are known before the data, so they stay in place.
+// Only the content changes: skeleton, event, empty state or error state.
+const NextEvent = ({ children }: { children: ReactNode }) => (
+  <Card stretch>
     <Card.Header>
-      <Skeleton width="1/2" height={5} />
+      <Title>Next event</Title>
     </Card.Header>
-    <Card.Content>
-      <Stack space="related">
-        <Skeleton height={5} />
-        <Skeleton width="2/3" height={5} />
-        <Skeleton width={16} height={4} variant="rounded" />
-      </Stack>
-    </Card.Content>
+    <Card.Content>{children}</Card.Content>
   </Card>
 );
 
-const EventCard = () => (
-  <Card stretch>
-    <Card.Header>
-      <Title>Summer Open Air</Title>
-    </Card.Header>
-    <Card.Content>
-      <Stack space="related">
-        <Text>Stadtpark, Bielefeld</Text>
-        <Text>Saturday, 18 July, 19:00</Text>
-        <Inline>
-          <Badge variant="success">On sale</Badge>
-        </Inline>
-      </Stack>
-    </Card.Content>
-  </Card>
+// Mirrors EventDetails: three lines of card text and a badge.
+const EventDetailsSkeleton = () => (
+  <Stack space="related">
+    <Skeleton width="3/4" height={5} />
+    <Skeleton height={5} />
+    <Skeleton width="2/3" height={5} />
+    <Skeleton variant="badge" />
+  </Stack>
+);
+
+const EventDetails = () => (
+  <Stack space="related">
+    <Text weight="bold">Summer Open Air</Text>
+    <Text>Stadtpark, Bielefeld</Text>
+    <Text>Saturday, 18 July, 19:00</Text>
+    <Inline>
+      <Badge>On sale</Badge>
+    </Inline>
+  </Stack>
 );
 
 // The three ways a load can end, with the message the status region announces.
@@ -68,7 +65,7 @@ const Content = ({ outcome }: { outcome: Outcome }) => {
     return <ErrorState title="Events could not be loaded" />;
   }
   if (outcome === 'empty') return <EmptyState title="No events yet" />;
-  return <EventCard />;
+  return <EventDetails />;
 };
 
 export default () => {
@@ -109,7 +106,9 @@ export default () => {
       {/* Stays mounted, only its text changes, so screen readers announce it. */}
       <VisuallyHidden role="status">{status}</VisuallyHidden>
       <div className="w-80">
-        {loading ? <EventCardSkeleton /> : <Content outcome={outcome} />}
+        <NextEvent>
+          {loading ? <EventDetailsSkeleton /> : <Content outcome={outcome} />}
+        </NextEvent>
       </div>
     </Stack>
   );
