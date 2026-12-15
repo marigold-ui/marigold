@@ -69,8 +69,8 @@ export interface SheetProps extends Omit<
   ref?: Ref<HTMLElement>;
 
   /**
-   * Render a second hidden dismiss button after the dialog, for sheets that
-   * show no visible close (the `<Tray>`). Only when `dismissable`.
+   * Render a second hidden dismiss button after the dialog, see
+   * `SheetDismissButton`. Only when `dismissable`.
    * @default false
    */
   dismissButtonAfter?: boolean;
@@ -218,9 +218,10 @@ export const followSheetContent = (node: HTMLElement | null) => {
 /**
  * RAC's modal renders a hidden dismiss button before the dialog. VoiceOver on
  * iOS moves through a sheet by swiping, so this second one after the dialog
- * lets screen reader users leave from either end when no visible close is
- * shown (DSTSUP-344, ADR-0013). Opt-in, so sheets that always show a close
- * (`Drawer`, `Sidebar`) keep a single one. Like RAC's, it sits outside the
+ * lets screen reader users leave from either end, which matters when no visible
+ * close is shown (DSTSUP-344, ADR-0013). `<Tray>` turns it on for every tray,
+ * since a menu tray shows no visible close. `Drawer` and `Sidebar` always show
+ * a close, so they keep a single one. Like RAC's, it sits outside the
  * dialog, so a query inside the dialog does not see it.
  */
 const SheetDismissButton = () => {

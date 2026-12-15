@@ -68,13 +68,15 @@ export const MenuTray = ({
   }, []);
 
   // Same default as React Aria: only a multiple selection menu stays open.
-  const staysOpen =
-    !(shouldCloseOnSelect ?? selectionMode !== 'multiple') || openItems > 0;
+  const menuStaysOpen = !(shouldCloseOnSelect ?? selectionMode !== 'multiple');
+  const staysOpen = menuStaysOpen || openItems > 0;
 
   return (
     <Tray aria-label={ariaLabel} aria-labelledby={labelledBy}>
       <Tray.Content>
-        <MenuTrayContext value={keepsTrayOpen}>{children}</MenuTrayContext>
+        <MenuTrayContext value={menuStaysOpen ? null : keepsTrayOpen}>
+          {children}
+        </MenuTrayContext>
       </Tray.Content>
       {staysOpen && (
         <Tray.Actions>

@@ -665,9 +665,9 @@ export const ItemNames = meta.story({
 // On small screens: one item keeps the menu open, so the tray keeps a close
 // button below the list. The items come from `.map()`, like data-driven menus.
 const filterItems = [
-  { id: 'reset', name: 'Reset filters', staysOpen: false },
-  { id: 'archived', name: 'Show archived', staysOpen: true },
-  { id: 'export', name: 'Export', staysOpen: false },
+  { id: 'reset', name: 'Reset filters' },
+  { id: 'archived', name: 'Show archived', shouldCloseOnSelect: false },
+  { id: 'export', name: 'Export' },
 ];
 
 export const ItemStaysOpen = meta.story({
@@ -682,7 +682,7 @@ export const ItemStaysOpen = meta.story({
         <Menu.Item
           key={item.id}
           id={item.id}
-          shouldCloseOnSelect={item.staysOpen ? false : undefined}
+          shouldCloseOnSelect={item.shouldCloseOnSelect}
         >
           {item.name}
         </Menu.Item>

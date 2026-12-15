@@ -73,10 +73,14 @@ describe('hidden dismiss buttons', () => {
   // VoiceOver on iOS moves through a tray by swiping. RAC's modal renders one
   // hidden dismiss button before the dialog, the sheet adds one after it, so a
   // screen reader user can leave from either end (DSTSUP-344).
+  const openTray = async () => {
+    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
+    return screen.findByRole('dialog');
+  };
+
   test('renders a hidden dismiss button before and after the dialog', async () => {
     renderWithOverlay(<Basic.Component />);
-    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await openTray();
 
     const dismiss = screen.getAllByRole('button', { name: 'Dismiss' });
     expect(dismiss).toHaveLength(2);
@@ -93,8 +97,7 @@ describe('hidden dismiss buttons', () => {
   // query inside the dialog must not find it.
   test('keeps the dismiss buttons outside the dialog', async () => {
     renderWithOverlay(<Basic.Component />);
-    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await openTray();
 
     expect(
       within(dialog).queryByRole('button', { name: 'Dismiss' })
@@ -103,8 +106,7 @@ describe('hidden dismiss buttons', () => {
 
   test('closes the tray from the dismiss button after the content', async () => {
     renderWithOverlay(<Basic.Component />);
-    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
-    await screen.findByRole('dialog');
+    await openTray();
     const dismiss = screen.getAllByRole('button', { name: 'Dismiss' });
     expect(dismiss).toHaveLength(2);
 
@@ -117,8 +119,7 @@ describe('hidden dismiss buttons', () => {
 
   test('renders no hidden dismiss button when the tray is not dismissable', async () => {
     renderWithOverlay(<Basic.Component dismissable={false} />);
-    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
-    await screen.findByRole('dialog');
+    await openTray();
 
     expect(
       screen.queryByRole('button', { name: 'Dismiss' })
@@ -127,8 +128,7 @@ describe('hidden dismiss buttons', () => {
 
   test('reports the close to a controlled tray', async () => {
     renderWithOverlay(<DismissControlsWithCallbacks.Component />);
-    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
-    await screen.findByRole('dialog');
+    await openTray();
 
     await user.click(screen.getAllByRole('button', { name: 'Dismiss' })[1]);
 
