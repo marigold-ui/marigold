@@ -48,7 +48,7 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
 
 ### Show it while loading
 
@@ -128,17 +128,9 @@ How `width` behaves:
 - **Fractions** are relative to the container. A skeleton has no content that could give its container a size.
 - **In a card:** a `<Card>` sizes itself to its content, so it collapses around fractional skeletons. Pass `stretch` and place the card where its width is set, for example in a card grid.
 
-### In a table
+### Loading a table
 
-For a table, render skeleton rows inside the real `<Table>` instead of drawing a separate placeholder. The header stays real, the columns keep their widths, and nothing shifts when the data arrives. Render as many rows as a page holds, and give each column a width that suits its content.
-
-- **Set `loading`** on the table while the skeleton rows are shown. The table marks itself busy and announces the load to screen readers.
-- **Pass the IDs of the skeleton rows in `disabledKeys`.** Keyboard focus then skips the placeholder rows, and nobody can select one.
-- **Give the row header cells an empty `textValue`.** A row header needs a text value for type-to-select, and there is none yet.
-- **With selection,** keep `selectionMode` so the checkbox column stays in place. "Select all" selects every row, disabled ones included, so the real rows would arrive already selected. Control the selection and ignore changes while the skeleton rows are shown.
-- **Alignment follows the column.** A placeholder in a column with `alignX="right"` or `alignX="center"` lines up like the content it stands in for, so numbers and their placeholders share an edge.
-
-<ComponentDemo name="skeleton-table" />
+A table draws its own skeleton rows while its first page loads, so you don't build them from `<Skeleton>`. The header and the columns stay in place. See [Table: While the first page loads](/components/collection/table#skeleton-rows).
 
 <GuidelineTiles>
   <Do>
@@ -161,12 +153,12 @@ A skeleton carries no information, so it is always hidden from assistive technol
 
 Instead, announce the load once for the whole region that is loading:
 
-- **In a table:** set `loading` on the `<Table>`, as described under [In a table](#in-a-table).
+- **In a table:** set `loading` on the `<Table>`, as described under [Table: Loading state](/components/collection/table#loading-state). The table announces only that it is loading, so add a status message as described below that stays empty while the table loads and then announces the result, such as "24 events".
 - **Anywhere else:** keep one status message for the region, for example a visually hidden `role="status"` element. Render it empty from the start and change only its text: "Loading events…" once the skeleton shows, then "24 events", as shown in [Show it while loading](#show-it-while-loading). Screen readers often miss a message that appears together with its container, so a region that is rendered with "Loading events…" already in it stays silent.
 
 Don't give each skeleton its own announcement. Thirty placeholders would mean thirty announcements for one load.
 
-Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are in `disabledKeys`, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
+Skeleton rows in a table are an exception to "skipped". The placeholders inside them are hidden, but the rows are real table rows. Keyboard focus skips them, because they are disabled, but the reading cursor of a screen reader can still reach them and finds empty cells, including an empty row header. Automated checkers such as axe report that empty row header as a minor issue. It is expected while the table loads: the busy state and the loading announcement tell people that the content is on its way.
 
 All skeletons on a page pulse in step, also ones that appear later, so a page that loads in parts doesn't flicker. The pulse stops when people have asked their system to reduce motion. The skeleton then stays still.
 

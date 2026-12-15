@@ -427,7 +427,7 @@ When a table has no data to display, whether from empty search results, filters 
 
 ### Loading state
 
-Use `loading` whenever the rows are about to change because data is on its way: the first fetch when the page opens, and every refetch after a user sorts, filters, searches or pages through the table. Sighted users can see a spinner or stale rows being replaced, while screen reader users would otherwise hear nothing and may start acting on rows that are about to disappear. With `loading` set, they hear that the table is loading. Nothing is announced when it finishes, because the new rows are the signal.
+Use `loading` whenever the rows are about to change because data is on its way: the first fetch when the page opens, and every refetch after a user sorts, filters, searches or pages through the table. Sighted users can see a spinner or stale rows being replaced, while screen reader users would otherwise hear nothing and may start acting on rows that are about to disappear. With `loading` set, they hear that the table is loading. The table doesn't announce when the rows arrive, and screen readers don't read out new rows on their own, so add a status message that announces the result, such as "42 events", as described on the [Skeleton page](/components/content/skeleton#accessibility).
 
 Keep it tied to the fetch that feeds this table. A save or an export that leaves the rows as they are is not a loading state, so give it its own feedback, such as a [Toast](/components/overlay/toast) once it is done.
 
@@ -437,9 +437,21 @@ Keep it tied to the fetch that feeds this table. A save or an export that leaves
 </Table>
 ```
 
-For the first fetch, when there are no rows to show yet, fill the body with [skeleton rows](/components/content/skeleton#in-a-table) so the header and the column widths stay in place.
-
 Use `loading` instead of passing `aria-busy` to the table. React Aria drops that attribute, so it never reaches the page.
+
+#### While the first page loads [#skeleton-rows]
+
+When a page with a table opens, its data can take a moment to arrive. Instead of an empty table, show skeleton rows: people see right away where the data will appear, the header and the columns stay in place, and the page moves far less when the rows arrive.
+
+To show them, set `skeletonRowCount` on `<Table.Body>` in addition to `loading`. Use the number of rows a page holds, so the table already takes up about the room the data will need.
+
+<ComponentDemo name="table-skeleton-rows" />
+
+- **The table draws them for you.** You don't build skeleton rows yourself or place a [Skeleton](/components/content/skeleton) in each cell.
+- **They look like your data.** On the very first load, every row is one line of text tall. Once people have seen real rows, later skeleton rows take on their shape: a name with a second line below it gets two bars, a badge turns into a short pill and an icon button into a small square. Rows with taller content, such as buttons or text that wraps, can still grow a little when the first data arrives.
+- **They can't be selected.** People can't select a skeleton row, and "select all" stays off until the data has arrived.
+
+Show the skeleton rows as soon as the request starts. Other skeletons wait about a second before they appear, as described under [Skeleton: Usage](/components/content/skeleton#usage), but a table that waits shows its empty state in the meantime, and that tells people there is no data.
 
 ### Sticky headers and footers
 
@@ -685,7 +697,8 @@ Is there still not the right alternative for you please [get in touch](/getting-
     {
       title: 'Skeleton',
       href: '/components/content/skeleton',
-      caption: 'Skeleton rows for the first load of a table.',
+      caption:
+        'Placeholders for loading content outside a table, such as a card.',
       icon: <TextAlignStart className="size-5" />,
     },
     {
