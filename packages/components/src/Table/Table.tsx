@@ -385,7 +385,7 @@ const TableRoot = ({
             // over a bar as wide as the view for as long as it scrolls.
             scrolls && [
               '[&>[data-actionbar]]:mx-0',
-              '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--sc-mask-width,0px))]',
+              '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--table-edge-fade,0px))]',
               '[&>[data-actionbar]]:start-[calc((var(--table-visible-width)-var(--actionbar-width,var(--table-visible-width)))/2)]',
             ]
           )}

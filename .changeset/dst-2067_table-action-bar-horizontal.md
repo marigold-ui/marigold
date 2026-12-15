@@ -1,5 +1,6 @@
 ---
 '@marigold/components': patch
+'@marigold/theme-rui': patch
 ---
 
 fix(DST-2067): centre a Table's action bar in the visible width while the table scrolls sideways

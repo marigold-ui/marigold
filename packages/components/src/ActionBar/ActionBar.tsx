@@ -106,7 +106,7 @@ const ActionBarInner = ({
     internalRef) as React.RefObject<HTMLDivElement | null>;
   const isEntering = useEnterAnimation(ref);
 
-  const reportHeight = useCallback(() => {
+  const reportSize = useCallback(() => {
     const bar = ref.current;
     // Its own width, for a container that centres the bar in what it shows,
     // like a Table that scrolls sideways (DST-2067). Sticky insets can't read
@@ -118,12 +118,12 @@ const ActionBarInner = ({
   // Measured before the first paint, so a Table can make room for the bar
   // without a frame where it pushes the content down at full height.
   useLayoutEffect(() => {
-    reportHeight();
-  }, [reportHeight]);
+    reportSize();
+  }, [reportSize]);
 
   // Observed here, not in the outer: `useResizeObserver` reads `ref.current` on
   // mount only, and the outer renders `null` until something is selected.
-  useResizeObserver({ ref, onResize: reportHeight });
+  useResizeObserver({ ref, onResize: reportSize });
 
   // Keeps focus from hiding under the pinned bar (WCAG 2.4.11). Sticky, the bar
   // only moves within its parent, so that is all it can cover and all it watches.

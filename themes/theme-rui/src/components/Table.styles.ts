@@ -285,6 +285,12 @@ export const Table: ThemeComponent<'Table'> = {
     base: 'motion-safe:transition-[height] motion-safe:duration-200',
   }),
   container: cva({
-    base: 'ui-scroll-mask-x ui-scrollbar',
+    base: [
+      'ui-scroll-mask-x ui-scrollbar',
+      // The edge fade's width, for the ActionBar to stay clear of it while the
+      // table scrolls (DST-2067). Published here so the component never reads
+      // the scroll mask's internal variable.
+      '[--table-edge-fade:var(--sc-mask-width)]',
+    ],
   }),
 };
