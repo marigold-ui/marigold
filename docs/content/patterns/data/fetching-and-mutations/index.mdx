@@ -82,7 +82,7 @@ queryClient.invalidateQueries({ queryKey: venueKeys.lists() });
 
 There are two distinct loading signals, and they map to two different pieces of UI.
 
-- **`isLoading`** is the initial fetch, before any data exists. Set `loading` on the table and `skeletonRowCount` on `<Table.Body>`. The empty body then shows [skeleton rows](/components/content/skeleton#in-a-table) until the data arrives, and the table announces the load.
+- **`isLoading`** is the initial fetch, before any data exists. Set `loading` on the table and `skeletonRowCount` on `<Table.Body>`. The empty body then shows [skeleton rows](/components/collection/table#skeleton-rows) until the data arrives, and the table announces the load.
 - **`useIsFetching()`** counts queries currently fetching, including background refetches that happen while old data is still on screen. Use it for a subtle, non-blocking indicator built from Marigold's `ProgressCircle`.
 
 ```tsx

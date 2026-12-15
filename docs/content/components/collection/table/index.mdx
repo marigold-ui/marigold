@@ -437,9 +437,21 @@ Keep it tied to the fetch that feeds this table. A save or an export that leaves
 </Table>
 ```
 
-For the first fetch, when there are no rows to show yet, set `skeletonRowCount` on `<Table.Body>`. The body then shows that many [skeleton rows](/components/content/skeleton#in-a-table), so the header and the column widths stay in place.
-
 Use `loading` instead of passing `aria-busy` to the table. React Aria drops that attribute, so it never reaches the page.
+
+#### While the first page loads [#skeleton-rows]
+
+When a page with a table opens, its data can take a moment to arrive. Instead of an empty table, show skeleton rows: people see right away where the data will appear, the header and the columns stay in place, and the page moves far less when the rows arrive.
+
+To show them, set `skeletonRowCount` on `<Table.Body>` in addition to `loading`. Use the number of rows a page holds, so the table already takes up about the room the data will need.
+
+<ComponentDemo name="skeleton-table" />
+
+- **The table draws them for you.** You don't build skeleton rows yourself or place a [Skeleton](/components/content/skeleton) in each cell.
+- **They look like your data.** On the very first load, every row is one line of text tall. Once people have seen real rows, later skeleton rows take on their shape: a name with a second line below it gets two bars, a badge turns into a short pill and an icon button into a small square. Rows with taller content, such as buttons or text that wraps, can still grow a little when the first data arrives.
+- **They can't be selected.** People can't select a skeleton row, and "select all" stays off until the data has arrived.
+
+Show the skeleton rows as soon as the request starts. Other skeletons wait about a second before they appear, as described under [Skeleton: Usage](/components/content/skeleton#usage), but a table that waits shows its empty state in the meantime, and that tells people there is no data.
 
 ### Sticky headers and footers
 
@@ -685,7 +697,8 @@ Is there still not the right alternative for you please [get in touch](/getting-
     {
       title: 'Skeleton',
       href: '/components/content/skeleton',
-      caption: 'Skeleton rows for the first load of a table.',
+      caption:
+        'Placeholders for loading content outside a table, such as a card.',
       icon: <TextAlignStart className="size-5" />,
     },
     {
