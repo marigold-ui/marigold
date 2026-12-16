@@ -16,7 +16,7 @@ interface KnownIssue {
 export const knownIssues: KnownIssue[] = [
   {
     // On small screens the trigger of a ComboBox or Autocomplete is named
-    // "Show suggestions" plus the label. The selected value is missing.
+    // "Show suggestions" plus the label. The selected value is missing (DST-2078).
     name: 'combobox trigger without its value',
     rule: 'label-content-name-mismatch',
     selector: 'button[aria-label="Show suggestions"]',
@@ -35,7 +35,8 @@ export const knownIssues: KnownIssue[] = [
     routes: ['/examples/event-form', '/examples/settings-form'],
   },
   {
-    // 4.13:1 instead of 4.5:1, red text on the tint of the destructive Panel.
+    // 4.13:1 instead of 4.5:1, red text on the tint of the destructive Panel
+    // (DST-2080).
     name: 'destructive-ghost Button on a destructive Panel',
     rule: 'color-contrast',
     selector: 'button.text-destructive-accent',
