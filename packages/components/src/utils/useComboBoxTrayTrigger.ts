@@ -1,7 +1,8 @@
-import { use, useId } from 'react';
+import { useId } from 'react';
 import type RAC from 'react-aria-components';
 import { ButtonContext } from 'react-aria-components/Button';
 import { InputContext } from 'react-aria-components/Input';
+import { useSlottedContext } from 'react-aria-components/slots';
 import { joinIds } from './useLabelAddon';
 
 interface ComboBoxTrayTrigger {
@@ -24,10 +25,8 @@ interface ComboBoxTrayTrigger {
  */
 export const useComboBoxTrayTrigger = (): ComboBoxTrayTrigger => {
   const valueId = useId();
-  // Both contexts also cover slotted values. RAC's ComboBox provides plain
-  // props objects.
-  const button = use(ButtonContext) as RAC.ButtonProps | null;
-  const input = use(InputContext) as RAC.InputProps | null;
+  const button = useSlottedContext(ButtonContext);
+  const input = useSlottedContext(InputContext);
 
   const label = input?.['aria-label'];
   const labelledBy = input?.['aria-labelledby'];
