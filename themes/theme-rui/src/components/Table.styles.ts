@@ -200,6 +200,8 @@ export const Table: ThemeComponent<'Table'> = {
       'my-[calc((var(--tree-chevron-size)-1lh)/-2)]',
       'text-secondary',
       'hover:ui-state-hover-ghost',
+      // A disabled row disables the button too. No surface, so no fill.
+      'disabled:ui-state-disabled-ghost',
       'ui-press',
     ],
   }),
