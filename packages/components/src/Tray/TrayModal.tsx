@@ -86,7 +86,7 @@ export const TrayModal = ({
   // Under reduced motion, skip the slide and drag and render a plain modal.
   // Focus returns to the trigger either way: the motion branch keeps RAC's
   // modal open until the exit animation ends, so FocusScope still restores
-  // focus on unmount (`Tray.test.tsx`).
+  // focus on unmount (`Tray.focus.test.tsx`).
   if (reducedMotion) {
     return (
       <ModalOverlay
