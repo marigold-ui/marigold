@@ -285,6 +285,7 @@ Controlled.test(
 );
 
 export const OnePage = meta.story({
+  tags: ['component-test'],
   parameters: {
     controls: { exclude: ['totalItems', 'pageSize'] },
   },
@@ -294,6 +295,30 @@ export const OnePage = meta.story({
   },
 });
 
+// Unusable Previous/Next and the placeholder page are ghost buttons: they dim
+// their label but must not grow the grey disabled fill (DST-2056).
+const expectGhostDisabled = async (button: HTMLElement) => {
+  const style = getComputedStyle(button);
+  const label = button.getAttribute('aria-label') ?? '';
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  await expect(style.backgroundColor, label).toBe('rgba(0, 0, 0, 0)');
+  await expect(style.backgroundImage, label).toBe('none');
+  await expect(style.cursor, label).toBe('not-allowed');
+};
+
+OnePage.test(
+  'Unusable Previous and Next have no background',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    await expectGhostDisabled(
+      canvas.getByRole('button', { name: 'Previous page' })
+    );
+    await expectGhostDisabled(
+      canvas.getByRole('button', { name: 'Next page' })
+    );
+  }
+);
+
 export const OneHundredPages = meta.story({
   args: {
     totalItems: 1000,
@@ -302,6 +327,7 @@ export const OneHundredPages = meta.story({
 });
 
 export const NoData = meta.story({
+  tags: ['component-test'],
   parameters: {
     controls: { exclude: ['totalItems', 'pageSize'] },
   },
@@ -310,6 +336,14 @@ export const NoData = meta.story({
     pageSize: 10,
   },
 });
+
+NoData.test(
+  'The placeholder page has no background',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    await expectGhostDisabled(canvas.getByRole('button', { name: 'Page 1' }));
+  }
+);
 
 export const FullScreenSize = meta.story({
   render: ({ pageSize, ...rest }: Partial<PaginationProps>) => (
