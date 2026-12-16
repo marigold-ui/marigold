@@ -54,3 +54,13 @@ Marigold app, so they follow one set of rules. They all belong to one invented c
 13. **No new raw `className`.** One avatar `<img>` per place is tolerated until Marigold has
     an Avatar, and so is a media `<img>` filling an `Aspect` until Marigold has an image
     component.
+
+## Smoke test
+
+CI opens every page in this folder on a production build (`docs/e2e/examples.spec.ts`). A page
+fails when it logs an error, scrolls sideways at 390px or has a serious or critical axe
+violation. New pages are found on their own. A page under `[id]` needs a link from its parent
+page. Run it with `pnpm build:docs && pnpm --filter @marigold/docs test:e2e`.
+
+A `TimeField` in an example sets `hourCycle={24}`. Node and the browser put a different space
+before AM and PM, so a 12-hour field fails to hydrate.

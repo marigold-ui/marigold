@@ -303,7 +303,7 @@ export const Inventory = () => {
                 <Button>
                   <MapPin /> Get directions
                 </Button>
-                <ActionMenu>
+                <ActionMenu aria-label="More actions">
                   <ActionMenu.Item id="share">
                     <Share2 /> Share event
                   </ActionMenu.Item>

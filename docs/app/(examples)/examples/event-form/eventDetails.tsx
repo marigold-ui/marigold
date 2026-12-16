@@ -54,7 +54,12 @@ export const EventDetails = ({ notice }: EventDetailsProps) => (
             required
             errorMessage="Enter a start date."
           />
-          <TimeField label="Start time" name="startTime" width={32} />
+          <TimeField
+            label="Start time"
+            name="startTime"
+            hourCycle={24}
+            width={32}
+          />
         </Inline>
         <Inline space="related">
           <DatePicker
@@ -63,7 +68,12 @@ export const EventDetails = ({ notice }: EventDetailsProps) => (
             description="Leave empty for a one-day event."
             width={44}
           />
-          <TimeField label="End time" name="endTime" width={32} />
+          <TimeField
+            label="End time"
+            name="endTime"
+            hourCycle={24}
+            width={32}
+          />
         </Inline>
         <Select
           label="Event type"

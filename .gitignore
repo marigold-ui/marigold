@@ -54,6 +54,10 @@ next-env.d.ts
 # Playwright MCP
 .playwright-mcp
 
+# Playwright test output
+docs/test-results
+docs/playwright-report
+
 # Vitest browser-mode failure artifacts
 **/__screenshots__
 .vitest-attachments

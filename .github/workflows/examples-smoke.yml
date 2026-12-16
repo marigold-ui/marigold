@@ -1,0 +1,72 @@
+name: Examples smoke test
+
+# On push, like Lint and Typecheck, see validate-links.yml for why.
+on:
+  push:
+    # The temporary branch changesets/action creates, see validate-links.yml.
+    branches-ignore:
+      - 'changesets-ghcommit-temp/**'
+    paths:
+      - 'docs/**'
+      - 'packages/components/**'
+      - 'packages/system/**'
+      - 'packages/icons/**'
+      - 'themes/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/examples-smoke.yml'
+
+concurrency:
+  # On a branch a new push makes the old run moot, so cancel it. On main every
+  # merge is its own commit that needs a verdict, so each gets its own group.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.ref == 'refs/heads/main' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  examples:
+    name: Open example pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      CI: true
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      # Setup
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1 # Uses version from package.json#packageManager
+      - name: Setup Node (using .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install
+
+      # Same key as the CLI tests, both install Chromium only.
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(pnpm exec playwright --version)" >> $GITHUB_OUTPUT
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright-version.outputs.version }}-${{ runner.os }}-chromium
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+
+      # Action
+      - name: Build the docs
+        run: pnpm build:docs
+      - name: Open every example page
+        run: pnpm --filter @marigold/docs test:e2e
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: examples-smoke-report
+          path: |
+            docs/playwright-report
+            docs/test-results
