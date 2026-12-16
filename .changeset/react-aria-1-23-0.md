@@ -15,4 +15,9 @@ chore(deps): update React Aria to 1.23.0.
 **Impact:**
 
 - `Select` and `TagField` no longer accept `excludeFromTabOrder` in their types. React Aria 1.23 removed it because it never had an effect, and no app uses it. If your code passes it, delete the prop. Nothing changes at runtime.
-- No other API change in Marigold components.
+- New optional props, passed through to React Aria:
+  - `ListView.Item`, `SelectList.Option` and `Table.Row`: `onFocus`, `onBlur` and `onFocusChange`.
+  - `Tabs`: `shouldFocusWrap`.
+  - The internal `Popover`, `Modal` and `Underlay`: `restoreFocus`.
+- A read-only `ComboBox` no longer commits its input value on blur.
+- A `Form` inside another `Form` no longer inherits the outer form's props, such as `validationBehavior`.
