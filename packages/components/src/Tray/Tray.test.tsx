@@ -32,10 +32,13 @@ test('tray content is not visible when closed', () => {
 
 // Runs with animations on, so the exit animation delays the unmount.
 describe('focus returns to the trigger with animations on', () => {
+  beforeEach(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      throw new Error('These tests need prefers-reduced-motion to be off.');
+    }
+  });
+
   test('after Escape', async () => {
-    expect(window.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(
-      false
-    );
     renderWithOverlay(<Basic.Component />);
     const trigger = screen.getByRole('button', { name: 'Open Tray' });
     await user.tab();
