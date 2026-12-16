@@ -23,6 +23,7 @@ import { Switch } from '../Switch/Switch';
 import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import {
   expectFocusRingContrast,
   expectInsetFocusRingContrast,
@@ -2205,6 +2206,54 @@ NarrowContainer.test(
       // as a failure rather than quietly.
       expect(scroll.scrollHeight).toBe(scroll.clientHeight);
     });
+  }
+);
+
+export const NarrowWithHiddenLabel = meta.story({
+  // Only here for its test. The action column's label is invisible by design,
+  // so there is nothing for a snapshot or the sidebar to show.
+  tags: ['component-test', '!dev', '!autodocs'],
+  parameters: { surface: false, chromatic: { disableSnapshot: true } },
+  render: args => (
+    // Positioned, like a page or panel the table could escape into. The header
+    // is not sticky, because a sticky header would contain the label itself.
+    <div className="relative w-[320px]">
+      <Table aria-label="Organizers with actions" {...args}>
+        <Table.Header>
+          <Table.Column rowHeader minWidth={160}>
+            Name
+          </Table.Column>
+          <Table.Column minWidth={140}>City</Table.Column>
+          <Table.Column minWidth={180}>Email</Table.Column>
+          <Table.Column width={90}>
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>Organizer 1</Table.Cell>
+            <Table.Cell>Freiburg im Breisgau</Table.Cell>
+            <Table.Cell>contact1@example.com</Table.Cell>
+            <Table.Cell>Edit</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </div>
+  ),
+});
+
+// A hidden label must stay inside the scroll area, or it widens the page.
+// Firefox leaves it out of the outer scroll width, so assert its containing block.
+NarrowWithHiddenLabel.test(
+  'Keeps a hidden column label inside the scroll area',
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', { name: 'Organizers with actions' });
+    const scrollArea = () => table.closest<HTMLElement>('[data-scrolls]');
+
+    await waitFor(() => expect(scrollArea()).not.toBeNull());
+
+    const label = canvas.getByText('Actions');
+    expect(scrollArea()!.contains(label.offsetParent)).toBe(true);
   }
 );
 
