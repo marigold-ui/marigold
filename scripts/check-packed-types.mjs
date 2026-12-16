@@ -6,8 +6,8 @@
  * The repo's own type tests (themes/theme-rui/test/variant-types) read the
  * built `dist` through `paths`, so they never see what only a real install
  * exercises: the `files` list, the `exports` conditions, the
- * `/// <reference>` banner in `.d.mts` and `.d.cts`, and node16/nodenext
- * resolution. A break there would only show up in a consumer app.
+ * `/// <reference>` banner in `.d.mts` and `.d.cts`, and nodenext resolution.
+ * A break there would only show up in a consumer app.
  *
  * Each resolution mode is a separate program, ESM and CJS too, because a
  * module augmentation applies to the whole program: one file that loads it
@@ -102,20 +102,21 @@ run(
 const errors = [];
 
 // Two copies of a package would hold two sets of interfaces, and the theme
-// could fill the one the props do not read.
-const copies = run(
-  'npm',
-  ['ls', '--all', '--parseable', ...Object.keys(packages)],
-  app
-)
-  .split('\n')
-  .filter(Boolean)
-  .map(p => p.slice(p.lastIndexOf('node_modules/') + 'node_modules/'.length));
+// could fill the one the props do not read. Counts whole paths, because a
+// nested copy has the same package name as the top-level one.
+const installed = [
+  ...new Set(
+    run('npm', ['ls', '--all', '--parseable', ...Object.keys(packages)], app)
+      .split('\n')
+      .filter(Boolean)
+  ),
+];
 for (const name of Object.keys(packages)) {
-  const count = new Set(copies.filter(c => c === name)).size;
-  const nested = copies.filter(c => c !== name && c.endsWith(name)).length;
-  if (count + nested !== 1) {
-    errors.push(`${name} is installed ${count + nested} times, expected once.`);
+  const count = installed.filter(p =>
+    p.endsWith(`node_modules/${name}`)
+  ).length;
+  if (count !== 1) {
+    errors.push(`${name} is installed ${count} times, expected once.`);
   }
 }
 
@@ -149,10 +150,10 @@ export type Checks = [Expect<Equal<keyof ButtonVariants, never>>];
 export const open: ButtonProps['variant'] = 'anything';
 `;
 
-// No `node16` program: `@marigold/types` ships `.ts` source that re-exports
-// the ESM-only `type-fest`, which `node16` cannot `require`. That fails with or
-// without the theme, and on `main` too, so it is not this check's to catch.
-// `nodenext` allows `require` of ESM and covers the `require` condition.
+// No `node16` program: our apps use `bundler`, so we do not support TypeScript's
+// `node16` resolution. It would fail here, because `@marigold/types` ships `.ts`
+// source that re-exports the ESM-only `type-fest`, which `node16` cannot
+// `require`. `nodenext` can, and covers the `require` condition.
 const programs = [
   [
     'nodenext-esm',
