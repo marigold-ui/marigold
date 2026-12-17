@@ -1,4 +1,4 @@
-import { Key, useState } from 'react';
+import { type Key, useState } from 'react';
 import {
   Autocomplete,
   Description,

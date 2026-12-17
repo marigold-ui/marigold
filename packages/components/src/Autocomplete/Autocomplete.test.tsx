@@ -481,4 +481,28 @@ describe('mobile view', () => {
     );
     expect(trigger).toHaveAccessibleName('Star Wars Label');
   });
+
+  test('validates the text when the tray closes', async () => {
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        description={undefined}
+        errorMessage="Enter a title"
+        defaultValue="Star Wars"
+        required
+      />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.clear(await screen.findByRole('combobox'));
+
+    expect(trigger).not.toHaveAccessibleDescription('Enter a title');
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(trigger).toHaveAccessibleDescription('Enter a title')
+    );
+  });
 });

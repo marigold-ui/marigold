@@ -353,4 +353,31 @@ describe('mobile view', () => {
     );
     expect(trigger).toHaveAccessibleName('Dog Label');
   });
+
+  test('validates the text when the tray closes', async () => {
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        // The story's `error: false` turns the field's own validation off.
+        error={undefined}
+        errorMessage={undefined}
+        allowsCustomValue
+        validate={({ inputValue }) =>
+          inputValue === 'x' ? 'Not available' : null
+        }
+      />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), 'x');
+
+    expect(trigger).not.toHaveAccessibleDescription('Not available');
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(trigger).toHaveAccessibleDescription('Not available')
+    );
+  });
 });
