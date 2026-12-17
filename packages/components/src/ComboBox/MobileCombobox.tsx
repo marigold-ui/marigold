@@ -11,6 +11,7 @@ import { ListBox, type ListBoxProps } from '../ListBox/ListBox';
 import { Tray } from '../Tray/Tray';
 import { ChevronsVertical } from '../icons/ChevronsVertical';
 import { intlMessages } from '../intl/messages';
+import { useComboBoxTrayCommit } from '../utils/useComboBoxTrayCommit';
 import { useComboBoxTrayRef } from '../utils/useComboBoxTrayRef';
 import { useComboBoxTrayTrigger } from '../utils/useComboBoxTrayTrigger';
 
@@ -38,7 +39,7 @@ const MobileComboBoxTrigger = ({
   const state = use(ComboBoxStateContext);
   const inputClassNames = useClassNames({ component: 'Input' });
   const comboBoxClassNames = useClassNames({ component: 'ComboBox' });
-  const displayText = state?.selectedItem?.textValue || '';
+  const displayText = state?.inputValue;
 
   return (
     <div className={comboBoxClassNames.mobileTrigger}>
@@ -80,9 +81,10 @@ const MobileComboBox = ({
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
   const { triggerProps, valueProps } = useComboBoxTrayTrigger();
+  const onOpenChange = useComboBoxTrayCommit();
 
   return (
-    <Tray.Trigger>
+    <Tray.Trigger onOpenChange={onOpenChange}>
       <RACButton {...triggerProps} className="group/trigger outline-none">
         <MobileComboBoxTrigger
           placeholder={placeholder}
