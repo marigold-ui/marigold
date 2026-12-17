@@ -639,8 +639,8 @@ importers:
   packages/cli:
     dependencies:
       '@babel/parser':
-        specifier: 8.1.5
-        version: 8.1.5
+        specifier: 8.1.6
+        version: 8.1.6
       '@clack/prompts':
         specifier: 1.9.0
         version: 1.9.0
@@ -664,8 +664,8 @@ importers:
         specifier: ^4.10.0
         version: 4.14.0(playwright-core@1.65.1)
       '@babel/types':
-        specifier: 8.1.5
-        version: 8.1.5
+        specifier: 8.1.6
+        version: 8.1.6
       '@marigold/components':
         specifier: workspace:*
         version: link:../components
@@ -1187,8 +1187,8 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  '@babel/parser@8.1.5':
-    resolution: {integrity: sha512-pP3FUZPDnwLHcOIRwVV18efLXxgU/b8NeRTqV/MEzKVNS4L+YmYZCFZfhTK+bG5L0WXRzbPabt12PnmVo18GgQ==}
+  '@babel/parser@8.1.6':
+    resolution: {integrity: sha512-ewaBwtMMn8yE9QWL1HFqeLuUYn+x99czIYeK+zy0Be6RvVsSLbXf8T9/MO4u9WUHBtmAfjLbIBNbQUvPuDRE/Q==}
     engines: {node: ^22.18.0 || >=24.11.0}
     hasBin: true
 
@@ -1312,8 +1312,8 @@ packages:
     resolution: {integrity: sha512-4zBIxpPzowiZpusoFkyGVwakdRJUyuH5PxQ/PrqghfdFWWasvnCdPfQXHrenDai+gyLARulZjZowCOj6fjT4pA==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/types@8.1.5':
-    resolution: {integrity: sha512-mhkINmhKZEvtLntIA9t/ZT1x+1ESsywcPqoJz8gYfJLyn7R4MPiJrXTWb0u6dC0l3ztVmZTUirvs6GpIRq1StQ==}
+  '@babel/types@8.1.6':
+    resolution: {integrity: sha512-lEAb30uuZWs3Ws32qKeh6nWBFz5j9z+Ek8U64bNGkK1VDfd262tjPEFd6c11N9nHFvFGEnAEDTgYcM5VV+AQdA==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
   '@bcoe/v8-coverage@1.0.2':
@@ -8181,10 +8181,10 @@ snapshots:
       '@babel/generator': 8.1.5
       '@babel/helper-compilation-targets': 8.1.5
       '@babel/helpers': 8.1.5
-      '@babel/parser': 8.1.5
+      '@babel/parser': 8.1.6
       '@babel/template': 8.1.5
       '@babel/traverse': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
       '@types/convert-source-map': 2.0.3
       '@types/gensync': 1.0.5
       convert-source-map: 2.0.0
@@ -8213,8 +8213,8 @@ snapshots:
 
   '@babel/generator@8.1.5':
     dependencies:
-      '@babel/parser': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/parser': 8.1.6
+      '@babel/types': 8.1.6
       '@jridgewell/gen-mapping': 0.4.0-beta.0
       '@jridgewell/trace-mapping': 0.3.31
       '@types/jsesc': 2.5.1
@@ -8226,7 +8226,7 @@ snapshots:
 
   '@babel/helper-annotate-as-pure@8.1.5':
     dependencies:
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
 
   '@babel/helper-compilation-targets@7.29.7':
     dependencies:
@@ -8278,7 +8278,7 @@ snapshots:
   '@babel/helper-module-imports@8.1.5':
     dependencies:
       '@babel/traverse': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
 
   '@babel/helper-module-transforms@7.29.7(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
@@ -8335,15 +8335,15 @@ snapshots:
   '@babel/helpers@8.1.5':
     dependencies:
       '@babel/template': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
 
   '@babel/parser@7.29.7':
     dependencies:
       '@babel/types': 7.29.7
 
-  '@babel/parser@8.1.5':
+  '@babel/parser@8.1.6':
     dependencies:
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
 
   '@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.7(supports-color@11.0.0))':
     dependencies:
@@ -8420,7 +8420,7 @@ snapshots:
       '@babel/helper-module-imports': 8.1.5
       '@babel/helper-plugin-utils': 8.1.5(@babel/core@8.1.5)
       '@babel/plugin-syntax-jsx': 8.1.5(@babel/core@8.1.5)
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
 
   '@babel/plugin-transform-typescript@7.29.7(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0)':
     dependencies:
@@ -8471,8 +8471,8 @@ snapshots:
   '@babel/template@8.1.5':
     dependencies:
       '@babel/code-frame': 8.1.5
-      '@babel/parser': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/parser': 8.1.6
+      '@babel/types': 8.1.6
 
   '@babel/traverse@7.29.7(supports-color@11.0.0)':
     dependencies:
@@ -8491,9 +8491,9 @@ snapshots:
       '@babel/code-frame': 8.1.5
       '@babel/generator': 8.1.5
       '@babel/helper-globals': 8.1.5
-      '@babel/parser': 8.1.5
+      '@babel/parser': 8.1.6
       '@babel/template': 8.1.5
-      '@babel/types': 8.1.5
+      '@babel/types': 8.1.6
       obug: 3.0.0
 
   '@babel/types@7.29.7':
@@ -8501,7 +8501,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@babel/types@8.1.5':
+  '@babel/types@8.1.6':
     dependencies:
       '@babel/helper-string-parser': 8.1.5
       '@babel/helper-validator-identifier': 8.1.5
