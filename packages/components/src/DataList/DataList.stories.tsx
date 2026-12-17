@@ -5,6 +5,7 @@ import { NumericFormat } from '@marigold/system';
 import { Badge } from '../Badge/Badge';
 import { Headline } from '../Headline/Headline';
 import { Inline } from '../Inline/Inline';
+import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import { DataList } from './DataList';
@@ -202,6 +203,53 @@ Group.test(
     await expect(Math.round(first.getBoundingClientRect().left)).toBe(
       Math.round(second.getBoundingClientRect().left)
     );
+  }
+);
+
+// A list wrapped with its heading is no direct child of the group, so it can't
+// share the group's columns. It keeps its own two columns instead.
+export const GroupWithWrappedLists = meta.story({
+  tags: ['component-test'],
+  args: { alignValue: 'left' },
+  render: args => (
+    <DataList.Group>
+      <Stack space="related">
+        <Headline level={3}>Source</Headline>
+        <DataList {...args} aria-label="Source">
+          <DataList.Item>
+            <DataList.Label>Subscription</DataList.Label>
+            <DataList.Value>Season 2026/27</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </Stack>
+      <Stack space="related">
+        <Headline level={3}>Bookings</Headline>
+        <DataList {...args} aria-label="Bookings">
+          <DataList.Item>
+            <DataList.Label>Internal bookings</DataList.Label>
+            <DataList.Value>Copied as reservations</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </Stack>
+    </DataList.Group>
+  ),
+});
+
+GroupWithWrappedLists.test(
+  'Keeps the value beside its label in a wrapped list',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    for (const text of ['Subscription', 'Internal bookings']) {
+      const label = canvas.getByText(text);
+      const value = label.nextElementSibling as HTMLElement;
+
+      await expect(value.getBoundingClientRect().left).toBeGreaterThan(
+        label.getBoundingClientRect().right
+      );
+      await expect(Math.round(value.getBoundingClientRect().top)).toBeLessThan(
+        Math.round(label.getBoundingClientRect().bottom)
+      );
+    }
   }
 );
 
@@ -668,5 +716,107 @@ KeyFigures.test(
     await expect(items[1].getBoundingClientRect().left).toBeGreaterThan(
       listLeft
     );
+  }
+);
+
+// `NumericFormat` never breaks inside a figure, so the columns have to be wide
+// enough for a long amount.
+const longFigures = [
+  { label: 'Presale', value: 1212760.5 },
+  { label: 'Box office', value: 2212760.5 },
+  { label: 'Total revenue', value: 12212760.5 },
+];
+
+export const LongKeyFigures = meta.story({
+  tags: ['component-test'],
+  args: { orientation: 'vertical', size: 'large' },
+  render: args => (
+    <Stack space="section">
+      {['w-80', 'w-130'].map(width => (
+        <div key={width} className={width}>
+          <DataList {...args} aria-label={`Revenue ${width}`}>
+            {longFigures.map(({ label, value }) => (
+              <DataList.Item key={label}>
+                <DataList.Label>{label}</DataList.Label>
+                <DataList.Value>
+                  <NumericFormat
+                    value={value}
+                    style="currency"
+                    currency="EUR"
+                  />
+                </DataList.Value>
+              </DataList.Item>
+            ))}
+          </DataList>
+        </div>
+      ))}
+    </Stack>
+  ),
+});
+
+LongKeyFigures.test(
+  'Keeps a long amount inside its column',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const values = canvas.getAllByRole('definition');
+
+    await expect(values).toHaveLength(6);
+    for (const value of values) {
+      const figure = value.firstElementChild as HTMLElement;
+
+      await expect(figure.getBoundingClientRect().right).toBeLessThanOrEqual(
+        Math.ceil(value.parentElement!.getBoundingClientRect().right)
+      );
+    }
+  }
+);
+
+// The line, the space beside it and the clipped edge swap sides.
+export const KeyFiguresRightToLeft = meta.story({
+  tags: ['component-test'],
+  args: { orientation: 'vertical', size: 'large' },
+  render: args => (
+    <div dir="rtl" className="w-130">
+      <DataList {...args} aria-label="آخر ٣٠ يومًا">
+        <DataList.Item>
+          <DataList.Label>الإيرادات</DataList.Label>
+          <DataList.Value>٤٨٬٢١٠</DataList.Value>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.Label>التذاكر المباعة</DataList.Label>
+          <DataList.Value>١٬٢٨٤</DataList.Value>
+        </DataList.Item>
+      </DataList>
+    </div>
+  ),
+});
+
+KeyFiguresRightToLeft.test(
+  'Mirrors the line between the columns',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const [first, second] = canvas
+      .getAllByRole('term')
+      .map(term => term.parentElement as HTMLElement);
+    const list = first.parentElement as HTMLElement;
+    const listRight = list.getBoundingClientRect().right;
+
+    for (const item of [first, second]) {
+      const style = getComputedStyle(item);
+      await expect(style.borderRightWidth).toBe('1px');
+      await expect(style.borderLeftWidth).toBe('0px');
+      await expect(parseFloat(style.paddingRight)).toBeGreaterThan(0);
+    }
+    // The first column starts on the right, where its line is clipped.
+    await expect(first.getBoundingClientRect().right).toBeGreaterThan(
+      listRight
+    );
+    await expect(second.getBoundingClientRect().right).toBeLessThan(listRight);
+    const [, right, , left] = getComputedStyle(list)
+      .clipPath.replace(/^inset\(|\)$/g, '')
+      .split(' ')
+      .map(parseFloat);
+    await expect(right).toBe(0);
+    await expect(left).toBeLessThan(0);
   }
 );
