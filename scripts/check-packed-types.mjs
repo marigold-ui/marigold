@@ -126,6 +126,9 @@ type Equal<A, B> =
     ? true
     : false;
 type Expect<T extends true> = T;
+// The literal members of an open prop type. Every string extends
+// \`string & {}\`, so checking against the prop itself always passes.
+type Literals<T> = T extends string ? (string extends T ? never : T) : never;
 `;
 
 // The theme's values reach the interfaces and the props, and any other string
@@ -137,7 +140,7 @@ ${helpers}
 export type Checks = [
   Expect<Equal<'primary' extends keyof ButtonVariants ? true : false, true>>,
   Expect<Equal<'compact' extends keyof TableSizes ? true : false, true>>,
-  Expect<Equal<'primary' extends ButtonProps['variant'] ? true : false, true>>,
+  Expect<Equal<'primary' extends Literals<ButtonProps['variant']> ? true : false, true>>,
 ];
 export const open: ButtonProps['variant'] = 'not-a-theme-value';
 `;
