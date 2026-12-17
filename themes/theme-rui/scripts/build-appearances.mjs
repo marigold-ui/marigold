@@ -108,6 +108,16 @@ const typeAugmentations = {
  * value list is empty are left out: they stay empty and the prop stays `string`.
  */
 function renderAugmentation(appearances, declared) {
+  // Without an entry the interface stays empty and its prop a plain `string`,
+  // and no type test notices.
+  for (const name of declared) {
+    if (!(name.replace(/(Variants|Sizes)$/, '') in typeAugmentations)) {
+      throw new Error(
+        `@marigold/components declares ${name} (packages/components/src/variants.ts), but typeAugmentations has no entry for it.`
+      );
+    }
+  }
+
   const lines = ["declare module '@marigold/components' {"];
 
   for (const [name, config] of Object.entries(typeAugmentations).sort(
