@@ -1324,7 +1324,9 @@ const SkeletonRowsToggleTable = ({
               <Table.Cell>
                 <Stack>
                   <Text>{user.email}</Text>
-                  <Text color="secondary">{user.location}</Text>
+                  {user.location !== '' && (
+                    <Text color="secondary">{user.location}</Text>
+                  )}
                   {/* Only some rows have a third line. */}
                   {user.balance > 1000 && (
                     <Text color="secondary">Key account</Text>
@@ -1491,6 +1493,38 @@ SkeletonRowsToggleMultiLine.test(
       canvas.getByRole('button', { name: 'Show skeleton' })
     );
 
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Gives a column as many lines as fit the average row when one row is short',
+  {
+    // Contact has one line in the first row and three in the others. The user
+    // column keeps that row two lines tall, so the average row has room for
+    // two and three quarter lines: two bars.
+    render: args => (
+      <SkeletonRowsToggleTable
+        {...args}
+        items={[{ ...users[1], location: '' }, users[0], users[3], users[6]]}
+        initialLoading
+      />
+    ),
+  },
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    const [, contact] = within(canvas.getAllByRole('row')[1]).getAllByRole(
+      'gridcell'
+    );
+    await expect(skeletonsIn(contact)).toHaveLength(2);
     await expect(bodyHeight()).toBeCloseTo(loaded, 0);
   }
 );

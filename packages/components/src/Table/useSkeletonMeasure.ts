@@ -9,6 +9,9 @@ const average = (values: number[]) =>
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
+const verticalPadding = (style: CSSStyleDeclaration) =>
+  parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
 /** Fully rounded ends. Firefox reports `rounded-full` as `calc(infinity * 1px)`. */
 const isPill = (style: CSSStyleDeclaration, height: number) =>
   /infinity/i.test(style.borderTopLeftRadius) ||
@@ -41,20 +44,33 @@ const contentBox = (content: HTMLElement) => {
 };
 
 /**
- * Each column's median lines of text, capped at the most that a row no taller
- * than the average held, so the bars fit a skeleton row of that height. A
- * control, short of two lines, is one. A one-line column also keeps the median
- * size of its content.
+ * The height left for content in a row of the average height: the cells'
+ * average height inside their padding. Rows differ only in their content, so
+ * a skeleton row of that height has this much room.
+ */
+const contentRoom = (
+  rows: readonly HTMLTableRowElement[],
+  injected: number
+) => {
+  const cells = rows.flatMap(row => row.cells[injected] ?? []);
+  if (cells.length === 0) return 0;
+  // One column will do: a row's cells share height and vertical padding.
+  const padding = verticalPadding(getComputedStyle(cells[0]));
+  // `clientHeight` leaves out the row's border.
+  return average(cells.map(cell => cell.clientHeight)) - padding;
+};
+
+/**
+ * Each column's median lines of text, capped at as many as fit a skeleton row
+ * of the average height. A control, short of two lines, is one. A one-line
+ * column also keeps the median size of its content.
  */
 const measureShapes = (
   rows: readonly HTMLTableRowElement[],
-  rowHeights: readonly number[],
-  rowHeight: number,
   columnCount: number,
   injected: number
 ) => {
-  // A bar is as tall as a line of text, so whatever these rows held fits.
-  const fits = rowHeights.map(height => height <= rowHeight + 0.5);
+  const room = contentRoom(rows, injected);
   return Array.from({ length: columnCount }, (_, index): SkeletonShape => {
     const contents = rows.map(row =>
       row.cells[injected + index]?.querySelector<HTMLElement>(
@@ -65,8 +81,7 @@ const measureShapes = (
     if (!first) return { lines: 1 };
     // A column's cells share their styles, so read them once.
     const style = getComputedStyle(first);
-    const padding =
-      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const padding = verticalPadding(style);
     const lineHeight = parseFloat(style.lineHeight);
     const counts = contents.map(content =>
       content
@@ -76,9 +91,10 @@ const measureShapes = (
           )
         : 1
     );
+    // A bar is one line tall. Half a pixel absorbs the rounded `clientHeight`.
     const lines = Math.min(
       median(counts),
-      Math.max(...counts.filter((_, row) => fits[row]))
+      Math.floor((room + 0.5) / lineHeight)
     );
     // `line-height: normal` gives NaN.
     if (!Number.isFinite(lines) || lines <= 1) {
@@ -170,20 +186,10 @@ export const useSkeletonMeasure = (
     // The same rows read differently once the columns change.
     layout: `${consumerColumnCount}/${injected}`,
     rows: firstBodyRows,
-    read: rows => {
-      const heights = rows.map(row => row.getBoundingClientRect().height);
-      const rowHeight = average(heights);
-      return {
-        rowHeight,
-        shapes: measureShapes(
-          rows,
-          heights,
-          rowHeight,
-          consumerColumnCount,
-          injected
-        ),
-      };
-    },
+    read: rows => ({
+      rowHeight: average(rows.map(row => row.getBoundingClientRect().height)),
+      shapes: measureShapes(rows, consumerColumnCount, injected),
+    }),
     same: sameMeasure,
     initial: notMeasured,
   });
