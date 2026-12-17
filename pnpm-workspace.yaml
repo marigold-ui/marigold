@@ -42,5 +42,19 @@ minimumReleaseAge: 10080
 # us and cannot wait (Renovate raises those immediately, but pnpm still applies
 # the floor), never to speed up a routine update.
 minimumReleaseAgeExclude:
+  # SSM-147: security fix (CVE-2026-154798 and others), released 15.12.2026.
+  # Drop after 22.12.2026.
+  - 'next@16.5.2'
+  - 'eslint-config-next@16.5.2'
+  - '@next/env@16.5.2'
+  - '@next/eslint-plugin-next@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
   # Already on main via Renovate's old 3-day wait. Drop after 02.12.2026.
   - '@trivago/prettier-plugin-sort-imports@6.0.3'
