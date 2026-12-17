@@ -465,10 +465,12 @@ PresetsMobile.test(
     );
 
     // The preset list replaces the grid inside the same tray, topped by a
-    // Back row.
-    await expect(
-      within(tray).getByRole('listbox', { name: 'Quick selection' })
-    ).toBeVisible();
+    // Back row. Queried on every try: the list can remount as it swaps in.
+    await waitFor(() =>
+      expect(
+        within(tray).getByRole('listbox', { name: 'Quick selection' })
+      ).toBeVisible()
+    );
     await expect(
       within(tray).getByRole('button', { name: 'Back' })
     ).toBeVisible();
