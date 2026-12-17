@@ -1288,8 +1288,13 @@ const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
 const SkeletonRowsToggleTable = ({
   Body = Table.Body,
   initialLoading = false,
+  items = users,
   ...args
-}: TableProps & { Body?: typeof Table.Body; initialLoading?: boolean }) => {
+}: TableProps & {
+  Body?: typeof Table.Body;
+  initialLoading?: boolean;
+  items?: typeof users;
+}) => {
   const [loading, setLoading] = useState(initialLoading);
 
   return (
@@ -1307,7 +1312,7 @@ const SkeletonRowsToggleTable = ({
             <VisuallyHidden>Actions</VisuallyHidden>
           </Table.Column>
         </Table.Header>
-        <Body items={loading ? [] : users} skeletonRowCount={users.length}>
+        <Body items={loading ? [] : items} skeletonRowCount={items.length}>
           {user => (
             <Table.Row id={user.email}>
               <Table.Cell textValue={user.name}>
@@ -1450,6 +1455,32 @@ SkeletonRowsToggleMultiLine.test(
 
 SkeletonRowsToggleMultiLine.test(
   'Keeps the table as tall as the data while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the table as tall as the data when half the rows have a line more',
+  {
+    // Contact has three lines in two rows and two in the others.
+    render: args => (
+      <SkeletonRowsToggleTable
+        {...args}
+        items={users.slice(0, 4)}
+        initialLoading
+      />
+    ),
+  },
   async ({ canvas, userEvent }) => {
     const bodyHeight = () =>
       canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
