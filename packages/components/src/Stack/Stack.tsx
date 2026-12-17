@@ -2,11 +2,12 @@ import { Children, ReactNode } from 'react';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createSpacingVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
-import { alignment } from '../utils/styleProps';
+import { alignment, hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
 // Props
 // ---------------
-export interface StackProps extends AriaRegionProps {
+export interface StackProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -49,6 +50,8 @@ export const Stack = ({
   alignX = 'stretch',
   alignY,
   asList = false,
+  hideBelow,
+  hideAbove,
   ...props
 }: StackProps) => {
   const Component = asList ? 'ul' : 'div';
@@ -62,9 +65,13 @@ export const Stack = ({
         'flex flex-col gap-y-(--space)',
         alignX && alignment?.vertical?.alignmentX[alignX],
         alignY && alignment?.vertical?.alignmentY[alignY],
-        stretch && 'size-full'
+        stretch && 'size-full',
+        hideClassNames({ hideBelow, hideAbove })
       )}
       style={createSpacingVar('space', `${space}`)}
+      // Read by the theme's `ui-content-divider` utility (ADR-0011).
+      data-stack
+      data-align-x={alignX}
       {...props}
     >
       {stackChildren}

@@ -3,8 +3,10 @@ import type { ReactElement } from 'react';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createSpacingVar, createVar } from '@marigold/system';
 import type { AriaRegionProps, NonZeroPercentage } from '@marigold/types';
+import { hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
-export interface AsideProps extends AriaRegionProps {
+export interface AsideProps extends AriaRegionProps, HideProp {
   /**
    * Children of the component.
    */
@@ -45,6 +47,8 @@ export const Aside = ({
   space = 0,
   side = 'left',
   wrap = '50%',
+  hideBelow,
+  hideAbove,
 }: AsideProps) => {
   const [left, right] = Children.toArray(children);
   const vars = {
@@ -54,7 +58,11 @@ export const Aside = ({
 
   return (
     <div
-      className={cn('flex flex-wrap', 'gap-(--space)')}
+      className={cn(
+        'flex flex-wrap',
+        'gap-(--space)',
+        hideClassNames({ hideBelow, hideAbove })
+      )}
       style={createSpacingVar('space', `${space}`)}
     >
       <div

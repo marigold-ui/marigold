@@ -67,7 +67,9 @@ Inside the render prop you write only the actions. The selection count and the c
 
 ### Bulk editing in a drawer
 
-Some bulk actions need a few inputs before they can run, such as moving many events to a new date and venue at once. Compose a `<Button>` inside a [`<Drawer.Trigger>`](/components/overlay/drawer) so pressing the action opens a drawer with a small form, and apply the changes across the selection on submit.
+Some bulk actions need a few inputs before they can run, such as moving many events to a new venue at once. Let the action open a [`<Drawer>`](/components/overlay/drawer) with a small form, and apply the changes across the selection on submit.
+
+Keep the drawer independent of the bar. The bar disappears once the selection is empty, and a drawer that disappears with it loses the user's input when they untick the last row. Hide the bar while the drawer is open, so its other actions cannot run on the selection being edited. The [Bulk Actions pattern](/patterns/user-input/bulk-actions#edit-drawer-lifecycle) covers the drawer's whole lifecycle.
 
 <ComponentDemo name="actionbar-drawer" />
 
@@ -87,6 +89,7 @@ The `<ActionBar>` handles the behaviour that bulk-selection patterns are expecte
 
 - The actions sit in a toolbar with a localized `Bulk Actions` label, and the clear button carries its own label, so the bar's purpose is announced.
 - When the bar appears, screen readers announce that actions are available, without focus jumping away from the collection.
+- While the bar is pinned over the collection, it scrolls the focused row or control clear of itself, so keyboard focus is never hidden underneath it.
 - Pressing <kbd>Escape</kbd> clears the selection and dismisses the bar, and focus returns to where it was when the bar closes.
 
 Give every icon-only action a text label as well, either visible next to the icon or through an `aria-label`, so each action is announced clearly.

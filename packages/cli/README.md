@@ -86,6 +86,7 @@ Fetch and print the documentation for a component or a docs page.
 ```sh
 marigold docs Button
 marigold docs button --section props
+marigold docs Table --section "Selecting rows"
 marigold docs TextField --section props --format json
 marigold docs select --format plain
 marigold docs foundations/spacing
@@ -94,7 +95,7 @@ marigold docs getting-started/installation
 
 Flags:
 
-- `--section <name>`: `props`, `usage`, `examples`, or `all` (default: `all`)
+- `--section <name>`: `props`, `usage`, `examples`, `all` (default: `all`), or the text of any heading on the page, such as `"Selecting rows"`. A heading that isn't on the page exits `1` and lists the page's headings.
 - `--format <name>`: `markdown`, `json`, or `plain` (default: [auto](#output-format))
 - `--fresh`: bypass the local cache
 - `--offline`: use only the local cache, failing if it is missing
@@ -105,6 +106,11 @@ In a terminal, the default `markdown` output is a best-effort render (headings,
 code fences, inline code, bold). For non-trivial docs prefer `--format json` (a
 structured payload) or `--format plain` (ANSI-stripped, ideal for piping into
 other tools).
+
+The docs describe the latest release. When the `@marigold/components` installed
+in the current directory is an older minor or major version, `docs` prints a one-line warning naming both
+versions on stderr. With `--format json` it is a `warning` field
+(`{ installed, docs, message }`) instead, and absent when the versions match.
 
 ### `marigold search <query>`
 
@@ -135,6 +141,10 @@ matches and a bonus for exact phrase hits. `--format json` returns the
 `[{ name, slug, score, hits }]` contract (`hits` is the top matching section).
 A query with no matches exits `0` (printing a friendly message, or `[]` for
 `--format json`).
+
+Like `docs`, `search` warns on stderr when the installed `@marigold/components`
+is an older minor or major version than the docs. The JSON stays a bare array, so the warning is never
+part of it.
 
 The index is sourced from component docs only (not foundations, patterns, or
 getting-started pages). It ships with the docs build, so a CLI pointed at a docs

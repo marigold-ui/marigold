@@ -13,7 +13,7 @@ import { useMergedTextSlots } from '../utils/useMergedTextSlots';
 
 // Props
 // ---------------
-type RemovedProps = 'style' | 'className';
+type RemovedProps = 'style' | 'className' | 'isDisabled';
 export interface MenuItemProps extends Omit<RAC.MenuItemProps, RemovedProps> {
   /**
    * Visual variant of the component. Which values exist is defined by the theme
@@ -25,6 +25,15 @@ export interface MenuItemProps extends Omit<RAC.MenuItemProps, RemovedProps> {
    * in the "Appearance" section of the component's documentation.
    */
   size?: string;
+  /**
+   * If `true`, the item is disabled and cannot be selected or pressed.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * @deprecated Use `disabled` instead.
+   */
+  isDisabled?: boolean;
 }
 
 interface ItemChildrenProps {
@@ -62,10 +71,21 @@ const ItemChildren = ({
 
 // Component
 // ---------------
-const MenuItem = ({ children, variant, size, ...props }: MenuItemProps) => {
+const MenuItem = ({
+  children,
+  variant,
+  size,
+  disabled,
+  isDisabled,
+  ...props
+}: MenuItemProps) => {
   const classNames = useClassNames({ component: 'Menu', variant, size });
   return (
-    <RACMenuItem {...props} className={classNames.item}>
+    <RACMenuItem
+      {...props}
+      isDisabled={disabled ?? isDisabled}
+      className={classNames.item}
+    >
       {renderProps => (
         <>
           <AccessIcon variant={variant} />

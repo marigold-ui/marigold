@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, vi } from 'vitest';
 import { announce } from '@react-aria/live-announcer';
 import { theme } from '@marigold/theme-rui';
+import { ActionBar } from '../ActionBar/ActionBar';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { mockMatchMedia } from '../test.utils';
 import { useTableContext } from './Context';
@@ -22,6 +23,7 @@ import {
 } from './Table.stories';
 import { renderDragPreview } from './TableDragPreview';
 import { TableDropIndicator, renderDropIndicator } from './TableDropIndicator';
+import type { TableRowProps } from './TableRow';
 import { GuestTable, rowNamed, typeFromTheFirstRow } from './test.utils';
 
 const smallScreenQuery = `(width < ${theme.screens!.sm})`;
@@ -918,6 +920,54 @@ describe('selectableRows', () => {
     expect(rowOf('Child A')).not.toHaveAttribute('aria-disabled');
   });
 
+  test.each(['disabled', 'isDisabled'] as const)(
+    'a row outside the level disabled with `%s` stays disabled',
+    prop => {
+      type Item = { id: string; name: string; rows?: Item[] };
+      const items: Item[] = [
+        {
+          id: 'group',
+          name: 'Group',
+          rows: [
+            { id: 'child-a', name: 'Child A' },
+            { id: 'child-b', name: 'Child B' },
+          ],
+        },
+      ];
+      const renderRow = (item: Item) => (
+        <Table.Row {...(item.id === 'child-b' && { [prop]: true })}>
+          <Table.Cell>{item.name}</Table.Cell>
+          <Table.ExpandableRows items={item.rows}>
+            {renderRow}
+          </Table.ExpandableRows>
+        </Table.Row>
+      );
+
+      render(
+        <MarigoldProvider theme={theme}>
+          <Table
+            aria-label="Dynamic rows"
+            selectionMode="multiple"
+            treeColumn="name"
+            selectableRows="top-level"
+            defaultExpandedKeys={['group']}
+            disabledBehavior="all"
+          >
+            <Table.Header>
+              <Table.Column id="name" rowHeader>
+                Name
+              </Table.Column>
+            </Table.Header>
+            <Table.Body items={items}>{renderRow}</Table.Body>
+          </Table>
+        </MarigoldProvider>
+      );
+
+      expect(rowOf('Child B')).toHaveAttribute('aria-disabled', 'true');
+      expect(rowOf('Child A')).not.toHaveAttribute('aria-disabled');
+    }
+  );
+
   describe('disabledKeys in the table context', () => {
     // An inline `disabledKeys` is a new array on every render. In the context
     // it would re-render every row, so it is only there when rows read it.
@@ -1139,5 +1189,92 @@ describe('sticky columns', () => {
     expect(stickyWarnings[0][0]).toContain('column 2, column 3');
 
     warnSpy.mockRestore();
+  });
+});
+
+describe('disabled on Table.Row', () => {
+  const renderRow = (props: Partial<TableRowProps>) =>
+    render(
+      <GuestTable>
+        <Table.Row id="anna">
+          <Table.Cell>Anna</Table.Cell>
+          <Table.Cell>A1</Table.Cell>
+        </Table.Row>
+        <Table.Row id="ben" {...props}>
+          <Table.Cell>Ben</Table.Cell>
+          <Table.Cell>A2</Table.Cell>
+        </Table.Row>
+      </GuestTable>
+    );
+  const ben = () => rowNamed(/Ben/);
+
+  test('disabled disables the row', () => {
+    renderRow({ disabled: true });
+    expect(ben()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('isDisabled still disables the row', () => {
+    renderRow({ isDisabled: true });
+    expect(ben()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disabled wins over isDisabled', () => {
+    renderRow({ disabled: false, isDisabled: true });
+    expect(ben()).not.toHaveAttribute('aria-disabled');
+  });
+});
+
+describe('actionBar with selected keys as an array', () => {
+  const keys = ['hans.mueller@example.de', 'fritz.schneider@example.de'];
+  const actionBar = () => <ActionBar>{null}</ActionBar>;
+
+  test.each(['defaultSelectedKeys', 'selectedKeys'] as const)(
+    'shows the bar for %s given as an array',
+    prop => {
+      render(
+        <Basic.Component
+          selectionMode="multiple"
+          actionBar={actionBar}
+          {...{ [prop]: keys }}
+        />
+      );
+
+      expect(screen.getByText('2 selected')).toBeInTheDocument();
+    }
+  );
+
+  test('clears a controlled array selection', async () => {
+    const onSelectionChange = vi.fn();
+    render(
+      <Basic.Component
+        selectionMode="multiple"
+        actionBar={actionBar}
+        selectedKeys={keys}
+        onSelectionChange={onSelectionChange}
+      />
+    );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: /clear selection/i })
+    );
+
+    expect(onSelectionChange).toHaveBeenCalledWith(new Set());
+  });
+
+  test('keeps counting after the selection changes', async () => {
+    render(
+      <Basic.Component
+        selectionMode="multiple"
+        actionBar={actionBar}
+        defaultSelectedKeys={keys}
+      />
+    );
+    expect(screen.getByText('2 selected')).toBeInTheDocument();
+
+    await userEvent.click(
+      within(rowNamed(/Matthias Wolf/)).getByRole('checkbox')
+    );
+
+    expect(screen.getByText('3 selected')).toBeInTheDocument();
   });
 });

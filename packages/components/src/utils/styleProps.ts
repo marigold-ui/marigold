@@ -183,3 +183,44 @@ export const cursorStyle = {
   zoomIn: 'cursor-zoom-in',
   zoomOut: 'cursor-zoom-out',
 } as const satisfies Record<ValueOf<CursorProp, 'cursor'>, string>;
+
+// The union is written out, not aliased: the docs props table prints an
+// alias by its name instead of its values.
+/**
+ * Hides an element by breakpoint with CSS (`display: none`). Correct on the
+ * first paint, also in server-rendered HTML.
+ */
+export interface HideProp {
+  /**
+   * Hides the element below this breakpoint, like Tailwind's `max-sm:hidden`.
+   * The element stays mounted and is hidden from screen readers too.
+   */
+  hideBelow?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  /**
+   * Hides the element at this breakpoint and wider, like Tailwind's `sm:hidden`.
+   * The element stays mounted and is hidden from screen readers too.
+   */
+  hideAbove?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+}
+
+// Literal strings, so Tailwind's scanner finds every one of them.
+export const hideBelow = {
+  sm: 'max-sm:hidden',
+  md: 'max-md:hidden',
+  lg: 'max-lg:hidden',
+  xl: 'max-xl:hidden',
+  '2xl': 'max-2xl:hidden',
+} as const satisfies Record<ValueOf<HideProp, 'hideBelow'>, string>;
+
+export const hideAbove = {
+  sm: 'sm:hidden',
+  md: 'md:hidden',
+  lg: 'lg:hidden',
+  xl: 'xl:hidden',
+  '2xl': '2xl:hidden',
+} as const satisfies Record<ValueOf<HideProp, 'hideAbove'>, string>;
+
+export const hideClassNames = ({
+  hideBelow: below,
+  hideAbove: above,
+}: HideProp) => [below && hideBelow[below], above && hideAbove[above]];

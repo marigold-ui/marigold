@@ -1,7 +1,9 @@
 'use client';
 
 import { eventTypes } from '@/lib/data/eventTypes';
+import type { ReactNode } from 'react';
 import {
+  Badge,
   DatePicker,
   Description,
   Inline,
@@ -12,95 +14,103 @@ import {
   TextArea,
   TextField,
   TextValue,
+  TimeField,
   Title,
 } from '@marigold/components';
 
-export const EventDetails = () => {
-  return (
-    <Panel size="form">
-      <Panel.Header>
-        <Title>Event details</Title>
-        <Description>
-          Information shown on the event page, confirmations, and tickets. Some
-          fields are pre-filled from your organization settings.
-        </Description>
-      </Panel.Header>
-      <Panel.Content>
+interface EventDetailsProps {
+  /** Shown above the first field, e.g. the form's error summary. */
+  notice?: ReactNode;
+}
+
+export const EventDetails = ({ notice }: EventDetailsProps) => (
+  <Panel size="form">
+    <Panel.Header>
+      <Title>Event details</Title>
+      <Description>
+        Shown on the event page, tickets and confirmation emails.
+      </Description>
+    </Panel.Header>
+    <Panel.Content>
+      <Stack space="regular">
+        {notice}
+        <TextField
+          label="Event name"
+          name="name"
+          required
+          errorMessage="Enter a name for the event."
+        />
+        <TextArea
+          label="Description"
+          name="description"
+          description="Shown on the event listing and in search results. Up to 300 characters read best."
+          rows={4}
+        />
+        <Inline space="related">
+          <DatePicker
+            label="Start date"
+            name="startDate"
+            width={44}
+            required
+            errorMessage="Enter a start date."
+          />
+          <TimeField label="Start time" name="startTime" width={32} />
+        </Inline>
+        <Inline space="related">
+          <DatePicker
+            label="End date"
+            name="endDate"
+            description="Leave empty for a one-day event."
+            width={44}
+          />
+          <TimeField label="End time" name="endTime" width={32} />
+        </Inline>
+        <Select
+          label="Event type"
+          name="type"
+          defaultValue="conference"
+          description="Your default event type. Change it if this event differs."
+          width={64}
+          required
+          errorMessage="Choose an event type."
+        >
+          {eventTypes.map(type => (
+            <Select.Option key={type.id} id={type.id} textValue={type.label}>
+              <TextValue>{type.label}</TextValue>
+              <Description>{type.description}</Description>
+            </Select.Option>
+          ))}
+        </Select>
+        {/* Admin-only: Reservix staff use it to find the event in support
+            and billing tools. */}
+        <TextField
+          label="Internal reference"
+          name="internalReference"
+          addon={<Badge variant="admin">Admin</Badge>}
+          width={56}
+        />
+      </Stack>
+    </Panel.Content>
+    <Panel.Collapsible>
+      <Panel.CollapsibleHeader>
+        <Title>Visibility and internal notes</Title>
+      </Panel.CollapsibleHeader>
+      <Panel.CollapsibleContent>
         <Stack space="regular">
-          <TextField
-            label="Event Name"
-            defaultValue="Riverside"
-            description="Pre-filled with your event name prefix from organization settings."
-            required
-            errorMessage="Please enter a name for your event."
-          />
-          <TextArea
-            label="Description"
-            description="Shown on the event listing, social share previews, and search results. Keep it under 300 characters for best display."
-            rows={4}
-          />
-          <Inline space="related">
-            <DatePicker
-              label="Start Date"
-              description="Displayed on tickets and the event page."
-              width={44}
-              required
-              errorMessage="A start date is required."
-            />
-            <DatePicker
-              label="End Date"
-              description="Optional. Leave empty for single-day events."
-              width={44}
-            />
-          </Inline>
-          <Select
-            label="Event Type"
-            defaultValue="conference"
-            description="Inherited from your default event type. Change it for this event if needed."
-            width={64}
-            required
-            errorMessage="Please select an event type."
+          <Radio.Group
+            label="Visibility"
+            name="visibility"
+            defaultValue="public"
+            description="Public events appear in search and on your organizer page. Private events need a direct link. Unlisted events open from a link but stay out of listings."
           >
-            {eventTypes.map(type => (
-              <Select.Option key={type.id} id={type.id} textValue={type.label}>
-                <TextValue>{type.label}</TextValue>
-                <Description>{type.description}</Description>
-              </Select.Option>
-            ))}
-          </Select>
+            <Radio value="public">Public</Radio>
+            <Radio value="private">Private</Radio>
+            <Radio value="unlisted">Unlisted</Radio>
+          </Radio.Group>
+          <TextField label="Event code" name="eventCode" width={40} />
+          <TextArea label="Internal notes" name="internalNotes" rows={3} />
         </Stack>
-      </Panel.Content>
-      <Panel.Collapsible>
-        <Panel.CollapsibleHeader>
-          <Title>Additional details</Title>
-          <Description>
-            Optional fields for visibility, internal tracking, and organizer
-            notes.
-          </Description>
-        </Panel.CollapsibleHeader>
-        <Panel.CollapsibleContent>
-          <Stack space="regular">
-            <TextField
-              label="Event Code"
-              description="Used for internal tracking, e.g. in reports and exports. Not shown to attendees."
-            />
-            <Radio.Group
-              label="Event Visibility"
-              defaultValue="public"
-              description="Inherited from your organization default. Public events appear in search and on your organizer page, private events require a direct link, unlisted events are accessible via link but hidden from listings."
-            >
-              <Radio value="public">Public</Radio>
-              <Radio value="private">Private</Radio>
-              <Radio value="unlisted">Unlisted</Radio>
-            </Radio.Group>
-            <TextArea
-              label="Internal Notes"
-              description="Only visible to your team. Use this for logistics, reminders, or coordination notes."
-              rows={3}
-            />
-          </Stack>
-        </Panel.CollapsibleContent>
-      </Panel.Collapsible>
-    </Panel>
-  );
-};
+      </Panel.CollapsibleContent>
+    </Panel.Collapsible>
+  </Panel>
+);

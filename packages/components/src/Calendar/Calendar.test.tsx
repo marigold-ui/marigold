@@ -337,6 +337,31 @@ test('useCalendarOrRangeState throws when used outside Calendar or RangeCalendar
   );
 });
 
+// Two presets can resolve to the same date. The one the user picked must
+// stay marked, not the first one with that date.
+describe('presets with the same date', () => {
+  const samePresets = [
+    { label: 'Kickoff', value: new CalendarDate(2027, 1, 4) },
+    { label: 'Launch', value: new CalendarDate(2027, 1, 4) },
+  ];
+
+  test('marks the picked preset, not the first one with that date', async () => {
+    const user = userEvent.setup();
+    render(<Basic.Component presets={samePresets} />);
+
+    await user.click(screen.getByRole('option', { name: /Launch/ }));
+
+    expect(screen.getByRole('option', { name: /Launch/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(screen.getByRole('option', { name: /Kickoff/ })).toHaveAttribute(
+      'aria-selected',
+      'false'
+    );
+  });
+});
+
 describe('presets on small screens', () => {
   const user = userEvent.setup();
 

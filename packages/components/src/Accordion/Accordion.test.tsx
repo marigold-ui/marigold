@@ -152,3 +152,18 @@ test('wires up the bleed inset custom properties (Panel alignment)', () => {
     .closest('[class*="px-(--accordion-px)"]');
   expect(content).not.toBeNull();
 });
+
+// The guard is the type check: `tsconfig.check.json` includes test files, so
+// an unused `@ts-expect-error` fails `pnpm typecheck`.
+test('p cannot be combined with px or py', () => {
+  render(
+    <>
+      {/* @ts-expect-error `p` and `px` are mutually exclusive */}
+      <Basic.Component p="square-regular" px="padding-regular" />
+      {/* @ts-expect-error `p` and `py` are mutually exclusive */}
+      <Basic.Component p="square-regular" py="padding-regular" />
+    </>
+  );
+
+  expect(screen.getAllByRole('button').length).toBeGreaterThan(0);
+});

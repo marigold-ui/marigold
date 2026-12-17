@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import type { HeightProp, SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createHeightVar, createSpacingVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
-import { alignment } from '../utils/styleProps';
+import { alignment, hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 import { GridArea } from './GridArea';
 
 // Helpers
@@ -24,7 +25,7 @@ const parseTemplateValue = (values: TemplateValue[]) =>
 
 // Props
 // ---------------
-export interface GridProps extends AriaRegionProps {
+export interface GridProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -71,6 +72,8 @@ export const Grid = ({
   alignY,
   height = 'auto',
   space = 0,
+  hideBelow,
+  hideAbove,
   ...props
 }: GridProps) => {
   return (
@@ -78,7 +81,8 @@ export const Grid = ({
       className={cn(
         'grid h-(--height) gap-(--space)',
         alignX && alignment?.horizontal?.alignmentX[alignX],
-        alignY && alignment?.horizontal?.alignmentY[alignY]
+        alignY && alignment?.horizontal?.alignmentY[alignY],
+        hideClassNames({ hideBelow, hideAbove })
       )}
       style={{
         gridTemplateAreas: parseGridAreas(areas),

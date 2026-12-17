@@ -20,6 +20,5 @@ module.exports = {
         /^\[data-theme=['"]rui['"]\]/,
       ],
     },
-    ...(process.env.NODE_ENV === 'production' ? { cssnano: {} } : {}),
   },
 };

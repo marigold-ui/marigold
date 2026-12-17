@@ -12,6 +12,7 @@ import { Group } from 'react-aria-components/Group';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { WidthProp, cn, useClassNames, useSmallScreen } from '@marigold/system';
 import { Button } from '../Button/Button';
+import { PickedPresetProvider } from '../Calendar/CalendarPresets';
 import type { DateRangePreset } from '../Calendar/presets';
 import { parseDateFromString } from '../DateField/DateInput';
 import { DateSegment } from '../DateField/DateSegment';
@@ -184,28 +185,31 @@ const DateRangePickerBase = ({
           </IconButton>
         }
       />
-      {isSmallScreen ? (
-        <Tray>
-          <Tray.Title>{rest.label}</Tray.Title>
-          <Tray.Content>
-            <RangeCalendar disabled={disabled} presets={presets} />
-          </Tray.Content>
-          <Tray.Actions>
-            <Button slot="close">{stringFormatter.format('close')}</Button>
-          </Tray.Actions>
-        </Tray>
-      ) : (
-        <Popover matchTriggerWidth={false}>
-          <Dialog>
-            <RangeCalendar
-              disabled={disabled}
-              visibleDuration={visibleDuration}
-              pageBehavior={pageBehavior}
-              presets={presets}
-            />
-          </Dialog>
-        </Popover>
-      )}
+      {/* Outside the overlay, so the picked preset survives a reopen. */}
+      <PickedPresetProvider>
+        {isSmallScreen ? (
+          <Tray>
+            <Tray.Title>{rest.label}</Tray.Title>
+            <Tray.Content>
+              <RangeCalendar disabled={disabled} presets={presets} />
+            </Tray.Content>
+            <Tray.Actions>
+              <Button slot="close">{stringFormatter.format('close')}</Button>
+            </Tray.Actions>
+          </Tray>
+        ) : (
+          <Popover matchTriggerWidth={false}>
+            <Dialog>
+              <RangeCalendar
+                disabled={disabled}
+                visibleDuration={visibleDuration}
+                pageBehavior={pageBehavior}
+                presets={presets}
+              />
+            </Dialog>
+          </Popover>
+        )}
+      </PickedPresetProvider>
     </FieldBase>
   );
 };

@@ -35,6 +35,12 @@ const examplesSubValues = ['list', 'get'] as const;
 const completionShellValues = ['bash', 'zsh', 'fish'] as const;
 
 export const SECTION_VALUES = sectionValues;
+
+/** One of the sections `--section` names directly, as opposed to a heading. */
+export const isNamedSection = (
+  value: string
+): value is (typeof sectionValues)[number] =>
+  (sectionValues as readonly string[]).includes(value);
 export const TELEMETRY_SUBCOMMANDS = telemetrySubValues;
 export const EXAMPLES_SUBCOMMANDS = examplesSubValues;
 export const COMPLETION_SHELLS = completionShellValues;

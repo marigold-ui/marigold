@@ -119,7 +119,14 @@ const transformManifest = (raw: RawManifest): Manifest => {
     version: clean(raw.version),
     generatedAt: clean(raw.generatedAt),
     baseUrl: raw.baseUrl,
-    packages: raw.packages ?? undefined,
+    packages: raw.packages
+      ? Object.fromEntries(
+          Object.entries(raw.packages).map(([name, version]) => [
+            sanitizeRemote(name),
+            sanitizeRemote(String(version)),
+          ])
+        )
+      : undefined,
     categories,
     pages: standalonePages,
   };

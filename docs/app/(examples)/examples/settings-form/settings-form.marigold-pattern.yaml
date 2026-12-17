@@ -1,11 +1,16 @@
 title: Tabbed event-settings form
 brief: >-
   An organization-level settings screen that groups related forms under Tabs
-  (general info, registration & capacity, notifications). Each tab is its own
-  Form that saves independently with a success Toast, and a Danger Zone uses
-  ConfirmationDialog to gate destructive actions (reset defaults, delete).
+  (event defaults, registration and capacity, email notifications). Each tab
+  is its own Form that saves independently with a Toast naming the panel.
+  NumberFields carry their unit in formatOptions instead of the label. A
+  danger zone below the tabs holds only actions on the whole page (reset all
+  defaults), in an Inline row that keeps the button beside its text, gated by
+  a ConfirmationDialog.
 patterns:
   - user-input/forms
+  - feedback/feedback-messages
+  - feedback/destructive-actions
 mock_data:
   - alias: '@/lib/data/eventTypes'
     shape: |

@@ -302,8 +302,9 @@
  *
  * Label and fill are derived from the ink rather than painted from fixed charcoal
  * rungs, so the state keeps one weight on white, on the charcoal-100 page and on a
- * dark ui-contrast ground (e.g. a ghost Button on the ActionBar). The element's
- * own color and background are replaced, so every variant reads the same.
+ * dark ui-contrast ground (e.g. the ActionBar). The element's own color and
+ * background are replaced, so every variant with a surface reads the same.
+ * Controls without a surface (ghost, link) use ui-state-disabled-ghost below.
  *
  * - `color`: in the color property `currentColor` is the *inherited* color, so the
  *   label fades relative to the ground's ink, not the variant's own text color.
@@ -341,6 +342,15 @@
   /* The ui-cap paint sits on ::before: drop its fill and glint too. */
   --cap-fill: none;
   --cap-glint: transparent;
+}
+
+/*
+ * ui-state-disabled without the fill, for controls that have no surface. Use as
+ * `disabled:`/`pending:` variants so it sorts after ui-button-base's disabled rule.
+ */
+@utility ui-state-disabled-ghost {
+  @apply ui-state-disabled;
+  background: transparent;
 }
 
 /*
@@ -427,12 +437,36 @@
 /*
  * NOTE: Drawer.Content's `bleed` branch (DrawerContent.tsx) hand-copies the
  * non-horizontal parts of this utility (`overflow-y-auto py-4 outline-none`)
- * because it must drop `px-(--ui-surface-px)` while keeping everything else.
- * Only the horizontal axis is shared via the token; if the vertical padding,
+ * because it must drop the horizontal padding while keeping everything else.
+ * It sets `--content-px: 0px` itself, the padding this utility publishes for
+ * `ui-content-divider`. If the vertical padding,
  * scroll or outline here change, update that branch too.
  */
 @utility ui-surface-content {
-  @apply overflow-y-auto px-(--ui-surface-px) py-4 outline-none;
+  @apply overflow-y-auto px-(--content-px) py-4 outline-none [--content-px:var(--ui-surface-px)];
+}
+
+/*
+ * Lets a horizontal Divider in a content part reach the part's edges
+ * (ADR-0011). Applied by the content parts (Dialog, Drawer, Tray, Card,
+ * Panel), next to `--content-px`: their inline padding, `0px` when bled.
+ * Matches a divider that is a direct child, or one in a direct-child
+ * stretched Stack, also through a direct-child full-width form. A form with a
+ * `maxWidth` other than `full` and anything nested deeper keep the inset. The
+ * Divider sizes itself from `--divider-mx`.
+ */
+@utility ui-content-divider {
+  :is(
+      &,
+      & > form:not([data-max-width]:not([data-max-width='full'])),
+      & > [data-stack][data-align-x='stretch'],
+      &
+        > form:not([data-max-width]:not([data-max-width='full']))
+        > [data-stack][data-align-x='stretch']
+    )
+    > [data-divider][data-orientation='horizontal'] {
+    --divider-mx: var(--content-px);
+  }
 }
 
 @utility ui-surface-actions {

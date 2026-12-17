@@ -21,7 +21,7 @@ no build is needed. `packages/cli` and `docs` have their own node-mode suites
 | Everything              | `pnpm vitest run` (about 4 minutes)                             |
 
 Use `vitest run`. The bare `pnpm test*` scripts start watch mode in a terminal. With Storybook
-running, the `run-story-tests` MCP tool does the same job for stories.
+running, the `test-run` MCP tool does the same job for stories.
 
 ## Story tests
 

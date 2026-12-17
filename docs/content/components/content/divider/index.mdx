@@ -38,6 +38,38 @@ Set `orientation="vertical"` to render a vertical divider. This is useful for se
 
 <ComponentDemo name="divider-vertical" />
 
+## Dividers inside surfaces
+
+Dialogs, drawers, trays, cards and panels pad their content. A horizontal `<Divider>` that separates the main sections of that content still runs edge to edge, so it reads as a line across the whole surface. In dialogs, drawers and trays it matches the lines below the header and above the actions. This applies inside `<Dialog.Content>`, `<Drawer.Content>`, `<Tray.Content>`, `<Card.Content>`, `<Panel.Content>` and `<Panel.CollapsibleContent>`. You don't need `bleed` or an extra prop.
+
+Use a divider here when a surface holds a few distinct groups, such as the details and the options of a settings panel, and spacing alone doesn't make the break clear. Place it between the groups in the `<Stack>` that lays out the content.
+
+<ComponentDemo name="divider-surface" background="page" />
+
+### Which dividers reach the edges
+
+Only a divider that separates the content's main sections reaches the edges. That is a divider placed:
+
+- directly in the content, for example in `<Panel.Content>`
+- directly in a `<Stack>` that is itself directly in the content
+- in either of these positions inside a full-width `<Form>`, so a form that wraps the content doesn't change anything
+
+A divider nested deeper keeps the inset of the layout around it. This covers dividers inside `<Columns>`, `<Inset>`, a nested `<Stack>`, a `<Stack>` aligned left, center or right, and a `<Form>` with a `maxWidth` other than `full`. That way a divider never runs past the column or group it belongs to.
+
+<ComponentDemo name="divider-surface-inset" background="page" />
+
+### Keeping a divider inset
+
+To keep a divider inside the padding on purpose, wrap it in its own element, such as a `<div>`. When the content is already laid out in a `<Stack>`, you can also group a section in a nested `<Stack>`, for example to separate the rows of one section. A divider in that nested stack sits one level deeper and keeps the inset.
+
+### Divider or bleed
+
+`bleed` and a divider solve different problems. Use `bleed` on the content when the content itself should span the full width, such as a [Table](/components/collection/table), an [Accordion](/components/navigation/accordion) or a [ListView](/components/collection/listview) whose rows and backgrounds reach the edges. Use a divider when the content stays padded and only the line between two sections should reach the edges. Don't turn on `bleed` just to get one divider to the edges, because every other piece of content then loses its padding.
+
+### Avoid doubled lines
+
+Dialogs, drawers and trays already draw a line below the header and above the actions. A `<Dialog>` shows them while its content scrolls (a fullscreen dialog always), a `<Drawer>` and a `<Tray>` show them always. Don't place a divider as the first or last child of their content, because it would sit right next to one of those lines. In a card or panel, a divider at the start or end of the content separates nothing, so leave it out there too.
+
 ## Accessibility
 
 The `<Divider>` uses the ARIA role `separator` to indicate that it visually separates and distinguishes sections of content or groups of menu items.

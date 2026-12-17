@@ -80,6 +80,18 @@ export const DisabledWithDescription = meta.story({
   ),
 });
 
+export const WithDisabledItem = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <ListBox aria-label="Visibility" selectionMode="single" {...args}>
+      <ListBox.Item id="public">Public</ListBox.Item>
+      <ListBox.Item id="private" disabled>
+        Private
+      </ListBox.Item>
+    </ListBox>
+  ),
+});
+
 export const WithSections = meta.story({
   render: args => (
     <ListBox aria-labelledby="listbox" selectionMode="single" {...args}>

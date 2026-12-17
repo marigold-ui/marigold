@@ -147,3 +147,22 @@ test('names the switch by its label and describes it by the addon', () => {
 
   expect(control).toHaveAccessibleDescription(/Master/);
 });
+
+describe('required on Switch', () => {
+  const input = () => screen.getByRole('switch');
+
+  test('required marks the switch required', () => {
+    render(<Basic.Component label="Terms" required />);
+    expect(input()).toBeRequired();
+  });
+
+  test('isRequired still marks the switch required', () => {
+    render(<Basic.Component label="Terms" isRequired />);
+    expect(input()).toBeRequired();
+  });
+
+  test('required wins over isRequired', () => {
+    render(<Basic.Component label="Terms" required={false} isRequired />);
+    expect(input()).not.toBeRequired();
+  });
+});

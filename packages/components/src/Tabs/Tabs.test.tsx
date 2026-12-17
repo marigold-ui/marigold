@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { theme } from '@marigold/theme-rui';
+import { MarigoldProvider } from '../Provider/MarigoldProvider';
+import type { TabProps } from './Tab';
+import { Tabs } from './Tabs';
 import {
   Basic,
+  WithDisabledItem,
   WithDisabledKeys,
   WithRenderProps,
   WithSelectedTab,
@@ -85,4 +90,43 @@ test('supports render prop children on Tabs.Item', async () => {
   expect(
     screen.getAllByRole('tab', { name: 'General' })[0]
   ).toBeInTheDocument();
+});
+
+const renderItem = (props: Partial<TabProps>) =>
+  render(
+    <MarigoldProvider theme={theme}>
+      <Tabs aria-label="Settings">
+        <Tabs.List>
+          <Tabs.Item id="billing" {...props}>
+            Billing
+          </Tabs.Item>
+        </Tabs.List>
+        <Tabs.Panel id="billing">Billing panel</Tabs.Panel>
+      </Tabs>
+    </MarigoldProvider>
+  );
+
+describe('disabled on Tabs.Item', () => {
+  const billing = () => screen.getByRole('tab', { name: 'Billing' });
+
+  test('disabled disables the tab', () => {
+    render(<WithDisabledItem.Component />);
+    // The story decorators render the tabs more than once.
+    expect(screen.getAllByRole('tab', { name: 'Billing' })[0]).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+  });
+
+  // `isDisabled` and precedence cannot be set through the story (the item is
+  // fixed), so these render the smallest possible tree.
+  test('isDisabled still disables the tab', () => {
+    renderItem({ isDisabled: true });
+    expect(billing()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  test('disabled wins over isDisabled', () => {
+    renderItem({ disabled: false, isDisabled: true });
+    expect(billing()).not.toHaveAttribute('aria-disabled');
+  });
 });

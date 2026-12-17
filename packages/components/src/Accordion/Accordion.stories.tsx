@@ -11,11 +11,13 @@ import { Columns } from '../Columns/Columns';
 import { Headline } from '../Headline/Headline';
 import { Inline } from '../Inline/Inline';
 import { NumberField } from '../NumberField/NumberField';
+import { Panel } from '../Panel/Panel';
 import { Scrollable } from '../Scrollable/Scrollable';
 import { Split } from '../Split/Split';
 import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
+import { Title } from '../Title/Title';
 import { expectInsetFocusRingContrast } from '../contrast.utils';
 import { Accordion } from './Accordion';
 
@@ -1008,5 +1010,500 @@ StickyHeaderScrollContainer.test(
     expect(box.left).toBeGreaterThanOrEqual(frame.left);
     expect(box.right).toBeLessThanOrEqual(frame.right);
     await waitFor(() => expectInsetFocusRingContrast(header));
+  }
+);
+
+// Spacing
+// ---------------
+const spacingTokens = [
+  undefined,
+  'collapsed',
+  'padding-tight',
+  'padding-snug',
+  'padding-regular',
+  'padding-relaxed',
+  'padding-loose',
+];
+
+const spacingArgTypes = {
+  space: {
+    control: { type: 'select' },
+    options: [
+      undefined,
+      'collapsed',
+      'tight',
+      'related',
+      'regular',
+      'group',
+      'section',
+    ],
+  },
+  p: {
+    control: { type: 'select' },
+    options: [
+      undefined,
+      'collapsed',
+      'square-regular',
+      'squish-regular',
+      'stretch-regular',
+    ],
+  },
+  px: { control: { type: 'select' }, options: spacingTokens },
+  py: { control: { type: 'select' }, options: spacingTokens },
+} as const;
+
+const spacingItems = [
+  <Accordion.Item key="tickets" id="tickets">
+    <Accordion.Header>Tickets</Accordion.Header>
+    <Accordion.Content>
+      <TextField label="First name" />
+      <TextField label="Last name" />
+    </Accordion.Content>
+  </Accordion.Item>,
+  <Accordion.Item key="delivery" id="delivery">
+    <Accordion.Header>Delivery</Accordion.Header>
+    <Accordion.Content>
+      <TextField label="Street" />
+      <TextField label="City" />
+    </Accordion.Content>
+  </Accordion.Item>,
+];
+
+export const Spacing = meta.story({
+  tags: ['component-test'],
+  argTypes: spacingArgTypes,
+  args: { defaultExpandedKeys: ['tickets'] },
+  render: args => <Accordion {...args}>{spacingItems}</Accordion>,
+});
+
+export const SpacingInBledPanel = meta.story({
+  tags: ['component-test'],
+  argTypes: spacingArgTypes,
+  args: { defaultExpandedKeys: ['tickets'] },
+  render: args => (
+    <Panel>
+      <Panel.Header>
+        <Title>Order</Title>
+      </Panel.Header>
+      <Panel.Content bleed>
+        <Accordion {...args}>{spacingItems}</Accordion>
+      </Panel.Content>
+    </Panel>
+  ),
+});
+
+// The spacing props travel as CSS variables, but every Accordion declares its
+// own defaults, so a nested Accordion starts from the theme's padding again.
+export const SpacingNested = meta.story({
+  argTypes: spacingArgTypes,
+  args: { defaultExpandedKeys: ['outer'], py: 'padding-relaxed' },
+  tags: ['component-test'],
+  render: args => (
+    <Accordion {...args}>
+      <Accordion.Item id="outer">
+        <Accordion.Header>Event</Accordion.Header>
+        <Accordion.Content>
+          <Accordion defaultExpandedKeys={['inner']}>
+            <Accordion.Item id="inner">
+              <Accordion.Header>
+                Nested, with its own default padding
+              </Accordion.Header>
+              <Accordion.Content>
+                <Text>Nested content</Text>
+              </Accordion.Content>
+            </Accordion.Item>
+          </Accordion>
+        </Accordion.Content>
+      </Accordion.Item>
+    </Accordion>
+  ),
+});
+
+const rem = () =>
+  parseFloat(getComputedStyle(document.documentElement).fontSize);
+const step = (n: number) => n * 0.25 * rem();
+
+const paddingOf = (el: Element) => {
+  const s = getComputedStyle(el);
+  return {
+    top: parseFloat(s.paddingTop),
+    right: parseFloat(s.paddingRight),
+    bottom: parseFloat(s.paddingBottom),
+    left: parseFloat(s.paddingLeft),
+  };
+};
+
+// `Accordion.Content` renders its children inside the disclosure panel, which
+// the header points at with `aria-controls`.
+const contentOf = (header: HTMLElement) =>
+  document.getElementById(header.getAttribute('aria-controls')!)!
+    .firstElementChild as HTMLElement;
+
+// Where the header title and the content's children start, horizontally.
+const textStart = (el: HTMLElement) =>
+  el.getBoundingClientRect().left + paddingOf(el).left;
+
+Spacing.test(
+  'Default variant keeps its default padding without spacing props',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(paddingOf(header)).toMatchObject({
+      top: step(2),
+      bottom: step(2),
+      left: step(2),
+    });
+    await expect(paddingOf(content)).toEqual({
+      top: step(1),
+      right: step(2),
+      bottom: step(2),
+      left: step(2),
+    });
+    await expect(getComputedStyle(content).display).toBe('block');
+  }
+);
+
+Spacing.test(
+  'Card variant keeps its default padding without spacing props',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { variant: 'card' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(paddingOf(header)).toMatchObject({
+      top: step(2),
+      bottom: step(2),
+      left: step(4),
+      right: step(4),
+    });
+    await expect(paddingOf(content)).toEqual({
+      top: step(1),
+      right: step(4),
+      bottom: step(2),
+      left: step(4),
+    });
+    await expect(getComputedStyle(content).display).toBe('block');
+  }
+);
+
+Spacing.test(
+  'space sets the gap between content children',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { space: 'related' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(getComputedStyle(content).display).toBe('flex');
+    await expect(getComputedStyle(content).flexDirection).toBe('column');
+    await expect(getComputedStyle(content).rowGap).toBe(`${step(2)}px`);
+  }
+);
+
+Spacing.test(
+  'py sets the vertical content padding and leaves the header alone',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { py: 'padding-relaxed' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await expect(paddingOf(contentOf(header))).toMatchObject({
+      top: step(4),
+      bottom: step(4),
+      left: step(2),
+    });
+    await expect(paddingOf(header)).toMatchObject({
+      top: step(2),
+      bottom: step(2),
+    });
+  }
+);
+
+Spacing.test(
+  'px moves header and content together',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { px: 'padding-loose' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(paddingOf(content)).toMatchObject({
+      left: step(6),
+      right: step(6),
+      top: step(1),
+    });
+    await expect(textStart(header)).toBeCloseTo(textStart(content), 1);
+  }
+);
+
+Spacing.test(
+  'px also applies to the card variant',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { variant: 'card', px: 'padding-snug' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await expect(paddingOf(header)).toMatchObject({
+      left: step(2),
+      right: step(2),
+    });
+    await expect(paddingOf(contentOf(header))).toMatchObject({
+      left: step(2),
+      right: step(2),
+    });
+  }
+);
+
+Spacing.test(
+  'p splits an inset token into px and py',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { p: 'squish-regular' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await expect(paddingOf(contentOf(header))).toEqual({
+      top: step(2),
+      right: step(3),
+      bottom: step(2),
+      left: step(3),
+    });
+    await expect(paddingOf(header)).toMatchObject({
+      top: step(2),
+      left: step(3),
+    });
+  }
+);
+
+Spacing.test(
+  'p accepts collapsed',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { p: 'collapsed' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await expect(paddingOf(contentOf(header))).toEqual({
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+    });
+  }
+);
+
+Spacing.test(
+  'p accepts a numeric scale value',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { p: 5 },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await expect(paddingOf(contentOf(header))).toEqual({
+      top: step(5),
+      right: step(5),
+      bottom: step(5),
+      left: step(5),
+    });
+  }
+);
+
+Spacing.test(
+  'A consumer style still applies next to the spacing props',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { py: 'padding-relaxed', style: { maxWidth: '300px' } },
+  },
+  async ({ canvas, canvasElement }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    // The root is the element that carries the spacing variables.
+    const root = canvasElement.querySelector<HTMLElement>(
+      '[style*="--accordion-pt"]'
+    )!;
+
+    await expect(root.style.maxWidth).toBe('300px');
+    await expect(paddingOf(contentOf(header)).top).toBe(step(4));
+  }
+);
+
+Spacing.test(
+  'A consumer style function still applies next to the spacing props',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { py: 'padding-relaxed', style: () => ({ maxWidth: '300px' }) },
+  },
+  async ({ canvas, canvasElement }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    // The root is the element that carries the spacing variables.
+    const root = canvasElement.querySelector<HTMLElement>(
+      '[style*="--accordion-pt"]'
+    )!;
+
+    await expect(root.style.maxWidth).toBe('300px');
+    await expect(paddingOf(contentOf(header)).top).toBe(step(4));
+  }
+);
+
+Spacing.test(
+  'The panel opens to the full padded height',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { py: 'padding-loose', defaultExpandedKeys: [] },
+  },
+  async ({ canvas, userEvent }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+
+    await userEvent.click(header);
+
+    const content = contentOf(header);
+    const panel = content.parentElement!;
+    await waitFor(() =>
+      expect(panel.getBoundingClientRect().height).toBeCloseTo(
+        content.getBoundingClientRect().height,
+        0
+      )
+    );
+    await expect(paddingOf(content).bottom).toBe(step(6));
+  }
+);
+
+SpacingInBledPanel.test(
+  'Without px, header and content follow the bleed inset',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const title = canvas.getByRole('heading', { name: 'Order' });
+
+    await expect(textStart(contentOf(header))).toBeCloseTo(
+      title.getBoundingClientRect().left,
+      0
+    );
+    await expect(textStart(header)).toBeCloseTo(
+      textStart(contentOf(header)),
+      0
+    );
+  }
+);
+
+SpacingInBledPanel.test(
+  'An explicit px wins over the bleed inset',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { px: 'padding-loose' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(paddingOf(content).left).toBe(step(6));
+    await expect(textStart(header)).toBeCloseTo(textStart(content), 0);
+  }
+);
+
+SpacingInBledPanel.test(
+  'px="collapsed" keeps header text aligned with the content',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { px: 'collapsed' },
+  },
+  async ({ canvas }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const content = contentOf(header);
+
+    await expect(paddingOf(content).left).toBe(0);
+    await expect(textStart(header)).toBeCloseTo(textStart(content), 0);
+  }
+);
+
+SpacingNested.test(
+  'A nested Accordion keeps its own default padding',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const outer = await canvas.findByRole('button', { name: 'Event' });
+    const inner = canvas.getByRole('button', {
+      name: 'Nested, with its own default padding',
+    });
+
+    await expect(paddingOf(contentOf(outer)).top).toBe(step(4));
+    await expect(paddingOf(contentOf(inner))).toMatchObject({
+      top: step(1),
+      bottom: step(2),
+    });
+  }
+);
+
+// The panel clips its overflow for the height animation. With no vertical
+// padding, the focus ring of the last field would lose its bottom edge.
+// Firefox runs this test, so it must not count on a property Safari lacks.
+Spacing.test(
+  'py="collapsed" keeps the focus ring of the last field visible',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { py: 'collapsed' },
+  },
+  async ({ canvas, userEvent }) => {
+    const header = await canvas.findByRole('button', { name: 'Tickets' });
+    const panel = contentOf(header).parentElement!;
+    const last = canvas.getByLabelText('Last name');
+
+    last.focus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await expect(last).toHaveFocus();
+
+    // The ring is drawn by the nearest ancestor with an outline.
+    let ringed: HTMLElement = last;
+    while (getComputedStyle(ringed).outlineStyle === 'none') {
+      ringed = ringed.parentElement!;
+    }
+
+    await waitFor(() => {
+      const ring = getComputedStyle(ringed);
+      const ringBottom =
+        ringed.getBoundingClientRect().bottom +
+        parseFloat(ring.outlineOffset) +
+        parseFloat(ring.outlineWidth);
+      // Not clipped at all, without relying on `overflow-clip-margin`, which
+      // Safari does not support.
+      const clips = getComputedStyle(panel).overflowY !== 'visible';
+
+      expect(
+        clips ? ringBottom - panel.getBoundingClientRect().bottom : 0
+      ).toBeLessThanOrEqual(0);
+    });
+  }
+);
+
+SpacingNested.test(
+  'A nested Accordion without space keeps block flow',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { space: 'related' },
+  },
+  async ({ canvas }) => {
+    const outer = await canvas.findByRole('button', { name: 'Event' });
+    const inner = canvas.getByRole('button', {
+      name: 'Nested, with its own default padding',
+    });
+
+    await expect(getComputedStyle(contentOf(outer)).display).toBe('flex');
+    await expect(getComputedStyle(contentOf(inner)).display).toBe('block');
   }
 );

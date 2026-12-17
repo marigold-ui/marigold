@@ -47,9 +47,14 @@ export interface ShellConfig {
   base: string;
   tiles: RailTile[];
   /**
-   * Resolves a dynamic path segment (e.g. a member id in `users/[id]`) to a
-   * human label for the breadcrumb. Lets a drill-in route show a readable
-   * trailing crumb without the page having to register it.
+   * Resolves a dynamic path segment (e.g. a user id in `users/[id]`) to a
+   * human label for the breadcrumb. `parent` is the slug of the page the
+   * segment drills in from (`users`, `events`), so two routes can use the same
+   * kind of id. Lets a drill-in route show a readable trailing crumb without
+   * the page having to register it.
    */
-  resolveLabel?: (segment: string) => string | undefined;
+  resolveLabel?: (
+    segment: string,
+    parent: string | undefined
+  ) => string | undefined;
 }

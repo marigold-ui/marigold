@@ -116,6 +116,12 @@ A toggle group works equally well with text labels when icons would be ambiguous
   accessible on all devices or by some assistive technologies.
 </Callout>
 
+### Narrow screens
+
+When the buttons don't fit, for example on a small phone, the group keeps the width of its container and the buttons scroll horizontally inside it. A fade at the edge shows that more buttons follow. Keyboard users reach every button with the arrow keys, which scroll the focused button into view.
+
+Scrolling hides the buttons past the edge, so keep a group to a few related actions. When a toolbar grows long, use the `icon` size so more buttons fit. If a toolbar holds several sets of actions, give each set its own group and place the groups in an [Inline](/components/layout/inline), so they wrap onto separate lines on narrow screens.
+
 ### Disabled state
 
 Toggle buttons support a `disabled` prop to prevent interaction. You can disable individual buttons or an entire group.

@@ -157,7 +157,7 @@ A disabled item is worth showing only when the action belongs in this menu but i
 
 Reach for it sparingly. If an action never applies in the current context, or the user will never be allowed to run it, omit the item rather than leave a permanently dead row, which is only noise. When the reason for disabling is not obvious from the surrounding state, explain it, either in the item's description or nearby, because a disabled control with no explanation leaves people guessing why they cannot use it.
 
-A disabled item stays visible and is marked disabled for assistive technology, but it cannot be activated and does not fire `onAction`. Set it with `disabledKeys` on the `<Menu>`, which references each item by its `id`.
+A disabled item stays visible and is marked disabled for assistive technology, but it cannot be activated and does not fire `onAction`. Set `disabled` on the `<Menu.Item>`, or list several items by their `id` in `disabledKeys` on the `<Menu>`.
 
 <ComponentDemo name="menu-disabled" />
 

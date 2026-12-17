@@ -27,15 +27,17 @@ import {
   SearchField,
   Select,
   Slider,
-  Stack,
   Tag,
   TagField,
   Text,
+  Tooltip,
   VisuallyHidden,
   parseFormData,
+  useToast,
 } from '@marigold/components';
-import { ListFilter } from '@marigold/icons';
+import { Download, ListFilter } from '@marigold/icons';
 import { FetchingIndicator } from './FetchingIndicator';
+import { exportVenuesToCsv } from './csv';
 import { venueKeys } from './hooks/queryKeys';
 import { useDeletedVenues } from './hooks/useDeletedVenues';
 import {
@@ -50,13 +52,15 @@ import {
 } from './hooks/useFilter';
 import { useFilterPreview } from './hooks/useFilterPreview';
 import { useSearch } from './hooks/useSearch';
+import { useVenueQueryParams } from './hooks/useVenues';
+import { fetchVenues } from './hooks/venuesApi';
 
 // Muted count inside the label, so assistive tech announces it with the option.
 const withCount = (label: string, count?: number) =>
   count === undefined ? (
     label
   ) : (
-    <Inline space={2} alignY="center">
+    <Inline space="related" alignY="center">
       {label}
       <Text variant="muted">({count})</Text>
     </Inline>
@@ -105,7 +109,7 @@ const toDateRange = (available: string[]) =>
 // number of active filters inside it.
 const SectionHeader = ({ title, count }: { title: string; count: number }) => (
   <Accordion.Header>
-    <Inline space={2} alignY="center">
+    <Inline space="related" alignY="center">
       {title}
       {count > 0 && <Badge>{count}</Badge>}
     </Inline>
@@ -130,125 +134,124 @@ const FilterForm = ({
    */
   onDraftChange: () => void;
 }) => (
-  <Accordion allowsMultipleExpanded defaultExpandedKeys={['essentials']}>
+  // `py` gives the last field room above the next item's divider, `space`
+  // spaces the fields, so the panels need no wrapper of their own.
+  <Accordion
+    allowsMultipleExpanded
+    defaultExpandedKeys={['essentials']}
+    py="padding-regular"
+    space="regular"
+  >
     <Accordion.Item id="essentials">
       <SectionHeader title="Essentials" count={sectionCounts.essentials} />
       <Accordion.Content>
-        <Stack space="group">
-          <OptionGroup
-            label="Type"
-            name="types"
-            options={venueTypes}
-            selected={filter.types}
-            counts={facets?.types}
-          />
-          <TagField
-            label="City"
-            name="city"
-            placeholder="Search cities..."
-            defaultValue={filter.city}
-            onChange={onDraftChange}
-          >
-            {venueCities.map(city => (
-              <TagField.Option key={city} id={city}>
-                {city}
-              </TagField.Option>
-            ))}
-          </TagField>
-          <DateRangePicker
-            label="Available between"
-            startName="availableStart"
-            endName="availableEnd"
-            defaultValue={toDateRange(filter.available)}
-            onChange={onDraftChange}
-          />
-          <NumberField
-            label="Min. Capacity"
-            name="capacity"
-            defaultValue={filter.capacity}
-            minValue={0}
-            maxValue={MAX_CAPACITY}
-            step={100}
-          />
-          {/* Step 500: 100 stops from 0 to MAX_PRICE, so the track and the
-              arrow keys stay usable, with 20 stops below 10,000 where most
-              venues sit. */}
-          <Slider
-            label="Max. Price"
-            name="price"
-            defaultValue={filter.price}
-            step={500}
-            maxValue={MAX_PRICE}
-            formatOptions={{
-              style: 'currency',
-              currency: 'EUR',
-              minimumFractionDigits: 0,
-            }}
-          />
-        </Stack>
+        <OptionGroup
+          label="Type"
+          name="types"
+          options={venueTypes}
+          selected={filter.types}
+          counts={facets?.types}
+        />
+        <TagField
+          label="City"
+          name="city"
+          placeholder="Search cities"
+          defaultValue={filter.city}
+          onChange={onDraftChange}
+        >
+          {venueCities.map(city => (
+            <TagField.Option key={city} id={city}>
+              {city}
+            </TagField.Option>
+          ))}
+        </TagField>
+        <DateRangePicker
+          label="Available between"
+          startName="availableStart"
+          endName="availableEnd"
+          defaultValue={toDateRange(filter.available)}
+          onChange={onDraftChange}
+        />
+        <NumberField
+          label="Min. capacity"
+          name="capacity"
+          defaultValue={filter.capacity}
+          minValue={0}
+          maxValue={MAX_CAPACITY}
+          step={100}
+        />
+        {/* Step 500: 100 stops from 0 to MAX_PRICE, so the track and the
+            arrow keys stay usable, with 20 stops below 10,000 where most
+            venues sit. */}
+        <Slider
+          label="Max. price"
+          name="price"
+          defaultValue={filter.price}
+          step={500}
+          maxValue={MAX_PRICE}
+          formatOptions={{
+            style: 'currency',
+            currency: 'EUR',
+            minimumFractionDigits: 0,
+          }}
+        />
       </Accordion.Content>
     </Accordion.Item>
 
     <Accordion.Item id="quality">
       <SectionHeader title="Quality" count={sectionCounts.quality} />
       <Accordion.Content>
-        <Stack space="group">
-          {/* Same tiers as the quick filter in the bar — both edit the same
+        {/* Same tiers as the quick filter in the bar — both edit the same
               `rating` state, so they always agree. */}
-          <Radio.Group
-            label="Min. Rating"
-            name="rating"
-            orientation="horizontal"
-            defaultValue={
-              filter.rating === 0 ? undefined : String(filter.rating)
-            }
-          >
-            <Radio value="3">{withCount('3+ ★', facets?.rating[3])}</Radio>
-            <Radio value="4">{withCount('4+ ★', facets?.rating[4])}</Radio>
-            <Radio value="5">{withCount('5 ★', facets?.rating[5])}</Radio>
-          </Radio.Group>
-          <Tag.Group
-            label="Traits"
-            name="traits"
-            selectionMode="multiple"
-            defaultSelectedKeys={filter.traits}
-          >
-            {venueTraits.map(trait => (
-              <Tag key={trait} id={trait}>
-                {trait}
-              </Tag>
-            ))}
-          </Tag.Group>
-        </Stack>
+        <Radio.Group
+          label="Min. rating"
+          name="rating"
+          orientation="horizontal"
+          defaultValue={filter.rating === 0 ? undefined : String(filter.rating)}
+        >
+          <Radio value="3">{withCount('3+ ★', facets?.rating[3])}</Radio>
+          <Radio value="4">{withCount('4+ ★', facets?.rating[4])}</Radio>
+          <Radio value="5">{withCount('5 ★', facets?.rating[5])}</Radio>
+        </Radio.Group>
+        <Tag.Group
+          label="Traits"
+          name="traits"
+          selectionMode="multiple"
+          defaultSelectedKeys={filter.traits}
+        >
+          {venueTraits.map(trait => (
+            <Tag key={trait} id={trait}>
+              {trait}
+            </Tag>
+          ))}
+        </Tag.Group>
       </Accordion.Content>
     </Accordion.Item>
 
     <Accordion.Item id="facilities">
       <SectionHeader title="Facilities" count={sectionCounts.facilities} />
       <Accordion.Content>
-        <Stack space="group">
-          <OptionGroup
-            label="Amenities"
-            name="amenities"
-            options={amenitiesOptions}
-            selected={filter.amenities}
-            counts={facets?.amenities}
-          />
-          <OptionGroup
-            label="Parking"
-            name="parking"
-            options={parkingOptions}
-            selected={filter.parking}
-            counts={facets?.parking}
-          />
-          <OptionGroup
-            label="Seating"
-            name="seating"
-            options={seatingTypeOptions}
-            selected={filter.seating}
-            counts={facets?.seating}
-          />
-        </Stack>
+        <OptionGroup
+          label="Amenities"
+          name="amenities"
+          options={amenitiesOptions}
+          selected={filter.amenities}
+          counts={facets?.amenities}
+        />
+        <OptionGroup
+          label="Parking"
+          name="parking"
+          options={parkingOptions}
+          selected={filter.parking}
+          counts={facets?.parking}
+        />
+        <OptionGroup
+          label="Seating"
+          name="seating"
+          options={seatingTypeOptions}
+          selected={filter.seating}
+          counts={facets?.seating}
+        />
       </Accordion.Content>
     </Accordion.Item>
   </Accordion>
@@ -284,7 +287,7 @@ const TypeQuickFilter = () => {
       // Show the dimension and a count, the applied tags carry the values.
       renderValue={(_items, { count }) => (
         <>
-          <Inline space={2} alignY="center" aria-hidden="true">
+          <Inline space="related" alignY="center" aria-hidden="true">
             <span>Type</span>
             <Badge>{count}</Badge>
           </Inline>
@@ -346,6 +349,17 @@ const AvailabilityQuickFilter = () => {
 export const FilterBar = () => {
   const [search, setSearch] = useSearch();
   const { filter, setFilterFromForm, activeFilterKeys } = useFilter();
+
+  // The field keeps its own text while the user types and only commits on
+  // submit. When the URL value changes from elsewhere ("Clear all filters",
+  // back/forward), the field follows it. Adjusting state during render
+  // instead of remounting keeps focus in the field after Enter.
+  const [searchInput, setSearchInput] = useState(search);
+  const [syncedSearch, setSyncedSearch] = useState(search);
+  if (search !== syncedSearch) {
+    setSyncedSearch(search);
+    setSearchInput(search);
+  }
   const activeCount = activeFilterKeys().length;
 
   // Draft form state, read on every interaction with the drawer form. It
@@ -393,7 +407,8 @@ export const FilterBar = () => {
         placeholder="Search venues"
         width={56}
         autoComplete="off"
-        defaultValue={search}
+        value={searchInput}
+        onChange={setSearchInput}
         onSubmit={setSearch}
         onClear={() => setSearch('')}
       />
@@ -413,8 +428,10 @@ export const FilterBar = () => {
         </Button>
         <Drawer closeButton>
           <Form ref={formRef} onSubmit={onFilterSubmit} unstyled>
-            <Drawer.Title>Filter Venues</Drawer.Title>
-            <Drawer.Content>
+            <Drawer.Title>Filter venues</Drawer.Title>
+            {/* Bled so the Accordion's dividers run edge to edge, while its
+                headers stay aligned with the Drawer title. */}
+            <Drawer.Content bleed>
               {/* FilterForm is uncontrolled. Remount on URL state changes
                     so defaultValue picks up the latest filter values. */}
               <div
@@ -443,11 +460,49 @@ export const FilterBar = () => {
           </Form>
         </Drawer>
       </Drawer.Trigger>
-      <Inline alignY="center" space="related">
+      <Inline alignY="center" space="related" noWrap>
         <FetchingIndicator />
         <ResetDemo />
+        <ExportButton />
       </Inline>
     </Inline>
+  );
+};
+
+// A view action: exports the whole filtered result, not only the visible
+// page, so it fetches the same query once more without pagination. Icon-only
+// with a tooltip, so the bar keeps room for the search field on a phone.
+// The fetch runs outside the table's error boundary, so a failure is
+// reported here, with a toast.
+const ExportButton = () => {
+  const params = useVenueQueryParams();
+  const { addToast } = useToast();
+
+  const exportCsv = async () => {
+    try {
+      const { items } = await fetchVenues({ ...params, pageSize: 'all' });
+      exportVenuesToCsv(items);
+    } catch {
+      addToast({
+        title: 'Could not export venues',
+        description: 'The CSV could not be created. Please try again.',
+        variant: 'error',
+      });
+    }
+  };
+
+  return (
+    <Tooltip.Trigger>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Export venues as CSV"
+        onPress={exportCsv}
+      >
+        <Download aria-hidden="true" />
+      </Button>
+      <Tooltip>Export venues as CSV</Tooltip>
+    </Tooltip.Trigger>
   );
 };
 

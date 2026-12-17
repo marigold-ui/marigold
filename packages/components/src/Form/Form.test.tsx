@@ -66,6 +66,18 @@ test('applies unstyled prop', () => {
   expect(form).toHaveClass('contents');
 });
 
+test('unstyled form does not write data-max-width', () => {
+  render(
+    <Form unstyled maxWidth={64} data-testid="form">
+      <div>Form content</div>
+    </Form>
+  );
+
+  const form = screen.getByTestId('form');
+
+  expect(form).not.toHaveAttribute('data-max-width');
+});
+
 test('supports action prop', () => {
   render(
     <Form action="/submit" data-testid="form">

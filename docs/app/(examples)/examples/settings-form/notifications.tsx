@@ -23,87 +23,65 @@ export const Notifications = () => {
     <Form
       onSubmit={e => {
         e.preventDefault();
-        showSavedToast('Notification preferences updated.');
+        showSavedToast('Email notifications');
       }}
     >
       <Panel size="form">
         <Panel.Header>
-          <Title>Notifications</Title>
+          <Title>Email notifications</Title>
           <Description>
-            Choose which event activity triggers an email and how often updates
-            are delivered. These defaults apply to all events unless overridden
-            on an individual event.
+            An event can override these on its own settings page.
           </Description>
         </Panel.Header>
         <Panel.Content>
           <Stack space="regular">
+            {/* First, because it overrides everything below it. */}
+            <Checkbox
+              label="Pause all notifications"
+              description="Nothing is sent while paused, and nothing is sent later."
+            />
             <Select
-              label="Delivery frequency"
+              label="Delivery"
               defaultValue="daily"
-              description="Controls how non-urgent notifications are batched. Urgent alerts like failed payments are always sent immediately."
+              description="Failed payments are always sent right away."
               width={64}
             >
               <Select.Option id="realtime" textValue="Immediately">
                 <TextValue>Immediately</TextValue>
-                <Description>
-                  One email per event, sent as it happens
-                </Description>
+                <Description>One email for each activity</Description>
               </Select.Option>
               <Select.Option id="daily" textValue="Daily digest">
                 <TextValue>Daily digest</TextValue>
-                <Description>
-                  All activity bundled into one morning email
-                </Description>
+                <Description>One email every morning</Description>
               </Select.Option>
               <Select.Option id="weekly" textValue="Weekly digest">
                 <TextValue>Weekly digest</TextValue>
-                <Description>A single summary sent every Monday</Description>
+                <Description>One email every Monday</Description>
               </Select.Option>
             </Select>
             <Checkbox.Group
               label="Notify me about"
               defaultValue={['registrations', 'payments', 'capacity']}
             >
-              <Checkbox
-                value="registrations"
-                label="New registrations"
-                description="Sent each time an attendee completes a booking for one of your events."
-              />
+              <Checkbox value="registrations" label="New registrations" />
               <Checkbox
                 value="cancellations"
                 label="Cancellations and refunds"
-                description="Triggered when an attendee cancels or a refund is issued, including the refunded amount."
               />
-              <Checkbox
-                value="waitlist"
-                label="Waitlist movement"
-                description="Notifies you when someone joins the waitlist or is automatically promoted to a confirmed spot."
-              />
-              <Checkbox
-                value="payments"
-                label="Payments received"
-                description="Confirmation when a ticket payment clears. Includes amount, payment method, and order ID."
-              />
+              <Checkbox value="waitlist" label="Waitlist changes" />
+              <Checkbox value="payments" label="Payments received" />
               <Checkbox
                 value="capacity"
                 label="Capacity warnings"
-                description="Alerts when an event reaches 90% capacity so you can decide whether to extend the limit or open a waitlist."
+                description="When an event is 90% full."
               />
-              <Checkbox
-                value="reviews"
-                label="Attendee feedback"
-                description="Sent when an attendee submits a rating or review after the event ends."
-              />
+              <Checkbox value="reviews" label="Attendee feedback" />
             </Checkbox.Group>
             <TextField
-              label="CC recipient"
+              label="Send a copy to"
               type="email"
-              description="Send a copy of every notification to this address, e.g. a shared team inbox like events@example.com."
+              description="For example a shared inbox like events@example.com."
               width={80}
-            />
-            <Checkbox
-              label="Pause all notifications"
-              description="Temporarily stops all event notification emails. Useful during initial setup or bulk imports. Activity that occurs while paused is not queued and will not be sent retroactively."
             />
           </Stack>
         </Panel.Content>
@@ -111,35 +89,20 @@ export const Notifications = () => {
           <Panel.CollapsibleHeader>
             <Title>Quiet hours</Title>
             <Description>
-              Hold non-urgent digests during off-hours. Capacity warnings and
-              payment failures are still delivered immediately.
+              Hold digests overnight. Urgent alerts still arrive right away.
             </Description>
           </Panel.CollapsibleHeader>
           <Panel.CollapsibleContent>
             <Stack space="regular">
-              <Checkbox
-                label="Enable quiet hours"
-                defaultChecked
-                description="When active, digest emails are held until the quiet window ends and delivered as a single summary."
-              />
+              <Checkbox label="Use quiet hours" defaultChecked />
               <Inline space="related">
-                <Select
-                  label="From"
-                  defaultValue="22:00"
-                  width={24}
-                  description="Quiet window start."
-                >
+                <Select label="From" defaultValue="22:00" width={44}>
                   <Select.Option id="20:00">20:00</Select.Option>
                   <Select.Option id="21:00">21:00</Select.Option>
                   <Select.Option id="22:00">22:00</Select.Option>
                   <Select.Option id="23:00">23:00</Select.Option>
                 </Select>
-                <Select
-                  label="To"
-                  defaultValue="08:00"
-                  width={24}
-                  description="Quiet window end."
-                >
+                <Select label="Until" defaultValue="08:00" width={44}>
                   <Select.Option id="06:00">06:00</Select.Option>
                   <Select.Option id="07:00">07:00</Select.Option>
                   <Select.Option id="08:00">08:00</Select.Option>
@@ -147,11 +110,11 @@ export const Notifications = () => {
                 </Select>
               </Inline>
               <NumberField
-                label="Urgent event threshold"
+                label="Urgent above"
                 defaultValue={50}
                 minValue={1}
-                description="Events with more registrations than this are considered high-traffic. Their capacity warnings and payment alerts bypass quiet hours."
-                width={32}
+                description="Events with more registrations than this send capacity warnings during quiet hours too."
+                width={44}
               />
             </Stack>
           </Panel.CollapsibleContent>

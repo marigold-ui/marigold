@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { type Event, type EventStatus, eventStatuses, events } from './events';
+import {
+  type Event,
+  type EventStatus,
+  capacityOf,
+  eventStatuses,
+  events,
+} from './events';
 
 // Shared, server-importable query logic for the events dataset.
 //
@@ -97,7 +103,9 @@ export const applySession = (session?: EventsSession): Event[] => {
     .filter(event => !deleted.has(event.id))
     .map(event => {
       const override = session.overrides[event.id];
-      return override ? { ...event, ...override } : event;
+      if (!override) return event;
+      const changed = { ...event, ...override };
+      return { ...changed, capacity: capacityOf(changed.venue) };
     });
 };
 

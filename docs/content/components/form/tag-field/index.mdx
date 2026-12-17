@@ -69,7 +69,7 @@ When the list of options becomes large or covers distinct categories, grouping t
 
 ### Preventing selection of specific options
 
-In some cases, certain options should be visible but not selectable. For example, an option may be temporarily unavailable or restricted based on the user's permissions. Use the `disabledKeys` prop to mark specific options as non-interactive while keeping them visible in the list.
+In some cases, certain options should be visible but not selectable. For example, an option may be temporarily unavailable or restricted based on the user's permissions. Set `disabled` on a `<TagField.Option>`, or use the `disabledKeys` prop for several, to mark options as non-interactive while keeping them visible in the list.
 
 <ComponentDemo name="tag-field-disabled-items" />
 

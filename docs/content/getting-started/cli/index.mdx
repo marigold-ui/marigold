@@ -98,6 +98,7 @@ Fetch and print the documentation for a component or a docs page.
 ```bash
 marigold docs Button
 marigold docs button --section props
+marigold docs Table --section "Selecting rows"
 marigold docs TextField --section props --format json
 marigold docs select --format plain
 marigold docs foundations/spacing
@@ -116,20 +117,24 @@ Badge
  | children | ReactNode | -       | Children of the component |
 ```
 
-| Flag               | Description                               | Default                |
-| ------------------ | ----------------------------------------- | ---------------------- |
-| `--section <name>` | `props`, `usage`, `examples`, or `all`    | `all`                  |
-| `--format <name>`  | `markdown`, `json`, or `plain`            | [auto](#output-format) |
-| `--fresh`          | Bypass the local cache                    |                        |
-| `--offline`        | Use only the local cache, fail if missing |                        |
+| Flag               | Description                                                     | Default                |
+| ------------------ | --------------------------------------------------------------- | ---------------------- |
+| `--section <name>` | `props`, `usage`, `examples`, `all`, or any heading on the page | `all`                  |
+| `--format <name>`  | `markdown`, `json`, or `plain`                                  | [auto](#output-format) |
+| `--fresh`          | Bypass the local cache                                          |                        |
+| `--offline`        | Use only the local cache, fail if missing                       |                        |
 
 Pass a component name (case-insensitive, so `Button`, `button`, and `BUTTON` all resolve to the same component) or the slug of a non-component docs page (e.g. `foundations/spacing`, `getting-started/installation`). The `props` section is component-only. Requesting it for a page emits a note instead.
+
+`--section` also takes the text of any heading on the page, such as `"Selecting rows"`. Case and inline code marks don't matter. It returns that heading and everything under it, up to the next heading of the same level. When the heading isn't on the page, the command exits `1` and lists the headings it has.
 
 <Callout title="Output formats">
   In a terminal, the default `markdown` output is a best-effort render. For
   non-trivial docs prefer `--format json` (a structured payload) or `--format
   plain` (ANSI-stripped, ideal for piping into other tools).
 </Callout>
+
+The docs describe the latest release. When the `@marigold/components` installed in your project is an older minor or major version, `marigold docs` prints a one-line warning naming both versions. A newer patch alone adds no components or props, so it doesn't warn. It goes to stderr, so piped output stays clean. With `--format json`, the warning is a `warning` field with `installed`, `docs` and `message` instead, and the field is absent when the versions match.
 
 ### marigold search
 
@@ -148,7 +153,7 @@ marigold search modal --format json
 | `--fresh`         | Bypass the local cache                             |
 | `--offline`       | Use only the local cache, failing if it is missing |
 
-Each result carries the component name, its slug, a score and the best matching section. A query without matches exits `0`. The index covers component pages only, so use `marigold examples list` to browse patterns and `marigold list --category foundations` to browse foundations.
+Each result carries the component name, its slug, a score and the best matching section. A query without matches exits `0`. Like `marigold docs`, it warns on stderr when your installed `@marigold/components` is an older minor or major version than the docs. The index covers component pages only, so use `marigold examples list` to browse patterns and `marigold list --category foundations` to browse foundations.
 
 ### marigold list
 
@@ -385,7 +390,7 @@ One event per command invocation, with these fields and nothing else:
 | `isAIAgent`      | `true`                 | Whether an agent runtime env var was set            |
 | `receivedAt`     | `2026-07-30T14:00:00Z` | Added server-side, truncated to the hour            |
 
-`args` keeps only flag presence and values from a closed set. Closed-set flags (`--format`, `--section`, and `--limit` as a positive integer) are recorded as their validated value, or as `invalid` if unrecognised, so a typo is never echoed back. A name you pass (a component or page for `docs`, an example slug, a `--category`) is never recorded as you typed it. Once it resolves against the published docs, the docs' own slug is recorded, such as `components/actions/button` for `marigold docs button`. Anything that doesn't resolve, whether a typo, a project name, or a path, is recorded as `unknown`. **Free-text is never sent**: a `marigold search` query or a `list --search` term is recorded as `used`, so we learn that search was used but not what you searched for.
+`args` keeps only flag presence and values from a closed set. Closed-set flags (`--format`, `--section`, and `--limit` as a positive integer) are recorded as their validated value, or as `invalid` if unrecognised, so a typo is never echoed back. A heading passed to `--section` is recorded as `heading`, never as the text you typed. A name you pass (a component or page for `docs`, an example slug, a `--category`) is never recorded as you typed it. Once it resolves against the published docs, the docs' own slug is recorded, such as `components/actions/button` for `marigold docs button`. Anything that doesn't resolve, whether a typo, a project name, or a path, is recorded as `unknown`. **Free-text is never sent**: a `marigold search` query or a `list --search` term is recorded as `used`, so we learn that search was used but not what you searched for.
 
 `receivedAt` is deliberately hour-granular: exact timestamps would let separate events be stitched back into a per-session sequence by timing alone, undoing the point of having no identifier. The same holds for how the event is stored: CLI events sit in a store of their own under an entry ID stamped with the hour, not the exact time. What that ID still keeps is the order in which events arrived within the hour.
 

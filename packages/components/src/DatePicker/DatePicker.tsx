@@ -12,6 +12,7 @@ import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { WidthProp, useClassNames, useSmallScreen } from '@marigold/system';
 import { Button } from '../Button/Button';
 import { Calendar } from '../Calendar/Calendar';
+import { PickedPresetProvider } from '../Calendar/CalendarPresets';
 import type { DatePreset } from '../Calendar/presets';
 import { DateInput } from '../DateField/DateInput';
 import { FieldBase, FieldBaseProps } from '../FieldBase/FieldBase';
@@ -155,23 +156,26 @@ const DatePickerBase = ({
           </IconButton>
         }
       />
-      {isSmallScreen ? (
-        <Tray>
-          <Tray.Title>{rest.label}</Tray.Title>
-          <Tray.Content>
-            <Calendar disabled={disabled} presets={presets} />
-          </Tray.Content>
-          <Tray.Actions>
-            <Button slot="close">{stringFormatter.format('close')}</Button>
-          </Tray.Actions>
-        </Tray>
-      ) : (
-        <Popover matchTriggerWidth={false}>
-          <Dialog>
-            <Calendar disabled={disabled} presets={presets} />
-          </Dialog>
-        </Popover>
-      )}
+      {/* Outside the overlay, so the picked preset survives a reopen. */}
+      <PickedPresetProvider>
+        {isSmallScreen ? (
+          <Tray>
+            <Tray.Title>{rest.label}</Tray.Title>
+            <Tray.Content>
+              <Calendar disabled={disabled} presets={presets} />
+            </Tray.Content>
+            <Tray.Actions>
+              <Button slot="close">{stringFormatter.format('close')}</Button>
+            </Tray.Actions>
+          </Tray>
+        ) : (
+          <Popover matchTriggerWidth={false}>
+            <Dialog>
+              <Calendar disabled={disabled} presets={presets} />
+            </Dialog>
+          </Popover>
+        )}
+      </PickedPresetProvider>
     </FieldBase>
   );
 };

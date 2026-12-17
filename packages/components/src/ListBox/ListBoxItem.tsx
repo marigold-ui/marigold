@@ -9,8 +9,17 @@ import { SelectionIndicator } from './SelectionIndicator';
 
 export type ListBoxItemProps = Omit<
   RAC.ListBoxItemProps,
-  'style' | 'className' | 'children'
+  'style' | 'className' | 'children' | 'isDisabled'
 > & {
+  /**
+   * If `true`, the option is disabled and cannot be selected or pressed.
+   * @default false
+   */
+  disabled?: boolean;
+  /**
+   * @deprecated Use `disabled` instead.
+   */
+  isDisabled?: boolean;
   /**
    * Children of the component.
    */
@@ -46,11 +55,12 @@ const ItemChildren = ({
   );
 };
 
-const ListBoxItem = (props: ListBoxItemProps) => {
+const ListBoxItem = ({ disabled, isDisabled, ...props }: ListBoxItemProps) => {
   const { classNames, virtualized } = useListBoxContext();
   return (
     <RACListBoxItem
       {...props}
+      isDisabled={disabled ?? isDisabled}
       className={classNames.item}
       style={virtualized ? { height: '100%', minHeight: 0 } : undefined}
       // textValue needed because ListBoxItem in this case has multiple children

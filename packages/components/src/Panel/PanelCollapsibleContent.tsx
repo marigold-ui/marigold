@@ -27,8 +27,9 @@ export const PanelCollapsibleContent = ({
         className={cn(
           // Same contract as Panel.Content, including the non-bled reset.
           bleed
-            ? '[--bleed-px:var(--panel-px)]'
-            : 'px-(--panel-px) [--bleed-px:initial]',
+            ? '[--bleed-px:var(--panel-px)] [--content-px:0px]'
+            : 'px-(--panel-px) [--bleed-px:initial] [--content-px:var(--panel-px)]',
+          'ui-content-divider',
           'pt-(--panel-py) pb-(--panel-py)'
         )}
       >

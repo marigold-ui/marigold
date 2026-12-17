@@ -2,7 +2,7 @@ import { Divider, IconButton, Inline } from '@marigold/components';
 import { Bold, Delete, Italic, Underline } from '@marigold/icons';
 
 export default () => (
-  <Inline space={2} alignY="center">
+  <Inline space="related" alignY="center">
     <IconButton aria-label="Bold">
       <Bold />
     </IconButton>

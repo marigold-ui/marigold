@@ -1,6 +1,12 @@
 import * as m from 'motion/react-m';
 import type { ReactNode, Ref } from 'react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Toolbar } from 'react-aria-components/Toolbar';
 import { Provider } from 'react-aria-components/slots';
 import { FocusScope } from '@react-aria/focus';
@@ -8,6 +14,7 @@ import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { useKeyboard } from '@react-aria/interactions';
 import { useIsSSR } from '@react-aria/ssr';
 import {
+  getScrollParent,
   useEnterAnimation,
   useExitAnimation,
   useResizeObserver,
@@ -58,6 +65,18 @@ export interface ActionBarProps {
   size?: string;
 }
 
+// What must stay visible: the whole row in a grid, or a control's label, which
+// holds a checkbox's visually hidden input.
+const getFocusBottom = (target: Element) => {
+  const row = target.closest('[role=row]');
+  if (row) return row.getBoundingClientRect().bottom;
+  const labels =
+    target instanceof HTMLInputElement ? [...(target.labels ?? [])] : [];
+  return Math.max(
+    ...[target, ...labels].map(el => el.getBoundingClientRect().bottom)
+  );
+};
+
 // Inner
 // ---------------
 interface ActionBarInnerProps {
@@ -87,20 +106,75 @@ const ActionBarInner = ({
     internalRef) as React.RefObject<HTMLDivElement | null>;
   const isEntering = useEnterAnimation(ref);
 
-  const reportHeight = useCallback(
-    () => onHeightChange?.(ref.current?.offsetHeight ?? 0),
-    [onHeightChange, ref]
-  );
+  const reportSize = useCallback(() => {
+    const bar = ref.current;
+    // Its own width, for a container that centres the bar in what it shows,
+    // like a Table that scrolls sideways (DST-2067). Sticky insets can't read
+    // the box they position, so the bar hands it over.
+    bar?.style.setProperty('--actionbar-width', `${bar.offsetWidth}px`);
+    onHeightChange?.(bar?.offsetHeight ?? 0);
+  }, [onHeightChange, ref]);
 
   // Measured before the first paint, so a Table can make room for the bar
   // without a frame where it pushes the content down at full height.
   useLayoutEffect(() => {
-    reportHeight();
-  }, [reportHeight]);
+    reportSize();
+  }, [reportSize]);
 
   // Observed here, not in the outer: `useResizeObserver` reads `ref.current` on
   // mount only, and the outer renders `null` until something is selected.
-  useResizeObserver({ ref, onResize: reportHeight });
+  useResizeObserver({ ref, onResize: reportSize });
+
+  // Keeps focus from hiding under the pinned bar (WCAG 2.4.11). Sticky, the bar
+  // only moves within its parent, so that is all it can cover and all it watches.
+  useEffect(() => {
+    const bar = ref.current;
+    const scope = bar?.parentElement;
+    if (!bar || !scope || isExiting) return;
+
+    let frame = 0;
+    const clear = (target: Element) => {
+      // What follows the bar is never under it, pinned or not.
+      const follows =
+        bar.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING;
+      if (follows) return;
+      cancelAnimationFrame(frame);
+      // After React Aria has scrolled the target into view.
+      frame = requestAnimationFrame(() => {
+        if (!target.isConnected) return;
+
+        // The bar's own pin offset doubles as the gap to keep above it.
+        const gap = parseFloat(getComputedStyle(bar).bottom) || 0;
+        const overlap =
+          getFocusBottom(target) - (bar.getBoundingClientRect().top - gap);
+        if (overlap <= 0) return;
+
+        // Known limit: a list scrolling inside a `Scrollable` that pins the bar stays covered.
+        getScrollParent(target).scrollBy({ top: overlap });
+      });
+    };
+    const onFocusIn = ({ target }: FocusEvent) => {
+      if (target instanceof Element && !bar.contains(target)) clear(target);
+    };
+
+    // Selecting with Space brings the bar up over the focused row without moving
+    // focus. Measured once it has slid in, as the slide offsets its rectangle.
+    const focused = document.activeElement;
+    if (
+      !isEntering &&
+      focused &&
+      scope.contains(focused) &&
+      !bar.contains(focused)
+    ) {
+      clear(focused);
+    }
+
+    scope.addEventListener('focusin', onFocusIn);
+    return () => {
+      scope.removeEventListener('focusin', onFocusIn);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref, isEntering, isExiting]);
 
   const classNames = useClassNames({
     component: 'ActionBar',

@@ -2,8 +2,10 @@ import { Children, ReactNode } from 'react';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import { cn, createSpacingVar, createVar } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
+import { hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
-export interface ColumnsProps extends AriaRegionProps {
+export interface ColumnsProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -33,6 +35,8 @@ export const Columns = ({
   collapseAt = '0em',
   stretch,
   children,
+  hideBelow,
+  hideAbove,
   ...props
 }: ColumnsProps) => {
   if (Children.count(children) !== columns.length) {
@@ -43,7 +47,11 @@ export const Columns = ({
 
   return (
     <div
-      className={cn('flex flex-wrap gap-(--space)', stretch && 'h-full')}
+      className={cn(
+        'flex flex-wrap gap-(--space)',
+        stretch && 'h-full',
+        hideClassNames({ hideBelow, hideAbove })
+      )}
       style={createSpacingVar('space', `${space}`)}
       {...props}
     >

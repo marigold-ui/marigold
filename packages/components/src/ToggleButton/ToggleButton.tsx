@@ -51,9 +51,7 @@ const ToggleButton = ({
     <RACToggleButton
       isSelected={selected}
       isDisabled={disabled}
-      // With the group no longer clipping, the standard ui-state-focus outline
-      // (from ui-button-base) renders unclipped. Lift it above the neighbouring
-      // segments so the full ring shows. (DST-1597)
+      // Lift the focus ring's outer half above the neighbouring segments.
       className={cn(classNames.button, 'in-[.group]:focus-visible:z-10')}
       {...props}
     >

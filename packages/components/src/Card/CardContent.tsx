@@ -22,8 +22,9 @@ export const CardContent = ({ children, bleed }: CardContentProps) => {
         // the Card title while their dividers reach the border. Same contract as
         // Panel.Content, including the non-bled reset.
         bleed
-          ? '[--bleed-px:var(--card-px)]'
-          : 'px-(--card-px) [--bleed-px:initial]',
+          ? '[--bleed-px:var(--card-px)] [--content-px:0px]'
+          : 'px-(--card-px) [--bleed-px:initial] [--content-px:var(--card-px)]',
+        'ui-content-divider',
         classNames.content
       )}
     >

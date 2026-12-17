@@ -20,72 +20,73 @@ export const RegistrationCapacity = () => {
     <Form
       onSubmit={e => {
         e.preventDefault();
-        showSavedToast('Registration & capacity updated.');
+        showSavedToast('Registration and capacity');
       }}
     >
       <Panel size="form">
         <Panel.Header>
-          <Title>Registration & capacity</Title>
-          <Description>
-            Default registration behavior and attendee limits for new events.
-          </Description>
+          <Title>Registration and capacity</Title>
         </Panel.Header>
         <Panel.Content>
           <Stack space="regular">
             <NumberField
-              label="Default Maximum Attendees"
+              label="Maximum attendees"
               defaultValue={500}
               minValue={1}
-              description="When this limit is reached, new registrations are blocked unless a waitlist is enabled."
-              width={32}
+              description="Registration stops at this number unless the waitlist is on."
+              width={44}
             />
+            <Checkbox label="Open a waitlist when an event is full" />
             <Checkbox
-              label="Enable waitlist by default"
-              description="Automatically adds a waitlist when an event reaches capacity. Attendees who join the waitlist are notified in order as spots become available."
+              label="Approve each registration"
+              description="Attendees get their confirmation only after you approve them."
             />
-            <Checkbox
-              label="Require registration approval"
-              description="Each registration must be manually approved by an organizer before the attendee receives a confirmation. Use this for invite-only events or when you need to verify attendee eligibility."
-            />
-            <Checkbox
-              defaultChecked
-              label="Send confirmation emails automatically"
-              description="Sends a booking confirmation to attendees immediately after registration. When disabled, confirmations must be triggered manually from the attendee list."
-            />
+            <Checkbox defaultChecked label="Send confirmation emails" />
           </Stack>
         </Panel.Content>
         <Panel.Collapsible>
           <Panel.CollapsibleHeader>
             <Title>Booking policies</Title>
             <Description>
-              Registration windows, cancellation rules, and legal requirements.
+              Registration deadline, cancellations and terms.
             </Description>
           </Panel.CollapsibleHeader>
           <Panel.CollapsibleContent>
             <Stack space="regular">
               <NumberField
-                label="Registration Close (hours before start)"
+                label="Registration closes"
                 defaultValue={2}
                 minValue={0}
-                description="Stop accepting registrations this many hours before the event begins."
-                width={32}
+                formatOptions={{
+                  style: 'unit',
+                  unit: 'hour',
+                  unitDisplay: 'long',
+                }}
+                description="Before the event starts."
+                width={44}
               />
               <NumberField
-                label="Cancellation Deadline (days before start)"
+                label="Free cancellation until"
                 defaultValue={7}
                 minValue={0}
-                description="Attendees can cancel without penalty up to this many days before the event."
-                width={32}
+                formatOptions={{
+                  style: 'unit',
+                  unit: 'day',
+                  unitDisplay: 'long',
+                }}
+                description="Before the event starts."
+                width={44}
               />
               <TextField
-                label="Terms & Conditions URL"
+                label="Terms and conditions"
                 type="url"
                 defaultValue="https://example.com/terms"
-                description="Attendees must accept these before completing registration."
+                description="Attendees accept these before they book."
+                width={80}
               />
               <TextField
-                label="Custom Confirmation Message"
-                description="Shown on the confirmation page after a successful registration."
+                label="Confirmation message"
+                description="Shown after a successful registration."
               />
             </Stack>
           </Panel.CollapsibleContent>

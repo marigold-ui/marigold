@@ -746,6 +746,33 @@ BleedAccordion.test(
   }
 );
 
+BleedAccordion.test(
+  'Does not scroll sideways',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open Drawer' }));
+
+    // The Accordion panel's negative margin (room for focus rings) reaches
+    // past a bled content area. It may be clipped, but the content area must
+    // not become horizontally scrollable. Headless Firefox draws overlay
+    // scrollbars, so a scrollbar cannot be measured: either nothing overflows,
+    // or the overflow cannot be scrolled.
+    const content = (
+      await canvas.findByRole('button', { name: 'General' })
+    ).closest('[data-slot="content"]')!;
+
+    await waitFor(() => {
+      const scrollsX = ['auto', 'scroll'].includes(
+        getComputedStyle(content).overflowX
+      );
+      const overflows = content.scrollWidth > content.clientWidth;
+      expect({ scrollsX, overflows }).not.toEqual({
+        scrollsX: true,
+        overflows: true,
+      });
+    });
+  }
+);
+
 /**
  * A `Table` is the other edge-aware child: in a bled content area its row
  * dividers span the full width while cell text stays aligned with the title.

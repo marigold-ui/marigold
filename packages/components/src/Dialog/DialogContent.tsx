@@ -28,6 +28,7 @@ export const DialogContent = ({
     <div
       className={cn(
         'min-h-0 overflow-y-auto [grid-area:content]',
+        'ui-content-divider',
         classNames.content
       )}
       data-testid="dialog-content"

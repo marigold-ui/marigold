@@ -114,6 +114,82 @@ describe('RangeCalendar - Multi-month', () => {
   });
 });
 
+// Two presets can resolve to the same range, e.g. "This week" and "Next 7
+// days" on a Sunday in en-US. The one the user picked must stay marked.
+const samePresets = [
+  {
+    label: 'Kickoff week',
+    value: {
+      start: new CalendarDate(2027, 1, 3),
+      end: new CalendarDate(2027, 1, 9),
+    },
+  },
+  {
+    label: 'Launch week',
+    value: {
+      start: new CalendarDate(2027, 1, 3),
+      end: new CalendarDate(2027, 1, 9),
+    },
+  },
+];
+
+describe('presets with the same range', () => {
+  const user = userEvent.setup();
+
+  afterEach(() => {
+    window.matchMedia = mockMatchMedia([]);
+  });
+
+  test('marks the picked preset, not the first one with that range', async () => {
+    renderWithLocale(<Basic.Component presets={samePresets} />);
+
+    await user.click(screen.getByRole('option', { name: 'Launch week' }));
+
+    expect(screen.getByRole('option', { name: 'Launch week' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(
+      screen.getByRole('option', { name: 'Kickoff week' })
+    ).toHaveAttribute('aria-selected', 'false');
+  });
+
+  test('marks the first matching preset when the range was set another way', () => {
+    renderWithLocale(
+      <Basic.Component
+        presets={samePresets}
+        defaultValue={samePresets[0].value}
+      />
+    );
+
+    expect(
+      screen.getByRole('option', { name: 'Kickoff week' })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('keeps the picked preset marked when the small-screen tray reopens', async () => {
+    window.matchMedia = mockMatchMedia([smallScreenQuery]);
+    renderWithLocale(<Basic.Component presets={samePresets} />);
+    const trigger = screen.getByRole('button', { name: 'Quick selection' });
+
+    await user.click(trigger);
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('option', {
+        name: /Launch week/,
+      })
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    await user.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+
+    expect(
+      within(dialog).getByRole('option', { name: /Launch week/ })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+});
+
 describe('presets on small screens', () => {
   const user = userEvent.setup();
 

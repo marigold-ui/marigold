@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
+import { Inline } from '../Inline/Inline';
+import { Link } from '../Link/Link';
 import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import { SectionMessage } from './SectionMessage';
@@ -120,6 +122,115 @@ export const WithAction = meta.story({
             Upgrade plan
           </Button>
         </Stack>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithMultipleParagraphs = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>2 fields need your attention</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Stack space={2}>
+          <Text>Check the fields marked in red.</Text>
+          <Text>Your entries are kept until you leave the page.</Text>
+        </Stack>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithGermanCopy = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>
+        2 Felder brauchen Ihre Aufmerksamkeit
+      </SectionMessage.Title>
+      <SectionMessage.Content>
+        <Stack space={2}>
+          <Text>
+            Prüfen Sie die rot markierten Felder und klicken Sie auf
+            „Speichern.“
+          </Text>
+          <Text>Ihre Eingaben bleiben erhalten.</Text>
+        </Stack>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithLinkInContent = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>Upload failed</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Text>
+          Read the{' '}
+          <Link href="#" target="_blank">
+            upload guide
+          </Link>{' '}
+          and try again.
+        </Text>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithInlineParts = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>Your plan is ending</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Inline space={1}>
+          <Text>Your plan ends on</Text>
+          <strong>1 May</strong>
+        </Inline>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithHiddenContent = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>Rating saved</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Text>You rated this event.</Text>
+        <div aria-hidden="true">★★★★☆</div>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithNonLatinPunctuation = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>アップロードに失敗しました。</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Text>もう一度お試しください。</Text>
+      </SectionMessage.Content>
+    </SectionMessage>
+  ),
+});
+
+export const WithLineBreak = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => (
+    <SectionMessage {...args}>
+      <SectionMessage.Title>Maintenance tonight</SectionMessage.Title>
+      <SectionMessage.Content>
+        <Text>
+          The service is offline from 10 pm
+          <br />
+          Orders placed before then are kept.
+        </Text>
       </SectionMessage.Content>
     </SectionMessage>
   ),

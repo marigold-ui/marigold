@@ -63,9 +63,13 @@ export const SegmentedControl: ThemeComponent<'SegmentedControl'> = {
     ],
     variants: {
       variant: {
-        // Hover only brightens the label; the moving indicator is the background
-        // affordance and carries the focus ring, see `indicator`.
-        default: 'not-selected:hover:text-foreground',
+        // Unselected labels sit on the translucent track, which darkens with the
+        // ground below it: `base`'s `secondary` drops to 3.1:1 there, so this
+        // variant overrides it (cva runs twMerge) with `secondary-bold`, which
+        // keeps 4.7:1 even on charcoal-200 (DST-1995). Hover only brightens the
+        // label; the moving indicator is the background affordance and carries
+        // the focus ring, see `indicator`.
+        default: 'text-secondary-bold not-selected:hover:text-foreground',
         // Track-less: hover is a translucent overlay, applied on the selected item
         // too so it stays covered while the indicator slides in (matches Tabs).
         // No thumb, so the cell carries the focus ring itself, as a Tab does.

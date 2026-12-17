@@ -2,7 +2,8 @@ import { ReactNode } from 'react';
 import { cn, createSpacingVar } from '@marigold/system';
 import type { SpaceProp, SpacingTokens } from '@marigold/system';
 import type { AriaRegionProps } from '@marigold/types';
-import { alignment } from '../utils/styleProps';
+import { alignment, hideClassNames } from '../utils/styleProps';
+import type { HideProp } from '../utils/styleProps';
 
 const inlineAlignmentY = {
   ...alignment.horizontal.alignmentY,
@@ -12,7 +13,7 @@ const inlineAlignmentY = {
 
 // Props
 // ---------------
-export interface InlineProps extends AriaRegionProps {
+export interface InlineProps extends AriaRegionProps, HideProp {
   /**
    * Set the spacing between child elements.
    */
@@ -44,6 +45,8 @@ export const Inline = ({
   alignX,
   alignY,
   children,
+  hideBelow,
+  hideAbove,
   ...props
 }: InlineProps) => (
   <div
@@ -53,7 +56,8 @@ export const Inline = ({
       // flexbox defaults to no-wrap
       !noWrap && 'flex-wrap',
       alignX && alignment?.horizontal?.alignmentX[alignX],
-      alignY && inlineAlignmentY[alignY]
+      alignY && inlineAlignmentY[alignY],
+      hideClassNames({ hideBelow, hideAbove })
     )}
     style={createSpacingVar('space', `${space}`)}
   >

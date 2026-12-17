@@ -92,3 +92,22 @@ test('describes the group by its label addon', () => {
     screen.getByRole('radiogroup', { name: 'Plan' })
   ).toHaveAccessibleDescription(/Master/);
 });
+
+describe('readOnly on RadioGroup', () => {
+  const group = () => screen.getByRole('radiogroup');
+
+  test('readOnly makes the group read-only', () => {
+    render(<Basic.Component label="Plan" readOnly />);
+    expect(group()).toHaveAttribute('aria-readonly', 'true');
+  });
+
+  test('isReadOnly still makes the group read-only', () => {
+    render(<Basic.Component label="Plan" isReadOnly />);
+    expect(group()).toHaveAttribute('aria-readonly', 'true');
+  });
+
+  test('readOnly wins over isReadOnly', () => {
+    render(<Basic.Component label="Plan" readOnly={false} isReadOnly />);
+    expect(group()).not.toHaveAttribute('aria-readonly');
+  });
+});

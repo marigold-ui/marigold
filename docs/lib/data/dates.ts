@@ -17,6 +17,10 @@ export const daysFromNow = (days: number, now = new Date()) =>
 export const monthsAgo = (months: number, now = new Date()) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - months, 1, 12));
 
+/** The first day of the month, `months` months after the current one. */
+export const monthsFromNow = (months: number, now = new Date()) =>
+  monthsAgo(-months, now);
+
 /** Whole days between the UTC calendar day of `from` and of `to`. */
 export const daysBetween = (from: Date, to: Date) =>
   Math.round((todayUtc(to) - todayUtc(from)) / DAY);

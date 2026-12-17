@@ -1,9 +1,11 @@
 title: Component inventory showcase
 brief: >-
-  A broad "kitchen-sink" reference assembling many Marigold components into
-  real-world sections: a dense inventory form, settings tabs, a user table,
-  blog, contact form/tiles, FAQ, newsletter and a mission section. Use it as a
-  catalog of composed layouts rather than a single focused pattern.
+  A summary of many Marigold components side by side: a dense three-column
+  panel of form fields, selection, feedback and action components, settings
+  tabs, a user table and contact tiles. It shows how an app built with
+  Marigold looks as a whole and helps spot a component that does not fit with
+  the others. Use it as a component catalog rather than a single focused
+  pattern.
 # No canonical pattern doc maps to this showcase yet (see DST-1421). Agents
 # should lean on the source plus the global framework-transformation note.
 patterns: []
@@ -38,12 +40,7 @@ key_files:
   - Inventory.tsx
   - Settings.tsx
   - UserTable.tsx
-  - Blog.tsx
-  - ContactForm.tsx
   - ContactTiles.tsx
-  - FAQ.tsx
-  - Newsletter.tsx
-  - OurMission.tsx
 scaffolding_files:
   - page.tsx
 peer_deps:

@@ -16,7 +16,8 @@ export interface PanelCollapsibleHeaderProps {
    * A `<Title>` and an optional `<Description>`. A `<Title>` is required:
    * the disclosure trigger references it via `aria-labelledby` to expose
    * the header's accessible name, so omitting it leaves the trigger
-   * without a label.
+   * without a label. Keep the `<Description>` plain text: it is hidden from
+   * screen readers inside the heading, so a link in it could not be reached.
    */
   children: ReactNode;
 }
@@ -60,6 +61,9 @@ export const PanelCollapsibleHeader = ({
           id: descriptionId,
           ref: descriptionSlotRef,
           elementType: 'span' as const,
+          // Inside the heading, so hide it there. `aria-describedby` still
+          // announces it, now as the trigger's description only.
+          'aria-hidden': true,
         },
       },
     }),
