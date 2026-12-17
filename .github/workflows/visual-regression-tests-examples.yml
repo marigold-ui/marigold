@@ -1,0 +1,120 @@
+name: Visual-Regression-Tests (Examples)
+
+# Screenshots of the example pages in the docs, the counterpart to
+# visual-regression-tests.yml for Storybook. Chromatic needs a project of its
+# own for them. Off until the repository variable VRT_EXAMPLES_ENABLED is 'true'
+# and the secret CHROMATIC_PROJECT_TOKEN_EXAMPLES holds that project's token.
+on:
+  # When a PR is merged into main
+  pull_request:
+    types: [closed]
+    branches: [main]
+    paths:
+      - 'docs/app/(examples)/**'
+      - 'docs/app/global.css'
+      - 'docs/e2e/**'
+      - 'docs/lib/data/**'
+      - 'docs/playwright.config.ts'
+      - 'docs/public/people/**'
+      - 'docs/public/venues/**'
+      - 'packages/components/**'
+      - 'packages/system/**'
+      - 'packages/icons/**'
+      - 'themes/**'
+      - 'pnpm-lock.yaml'
+      - '!**/*.md'
+
+  # Manual trigger
+  workflow_dispatch:
+
+  # `/run-chromatic` on a PR, which also starts the Storybook run
+  issue_comment:
+    types: [created]
+
+jobs:
+  chromatic:
+    name: Visual Regression Tests (Examples)
+    if: >
+      vars.VRT_EXAMPLES_ENABLED == 'true' && (
+        github.event_name == 'workflow_dispatch' ||
+        github.event.pull_request.merged == true ||
+        (
+          github.event_name == 'issue_comment' &&
+          github.event.issue.pull_request &&
+          contains(github.event.comment.body, '/run-chromatic') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      # Setup
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          # The merge commit, the head of the commented PR, or the chosen branch.
+          ref: >-
+            ${{
+              github.event.pull_request.merge_commit_sha ||
+              github.event.issue.number && format('refs/pull/{0}/head', github.event.issue.number) ||
+              ''
+            }}
+          # Required by Chromatic
+          fetch-depth: 0
+      - name: Resolve branch and commit
+        id: git
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.issue.number }}
+          BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+        run: |
+          if [ -n "$PR" ]; then
+            BRANCH=$(gh pr view "$PR" --json headRefName -q .headRefName)
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v6.1.1 # Uses version from package.json#packageManager
+      - name: Setup Node (using .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install
+
+      # Same cache as examples-smoke.yml.
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(pnpm exec playwright --version)" >> $GITHUB_OUTPUT
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright-version.outputs.version }}-${{ runner.os }}-chromium
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+
+      # Action
+      - name: Build the docs
+        run: pnpm build:docs
+      - name: Open and archive every example page
+        run: pnpm --filter @marigold/docs test:e2e
+      - name: Run visual regression tests on chromatic
+        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
+        env:
+          # Why all three are set: see visual-regression-tests.yml.
+          CHROMATIC_SHA: ${{ steps.git.outputs.sha }}
+          CHROMATIC_BRANCH: ${{ steps.git.outputs.branch }}
+          CHROMATIC_SLUG: ${{ github.repository }}
+        with:
+          projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN_EXAMPLES }}
+          branchName: ${{ steps.git.outputs.branch }}
+          playwright: true
+          workingDir: docs

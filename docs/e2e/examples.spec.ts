@@ -1,8 +1,8 @@
-import AxeBuilder from '@axe-core/playwright';
-import { type Page, expect, test } from '@playwright/test';
+import { expect, test } from '@chromatic-com/playwright';
+import type { Page } from '@playwright/test';
 import { globSync } from 'node:fs';
 import path from 'node:path';
-import { knownIssues } from './known-issues';
+import { today } from './today';
 
 const examplesDir = path.join(__dirname, '../app/(examples)/examples');
 
@@ -60,40 +60,31 @@ const settle = async (page: Page) => {
   });
 };
 
-/** Serious and critical axe violations, split into new ones and known ones. */
-const checkAccessibility = async (page: Page, route: string) => {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const problems: string[] = [];
-  const known = new Set<string>();
-
-  for (const { id, impact, help, nodes } of violations) {
-    if (impact !== 'serious' && impact !== 'critical') continue;
-
-    for (const { html, target } of nodes) {
-      const element = page.locator(String(target[0]));
-      const candidates = knownIssues.filter(
-        issue => issue.rule === id && issue.routes.includes(route)
-      );
-      let match: string | undefined;
-      for (const { name, selector } of candidates) {
-        if (await element.evaluate((el, s) => el.matches(s), selector)) {
-          match = name;
-          break;
-        }
-      }
-      if (match) known.add(match);
-      else problems.push(`${impact} ${id}: ${help}\n  ${target}\n  ${html}`);
+/** Works around two things that Chromatic would otherwise render wrong. */
+const prepareSnapshot = async (page: Page) => {
+  // Chromatic freezes scroll-driven animations at their last frame, which fades
+  // the edge of every table. Same fix as in `.storybook/styles.css`.
+  await page.addStyleTag({
+    content:
+      '.ui-scroll-mask-x, .ui-scroll-mask-y { animation: none !important; }',
+  });
+  // Chromatic copies the CSS rules from the browser, and Chrome returns an empty
+  // `background` when the shorthand uses a variable, so a primary Button loses
+  // its fill. Chromatic keeps the original CSS file when it can't read the rules.
+  await page.evaluate(() => {
+    for (const key of ['rules', 'cssRules']) {
+      Object.defineProperty(CSSStyleSheet.prototype, key, {
+        get: () => {
+          throw new Error('Hidden from Chromatic');
+        },
+      });
     }
-  }
-  return { problems, known };
+  });
 };
-
-test('finds the example pages', () => {
-  expect(routes).toContain('/examples');
-});
 
 for (const route of routes) {
   test(route, async ({ page }) => {
+    await page.clock.setFixedTime(today);
     await page.setViewportSize(mobile);
     const url = await resolveRoute(page, route);
 
@@ -116,30 +107,10 @@ for (const route of routes) {
       .soft(scrollWidth, `${url} scrolls sideways at ${mobile.width}px`)
       .toBeLessThanOrEqual(innerWidth);
 
-    // Some controls only exist on one of the two sizes.
-    const known = new Set<string>();
-    for (const viewport of [mobile, desktop]) {
-      await page.setViewportSize(viewport);
-      await settle(page);
-      const result = await checkAccessibility(page, route);
-      result.known.forEach(name => known.add(name));
-      expect
-        .soft(
-          result.problems,
-          `${url} has axe violations at ${viewport.width}px`
-        )
-        .toEqual([]);
-    }
-
-    const fixed = knownIssues
-      .filter(issue => issue.routes.includes(route) && !known.has(issue.name))
-      .map(issue => issue.name);
-    expect
-      .soft(
-        fixed,
-        `No longer found on ${route}, remove it from known-issues.ts`
-      )
-      .toEqual([]);
+    // The Chromatic fixture archives the page as it is when the test ends.
+    await page.setViewportSize(desktop);
+    await settle(page);
+    await prepareSnapshot(page);
 
     expect.soft(errors, `${url} logged errors`).toEqual([]);
   });

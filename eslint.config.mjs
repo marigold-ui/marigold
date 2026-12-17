@@ -77,6 +77,8 @@ export default defineConfig([
       '.storybook/main.ts',
       '.storybook/vitest.setup.ts',
       'docs/.source/**',
+      'docs/playwright-report/**',
+      'docs/test-results/**',
       '.claude/**',
     ],
   },

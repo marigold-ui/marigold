@@ -587,9 +587,9 @@ importers:
         specifier: 3.0.4
         version: 3.0.4(zod@4.6.7)
     devDependencies:
-      '@axe-core/playwright':
-        specifier: ^4.14.0
-        version: 4.14.0(playwright-core@1.65.1)
+      '@chromatic-com/playwright':
+        specifier: 1.1.1
+        version: 1.1.1(@playwright/test@1.65.1)
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -1395,6 +1395,13 @@ packages:
   '@changesets/write@1.1.0':
     resolution: {integrity: sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA==}
     engines: {node: ^22.11 || ^24 || >=26}
+
+  '@chromatic-com/playwright@1.1.1':
+    resolution: {integrity: sha512-3vrIifTxDNYIaf1ds+/5Ec+/7JfcAxVZM+CAkxoQ1OY7vfFWOClT3DOIxejcsnx5QNuVtR3tZSwcEDgGrGRQhQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      '@playwright/test': ^1.0.0
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -7192,6 +7199,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
+  rrweb-snapshot@2.2.2:
+    resolution: {integrity: sha512-/0w4Xzd/Tw5a80dmEmv8/YkFitJYoMOnbtmt0jCAEdZ1w0nDSw5hvf59E/oDLy+z+x+vCcT0ibI+IYWeuCHegQ==}
+
   rtl-css-js@1.16.1:
     resolution: {integrity: sha512-lRQgou1mu19e+Ya0LsTvKrVJ5TYUbqCVPAiImX3UfLTenarvPUl1QFdvu5Z3PYmHT9RCcwIfbjRQBntExyj3Zg==}
 
@@ -8746,6 +8756,11 @@ snapshots:
       '@changesets/types': 7.1.0
       human-id: 4.2.2
       yaml: 2.9.1
+
+  '@chromatic-com/playwright@1.1.1(@playwright/test@1.65.1)':
+    dependencies:
+      '@playwright/test': 1.65.1
+      rrweb-snapshot: 2.2.2
 
   '@clack/core@1.6.0':
     dependencies:
@@ -14836,6 +14851,10 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.4.0
       '@rolldown/binding-win32-arm64-msvc': 1.4.0
       '@rolldown/binding-win32-x64-msvc': 1.4.0
+
+  rrweb-snapshot@2.2.2:
+    dependencies:
+      postcss: 8.5.31
 
   rtl-css-js@1.16.1:
     dependencies:
