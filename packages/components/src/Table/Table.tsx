@@ -380,12 +380,12 @@ const TableRoot = ({
             // on both axes, so it stays a child of this box: its focus
             // clearance watches its parent, and vertical pinning needs a parent
             // as tall as the table (DST-2067).
-            // Logical insets, so it centres the same way right to left, and
-            // clear of the scroll area's edge fade, which would otherwise sit
-            // over a bar as wide as the view for as long as it scrolls.
+            // Logical insets, so it centres the same way right to left. The
+            // theme sets how far a bar as wide as the view stays in from the
+            // edges, to keep its content clear of the scroll area's edge fade.
             scrolls && [
               '[&>[data-actionbar]]:mx-0',
-              '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--table-edge-fade,0px))]',
+              '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--table-actionbar-inset,0px))]',
               '[&>[data-actionbar]]:start-[calc((var(--table-visible-width)-var(--actionbar-width,var(--table-visible-width)))/2)]',
             ]
           )}

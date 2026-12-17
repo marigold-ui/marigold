@@ -2334,12 +2334,15 @@ export const ActionBarWhileScrolling = meta.story({
           />
         </I18nProvider>
       </div>
-      <ActionBarCase
-        {...args}
-        title="Bar wider than the visible width"
-        width="w-[320px]"
-        actions={['Archive', 'Export', 'Delete']}
-      />
+      {/* German, as its longer selection count leaves the actions less room. */}
+      <I18nProvider locale="de-DE">
+        <ActionBarCase
+          {...args}
+          title="Bar wider than the visible width"
+          width="w-[320px]"
+          actions={['Archive', 'Export', 'Delete']}
+        />
+      </I18nProvider>
     </Stack>
   ),
 });
@@ -2448,23 +2451,30 @@ ActionBarWhileScrolling.test(
     const bar = await waitFor(() => barOf(table));
 
     await waitFor(() => expectCentredIn(bar, scroll));
-    // It stays clear of the edge fade on both sides, so no action sits faded.
-    const fade = parseFloat(
-      getComputedStyle(scroll).getPropertyValue('--table-edge-fade')
-    );
-    expect(fade).toBeGreaterThan(0);
-    const fadePx =
-      fade * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Its content stays clear of the edge fade on both sides. Without
+    // scroll-driven animations there is no fade to stay clear of.
+    const fade = CSS.supports('animation-timeline: scroll()')
+      ? parseFloat(
+          getComputedStyle(scroll).getPropertyValue('--sc-mask-width')
+        ) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      : 0;
+    const padding = parseFloat(getComputedStyle(bar).paddingInlineStart);
     const barRect = bar.getBoundingClientRect();
-    const areaRect = scroll.getBoundingClientRect();
-    const areaLeft = areaRect.left + scroll.clientLeft;
-    expect(barRect.left - areaLeft).toBeGreaterThanOrEqual(fadePx - 1);
+    const areaLeft = scroll.getBoundingClientRect().left + scroll.clientLeft;
+    expect(barRect.left + padding - areaLeft).toBeGreaterThanOrEqual(fade - 1);
     expect(
-      areaLeft + scroll.clientWidth - barRect.right
-    ).toBeGreaterThanOrEqual(fadePx - 1);
+      areaLeft + scroll.clientWidth - (barRect.right - padding)
+    ).toBeGreaterThanOrEqual(fade - 1);
     // The actions it can't show scroll inside the bar instead.
     const toolbar = within(bar).getByRole('toolbar');
     expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
+    // The first one shows in full, so the reader can tell there are actions.
+    const view = toolbar.getBoundingClientRect();
+    const first = within(toolbar)
+      .getByRole('button', { name: 'Archive' })
+      .getBoundingClientRect();
+    expect(first.left).toBeGreaterThanOrEqual(view.left - 1);
+    expect(first.right).toBeLessThanOrEqual(view.right + 1);
   }
 );
 
