@@ -53,7 +53,7 @@
     "nuqs": "2.10.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-error-boundary": "6.1.6",
+    "react-error-boundary": "6.1.7",
     "react-hook-form": "7.93.0",
     "react-use": "^17.6.0",
     "remark-gfm": "^4.0.1",

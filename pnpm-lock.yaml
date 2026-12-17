@@ -548,8 +548,8 @@ importers:
         specifier: ^19.2.8
         version: 19.3.1(react@19.3.1)
       react-error-boundary:
-        specifier: 6.1.6
-        version: 6.1.6(@types/react@19.3.3)(react@19.3.1)
+        specifier: 6.1.7
+        version: 6.1.7(@types/react@19.3.3)(react@19.3.1)
       react-hook-form:
         specifier: 7.93.0
         version: 7.93.0(@types/react@19.3.3)(react@19.3.1)
@@ -830,8 +830,8 @@ importers:
         specifier: ^19.2.8
         version: 19.3.1(react@19.3.1)
       react-error-boundary:
-        specifier: 6.1.6
-        version: 6.1.6(@types/react@19.3.3)(react@19.3.1)
+        specifier: 6.1.7
+        version: 6.1.7(@types/react@19.3.3)(react@19.3.1)
       tsdown:
         specifier: 0.23.8
         version: 0.23.8(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@6.0.3)
@@ -6858,8 +6858,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-error-boundary@6.1.6:
-    resolution: {integrity: sha512-CDXPnXDGyFIbkwaaJ6u+xgsRmJhSi6YdgUDW1vnyKHfXp1a9pfAlM+ZET2CDu80/A+8iRcmXN0NSY9BCCoWP5A==}
+  react-error-boundary@6.1.7:
+    resolution: {integrity: sha512-S/Z7kh0Sf728dN4+ZM7lUineLs8eaifIeYCqJBpRPqLfazWPLP97b+/Gi+hDiEuvvAiuxW9Blshh1BZQkLOKfA==}
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -14350,7 +14350,7 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-error-boundary@6.1.6(@types/react@19.3.3)(react@19.3.1):
+  react-error-boundary@6.1.7(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
