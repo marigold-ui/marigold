@@ -1138,6 +1138,7 @@ SkeletonRows.test(
     const skeletonRows = canvas.getAllByRole('row').slice(1);
 
     await userEvent.tab();
+    await expect(canvas.getByRole('grid')).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
 
     for (const row of skeletonRows) {
@@ -1624,7 +1625,9 @@ export const SkeletonRowsNumericIds = meta.story({
 
 SkeletonRowsNumericIds.test(
   'Swaps the skeleton rows for rows with numeric ids',
-  async ({ canvas, userEvent }) => {
+  async ({ canvas, canvasElement, userEvent }) => {
+    await expect(skeletonsIn(canvasElement)).toHaveLength(3);
+
     await userEvent.click(canvas.getByRole('button', { name: 'Finish load' }));
 
     await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
