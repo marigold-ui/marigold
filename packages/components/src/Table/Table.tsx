@@ -441,8 +441,8 @@ const TableRoot = ({
 
   const { selectedKeys, onSelectionChange, actionBarHeight, actionBarOverlay } =
     useActionBar({
-      selectedKeys: selectedKeysProp as Selection | undefined,
-      defaultSelectedKeys: defaultSelectedKeysProp as Selection | undefined,
+      selectedKeys: selectedKeysProp,
+      defaultSelectedKeys: defaultSelectedKeysProp,
       onSelectionChange: onSelectionChangeProp,
       actionBar,
     });
@@ -469,8 +469,9 @@ const TableRoot = ({
             'w-full',
             // `overflow-x-auto` is the fallback that keeps the table scrolling for
             // a theme that leaves `container` undefined. theme-rui's part sets it
-            // too, so don't "clean up" the duplicate.
-            scrolls && ['overflow-x-auto', classNames.container]
+            // too, so don't "clean up" the duplicate. `relative` keeps absolutely
+            // positioned content, like a hidden column label, inside the scroll area.
+            scrolls && ['relative overflow-x-auto', classNames.container]
           )}
         >
           <ResizableTableContainer

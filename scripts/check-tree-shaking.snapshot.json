@@ -2307,9 +2307,9 @@
       "packages": []
     },
     "useActionBar": {
-      "components": ["ActionBar"],
+      "components": ["ActionBar", "utils"],
       "system": [],
-      "packages": []
+      "packages": ["react-stately"]
     },
     "useAsyncList": {
       "components": [],
