@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { useDragAndDrop } from 'react-aria-components/useDragAndDrop';
 import { expect, fn, mocked, screen, waitFor, within } from 'storybook/test';
 import preview from '.storybook/preview';
 import { SortDescriptor } from '@react-types/shared';
-import { NumericFormat } from '@marigold/system';
+import { DateFormat, NumericFormat } from '@marigold/system';
 import { ActionBar } from '../ActionBar/ActionBar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
@@ -23,6 +23,7 @@ import { Switch } from '../Switch/Switch';
 import { Text } from '../Text/Text';
 import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import {
   expectFocusRingContrast,
   expectInsetFocusRingContrast,
@@ -786,6 +787,98 @@ WidthsAndOverflow.test(
       // Check CSS properties (no way to check otherwise...)
       expect(styles.textOverflow).toBe('ellipsis');
       expect(styles.overflow).toBe('hidden');
+    });
+  }
+);
+
+/**
+ * Numbers, prices and dates stay on one line in narrow columns. Text still wraps.
+ */
+export const NarrowNumericColumns = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <I18nProvider locale="de-DE">
+      <Table {...args} aria-label="Venues with narrow columns">
+        <Table.Header>
+          <Table.Column rowHeader width={110}>
+            Venue
+          </Table.Column>
+          <Table.Column width={64} alignX="right">
+            Capacity
+          </Table.Column>
+          <Table.Column width={60} alignX="right">
+            Price
+          </Table.Column>
+          <Table.Column width={88}>Available</Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell textValue="Konzerthaus Freiburg im Breisgau">
+              {/* Inline, so the test can count its lines. */}
+              <span>Konzerthaus Freiburg im Breisgau</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1250000} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1200} style="currency" currency="EUR" /> to{' '}
+              <NumericFormat value={3400} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2026, 11, 11)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.Cell textValue="Donaudampfschifffahrtsgesellschaftshalle">
+              <span>Donaudampfschifffahrtsgesellschaftshalle</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={980} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={45.5} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2027, 0, 3)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </I18nProvider>
+  ),
+});
+
+NarrowNumericColumns.test(
+  'Keeps numbers on one line while text still wraps',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    // An inline element that wraps returns one client rect per line.
+    const lines = (text: string | RegExp) =>
+      canvas.getByText(text).getClientRects().length;
+
+    await step('Numbers, prices and dates stay on one line', async () => {
+      for (const value of [
+        '1.250.000',
+        '1.200,00 €',
+        '3.400,00 €',
+        '45,50 €',
+        '11.12.2026',
+        '03.01.2027',
+      ]) {
+        await expect(lines(value), value).toBe(1);
+      }
+    });
+
+    await step('Text still wraps at spaces', async () => {
+      await expect(lines('Konzerthaus Freiburg im Breisgau')).toBeGreaterThan(
+        1
+      );
+    });
+
+    await step('A long single word still breaks', async () => {
+      await expect(
+        lines('Donaudampfschifffahrtsgesellschaftshalle')
+      ).toBeGreaterThan(1);
     });
   }
 );
@@ -2063,7 +2156,7 @@ const OrganizersTable = ({
     </Table.Header>
     <Table.Body>
       {Array.from({ length: rows }, (_, i) => i + 1).map(id => (
-        <Table.Row key={id}>
+        <Table.Row key={id} id={id}>
           <Table.Cell>{`Organizer ${id}`}</Table.Cell>
           <Table.Cell>Freiburg im Breisgau</Table.Cell>
           <Table.Cell>{`contact${id}@example.com`}</Table.Cell>
@@ -2208,6 +2301,54 @@ NarrowContainer.test(
   }
 );
 
+export const NarrowWithHiddenLabel = meta.story({
+  // Only here for its test. The action column's label is invisible by design,
+  // so there is nothing for a snapshot or the sidebar to show.
+  tags: ['component-test', '!dev', '!autodocs'],
+  parameters: { surface: false, chromatic: { disableSnapshot: true } },
+  render: args => (
+    // Positioned, like a page or panel the table could escape into. The header
+    // is not sticky, because a sticky header would contain the label itself.
+    <div className="relative w-[320px]">
+      <Table aria-label="Organizers with actions" {...args}>
+        <Table.Header>
+          <Table.Column rowHeader minWidth={160}>
+            Name
+          </Table.Column>
+          <Table.Column minWidth={140}>City</Table.Column>
+          <Table.Column minWidth={180}>Email</Table.Column>
+          <Table.Column width={90}>
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>Organizer 1</Table.Cell>
+            <Table.Cell>Freiburg im Breisgau</Table.Cell>
+            <Table.Cell>contact1@example.com</Table.Cell>
+            <Table.Cell>Edit</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </div>
+  ),
+});
+
+// A hidden label must stay inside the scroll area, or it widens the page.
+// Firefox leaves it out of the outer scroll width, so assert its containing block.
+NarrowWithHiddenLabel.test(
+  'Keeps a hidden column label inside the scroll area',
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', { name: 'Organizers with actions' });
+    const scrollArea = () => table.closest<HTMLElement>('[data-scrolls]');
+
+    await waitFor(() => expect(scrollArea()).not.toBeNull());
+
+    const label = canvas.getByText('Actions');
+    expect(scrollArea()!.contains(label.offsetParent)).toBe(true);
+  }
+);
+
 /**
  * The `NarrowContainer` case in a real phone frame: the Storybook 320px
  * viewport rather than a fixed box inside a wide canvas. The page is the width
@@ -2242,6 +2383,241 @@ export const Mobile = meta.story({
     </Panel>
   ),
 });
+
+/**
+ * Where a Table puts its `actionBar`, one case per box, with rows already
+ * selected so every case shows the bar. A table that fits centres the bar on
+ * itself. One that scrolls sideways centres it in what the reader can see and
+ * keeps it there while the columns scroll under it, at the start of the scroll
+ * as at the end. A bar wider than that space scrolls its own actions.
+ */
+const ActionBarCase = ({
+  title,
+  width,
+  scrollToEnd,
+  actions = ['Delete'],
+  ...props
+}: TableProps & {
+  title: string;
+  width?: string;
+  scrollToEnd?: boolean;
+  actions?: string[];
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The scroll area only exists once the table has measured itself, so wait
+  // for it rather than scrolling a box that isn't there yet.
+  useEffect(() => {
+    if (!scrollToEnd) return;
+    let frame = 0;
+    const scroll = () => {
+      const area = ref.current?.querySelector<HTMLElement>('[data-scrolls]');
+      if (!area) {
+        frame = requestAnimationFrame(scroll);
+        return;
+      }
+      area.scrollLeft = area.scrollWidth;
+    };
+    scroll();
+    return () => cancelAnimationFrame(frame);
+  }, [scrollToEnd]);
+
+  return (
+    <div ref={ref} className={width}>
+      <Panel>
+        <Panel.Header>
+          <Title>{title}</Title>
+        </Panel.Header>
+        <Panel.Content bleed>
+          <OrganizersTable
+            {...props}
+            aria-label={title}
+            rows={4}
+            selectionMode="multiple"
+            defaultSelectedKeys={new Set([1, 2])}
+            actionBar={() => (
+              <ActionBar>
+                {actions.map(action => (
+                  <Button key={action}>{action}</Button>
+                ))}
+              </ActionBar>
+            )}
+          />
+        </Panel.Content>
+      </Panel>
+    </div>
+  );
+};
+
+export const ActionBarWhileScrolling = meta.story({
+  tags: ['component-test'],
+  parameters: { surface: false },
+  render: args => (
+    <Stack space={6}>
+      <ActionBarCase {...args} title="Fits" />
+      <ActionBarCase
+        {...args}
+        title="Scrolls, at the start"
+        width="w-[390px]"
+      />
+      <ActionBarCase
+        {...args}
+        title="Scrolls, at the end"
+        width="w-[390px]"
+        scrollToEnd
+      />
+      <div dir="rtl">
+        <I18nProvider locale="he-IL">
+          <ActionBarCase
+            {...args}
+            title="Scrolls, right to left"
+            width="w-[390px]"
+          />
+        </I18nProvider>
+      </div>
+      {/* German, as its longer selection count leaves the actions less room. */}
+      <I18nProvider locale="de-DE">
+        <ActionBarCase
+          {...args}
+          title="Bar wider than the visible width"
+          width="w-[320px]"
+          actions={['Archive', 'Export', 'Delete']}
+        />
+      </I18nProvider>
+    </Stack>
+  ),
+});
+
+const barOf = (table: HTMLElement) => {
+  // Each bar renders after its own table, inside the same panel.
+  const bar = table
+    .closest('[data-panel]')!
+    .querySelector<HTMLElement>('[data-actionbar]');
+  expect(bar).not.toBeNull();
+  return bar!;
+};
+
+// What the reader sees of a box: inside its borders and without a scrollbar,
+// which is what the bar centres in. 1px absorbs subpixel rounding.
+const expectCentredIn = (bar: HTMLElement, area: HTMLElement) => {
+  const box = bar.getBoundingClientRect();
+  const left = area.getBoundingClientRect().left + area.clientLeft;
+  const right = left + area.clientWidth;
+
+  expect(box.left).toBeGreaterThanOrEqual(left - 1);
+  expect(box.right).toBeLessThanOrEqual(right + 1);
+  expect(
+    Math.abs(box.left + box.width / 2 - (left + right) / 2)
+  ).toBeLessThanOrEqual(1);
+};
+
+const scrollAreaOf = (table: HTMLElement) =>
+  waitFor(() => {
+    const el = table.closest<HTMLElement>('[data-scrolls]');
+    expect(el).not.toBeNull();
+    return el!;
+  });
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar on a table that fits',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', { name: 'Fits' });
+    const bar = await waitFor(() => barOf(table));
+
+    expect(table.closest('[data-scrolls]')).toBeNull();
+    await waitFor(() => expectCentredIn(bar, table));
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar in the visible width while the table scrolls',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    await step('at the start of the scroll', async () => {
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the start' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
+      expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+      expect(scroll.scrollLeft).toBe(0);
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+
+    await step('at the end of the scroll', async () => {
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the end' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
+      // The story scrolls this one to the end itself.
+      await waitFor(() =>
+        expect(scroll.scrollLeft + scroll.clientWidth).toBeGreaterThanOrEqual(
+          scroll.scrollWidth - 1
+        )
+      );
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar right to left too',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    const table = canvas.getByRole('grid', { name: 'Scrolls, right to left' });
+    const scroll = await scrollAreaOf(table);
+    const bar = await waitFor(() => barOf(table));
+
+    await step('at the start of the scroll', async () => {
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+
+    await step('at the end of the scroll', async () => {
+      // Right to left, scrolling toward the end runs negative.
+      scroll.scrollLeft = -scroll.scrollWidth;
+      await waitFor(() => expect(scroll.scrollLeft).toBeLessThan(0));
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Keeps a bar wider than the visible width inside it',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', {
+      name: 'Bar wider than the visible width',
+    });
+    const scroll = await scrollAreaOf(table);
+    const bar = await waitFor(() => barOf(table));
+
+    await waitFor(() => expectCentredIn(bar, scroll));
+    // Its content stays clear of the edge fade on both sides. Without
+    // scroll-driven animations there is no fade to stay clear of.
+    const fade = CSS.supports('animation-timeline: scroll()')
+      ? parseFloat(
+          getComputedStyle(scroll).getPropertyValue('--sc-mask-width')
+        ) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      : 0;
+    const padding = parseFloat(getComputedStyle(bar).paddingInlineStart);
+    const barRect = bar.getBoundingClientRect();
+    const areaLeft = scroll.getBoundingClientRect().left + scroll.clientLeft;
+    expect(barRect.left + padding - areaLeft).toBeGreaterThanOrEqual(fade - 1);
+    expect(
+      areaLeft + scroll.clientWidth - (barRect.right - padding)
+    ).toBeGreaterThanOrEqual(fade - 1);
+    // The actions it can't show scroll inside the bar instead.
+    const toolbar = within(bar).getByRole('toolbar');
+    expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
+    // The first one shows in full, so the reader can tell there are actions.
+    const view = toolbar.getBoundingClientRect();
+    const first = within(toolbar)
+      .getByRole('button', { name: 'Archive' })
+      .getBoundingClientRect();
+    expect(first.left).toBeGreaterThanOrEqual(view.left - 1);
+    expect(first.right).toBeLessThanOrEqual(view.right + 1);
+  }
+);
 
 /**
  * A long table in a narrow box with a fixed height, so it scrolls both ways.

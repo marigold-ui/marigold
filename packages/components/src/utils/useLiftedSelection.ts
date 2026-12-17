@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useControlledState } from '@react-stately/utils';
 import type { Key, Selection } from '@react-types/shared';
 
@@ -17,9 +17,8 @@ export const useLiftedSelection = (
     [selectedKeys]
   );
 
-  return useControlledState<Selection>(
-    controlled,
-    toSelection(defaultSelectedKeys),
-    onChange
-  );
+  // useControlledState reads the default only on mount, so convert it once.
+  const [initial] = useState(() => toSelection(defaultSelectedKeys));
+
+  return useControlledState<Selection>(controlled, initial, onChange);
 };
