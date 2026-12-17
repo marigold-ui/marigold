@@ -40,7 +40,10 @@ import { TrayTrigger } from './TrayTrigger';
 
 // Props
 // ---------------
-export interface TrayProps extends Omit<SheetProps, 'children'> {
+export interface TrayProps extends Omit<
+  SheetProps,
+  'children' | 'dismissButtonAfter'
+> {
   /**
    * Children of the tray.
    */
@@ -85,6 +88,8 @@ export const Tray = ({
       {probe}
       <Sheet
         {...props}
+        // A second hidden dismiss button after the dialog, see `SheetDismissButton`.
+        dismissButtonAfter
         aria-label={ariaLabel}
         aria-labelledby={
           !ariaLabel && hasTitle ? titleId : props['aria-labelledby']

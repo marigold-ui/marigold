@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactElement, SVGProps } from 'react';
 import { vi } from 'vitest';
@@ -8,9 +8,12 @@ import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Menu } from './Menu';
 import {
   AccessSections,
+  ActionMenuMultiSelection,
   Basic,
   ItemNames,
+  ItemStaysOpen,
   LabelledByActionMenu,
+  MultiSelection,
   WithDisabledItem,
 } from './Menu.stories';
 import type { MenuItemProps } from './MenuItem';
@@ -135,6 +138,99 @@ describe('tray accessible name (small screen)', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('tray close controls (small screen)', () => {
+  const openTray = async (name: string) => {
+    await user.click(screen.getByRole('button', { name }));
+    return screen.findByRole('dialog');
+  };
+
+  test('shows no visible close control', async () => {
+    renderWithOverlay(<Basic.Component />);
+    const tray = await openTray('Hogwarts Houses');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('keeps the hidden dismiss buttons by default', async () => {
+    renderWithOverlay(<Basic.Component />);
+    await openTray('Hogwarts Houses');
+
+    expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
+  });
+
+  test('keeps the footer close button for multiple selection', async () => {
+    renderWithOverlay(<MultiSelection.Component />);
+    const tray = await openTray('Choose');
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+
+    await user.click(close);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('keeps the footer close button when picking an item keeps the menu open', async () => {
+    renderWithOverlay(<Basic.Component shouldCloseOnSelect={false} />);
+    const tray = await openTray('Hogwarts Houses');
+
+    await user.click(
+      within(tray).getByRole('menuitem', { name: 'Gryffindor' })
+    );
+
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).toBeInTheDocument();
+  });
+
+  test('drops the footer when a multiple selection menu closes on each pick', async () => {
+    renderWithOverlay(<MultiSelection.Component shouldCloseOnSelect />);
+    const tray = await openTray('Choose');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('keeps the footer close button when one item keeps the menu open', async () => {
+    renderWithOverlay(<ItemStaysOpen.Component />);
+    const tray = await openTray('Filters');
+
+    await user.click(
+      within(tray).getByRole('menuitem', { name: 'Show archived' })
+    );
+
+    const close = within(tray).getByRole('button', { name: 'Close' });
+
+    await user.click(close);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('ActionMenu keeps the footer close button for multiple selection', async () => {
+    renderWithOverlay(<ActionMenuMultiSelection.Component />);
+    const tray = await openTray('Columns');
+
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).toBeInTheDocument();
+  });
+
+  test('ActionMenu drops the footer when it closes on each pick', async () => {
+    renderWithOverlay(
+      <ActionMenuMultiSelection.Component shouldCloseOnSelect />
+    );
+    const tray = await openTray('Columns');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
   });
 });
 

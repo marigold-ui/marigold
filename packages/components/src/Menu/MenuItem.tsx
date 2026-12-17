@@ -5,6 +5,8 @@ import {
   type Ref,
   cloneElement,
   isValidElement,
+  use,
+  useLayoutEffect,
 } from 'react';
 import type RAC from 'react-aria-components';
 import { KeyboardContext } from 'react-aria-components/Keyboard';
@@ -19,6 +21,7 @@ import { AccessLabel } from '../utils/AccessLabel';
 import { ItemLabelContext } from '../utils/ItemLabelContext';
 import { useMergedKeyboardSlot } from '../utils/useMergedKeyboardSlot';
 import { useMergedTextSlots } from '../utils/useMergedTextSlots';
+import { MenuTrayContext } from './MenuTrayContext';
 
 // Props
 // ---------------
@@ -214,6 +217,16 @@ export const MenuItemCore = ({
 // ---------------
 const MenuItem = ({ variant, size, ...props }: MenuItemProps) => {
   const classNames = useClassNames({ component: 'Menu', variant, size });
+
+  // An item that keeps the menu open tells the tray, which then keeps a close
+  // button below the list. Before paint, so the footer does not pop in.
+  const keepsTrayOpen = use(MenuTrayContext);
+  const staysOpen = props.shouldCloseOnSelect === false;
+  useLayoutEffect(
+    () => (keepsTrayOpen && staysOpen ? keepsTrayOpen() : undefined),
+    [keepsTrayOpen, staysOpen]
+  );
+
   return <MenuItemCore {...props} variant={variant} classNames={classNames} />;
 };
 

@@ -132,7 +132,12 @@ const ActionMenu = ({ ref: refProp, ...inputProps }: ActionMenuProps) => {
         <EllipsisVertical />
       </Button>
       {isSmallScreen ? (
-        <MenuTray aria-label={ariaLabel} aria-labelledby={ariaLabelledBy}>
+        <MenuTray
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          selectionMode={props.selectionMode}
+          shouldCloseOnSelect={props.shouldCloseOnSelect}
+        >
           <RACMenu {...props} className={classNames.container}>
             {children}
           </RACMenu>

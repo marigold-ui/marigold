@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Basic, DismissControlsWithCallbacks } from './Tray.stories';
@@ -67,6 +67,73 @@ test('returns focus to the trigger under reduced motion', async () => {
   } finally {
     window.matchMedia = matchMedia;
   }
+});
+
+describe('hidden dismiss buttons', () => {
+  // VoiceOver on iOS moves through a tray by swiping. RAC's modal renders one
+  // hidden dismiss button before the dialog, the sheet adds one after it, so a
+  // screen reader user can leave from either end (DSTSUP-344).
+  const openTray = async () => {
+    await user.click(screen.getByRole('button', { name: 'Open Tray' }));
+    return screen.findByRole('dialog');
+  };
+
+  test('renders a hidden dismiss button before and after the dialog', async () => {
+    renderWithOverlay(<Basic.Component />);
+    const dialog = await openTray();
+
+    const dismiss = screen.getAllByRole('button', { name: 'Dismiss' });
+    expect(dismiss).toHaveLength(2);
+    const [before, after] = dismiss;
+    expect(
+      before.compareDocumentPosition(dialog) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      dialog.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  // In German RAC labels it "Schließen", like a visible close button, so a
+  // query inside the dialog must not find it.
+  test('keeps the dismiss buttons outside the dialog', async () => {
+    renderWithOverlay(<Basic.Component />);
+    const dialog = await openTray();
+
+    expect(
+      within(dialog).queryByRole('button', { name: 'Dismiss' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('closes the tray from the dismiss button after the content', async () => {
+    renderWithOverlay(<Basic.Component />);
+    await openTray();
+    const dismiss = screen.getAllByRole('button', { name: 'Dismiss' });
+    expect(dismiss).toHaveLength(2);
+
+    await user.click(dismiss[1]);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('renders no hidden dismiss button when the tray is not dismissable', async () => {
+    renderWithOverlay(<Basic.Component dismissable={false} />);
+    await openTray();
+
+    expect(
+      screen.queryByRole('button', { name: 'Dismiss' })
+    ).not.toBeInTheDocument();
+  });
+
+  test('reports the close to a controlled tray', async () => {
+    renderWithOverlay(<DismissControlsWithCallbacks.Component />);
+    await openTray();
+
+    await user.click(screen.getAllByRole('button', { name: 'Dismiss' })[1]);
+
+    expect(await screen.findByText(/Tray closed/)).toBeInTheDocument();
+  });
 });
 
 // DSTSUP-261 hidden-pass guard contract.
