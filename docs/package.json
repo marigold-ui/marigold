@@ -23,7 +23,7 @@
     "build:embeddings": "zx ./scripts/build-embeddings.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "3.1185.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1188.0",
     "@internationalized/date": "^3.12.4",
     "@marigold/components": "workspace:*",
     "@marigold/eslint-config": "workspace:*",
