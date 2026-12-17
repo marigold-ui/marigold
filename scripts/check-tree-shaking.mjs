@@ -27,6 +27,7 @@
  * Run locally: `pnpm build && pnpm check:tree-shaking [--update]`
  */
 import { build } from 'esbuild';
+import { format, resolveConfig } from 'prettier';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -255,7 +256,15 @@ const exportCount = Object.values(snapshot).reduce(
 const snapshotUsable = errors.length === 0;
 
 if (snapshotUsable && update) {
-  writeFileSync(snapshotFile, `${JSON.stringify(snapshot, null, 2)}\n`);
+  // Format like the commit hook does, so the diff shows only real changes.
+  const options = await resolveConfig(snapshotFile);
+  writeFileSync(
+    snapshotFile,
+    await format(JSON.stringify(snapshot, null, 2), {
+      ...options,
+      filepath: snapshotFile,
+    })
+  );
   console.log(
     `📝 Wrote the dependencies of ${exportCount} exports to ` +
       `${relative(root, snapshotFile)}.`
