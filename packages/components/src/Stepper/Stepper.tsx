@@ -77,13 +77,11 @@ export interface StepperProps {
 
   /**
    * Selects a themed appearance.
-   * @default 'default'
    */
   variant?: keyof StepperVariants | (string & {});
 
   /**
    * Selects a themed size.
-   * @default 'default'
    */
   size?: keyof StepperSizes | (string & {});
 

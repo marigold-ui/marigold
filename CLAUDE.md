@@ -25,7 +25,8 @@ than most training data. Read the source or the docs tools below before relying 
 ## Commands
 
 Always `pnpm`. On a fresh clone run `pnpm install && pnpm build` once. After that Storybook,
-typecheck and the tests read package source, and only the docs site and the CLI need a rebuild.
+`typecheck:only` and the tests read package source. The docs site and the CLI need a rebuild, and
+`pnpm typecheck` needs `pnpm build:themes`, because its type tests read the built theme.
 
 | Task                       | Command                                                                      |
 | -------------------------- | ---------------------------------------------------------------------------- |

@@ -1,8 +1,13 @@
 /*
- * Shared by the two type-test programs next to this file. Each is a program of
- * its own because a module augmentation applies to the whole program: the
- * repo's own typecheck always sees theme-rui's values, and the app values
- * declared in `with-theme` must not leak into it (or into the docs).
+ * Shared by the three type-test programs next to this file. Each is a program
+ * of its own because a module augmentation applies to the whole program: the
+ * app values declared in `with-theme` must not leak into the others, the repo's
+ * own typecheck or the docs.
+ *
+ * The repo's own typecheck (`tsconfig.check.json`) does not test the theme's
+ * values: its `include` does not match `augmentation.d.mts`, so the interfaces
+ * in the components source are empty there. Only the root `tsconfig.json`
+ * (editor, ESLint) picks that file up.
  */
 {
   "extends": "../../../../tsconfig.check.json",

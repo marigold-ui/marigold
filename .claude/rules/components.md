@@ -71,7 +71,8 @@ export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
   value the component itself acts on beyond styling (`ConfirmationDialog`'s `'destructive'`
   picks the focused button), and a scale that is not the theme's (`Headline`'s
   `HeadlineSize`). `pnpm typecheck` runs the type tests in
-  `themes/theme-rui/test/variant-types/`.
+  `themes/theme-rui/test/variant-types/`. They read the built theme, so run
+  `pnpm build:themes` first.
 - **`ref` is a prop** (React 19). Do not use `forwardRef`: no component here does, and
   `@eslint-react/no-forward-ref` flags it.
 - **JSDoc every public prop.** The docs props table is generated from these types, so the
