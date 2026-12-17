@@ -1,5 +1,7 @@
+import { Bell, Shield, Sparkles, UserRound } from 'lucide-react';
 import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
+import { Badge } from '../Badge/Badge';
 import { Stack } from '../Stack/Stack';
 import { Text } from '../Text/Text';
 import { expectInsetFocusRingContrast } from '../contrast.utils';
@@ -270,6 +272,59 @@ export const WithRenderProps = meta.story({
     );
   },
 });
+
+// Icons in a tab get their size from the theme, so no `className` is needed.
+// The badge checks that the rule leaves icons of nested components alone.
+export const WithIcons = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <Tabs aria-label="tabs" {...args}>
+      <Tabs.List aria-label="Account settings">
+        <Tabs.Item id="profile">
+          <UserRound /> Profile
+        </Tabs.Item>
+        <Tabs.Item id="security">
+          <Shield /> Security
+        </Tabs.Item>
+        <Tabs.Item id="notifications">
+          <Bell /> Notifications
+          <Badge size="inline" variant="primary">
+            <Sparkles /> New
+          </Badge>
+        </Tabs.Item>
+      </Tabs.List>
+      <Tabs.Panel id="profile">Profile settings.</Tabs.Panel>
+      <Tabs.Panel id="security">Security settings.</Tabs.Panel>
+      <Tabs.Panel id="notifications">Notification settings.</Tabs.Panel>
+    </Tabs>
+  ),
+});
+
+const sizeOf = (icon: Element) => {
+  const { width, height } = icon.getBoundingClientRect();
+  return { width, height };
+};
+
+WithIcons.test(
+  'sizes tab icons to 16px and leaves nested badge icons alone',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const tabs = canvas.getAllByRole('tab');
+    const icons = tabs.map(tab => tab.querySelector(':scope > svg'));
+    await expect(icons.every(icon => icon !== null)).toBe(true);
+    for (const icon of icons) {
+      await expect(sizeOf(icon!)).toEqual({ width: 16, height: 16 });
+    }
+
+    const badgeIcons = tabs.flatMap(tab => [
+      ...tab.querySelectorAll(':scope > :not(svg) svg'),
+    ]);
+    await expect(badgeIcons.length).toBeGreaterThan(0);
+    for (const icon of badgeIcons) {
+      await expect(sizeOf(icon)).toEqual({ width: 12, height: 12 });
+    }
+  }
+);
 
 const OVERFLOW_TABS = [
   'Overview',

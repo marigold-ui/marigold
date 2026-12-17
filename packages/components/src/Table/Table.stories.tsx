@@ -4,7 +4,7 @@ import { useDragAndDrop } from 'react-aria-components/useDragAndDrop';
 import { expect, fn, mocked, screen, waitFor, within } from 'storybook/test';
 import preview from '.storybook/preview';
 import { SortDescriptor } from '@react-types/shared';
-import { NumericFormat } from '@marigold/system';
+import { DateFormat, NumericFormat } from '@marigold/system';
 import { ActionBar } from '../ActionBar/ActionBar';
 import { Badge } from '../Badge/Badge';
 import { Button } from '../Button/Button';
@@ -792,6 +792,98 @@ WidthsAndOverflow.test(
   }
 );
 
+/**
+ * Numbers, prices and dates stay on one line in narrow columns. Text still wraps.
+ */
+export const NarrowNumericColumns = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <I18nProvider locale="de-DE">
+      <Table {...args} aria-label="Venues with narrow columns">
+        <Table.Header>
+          <Table.Column rowHeader width={110}>
+            Venue
+          </Table.Column>
+          <Table.Column width={64} alignX="right">
+            Capacity
+          </Table.Column>
+          <Table.Column width={60} alignX="right">
+            Price
+          </Table.Column>
+          <Table.Column width={88}>Available</Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell textValue="Konzerthaus Freiburg im Breisgau">
+              {/* Inline, so the test can count its lines. */}
+              <span>Konzerthaus Freiburg im Breisgau</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1250000} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={1200} style="currency" currency="EUR" /> to{' '}
+              <NumericFormat value={3400} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2026, 11, 11)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.Cell textValue="Donaudampfschifffahrtsgesellschaftshalle">
+              <span>Donaudampfschifffahrtsgesellschaftshalle</span>
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={980} />
+            </Table.Cell>
+            <Table.Cell>
+              <NumericFormat value={45.5} style="currency" currency="EUR" />
+            </Table.Cell>
+            <Table.Cell>
+              <DateFormat value={new Date(2027, 0, 3)} dateStyle="medium" />
+            </Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </I18nProvider>
+  ),
+});
+
+NarrowNumericColumns.test(
+  'Keeps numbers on one line while text still wraps',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    // An inline element that wraps returns one client rect per line.
+    const lines = (text: string | RegExp) =>
+      canvas.getByText(text).getClientRects().length;
+
+    await step('Numbers, prices and dates stay on one line', async () => {
+      for (const value of [
+        '1.250.000',
+        '1.200,00 €',
+        '3.400,00 €',
+        '45,50 €',
+        '11.12.2026',
+        '03.01.2027',
+      ]) {
+        await expect(lines(value), value).toBe(1);
+      }
+    });
+
+    await step('Text still wraps at spaces', async () => {
+      await expect(lines('Konzerthaus Freiburg im Breisgau')).toBeGreaterThan(
+        1
+      );
+    });
+
+    await step('A long single word still breaks', async () => {
+      await expect(
+        lines('Donaudampfschifffahrtsgesellschaftshalle')
+      ).toBeGreaterThan(1);
+    });
+  }
+);
+
 export const Empty = meta.story({
   tags: ['component-test'],
   render: args => (
@@ -1042,6 +1134,7 @@ SkeletonRows.test(
     const skeletonRows = canvas.getAllByRole('row').slice(1);
 
     await userEvent.tab();
+    await expect(canvas.getByRole('grid')).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
 
     for (const row of skeletonRows) {
@@ -1191,8 +1284,13 @@ const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
 const SkeletonRowsToggleTable = ({
   Body = Table.Body,
   initialLoading = false,
+  items = users,
   ...args
-}: TableProps & { Body?: typeof Table.Body; initialLoading?: boolean }) => {
+}: TableProps & {
+  Body?: typeof Table.Body;
+  initialLoading?: boolean;
+  items?: typeof users;
+}) => {
   const [loading, setLoading] = useState(initialLoading);
 
   return (
@@ -1210,7 +1308,7 @@ const SkeletonRowsToggleTable = ({
             <VisuallyHidden>Actions</VisuallyHidden>
           </Table.Column>
         </Table.Header>
-        <Body items={loading ? [] : users} skeletonRowCount={users.length}>
+        <Body items={loading ? [] : items} skeletonRowCount={items.length}>
           {user => (
             <Table.Row id={user.email}>
               <Table.Cell textValue={user.name}>
@@ -1353,6 +1451,32 @@ SkeletonRowsToggleMultiLine.test(
 
 SkeletonRowsToggleMultiLine.test(
   'Keeps the table as tall as the data while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the table as tall as the data when half the rows have a line more',
+  {
+    // Contact has three lines in two rows and two in the others.
+    render: args => (
+      <SkeletonRowsToggleTable
+        {...args}
+        items={users.slice(0, 4)}
+        initialLoading
+      />
+    ),
+  },
   async ({ canvas, userEvent }) => {
     const bodyHeight = () =>
       canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
@@ -1528,7 +1652,9 @@ export const SkeletonRowsNumericIds = meta.story({
 
 SkeletonRowsNumericIds.test(
   'Swaps the skeleton rows for rows with numeric ids',
-  async ({ canvas, userEvent }) => {
+  async ({ canvas, canvasElement, userEvent }) => {
+    await expect(skeletonsIn(canvasElement)).toHaveLength(3);
+
     await userEvent.click(canvas.getByRole('button', { name: 'Finish load' }));
 
     await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
@@ -2890,6 +3016,54 @@ NarrowContainer.test(
       // as a failure rather than quietly.
       expect(scroll.scrollHeight).toBe(scroll.clientHeight);
     });
+  }
+);
+
+export const NarrowWithHiddenLabel = meta.story({
+  // Only here for its test. The action column's label is invisible by design,
+  // so there is nothing for a snapshot or the sidebar to show.
+  tags: ['component-test', '!dev', '!autodocs'],
+  parameters: { surface: false, chromatic: { disableSnapshot: true } },
+  render: args => (
+    // Positioned, like a page or panel the table could escape into. The header
+    // is not sticky, because a sticky header would contain the label itself.
+    <div className="relative w-[320px]">
+      <Table aria-label="Organizers with actions" {...args}>
+        <Table.Header>
+          <Table.Column rowHeader minWidth={160}>
+            Name
+          </Table.Column>
+          <Table.Column minWidth={140}>City</Table.Column>
+          <Table.Column minWidth={180}>Email</Table.Column>
+          <Table.Column width={90}>
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>Organizer 1</Table.Cell>
+            <Table.Cell>Freiburg im Breisgau</Table.Cell>
+            <Table.Cell>contact1@example.com</Table.Cell>
+            <Table.Cell>Edit</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    </div>
+  ),
+});
+
+// A hidden label must stay inside the scroll area, or it widens the page.
+// Firefox leaves it out of the outer scroll width, so assert its containing block.
+NarrowWithHiddenLabel.test(
+  'Keeps a hidden column label inside the scroll area',
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', { name: 'Organizers with actions' });
+    const scrollArea = () => table.closest<HTMLElement>('[data-scrolls]');
+
+    await waitFor(() => expect(scrollArea()).not.toBeNull());
+
+    const label = canvas.getByText('Actions');
+    expect(scrollArea()!.contains(label.offsetParent)).toBe(true);
   }
 );
 

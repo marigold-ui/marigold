@@ -38,15 +38,21 @@ const contentBox = (content: HTMLElement) => {
 };
 
 /**
- * Each column's median lines of text. A control, short of two lines, is one.
- * A one-line column also keeps the median size of its content.
+ * Each column's median lines of text, capped at the most that a row no taller
+ * than the average held, so the bars fit a skeleton row of that height. A
+ * control, short of two lines, is one. A one-line column also keeps the median
+ * size of its content.
  */
 const measureShapes = (
   rows: readonly HTMLTableRowElement[],
+  rowHeights: readonly number[],
+  rowHeight: number,
   columnCount: number,
   injected: number
-) =>
-  Array.from({ length: columnCount }, (_, index): SkeletonShape => {
+) => {
+  // A bar is as tall as a line of text, so whatever these rows held fits.
+  const fits = rowHeights.map(height => height <= rowHeight + 0.5);
+  return Array.from({ length: columnCount }, (_, index): SkeletonShape => {
     const contents = rows.map(row =>
       row.cells[injected + index]?.querySelector<HTMLElement>(
         '[data-cell-content]'
@@ -59,15 +65,17 @@ const measureShapes = (
     const padding =
       parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     const lineHeight = parseFloat(style.lineHeight);
-    const lines = median(
-      contents.map(content =>
-        content
-          ? Math.floor(
-              (content.getBoundingClientRect().height - padding) / lineHeight +
-                0.25
-            )
-          : 1
-      )
+    const counts = contents.map(content =>
+      content
+        ? Math.floor(
+            (content.getBoundingClientRect().height - padding) / lineHeight +
+              0.25
+          )
+        : 1
+    );
+    const lines = Math.min(
+      median(counts),
+      Math.max(...counts.filter((_, row) => fits[row]))
     );
     // `line-height: normal` gives NaN.
     if (!Number.isFinite(lines) || lines <= 1) {
@@ -89,6 +97,7 @@ const measureShapes = (
     }
     return { lines };
   });
+};
 
 export interface SkeletonMeasure {
   rowHeight?: number;
@@ -158,10 +167,20 @@ export const useSkeletonMeasure = (
     // The same rows read differently once the columns change.
     layout: `${consumerColumnCount}/${injected}`,
     rows: firstBodyRows,
-    read: rows => ({
-      rowHeight: average(rows.map(row => row.getBoundingClientRect().height)),
-      shapes: measureShapes(rows, consumerColumnCount, injected),
-    }),
+    read: rows => {
+      const heights = rows.map(row => row.getBoundingClientRect().height);
+      const rowHeight = average(heights);
+      return {
+        rowHeight,
+        shapes: measureShapes(
+          rows,
+          heights,
+          rowHeight,
+          consumerColumnCount,
+          injected
+        ),
+      };
+    },
     same: sameMeasure,
     initial: notMeasured,
   });

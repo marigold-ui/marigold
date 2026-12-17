@@ -1,18 +1,19 @@
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Selection } from '../types';
+import type { Key, Selection } from '@react-types/shared';
+import { useLiftedSelection } from '../utils/useLiftedSelection';
 import { ActionBarContext } from './ActionBarContext';
 
 export interface UseActionBarProps {
   /**
-   * The controlled set of selected keys.
+   * The controlled selected keys.
    */
-  selectedKeys?: Selection;
+  selectedKeys?: 'all' | Iterable<Key>;
 
   /**
    * The initial selected keys (uncontrolled).
    */
-  defaultSelectedKeys?: Selection;
+  defaultSelectedKeys?: 'all' | Iterable<Key>;
 
   /**
    * Handler called when the selection changes.
@@ -47,21 +48,10 @@ export const useActionBar = ({
   actionBar,
 }: UseActionBarProps): UseActionBarReturn => {
   // Selection state (controlled/uncontrolled)
-  const isControlled = controlledKeys !== undefined;
-  const [internalKeys, setInternalKeys] = useState<Selection>(
-    () => defaultSelectedKeys ?? new Set()
-  );
-
-  const selectedKeys = isControlled ? controlledKeys : internalKeys;
-
-  const handleSelectionChange = useCallback(
-    (keys: Selection) => {
-      if (!isControlled) {
-        setInternalKeys(keys);
-      }
-      onSelectionChange?.(keys);
-    },
-    [isControlled, onSelectionChange]
+  const [selectedKeys, handleSelectionChange] = useLiftedSelection(
+    controlledKeys,
+    defaultSelectedKeys,
+    onSelectionChange
   );
 
   const clearSelection = useCallback(() => {
@@ -69,11 +59,7 @@ export const useActionBar = ({
   }, [handleSelectionChange]);
 
   const selectedItemCount: number | 'all' =
-    selectedKeys === 'all'
-      ? 'all'
-      : selectedKeys instanceof Set
-        ? selectedKeys.size
-        : 0;
+    selectedKeys === 'all' ? 'all' : selectedKeys.size;
 
   // ActionBar height measurement
   const [actionBarHeight, setActionBarHeight] = useState(0);

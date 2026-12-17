@@ -83,11 +83,10 @@ export const TrayModal = ({
     }
   };
 
-  // Skip framer-motion under reduced motion: AnimatePresence delays unmount,
-  // which races with RAC's FocusScope cleanup and prevents the trigger from
-  // receiving focus on close. Plain ModalOverlay unmounts synchronously, so
-  // FocusScope restores focus as designed. Users without the preference still
-  // hit this race — follow-up needed for a full fix.
+  // Under reduced motion, skip the slide and drag and render a plain modal.
+  // Focus returns to the trigger either way: the motion branch keeps RAC's
+  // modal open until the exit animation ends, so FocusScope still restores
+  // focus on unmount (`Tray.focus.test.tsx`).
   if (reducedMotion) {
     return (
       <ModalOverlay

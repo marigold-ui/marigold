@@ -1066,7 +1066,7 @@ const BulkActionsExample = (args: ListViewProps) => {
         )}
       </ListView>
       <ActionBar
-        selectedItemCount={count}
+        selectedItemCount={selected === 'all' ? 'all' : count}
         onClearSelection={() => setSelected(new Set())}
       >
         <Button onPress={() => onBulkArchive(count)}>
