@@ -8,6 +8,7 @@ import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Menu } from './Menu';
 import {
   AccessSections,
+  ActionMenuMultiSelection,
   Basic,
   ItemNames,
   ItemStaysOpen,
@@ -210,6 +211,26 @@ describe('tray close controls (small screen)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
+  });
+
+  test('ActionMenu keeps the footer close button for multiple selection', async () => {
+    renderWithOverlay(<ActionMenuMultiSelection.Component />);
+    const tray = await openTray('Columns');
+
+    expect(
+      within(tray).getByRole('button', { name: 'Close' })
+    ).toBeInTheDocument();
+  });
+
+  test('ActionMenu drops the footer when it closes on each pick', async () => {
+    renderWithOverlay(
+      <ActionMenuMultiSelection.Component shouldCloseOnSelect />
+    );
+    const tray = await openTray('Columns');
+
+    expect(
+      within(tray).queryByRole('button', { name: 'Close' })
+    ).not.toBeInTheDocument();
   });
 });
 

@@ -135,7 +135,7 @@ The description is wired to the item's accessible description automatically, so 
 
 Sometimes a menu's own rows are settings to switch on and off rather than commands to run once, such as which columns a table shows, which layers are visible, or how a list is sorted. Set `selectionMode` to `"single"` or `"multiple"` and each row becomes a toggle. Use `"multiple"` for independent switches where any number can be on at once, which react-aria exposes as a `menuitemcheckbox` on each row, and `"single"` for a set where exactly one is active at a time, such as a sort order, where each row becomes a `menuitemradio`.
 
-Selected rows show a checkmark and a highlighted background, aligned like `<ListBox>`. The menu stays open as the user works, so they can flip several toggles in one visit instead of reopening it for each change.
+Selected rows show a checkmark and a highlighted background, aligned like `<ListBox>`. With `"multiple"` the menu stays open as the user works, so they can flip several toggles in one visit instead of reopening it for each change. With `"single"` it closes when the user clicks or taps an option.
 
 <ComponentDemo name="menu-selection" />
 

@@ -693,7 +693,7 @@ export const ItemStaysOpen = meta.story({
 
 ItemStaysOpen.test(
   'Keeps the tray and its close button after picking the item',
-  async ({ canvas }) => {
+  async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
     const tray = await canvas.findByRole('dialog');
 
@@ -828,7 +828,7 @@ Mobile.test('Mobile Menu close with Escape', async ({ canvas, step }) => {
   });
 });
 
-Mobile.test('Shows no visible close', async ({ canvas }) => {
+Mobile.test('Shows no visible close', async ({ canvas, userEvent }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
   const tray = await canvas.findByRole('dialog');
 
@@ -840,7 +840,7 @@ Mobile.test('Shows no visible close', async ({ canvas }) => {
 Mobile.test(
   'Stays open and keeps the footer close for multiple selection',
   { args: { selectionMode: 'multiple' } },
-  async ({ canvas, step }) => {
+  async ({ canvas, step, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Mobile Menu' }));
     const tray = await canvas.findByRole('dialog');
     await waitFor(() => expect(tray).toBeVisible());
@@ -936,5 +936,21 @@ export const LabelledByActionMenu = meta.story({
         <ActionMenu.Item id="withdraw">Zurückziehen</ActionMenu.Item>
       </ActionMenu>
     </div>
+  ),
+});
+
+// `selectionMode` and `shouldCloseOnSelect` decide on small screens whether the
+// tray keeps a close button. `ActionMenu` passes them on itself.
+export const ActionMenuMultiSelection = meta.story({
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: ({ shouldCloseOnSelect }) => (
+    <ActionMenu
+      aria-label="Columns"
+      selectionMode="multiple"
+      shouldCloseOnSelect={shouldCloseOnSelect}
+    >
+      <ActionMenu.Item id="date">Date</ActionMenu.Item>
+      <ActionMenu.Item id="venue">Venue</ActionMenu.Item>
+    </ActionMenu>
   ),
 });
