@@ -4,10 +4,15 @@ date: 2026-12-17
 type: Blog
 changed:
   - foundations/responsive
+  - foundations/component-principles
   - components/navigation/accordion
   - components/navigation/tabs
   - components/navigation/topnavigation
   - components/navigation/sidebar
+  - components/layout/panel
+  - components/overlay/drawer
+  - components/overlay/menu
+  - components/overlay/action-menu
   - components/content/divider
   - components/content/badge
   - components/content/section-message
@@ -17,13 +22,19 @@ changed:
   - components/actions/toggle-button
   - components/form/calendar
   - components/form/segmented-control
+  - components/form/select
+  - components/form/combobox
+  - components/form/autocomplete
+  - components/form/tag-field
+  - components/form/switch
+  - components/form/radio
   - components/formatters/numericformat
   - components/formatters/dateformat
   - patterns/user-input/bulk-actions
   - getting-started/cli
 ---
 
-v18.8.0 hides content by breakpoint with two new props on the layout components, gives `<Accordion>` its own spacing props, and lets a `<Divider>` run edge to edge in dialogs, drawers and panels. The `<ActionBar>` no longer covers the focused row, and `disabled`, `readOnly` and `required` now work on the components that only knew React Aria's names. The CLI can return a single section of a docs page.
+v18.8.0 hides content by breakpoint with two new props on the layout components, gives `<Accordion>` its own spacing props, and lets a `<Divider>` run edge to edge in dialogs, drawers and panels. Among the fixes, the first click after a field error counts again, the `<ActionBar>` no longer covers the focused row, and `disabled`, `loading` and `required` work on the components that only knew React Aria's names. The CLI can return a single section of a docs page.
 
 ## Components
 
@@ -64,49 +75,9 @@ An explicit `px` wins over the inset of a container with `bleed`. Accordions wit
 
 ### Divider
 
-**Edge to edge in surfaces.** A horizontal [`<Divider>`](/components/content/divider) between the sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. It has to be a direct child of the content, or of a `<Stack>` that is. A divider nested deeper keeps its inset.
+**Edge to edge in surfaces.** A horizontal [`<Divider>`](/components/content/divider) between the sections of `Dialog.Content`, `Drawer.Content`, `Tray.Content`, `Card.Content`, `Panel.Content` or `Panel.CollapsibleContent` now reaches the edges of the surface. It has to be a direct child of the content, or of a `<Stack>` that is. A divider keeps its inset when it is nested deeper, when that `<Stack>` is aligned left, center or right, in a form with a `maxWidth` other than `full`, and in content with `bleed`.
 
 Existing dividers pick up the new look without a code change, and there is no prop to opt out. To keep a divider inset, wrap it in its own element, for example a `<div>`. If you removed a divider because it stopped short of the edges, you can put it back.
-
-### ActionBar
-
-**Focus stays visible.** While an [`<ActionBar>`](/components/collection/actionbar) is pinned over a collection, it now scrolls the focused row or control clear of itself, so keyboard navigation never ends up underneath the bar. This works for a `<ListView>`, a card grid or any other collection beside the bar, on a scrolling page and inside a `<Scrollable>`. If you set `scroll-padding-bottom` on a list's scroll container for this, you can remove it.
-
-**Centered while the table scrolls.** The action bar of a [`<Table>`](/components/collection/table) used to center on the full table, so on a narrow screen it started partly out of view and moved with the columns. It now sits in the middle of the visible part and stays there. Any `<ActionBar>` too narrow for its actions now scrolls to all of them. Before, the first ones were cut off.
-
-**Selected keys as an array.** A `<Table>` with an `actionBar` accepts `selectedKeys` and `defaultSelectedKeys` as any iterable, but the bar only appeared for a `Set`. It now appears for an array too, with the right count, and `useActionBar` accepts the same values. The callback still receives a `Set` or `'all'`.
-
-### Marigold's prop names everywhere
-
-Some components only understood React Aria's names for common states. They now take the same names as the rest of Marigold:
-
-- **`disabled`** on `Tabs.Item`, `Menu.Item`, `ActionMenu.Item`, `Table.Row` and `ListBox.Item`, which includes `Select.Option`, `ComboBox.Option`, `Autocomplete.Option` and `TagField.Option`.
-- **`disabled` and `loading`** on `<IconButton>`.
-- **`required`** on `<Switch>`.
-
-```tsx
-// Before
-<Menu.Item id="delete" isDisabled>Delete</Menu.Item>
-
-// After
-<Menu.Item id="delete" disabled>Delete</Menu.Item>
-```
-
-`isDisabled`, `isPending`, `isRequired` and `isReadOnly` keep working on these components but are deprecated. When both names are passed, the Marigold name wins. That is new for `<Radio.Group>`: with both `readOnly` and `isReadOnly` set, `readOnly` now decides.
-
-## Bug fixes
-
-- **First click after a field error.** A field error clears when the field loses focus. Clicking a button below the field made the error disappear mid-click, the button moved away and the click was lost. The space of the error now stays until the click lands, so the first click counts.
-- **Help text in fixed-width fields.** A field with a fixed `width` stays that wide when its description or error message is longer. The text wraps below the field, so its neighbors in an `<Inline>` no longer shift. This reverses part of a v17 change. Labels can still be wider than the field.
-- **ToggleButton.Group on narrow screens.** When the buttons of a [`<ToggleButton.Group>`](/components/actions/toggle-button) don't fit, they now scroll sideways inside the group instead of overflowing it. The edge with more buttons fades, and the arrow keys scroll the focused button into view.
-- **SectionMessage announcements.** An announced [`<SectionMessage>`](/components/content/section-message) was read as one run-on string, such as "2 fields need your attentionCheck the fields marked in red". Title, description and content are now separate phrases.
-- **Numbers and dates on one line.** [`<NumericFormat>`](/components/formatters/numericformat) and [`<DateFormat>`](/components/formatters/dateformat) no longer break their value across lines. A value wider than its table column now runs past the cell edge, so give such columns enough width.
-- **Calendar presets.** When two presets cover the same dates, such as "This week" and "Next 7 days" on a Sunday in `en-US`, the [`<Calendar>`](/components/form/calendar) marks the one you picked. `<DatePicker>` and `<DateRangePicker>` remember it after they close.
-- **Sidebar on small screens.** A server-rendered app with a [`<Sidebar>`](/components/navigation/sidebar) no longer paints the desktop sidebar beside the page until hydration.
-- **TopNavigation.** `TopNavigation.Middle` no longer overlaps the breadcrumbs in `TopNavigation.Start` on a narrow bar. Long breadcrumbs end in an ellipsis instead. The bottom line of the [`<TopNavigation>`](/components/navigation/topnavigation) is now drawn inside the bar, so a page with a `Sidebar.Rail` no longer scrolls by 1px.
-- **Hidden column labels.** A `<VisuallyHidden>` label in a `<Table>` that scrolls sideways no longer makes the whole page scroll with it.
-- **Accordion in a bled Drawer.** `Drawer.Content bleed` no longer scrolls sideways when it contains an `<Accordion>`.
-- **Panel descriptions.** Screen readers no longer read the description of a `Panel.CollapsibleHeader` as part of the heading. It is still announced once, with the trigger.
 
 ## Design
 
@@ -114,7 +85,38 @@ Some components only understood React Aria's names for common states. They now t
 - **SegmentedControl contrast.** Unselected options of a [`<SegmentedControl>`](/components/form/segmented-control) on the default track now reach at least 4.7:1 on every page background, up from 3.1 to 3.9:1.
 - **Icons in tabs.** An icon placed directly in a `Tabs.Item` is now 16px instead of 24px. The theme sets the size, so remove any `className="size-4"` workaround.
 - **Spacing of Tabs and Page.** The [`<Tabs>`](/components/navigation/tabs) panel no longer adds 16px below itself, so the surrounding layout decides the gap. Wrapped lines in a `<Page>` title or description no longer touch.
+
+## Bug fixes
+
+- **First click after a field error.** A field error clears when the field loses focus. Clicking a button below the field made the error disappear mid-click, the button moved away and the click was lost. The error's space now stays until the click lands, so the first click counts.
+- **ActionBar and keyboard focus.** A pinned [`<ActionBar>`](/components/collection/actionbar) could cover the row or control that has the focus. It now scrolls the focused element clear of itself. This works for a `<ListView>`, a card grid or any other collection beside the bar, on a scrolling page and inside a `<Scrollable>`. If you set `scroll-padding-bottom` on a list's scroll container for this, you can remove it.
+- **ActionBar in a scrolling Table.** The action bar of a [`<Table>`](/components/collection/table) centered on the full table, so on a narrow screen it started partly out of view and moved with the columns. It now stays in the middle of the visible part. Any `<ActionBar>` too narrow for its actions now scrolls to all of them. Before, the first ones were cut off.
+- **ActionBar with an array of selected keys.** A `<Table>` with an `actionBar` only showed the bar when `selectedKeys` or `defaultSelectedKeys` was a `Set`. It now appears for an array too, with the right count, and `useActionBar` accepts the same values. The callback still receives a `Set` or `'all'`.
+- **Help text in fixed-width fields.** A field with a fixed `width` stays that wide when its description or error message is longer. The text wraps below the field, so its neighbors in an `<Inline>` no longer shift. This reverses part of a v17 change. Labels can still be wider than the field.
+- **ToggleButton.Group on narrow screens.** When the buttons of a [`<ToggleButton.Group>`](/components/actions/toggle-button) don't fit, they now scroll sideways inside the group instead of overflowing it. The edge with more buttons fades, and the arrow keys scroll the focused button into view.
+- **SectionMessage announcements.** An announced [`<SectionMessage>`](/components/content/section-message) was read as one run-on string, such as "2 fields need your attentionCheck the fields marked in red". Title, description and content are now separate phrases.
+- **Numbers and dates on one line.** [`<NumericFormat>`](/components/formatters/numericformat) and [`<DateFormat>`](/components/formatters/dateformat) no longer break their value across lines. A value wider than its table column now runs past the cell edge, so give such columns enough width.
 - **Badges stay on one line.** A [`<Badge>`](/components/content/badge) with more than one word no longer wraps inside the pill. In a container that is too narrow it overflows instead.
+- **Calendar presets.** When two presets cover the same dates, such as "This week" and "Next 7 days" on a Sunday in `en-US`, the [`<Calendar>`](/components/form/calendar) marks the one you picked. `<DatePicker>` and `<DateRangePicker>` remember it after they close.
+- **Sidebar before hydration.** On a small screen, a server-rendered app with a [`<Sidebar>`](/components/navigation/sidebar) first painted the desktop sidebar and squeezed the page beside it until hydration. The page now has its full width from the first paint.
+- **TopNavigation.** `TopNavigation.Middle` no longer overlaps the breadcrumbs in `TopNavigation.Start` on a narrow bar. Long breadcrumbs end in an ellipsis instead. The bottom line of the [`<TopNavigation>`](/components/navigation/topnavigation) is now drawn inside the bar, so a page with a `Sidebar.Rail` no longer scrolls by 1px.
+- **Hidden column labels.** A `<VisuallyHidden>` label in a `<Table>` that scrolls sideways no longer makes the whole page scroll with it.
+- **Accordion in a bled Drawer.** `Drawer.Content bleed` no longer scrolls sideways when it contains an `<Accordion>`.
+- **Panel descriptions.** Screen readers no longer read the description of a `Panel.CollapsibleHeader` as part of the heading. It is still announced once, with the trigger.
+- **Radio.Group `readOnly`.** When a `<Radio.Group>` gets both `readOnly` and `isReadOnly`, `readOnly` now decides. Before, `isReadOnly` did.
+- **React Aria's prop names.** Some components only understood React Aria's names for common states. They now take the same names as the rest of Marigold, for example `<Menu.Item disabled>` instead of `<Menu.Item isDisabled>`:
+  - `disabled` on `Tabs.Item`, `Menu.Item`, `ActionMenu.Item`, `Table.Row` and `ListBox.Item`, which includes `Select.Option`, `ComboBox.Option`, `Autocomplete.Option` and `TagField.Option`.
+  - `disabled` and `loading` on `<IconButton>`. Unlike on `<Button>`, `loading` shows no spinner, so render one as the child.
+  - `required` on `<Switch>`.
+
+<Callout
+  title="Deprecated: `isDisabled`, `isPending`, `isRequired` and `isReadOnly`"
+  type="warning"
+>
+  On the components above, these names keep working for now. Switch to
+  `disabled`, `loading`, `required` and `readOnly`. When both names are set, the
+  Marigold name wins.
+</Callout>
 
 ## CLI
 
@@ -126,7 +128,8 @@ Some components only understood React Aria's names for common states. They now t
 
 ## Under the hood
 
-- **React Aria 1.23.0.** `<Select>` and `<TagField>` no longer accept `excludeFromTabOrder` in their types. It never had an effect, so delete it if you pass it. A read-only `<ComboBox>` no longer commits its input value on blur, and a `<Form>` inside another `<Form>` no longer inherits the outer form's props. `ListView.Item`, `SelectList.Option` and `Table.Row` gain `onFocus`, `onBlur` and `onFocusChange`, and `<Tabs>` gains `shouldFocusWrap`.
+- **React Aria 1.23.0.** The minimum `react-aria-components` version is now 1.23.0. If your app has its own `react-aria-components` dependency, update it to `^1.23.0` so only one copy is installed. `<Select>` and `<TagField>` no longer accept `excludeFromTabOrder` in their types. It never had an effect, so delete it if you pass it. A read-only `<ComboBox>` no longer commits its input value on blur, and a `<Form>` inside another `<Form>` no longer inherits the outer form's props.
+- **New focus props.** `ListView.Item`, `SelectList.Option` and `Table.Row` gain `onFocus`, `onBlur` and `onFocusChange`, and `<Tabs>` gains `shouldFocusWrap`.
 - **Bulk editing many fields.** The [Bulk Actions](/patterns/user-input/bulk-actions#editing-multiple-fields) pattern now covers records with many editable fields, how to clear a value on purpose, and how the edit drawer behaves while the user works.
 - **Examples that read like a product.** The [examples](/examples) were reworked, from the dashboard, billing and user pages to the event form, filter, pick and bulk actions. An [event detail page](/examples/events/1) is new.
 - **Spacing inside a component.** [Component Principles](/foundations/component-principles#spacing-inside-a-component) now says which spacing values a component's own styles use.
@@ -134,4 +137,4 @@ Some components only understood React Aria's names for common states. They now t
 
 ---
 
-That's v18.8.0. If you use `useSmallScreen` only to hide something, replace it with `hideBelow` or `hideAbove`.
+That's v18.8.0. If you use `useSmallScreen` only to hide something, try `hideBelow` or `hideAbove` instead.
