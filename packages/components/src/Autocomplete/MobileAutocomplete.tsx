@@ -80,10 +80,10 @@ const MobileAutocomplete = ({
 }: MobileAutocompleteProps) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
-  const { triggerProps, valueProps } = useComboBoxTrayTrigger();
+  const { trayProps, triggerProps, valueProps } = useComboBoxTrayTrigger();
 
   return (
-    <Tray.Trigger>
+    <Tray.Trigger {...trayProps}>
       <RACButton {...triggerProps} className="group/trigger outline-none">
         <MobileAutocompleteTrigger
           placeholder={placeholder}

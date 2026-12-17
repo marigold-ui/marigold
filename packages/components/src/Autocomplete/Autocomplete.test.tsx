@@ -333,6 +333,29 @@ describe('mobile view', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  // The arrow keys toggle the field's own open state in React Aria, which is not
+  // the tray's. Without the tray following, the button says it is expanded while
+  // nothing is open.
+  test.each([
+    ['ArrowDown', '{ArrowDown}'],
+    ['ArrowUp', '{ArrowUp}'],
+  ])('opens with %s and is collapsed again on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    const input = await screen.findByRole('combobox');
+    await waitFor(() => expect(input).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('stays out of the tab order when disabled', async () => {
     renderWithOverlay(<Basic.Component label="Label" disabled />);
 
