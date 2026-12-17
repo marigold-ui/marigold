@@ -20,11 +20,16 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL: `http://localhost:${port}`,
+    // Most users are in Germany while the server runs in UTC, so a date that
+    // renders differently in the two fails to hydrate here too.
+    timezoneId: 'Europe/Berlin',
     trace: 'retain-on-failure',
   },
   webServer: {
     command: `pnpm exec next start --port ${port}`,
     url: `http://localhost:${port}/examples`,
+    // As in production. Otherwise a local run uses the machine's time zone.
+    env: { TZ: 'UTC' },
     reuseExistingServer: !process.env.CI,
   },
 });

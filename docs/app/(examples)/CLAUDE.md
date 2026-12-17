@@ -63,4 +63,5 @@ violation. New pages are found on their own. A page under `[id]` needs a link fr
 page. Run it with `pnpm build:docs && pnpm --filter @marigold/docs test:e2e`.
 
 A `TimeField` in an example sets `hourCycle={24}`. Node and the browser put a different space
-before AM and PM, so a 12-hour field fails to hydrate.
+before AM and PM, so a 12-hour field fails to hydrate. This is a workaround until DST-2079 is
+fixed.
