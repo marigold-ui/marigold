@@ -41,7 +41,7 @@ test('sets the value alignment only on horizontal lists', () => {
 });
 
 test('allows several values for one label', async () => {
-  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   render(
     <DataList aria-label="Contacts">
       <DataList.Item>
@@ -54,18 +54,20 @@ test('allows several values for one label', async () => {
 
   expect(screen.getAllByRole('definition')).toHaveLength(2);
   await settle();
-  expect(error).not.toHaveBeenCalled();
-  error.mockRestore();
+  expect(warn).not.toHaveBeenCalled();
+  warn.mockRestore();
 });
 
 describe('guards', () => {
-  let error: ReturnType<typeof vi.spyOn>;
+  let warn: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
-    error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
-  afterEach(() => error.mockRestore());
+  afterEach(() => warn.mockRestore());
 
   test('parts throw outside their parent', () => {
+    // React logs every error it catches.
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<DataList.Item>x</DataList.Item>)).toThrow(
       '<DataList.Item> must be used within a <DataList>.'
     );
@@ -83,6 +85,7 @@ describe('guards', () => {
         </DataList>
       )
     ).toThrow('<DataList.Value> must be used within a <DataList.Item>.');
+    error.mockRestore();
   });
 
   test.each([
@@ -139,8 +142,26 @@ describe('guards', () => {
     render(<DataList>{item}</DataList>);
 
     await vi.waitFor(() =>
-      expect(error).toHaveBeenCalledWith(expect.stringContaining(message))
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining(message),
+        expect.any(HTMLElement)
+      )
     );
+  });
+
+  test('skips an item that screen readers never reach', async () => {
+    render(
+      <div aria-hidden="true">
+        <DataList>
+          <DataList.Item>
+            <DataList.Value>x</DataList.Value>
+          </DataList.Item>
+        </DataList>
+      </div>
+    );
+
+    await settle();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test('waits for a lazy value instead of warning', async () => {
@@ -167,7 +188,7 @@ describe('guards', () => {
 
     await screen.findByText('v');
     await settle();
-    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   test('checks again when a part toggles itself', async () => {
@@ -188,13 +209,14 @@ describe('guards', () => {
       </DataList>
     );
     await settle();
-    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'hide' }));
 
     await vi.waitFor(() =>
-      expect(error).toHaveBeenCalledWith(
-        expect.stringContaining('it has no <DataList.Value>')
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('it has no <DataList.Value>'),
+        expect.any(HTMLElement)
       )
     );
   });
@@ -221,7 +243,7 @@ describe('guards', () => {
     }
     await settle();
 
-    expect(error).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   test('notices an item added after a memoised total', async () => {
@@ -244,20 +266,21 @@ describe('guards', () => {
     );
     const { rerender } = render(<List extra={false} />);
     await settle();
-    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
 
     rerender(<List extra />);
 
     await vi.waitFor(() =>
-      expect(error).toHaveBeenCalledWith(
-        expect.stringContaining('variant="total" belongs on the last item')
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('variant="total" belongs on the last item'),
+        expect.any(HTMLElement)
       )
     );
   });
 });
 
 test('warns when the total is not the last item', async () => {
-  const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   render(
     <DataList aria-label="Payout">
       <DataList.Item variant="total">
@@ -272,9 +295,10 @@ test('warns when the total is not the last item', async () => {
   );
 
   await vi.waitFor(() =>
-    expect(error).toHaveBeenCalledWith(
-      expect.stringContaining('variant="total" belongs on the last item')
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('variant="total" belongs on the last item'),
+      expect.any(HTMLElement)
     )
   );
-  error.mockRestore();
+  warn.mockRestore();
 });
