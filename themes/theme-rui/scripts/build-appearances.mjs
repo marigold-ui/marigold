@@ -111,9 +111,11 @@ function renderAugmentation(appearances, declared) {
   // Without an entry the interface stays empty and its prop a plain `string`,
   // and no type test notices.
   for (const name of declared) {
-    if (!(name.replace(/(Variants|Sizes)$/, '') in typeAugmentations)) {
+    const prop = name.endsWith('Sizes') ? 'size' : 'variant';
+    const entry = typeAugmentations[name.replace(/(Variants|Sizes)$/, '')];
+    if (!entry || entry[prop] === false) {
       throw new Error(
-        `@marigold/components declares ${name} (packages/components/src/variants.ts), but typeAugmentations has no entry for it.`
+        `@marigold/components declares ${name} (packages/components/src/variants.ts), but typeAugmentations has no entry that reads it.`
       );
     }
   }
