@@ -505,8 +505,8 @@ const RouteContent = ({ route }: { route: string }) => (
   </Panel>
 );
 
-// One `<Page>` for every route. Only its content changes.
-const PersistentPage = ({ route }: { route: string }) => {
+// "Audit log" has no `<Title>`, so its `<main>` is named by `aria-label`.
+const RoutePage = ({ route }: { route: string }) => {
   const untitled = route === '/audit';
 
   return (
@@ -520,21 +520,6 @@ const PersistentPage = ({ route }: { route: string }) => {
     </Page>
   );
 };
-
-const TitledScreen = ({ route }: { route: string }) => (
-  <Page>
-    <Page.Header>
-      <Title>{routeLabels[route]}</Title>
-    </Page.Header>
-    <RouteContent route={route} />
-  </Page>
-);
-
-const AuditScreen = () => (
-  <Page aria-label="Audit log">
-    <RouteContent route="/audit" />
-  </Page>
-);
 
 // Renders no `<Page>` until loaded, like a route guard or a data loader.
 // "Reload" remounts the `<Page>` without a navigation.
@@ -560,17 +545,13 @@ const ReportsScreen = () => {
   );
 };
 
-// Every route renders its own `<Page>`, which remounts on navigation.
-const RouteScreen = ({ route }: { route: string }) => {
-  switch (route) {
-    case '/audit':
-      return <AuditScreen />;
-    case '/reports':
-      return <ReportsScreen />;
-    default:
-      return <TitledScreen key={route} route={route} />;
-  }
-};
+// Every route renders its own `<Page>`. The `key` remounts it on navigation.
+const RouteScreen = ({ route }: { route: string }) =>
+  route === '/reports' ? (
+    <ReportsScreen />
+  ) : (
+    <RoutePage key={route} route={route} />
+  );
 
 /**
  * `routeKey` moves focus to the new page's `<h1>` on every navigation, so
@@ -589,7 +570,7 @@ export const RouteFocus = meta.story({
 
     return (
       <RouteFocusFrame route={route} navigate={setRoute}>
-        <PersistentPage route={route} />
+        <RoutePage route={route} />
       </RouteFocusFrame>
     );
   },
@@ -639,7 +620,7 @@ export const RouteFocusRouterNotReady = meta.story({
             <Button onPress={() => setRouterReady(true)}>Router ready</Button>
           </TopNavigation.End>
         </TopNavigation>
-        <PersistentPage route={route} />
+        <RoutePage route={route} />
       </RouteFocusFrame>
     );
   },
