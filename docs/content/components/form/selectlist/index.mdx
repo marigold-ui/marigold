@@ -199,6 +199,39 @@ A horizontally arranged list automatically flips to a vertical stack once its **
   </Dont>
 </GuidelineTiles>
 
+### Grid layout
+
+When the options are mostly pictures, like the images in a media library or the cover photo for an event, a list makes users scroll past one image at a time. A grid shows many at once, so they can compare them side by side.
+
+Set `layout="grid"` to lay the options out as tiles. The tiles wrap into as many columns as the space allows and stretch to fill each row. Wrap the image in a [`<Media>`](/components/content/media) and add a short label in `<TextValue>`. Keep the label to one line, because a tile is narrow and longer labels are cut off.
+
+The tile always shows the image first, at a 4:3 ratio, and crops it to fill. By default the image keeps the tile's padding around it. Set `bleed` on `<Media>` to run it to the tile's edges instead, as in the example below. A check badge in the corner shows which tiles are selected, with a ring around the selected tile.
+
+<ComponentDemo name="selectlist-grid-layout" />
+
+When an image can't be used, for example because it's too small for the slot, disable its option with `disabledKeys` and say why in a `<Description>`. The tile fades but keeps its reason readable, so users know what is wrong without opening it. Screen readers skip disabled tiles, so also state the rule in the field's `description`, as in the example above.
+
+A grid always fills row by row, so `orientation` doesn't apply to it. Arrow keys move between tiles in all four directions.
+
+<GuidelineTiles>
+  <Do>
+    <DoDescription>
+      Use `bleed` for photos, which look best edge to edge. Keep the default
+      inset for logos and graphics that need room around them.
+    </DoDescription>
+  </Do>
+  <Dont>
+    <DontDescription>
+      Don't put buttons on a tile, like delete or details. Show actions for the
+      selected image next to the grid instead.
+    </DontDescription>
+  </Dont>
+</GuidelineTiles>
+
+The example below puts a grid in an image picker dialog. A details panel next to the grid shows the selected image and its actions, so the tiles only carry the image and its upload date. Images that don't fit the slot go into a second, disabled list with its own label, which explains in one place why none of them can be picked.
+
+<ComponentDemo name="selectlist-image-picker" />
+
 ### Empty state
 
 When the collection is empty, for example because the user hasn't saved any payment methods yet, render a placeholder via the `emptyState` prop. A good empty state explains why the list is empty and offers a single next step.
@@ -226,9 +259,10 @@ When the list is empty because of an active filter or search, surface a "Clear f
 
 `<SelectList>` is fully keyboard accessible:
 
-- Arrow keys move focus between options. Direction follows the layout: up/down when vertical, left/right when horizontal.
+- Arrow keys move focus between options. Direction follows the layout: up/down when vertical, left/right when horizontal, and all four in a grid.
 - Space toggles the focused option.
 - Tab reaches any action inside the focused row.
+- Disabled options are skipped. Screen reader users moving with the arrow keys never hear a disabled option's description, so if the reason it's unavailable matters, also state it outside the list, for example in the field's `description`.
 
 This two-tier model is what lets a per-row button or menu coexist with row selection without breaking keyboard navigation.
 

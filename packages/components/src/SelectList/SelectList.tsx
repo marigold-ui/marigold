@@ -111,14 +111,6 @@ type SelectListBaseProps<Mode extends SelectionMode = 'single'> = Omit<
    */
   width?: WidthProp['width'];
   /**
-   * The primary orientation of the options. Controls the direction items flow
-   * and the arrow keys used to navigate between them. Horizontal lists flip
-   * to a vertical stack automatically when the wrapping container is narrower
-   * than 40rem.
-   * @default 'vertical'
-   */
-  orientation?: Orientation;
-  /**
    * Content to render when the list has no items.
    */
   emptyState?: ReactNode;
@@ -189,8 +181,39 @@ type SelectListPaddingProps =
       py?: SpaceProp<PaddingSpacingTokens>['space'];
     };
 
+/**
+ * How the options are laid out. A grid always flows row by row, so
+ * `orientation` only applies to the list layout. Setting both is a TypeScript
+ * error.
+ */
+type SelectListLayoutProps =
+  | {
+      /**
+       * How the options are laid out. This is about the visual layout: the
+       * arrow keys move between options in both directions either way.
+       * - `list`: options in a single row or column, see `orientation`.
+       * - `grid`: options as tiles that wrap into as many columns as fit,
+       *   for example an image library. Put an image first in each option,
+       *   followed by its label and an optional description.
+       * @default 'list'
+       */
+      layout?: 'list';
+      /**
+       * The primary orientation of the options. Controls the direction items flow
+       * and the arrow keys used to navigate between them. Horizontal lists flip
+       * to a vertical stack automatically when the wrapping container is narrower
+       * than 40rem. Cannot be combined with `layout="grid"`.
+       * @default 'vertical'
+       */
+      orientation?: Orientation;
+    }
+  | {
+      layout: 'grid';
+      orientation?: never;
+    };
+
 export type SelectListProps<Mode extends SelectionMode = 'single'> =
-  SelectListBaseProps<Mode> & SelectListPaddingProps;
+  SelectListBaseProps<Mode> & SelectListPaddingProps & SelectListLayoutProps;
 
 interface SelectListComponent {
   (props: SelectListProps): ReactNode;
@@ -238,6 +261,7 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
   allowSelectAll,
   disallowEmptySelection,
   onChange,
+  layout = 'list',
   orientation = 'vertical',
   emptyState,
   p,
@@ -376,8 +400,8 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
   );
 
   const contextValue = useMemo(
-    () => ({ classNames, disabled }),
-    [classNames, disabled]
+    () => ({ classNames, disabled, layout }),
+    [classNames, disabled, layout]
   );
 
   return (
@@ -409,7 +433,11 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               wrapper. Putting `container-type: inline-size` on the surface
               itself applies size containment and breaks `w-fit`, which would
               cause the flip query to fire even in wide parents. */}
-          <div className={classNames.container} style={itemPaddingStyle}>
+          <div
+            className={classNames.container}
+            style={itemPaddingStyle}
+            data-layout={layout}
+          >
             {hasSelectAll && (
               <SelectAllHeader
                 keys={selectableKeys}
@@ -434,7 +462,9 @@ const SelectList = <Mode extends SelectionMode = 'single'>({
               aria-describedby={describedBy}
               aria-disabled={disabled || undefined}
               layout="grid"
-              orientation={orientation}
+              // A CSS grid flows row by row, which is what RAC's vertical
+              // grid navigation expects, so `orientation` is ignored here.
+              orientation={layout === 'grid' ? 'vertical' : orientation}
               selectionBehavior="toggle"
               selectionMode={resolvedSelectionMode}
               disallowEmptySelection={resolvedDisallowEmptySelection}

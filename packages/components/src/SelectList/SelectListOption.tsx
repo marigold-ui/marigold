@@ -6,6 +6,8 @@ import { TextContext } from 'react-aria-components/Text';
 import { Provider } from 'react-aria-components/slots';
 import { cn } from '@marigold/system';
 import { ButtonContext as MarigoldButtonContext } from '../Button/Context';
+import { MediaContext } from '../Media/Context';
+import { Check } from '../icons/Check';
 import { GridSelectionIndicator } from '../utils/GridSelectionIndicator';
 import { useMergedTextSlots } from '../utils/useMergedTextSlots';
 import { useSelectListContext } from './Context';
@@ -32,6 +34,7 @@ interface OptionChildrenProps {
   labelClassName?: string;
   descriptionClassName?: string;
   actionClassName?: string;
+  mediaClassName?: string;
 }
 
 // Inject the option's theme slot classNames: merge into RAC's TextContext (to keep aria wiring) and cascade the action slot class + `ghost` via Marigold's ButtonContext.
@@ -40,6 +43,7 @@ const OptionChildren = ({
   labelClassName,
   descriptionClassName,
   actionClassName,
+  mediaClassName,
 }: OptionChildrenProps) => {
   const textContextValue = useMergedTextSlots({
     label: labelClassName,
@@ -52,17 +56,32 @@ const OptionChildren = ({
     [actionClassName]
   );
 
+  // Placement and bleed for `<Media>` live in the theme's media slot.
+  const mediaContextValue = useMemo(
+    () => ({ className: mediaClassName }),
+    [mediaClassName]
+  );
+
   return (
     <Provider
       values={[
         [TextContext, textContextValue],
         [MarigoldButtonContext, marigoldButtonContextValue],
+        [MediaContext, mediaContextValue],
       ]}
     >
       {children}
     </Provider>
   );
 };
+
+// Grid tiles show a check badge over the image instead of a radio or
+// checkbox. Decorative: the row itself carries aria-selected.
+const TileBadge = ({ className }: { className?: string }) => (
+  <span aria-hidden="true" className={cn(className, 'z-10')}>
+    <Check size="12" strokeWidth="4" />
+  </span>
+);
 
 export const SelectListOption = ({
   children,
@@ -71,7 +90,7 @@ export const SelectListOption = ({
   ref,
   ...props
 }: SelectListOptionProps) => {
-  const { classNames, disabled: listDisabled } = useSelectListContext();
+  const { classNames, disabled: listDisabled, layout } = useSelectListContext();
   const resolvedTextValue =
     textValue ?? (typeof children === 'string' ? children : undefined);
 
@@ -88,16 +107,23 @@ export const SelectListOption = ({
     >
       {({ selectionMode, isSelected, isDisabled }) => (
         <>
-          <GridSelectionIndicator
-            selectionMode={selectionMode}
-            isSelected={isSelected}
-            isDisabled={isDisabled}
-            className={classNames?.indicator}
-          />
+          {layout !== 'grid' ? (
+            <GridSelectionIndicator
+              selectionMode={selectionMode}
+              isSelected={isSelected}
+              isDisabled={isDisabled}
+              className={classNames?.indicator}
+            />
+          ) : (
+            selectionMode !== 'none' && (
+              <TileBadge className={classNames?.indicator} />
+            )
+          )}
           <OptionChildren
             labelClassName={classNames?.label}
             descriptionClassName={classNames?.description}
             actionClassName={classNames?.action}
+            mediaClassName={classNames?.media}
           >
             {children}
           </OptionChildren>

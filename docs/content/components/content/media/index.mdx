@@ -18,7 +18,7 @@ Styling is inferred automatically from the surrounding context. See [Slot-Driven
 
 Put a single `<img>` inside `<Media>`. The image fills the box and keeps its aspect ratio, cropping what doesn't fit. On its own the box takes the size of its parent and the height of the image.
 
-Inside a component that supports it, the component decides the rest, for example where the image goes and at which aspect ratio.
+Inside a component that supports it, the component decides the rest. In a [`<SelectList layout="grid">`](/components/form/selectlist#grid-layout) tile, `<Media>` always comes first, at a 4:3 ratio, whatever order you write the children in.
 
 <GuidelineTiles>
   <Do>
@@ -40,14 +40,17 @@ Inside a component that supports it, the component decides the rest, for example
 By default `<Media>` keeps the padding of the component around it. Set `bleed` to run it to the component's edges instead. Photos usually look best edge to edge, while logos and graphics need the room around them. `bleed` only has an effect inside a component that supports it, and does nothing on its own.
 
 ```tsx
-<Media bleed>
-  <img src="/hall.jpg" alt="" />
-</Media>
+<SelectList.Option id="hall" textValue="Main hall">
+  <Media bleed>
+    <img src="/hall.jpg" alt="" />
+  </Media>
+  <TextValue>Main hall</TextValue>
+</SelectList.Option>
 ```
 
 ## Accessibility
 
-Decide whether the image conveys information. When the text next to it already names the thing, give the image `alt=""` so screen readers skip it. Give it a real `alt` only when it says something the surrounding text does not.
+Decide whether the image conveys information. When the text next to it already names the thing, as in a selection tile, give the image `alt=""` so screen readers skip it. Give it a real `alt` only when it says something the surrounding text does not.
 
 ## Props
 
