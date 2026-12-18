@@ -105,6 +105,8 @@ names that occupy multiple lines are hard to perceive and should be avoided.
 
 For options that need a primary label and a secondary line, compose with `<TextValue>` and `<Description>`. The description is wired to the option's `aria-describedby` automatically.
 
+The demo also shows what `onSubmit` receives. Picking an option submits its `key`, and `value` is `null`. Pressing Enter after typing your own text submits that text as `value`, and `key` is `null`.
+
 <ComponentDemo name="autocomplete-description" />
 
 <GuidelineTiles>

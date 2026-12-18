@@ -12,7 +12,7 @@ interface ComboBoxTrayTrigger {
   trayProps: Pick<TrayTriggerProps, 'open' | 'onOpenChange'>;
   /** Props for the button that opens the tray. */
   triggerProps: RAC.ButtonProps;
-  /** Props for the element that shows the selected value or the placeholder. */
+  /** Props for the element that shows the field's text or the placeholder. */
   valueProps: { id: string };
 }
 
