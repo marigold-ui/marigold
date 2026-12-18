@@ -505,7 +505,6 @@ const RouteContent = ({ route }: { route: string }) => (
   </Panel>
 );
 
-// "Audit log" has no `<Title>`, so its `<main>` is named by `aria-label`.
 const RoutePage = ({ route }: { route: string }) => {
   const untitled = route === '/audit';
 
