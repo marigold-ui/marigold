@@ -1,6 +1,8 @@
 /* eslint-disable testing-library/no-node-access */
 import { render, screen } from '@testing-library/react';
-import { Basic } from './AppShell.stories';
+import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
+import { Basic, RouteFocus, RouteFocusPagePerRoute } from './AppShell.stories';
 
 describe('AppShell', () => {
   test('renders sidebar, header, and main landmarks', () => {
@@ -46,5 +48,113 @@ describe('AppShell', () => {
     const toggle = screen.getByRole('button', { name: /toggle navigation/i });
 
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('AppShell route focus', () => {
+  // StrictMode runs mount effects twice, which is where a first-load guard
+  // breaks. RTL's default render does not, so these tests wrap it.
+  test.each([
+    ['one persistent page', RouteFocus],
+    ['a page per route', RouteFocusPagePerRoute],
+  ])('does not move focus on the initial load with %s', (_, Story) => {
+    render(
+      <StrictMode>
+        <Story.Component />
+      </StrictMode>
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Billing' })
+    ).not.toHaveFocus();
+  });
+
+  test('moves focus to the new page heading on navigation', async () => {
+    const user = userEvent.setup();
+    render(<RouteFocus.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Team members' }));
+
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Team members',
+    });
+    expect(heading).toHaveFocus();
+    expect(heading).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('moves focus when each route renders its own page', async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <RouteFocusPagePerRoute.Component />
+      </StrictMode>
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Team members' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Team members' })
+    ).toHaveFocus();
+  });
+
+  test('falls back to the main landmark on a page without a title', async () => {
+    const user = userEvent.setup();
+    render(<RouteFocusPagePerRoute.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Audit log' }));
+
+    const main = screen.getByRole('main', { name: 'Audit log' });
+    expect(main).toHaveFocus();
+    expect(main).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('removes the fallback tabindex once a later route has a heading', async () => {
+    const user = userEvent.setup();
+    render(<RouteFocus.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Audit log' }));
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1');
+
+    await user.click(screen.getByRole('link', { name: 'Billing' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Billing' })
+    ).toHaveFocus();
+    expect(screen.getByRole('main')).not.toHaveAttribute('tabindex');
+  });
+
+  test('moves focus once a page appears after a loading view', async () => {
+    const user = userEvent.setup();
+    render(<RouteFocusPagePerRoute.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Reports' }));
+    await user.click(screen.getByRole('button', { name: 'Finish loading' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Reports' })
+    ).toHaveFocus();
+  });
+
+  test('moves focus when returning from a route without a page', async () => {
+    const user = userEvent.setup();
+    render(<RouteFocusPagePerRoute.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Reports' }));
+    await user.click(screen.getByRole('link', { name: 'Billing' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Billing' })
+    ).toHaveFocus();
+  });
+
+  test('leaves focus alone without a routeKey', async () => {
+    const user = userEvent.setup();
+    render(<Basic.Component />);
+
+    await user.click(screen.getByRole('link', { name: 'Analytics' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Analytics' })
+    ).not.toHaveFocus();
   });
 });

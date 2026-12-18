@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePageContext } from './Context';
-import { focusLandmark } from './focusLandmark';
+import { focusPage } from './focusPage';
 
 /**
  * Move focus to the top of the page when the route changes, the standard
@@ -8,6 +8,10 @@ import { focusLandmark } from './focusLandmark';
  * keyboard users. The target is the page's `<h1>`, or its `<main>` landmark on
  * a page that has none. `<Page>` owns the heading but is router-agnostic, so the
  * caller supplies the route signal.
+ *
+ * Inside an `<AppShell>`, pass `routeKey` to the shell instead. It needs no
+ * wrapper component and also works when each route renders its own `<Page>`.
+ * This hook is for a `<Page>` used without an `<AppShell>`.
  *
  * On each change the target is made focusable (`tabIndex={-1}`) and focused.
  * The initial mount is skipped, so the first paint never steals focus. When
@@ -38,8 +42,6 @@ import { focusLandmark } from './focusLandmark';
  * </Page>
  * ```
  */
-// TODO(follow-up): a `routeKey` prop on <Page> would remove the null-rendering
-// wrapper every consumer writes (raised in review, out of scope for DST-1492).
 export const usePageFocus = (routeKey: string) => {
   const { titleId, mainRef } = usePageContext();
   const previousRouteKeyRef = useRef(routeKey);
@@ -56,24 +58,6 @@ export const usePageFocus = (routeKey: string) => {
       return;
     }
 
-    const heading = document.getElementById(titleId);
-    if (heading) {
-      if (addedTabIndexRef.current) {
-        mainRef.current?.removeAttribute('tabindex');
-        addedTabIndexRef.current = false;
-      }
-      // Headings are not focusable by default.
-      heading.tabIndex = -1;
-      heading.focus();
-      return;
-    }
-
-    const main = mainRef.current;
-    if (!main) {
-      return;
-    }
-    if (focusLandmark(main)) {
-      addedTabIndexRef.current = true;
-    }
+    focusPage(titleId, mainRef.current, addedTabIndexRef);
   }, [routeKey, titleId, mainRef]);
 };

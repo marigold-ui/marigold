@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
@@ -452,3 +453,152 @@ ScrollingSidebar.test(
     );
   }
 );
+
+// Route focus
+// ---------------
+const routeLabels: Record<string, string> = {
+  '/billing': 'Billing',
+  '/team': 'Team members',
+  '/audit': 'Audit log',
+  '/reports': 'Reports',
+};
+
+const RouteFocusFrame = ({
+  route,
+  navigate,
+  children,
+}: {
+  route: string;
+  navigate: (path: string) => void;
+  children: ReactNode;
+}) => (
+  <RouterProvider navigate={navigate}>
+    <AppShell routeKey={route}>
+      <Sidebar>
+        <Sidebar.Header>
+          <Text weight="bold" fontSize="lg">
+            reservix
+          </Text>
+        </Sidebar.Header>
+        <Sidebar.Nav current={route} aria-label="Sections">
+          {Object.entries(routeLabels).map(([path, label]) => (
+            <Sidebar.Item key={path} href={path}>
+              {label}
+            </Sidebar.Item>
+          ))}
+        </Sidebar.Nav>
+      </Sidebar>
+      {children}
+    </AppShell>
+  </RouterProvider>
+);
+
+// The button shows that the next `Tab` after a navigation lands in the page.
+const RouteContent = ({ route }: { route: string }) => (
+  <Panel>
+    <Panel.Content>
+      <Text>Route: {route}</Text>
+      <Button>Export</Button>
+    </Panel.Content>
+  </Panel>
+);
+
+// One `<Page>` for every route. Only its content changes.
+const PersistentPage = ({ route }: { route: string }) => {
+  const untitled = route === '/audit';
+
+  return (
+    <Page aria-label={untitled ? routeLabels[route] : undefined}>
+      {!untitled && (
+        <Page.Header>
+          <Title>{routeLabels[route]}</Title>
+        </Page.Header>
+      )}
+      <RouteContent route={route} />
+    </Page>
+  );
+};
+
+const TitledScreen = ({ route }: { route: string }) => (
+  <Page>
+    <Page.Header>
+      <Title>{routeLabels[route]}</Title>
+    </Page.Header>
+    <RouteContent route={route} />
+  </Page>
+);
+
+const AuditScreen = () => (
+  <Page aria-label="Audit log">
+    <RouteContent route="/audit" />
+  </Page>
+);
+
+// Renders no `<Page>` until loaded, like a route guard or a data loader.
+const ReportsScreen = () => {
+  const [loaded, setLoaded] = useState(false);
+
+  if (!loaded) {
+    return (
+      <div className="p-4 [grid-area:main]">
+        <Button onPress={() => setLoaded(true)}>Finish loading</Button>
+      </div>
+    );
+  }
+
+  return <TitledScreen route="/reports" />;
+};
+
+// Every route renders its own `<Page>`, which remounts on navigation.
+const RouteScreen = ({ route }: { route: string }) => {
+  switch (route) {
+    case '/audit':
+      return <AuditScreen />;
+    case '/reports':
+      return <ReportsScreen />;
+    default:
+      return <TitledScreen key={route} route={route} />;
+  }
+};
+
+/**
+ * `routeKey` moves focus to the new page's `<h1>` on every navigation, so
+ * screen-reader and keyboard users notice the new screen. Here one `<Page>`
+ * stays mounted and only its content changes. "Audit log" has no `<Title>`,
+ * so focus falls back to its `<main>`. The initial load leaves focus alone.
+ *
+ * The focus moves are invisible, so `AppShell.test.tsx` covers them by
+ * rendering this story.
+ */
+export const RouteFocus = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: function Render() {
+    const [route, setRoute] = useState('/billing');
+
+    return (
+      <RouteFocusFrame route={route} navigate={setRoute}>
+        <PersistentPage route={route} />
+      </RouteFocusFrame>
+    );
+  },
+});
+
+/**
+ * The same with a `<Page>` per route, which remounts on every navigation. The
+ * shell stays mounted, so it still notices the change. "Reports" shows a
+ * loading view first, and focus moves once its `<Page>` appears.
+ */
+export const RouteFocusPagePerRoute = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: function Render() {
+    const [route, setRoute] = useState('/billing');
+
+    return (
+      <RouteFocusFrame route={route} navigate={setRoute}>
+        <RouteScreen route={route} />
+      </RouteFocusFrame>
+    );
+  },
+});
