@@ -54,3 +54,18 @@ Marigold app, so they follow one set of rules. They all belong to one invented c
 13. **No new raw `className`.** One avatar `<img>` per place is tolerated until Marigold has
     an Avatar, and so is a media `<img>` filling an `Aspect` until Marigold has an image
     component.
+
+## Smoke test and screenshots
+
+CI opens every page in this folder on a production build (`docs/e2e/examples.spec.ts`). A page
+fails when it logs an error or scrolls sideways at 390px. New pages are found on their own. A page
+under `[id]` needs a link from its parent page. Run it with
+`pnpm build:docs && pnpm --filter @marigold/docs test:e2e`.
+
+The same test archives each page at desktop width for Chromatic. The workflow that compares the
+screenshots is `visual-regression-tests-examples.yml`, its header says how to switch it on. The
+test fixes "today" (`docs/e2e/today.ts`), so relative dates look the same in every run.
+
+A `TimeField` in an example sets `hourCycle={24}`. Node and the browser put a different space
+before AM and PM, so a 12-hour field fails to hydrate. This is a workaround until DST-2079 is
+fixed.

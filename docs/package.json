@@ -8,6 +8,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
     "postinstall": "fumadocs-mdx && pnpm build:registry",
     "lint": "eslint",
@@ -68,6 +69,8 @@
     "zod-form-data": "3.0.4"
   },
   "devDependencies": {
+    "@chromatic-com/playwright": "1.1.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/webpack": "^4.3.3",
     "@types/mdast": "^4.0.4",
     "@types/mdx": "^2.0.13",

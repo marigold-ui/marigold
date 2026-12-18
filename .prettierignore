@@ -20,8 +20,10 @@ coverage
 dist
 docs/.cache
 docs/.source
+docs/playwright-report
 docs/public
 docs/public/render-page.js.map
+docs/test-results
 LICENSE
 storybook-static
 pnpm-lock.yaml
