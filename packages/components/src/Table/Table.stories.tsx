@@ -25,6 +25,7 @@ import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import {
+  alpha,
   expectFocusRingContrast,
   expectInsetFocusRingContrast,
   expectRowRingContrast,
@@ -5486,5 +5487,64 @@ EditableCell.test(
         await waitFor(() => expectFocusRingContrast(button));
       });
     }
+  }
+);
+
+/**
+ * A disabled group row disables its expand button too (React Aria passes the
+ * row's disabled state to the chevron slot). The button has no surface, so
+ * disabled it takes the ghost treatment: no fill, a faded caret. DST-2073.
+ */
+export const ExpandableRowsDisabled = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { treeColumn: 'clearing', disabledBehavior: 'all' },
+  render: args => (
+    <Table aria-label="Clearings" {...args}>
+      <Table.Header>
+        <Table.Column id="clearing" rowHeader>
+          Clearing no.
+        </Table.Column>
+        <Table.Column id="event">Event</Table.Column>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row id="run-2026-07-01">
+          <Table.Cell>Settlement run 1 Jul 2026</Table.Cell>
+          <Table.Cell>—</Table.Cell>
+          <Table.Row id="CLR-10231">
+            <Table.Cell>CLR-10231</Table.Cell>
+            <Table.Cell>Night market</Table.Cell>
+          </Table.Row>
+        </Table.Row>
+        <Table.Row id="run-2026-06-01" disabled>
+          <Table.Cell>Settlement run 1 Jun 2026</Table.Cell>
+          <Table.Cell>—</Table.Cell>
+          <Table.Row id="CLR-10101">
+            <Table.Cell>CLR-10101</Table.Cell>
+            <Table.Cell>Spring fair</Table.Cell>
+          </Table.Row>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  ),
+});
+
+ExpandableRowsDisabled.test(
+  'A disabled row shows its expand button without a fill',
+  async ({ canvas }) => {
+    const enabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jul 2026'));
+    const disabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jun 2026'));
+
+    await expect(disabled).toBeDisabled();
+    // The reference: the enabled caret is opaque and has no fill.
+    await expect(alpha(getComputedStyle(enabled).color)).toBe(1);
+    await expect(getComputedStyle(enabled).backgroundColor).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+
+    const style = getComputedStyle(disabled);
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(alpha(style.color)).toBeLessThan(1);
+    await expect(style.cursor).toBe('not-allowed');
   }
 );
