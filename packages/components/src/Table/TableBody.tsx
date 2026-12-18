@@ -5,9 +5,10 @@ import { cn } from '@marigold/system';
 import { Skeleton } from '../Skeleton/Skeleton';
 import {
   alignInCell,
-  isEmptyCollection,
   lineBox,
+  skeletonCount,
   skeletonKey,
+  skeletonsShown,
 } from '../utils/skeleton.utils';
 import {
   TableSkeletonShapesContext,
@@ -39,9 +40,6 @@ export interface TableBodyProps<T extends object = object> extends Omit<
   skeletonRowCount?: number;
 }
 
-// A negative or fractional count would hide the empty state or break the rows.
-const rowCount = (count?: number) => Math.max(0, Math.floor(count ?? 0));
-
 /**
  * How many skeleton rows the body shows: its `skeletonRowCount` while the
  * table is loading and the body has no rows yet, else 0. Shared with `Table`,
@@ -50,10 +48,7 @@ const rowCount = (count?: number) => Math.max(0, Math.floor(count ?? 0));
 export const skeletonRowsShown = <T extends object>(
   loading: boolean,
   { skeletonRowCount, items, children }: TableBodyProps<T>
-) =>
-  loading && isEmptyCollection({ items, children })
-    ? rowCount(skeletonRowCount)
-    : 0;
+) => skeletonsShown(loading, skeletonRowCount, { items, children });
 
 // One line box per bar, so stacked bars are spaced like the text. The last of
 // several ends shorter, like a paragraph.
@@ -111,7 +106,9 @@ const TableBody = <T extends object = object>({
   } = useTableSkeletonContext();
 
   const count =
-    skeletonRowCount === undefined ? undefined : rowCount(skeletonRowCount);
+    skeletonRowCount === undefined
+      ? undefined
+      : skeletonCount(skeletonRowCount);
   useLayoutEffect(() => {
     onSkeletonRowCountChange(count);
     return () => onSkeletonRowCountChange(undefined);
