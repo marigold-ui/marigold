@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { useDragAndDrop } from 'react-aria-components/useDragAndDrop';
 import { expect, fn, mocked, screen, waitFor, within } from 'storybook/test';
@@ -2156,7 +2156,7 @@ const OrganizersTable = ({
     </Table.Header>
     <Table.Body>
       {Array.from({ length: rows }, (_, i) => i + 1).map(id => (
-        <Table.Row key={id}>
+        <Table.Row key={id} id={id}>
           <Table.Cell>{`Organizer ${id}`}</Table.Cell>
           <Table.Cell>Freiburg im Breisgau</Table.Cell>
           <Table.Cell>{`contact${id}@example.com`}</Table.Cell>
@@ -2383,6 +2383,241 @@ export const Mobile = meta.story({
     </Panel>
   ),
 });
+
+/**
+ * Where a Table puts its `actionBar`, one case per box, with rows already
+ * selected so every case shows the bar. A table that fits centres the bar on
+ * itself. One that scrolls sideways centres it in what the reader can see and
+ * keeps it there while the columns scroll under it, at the start of the scroll
+ * as at the end. A bar wider than that space scrolls its own actions.
+ */
+const ActionBarCase = ({
+  title,
+  width,
+  scrollToEnd,
+  actions = ['Delete'],
+  ...props
+}: TableProps & {
+  title: string;
+  width?: string;
+  scrollToEnd?: boolean;
+  actions?: string[];
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The scroll area only exists once the table has measured itself, so wait
+  // for it rather than scrolling a box that isn't there yet.
+  useEffect(() => {
+    if (!scrollToEnd) return;
+    let frame = 0;
+    const scroll = () => {
+      const area = ref.current?.querySelector<HTMLElement>('[data-scrolls]');
+      if (!area) {
+        frame = requestAnimationFrame(scroll);
+        return;
+      }
+      area.scrollLeft = area.scrollWidth;
+    };
+    scroll();
+    return () => cancelAnimationFrame(frame);
+  }, [scrollToEnd]);
+
+  return (
+    <div ref={ref} className={width}>
+      <Panel>
+        <Panel.Header>
+          <Title>{title}</Title>
+        </Panel.Header>
+        <Panel.Content bleed>
+          <OrganizersTable
+            {...props}
+            aria-label={title}
+            rows={4}
+            selectionMode="multiple"
+            defaultSelectedKeys={new Set([1, 2])}
+            actionBar={() => (
+              <ActionBar>
+                {actions.map(action => (
+                  <Button key={action}>{action}</Button>
+                ))}
+              </ActionBar>
+            )}
+          />
+        </Panel.Content>
+      </Panel>
+    </div>
+  );
+};
+
+export const ActionBarWhileScrolling = meta.story({
+  tags: ['component-test'],
+  parameters: { surface: false },
+  render: args => (
+    <Stack space={6}>
+      <ActionBarCase {...args} title="Fits" />
+      <ActionBarCase
+        {...args}
+        title="Scrolls, at the start"
+        width="w-[390px]"
+      />
+      <ActionBarCase
+        {...args}
+        title="Scrolls, at the end"
+        width="w-[390px]"
+        scrollToEnd
+      />
+      <div dir="rtl">
+        <I18nProvider locale="he-IL">
+          <ActionBarCase
+            {...args}
+            title="Scrolls, right to left"
+            width="w-[390px]"
+          />
+        </I18nProvider>
+      </div>
+      {/* German, as its longer selection count leaves the actions less room. */}
+      <I18nProvider locale="de-DE">
+        <ActionBarCase
+          {...args}
+          title="Bar wider than the visible width"
+          width="w-[320px]"
+          actions={['Archive', 'Export', 'Delete']}
+        />
+      </I18nProvider>
+    </Stack>
+  ),
+});
+
+const barOf = (table: HTMLElement) => {
+  // Each bar renders after its own table, inside the same panel.
+  const bar = table
+    .closest('[data-panel]')!
+    .querySelector<HTMLElement>('[data-actionbar]');
+  expect(bar).not.toBeNull();
+  return bar!;
+};
+
+// What the reader sees of a box: inside its borders and without a scrollbar,
+// which is what the bar centres in. 1px absorbs subpixel rounding.
+const expectCentredIn = (bar: HTMLElement, area: HTMLElement) => {
+  const box = bar.getBoundingClientRect();
+  const left = area.getBoundingClientRect().left + area.clientLeft;
+  const right = left + area.clientWidth;
+
+  expect(box.left).toBeGreaterThanOrEqual(left - 1);
+  expect(box.right).toBeLessThanOrEqual(right + 1);
+  expect(
+    Math.abs(box.left + box.width / 2 - (left + right) / 2)
+  ).toBeLessThanOrEqual(1);
+};
+
+const scrollAreaOf = (table: HTMLElement) =>
+  waitFor(() => {
+    const el = table.closest<HTMLElement>('[data-scrolls]');
+    expect(el).not.toBeNull();
+    return el!;
+  });
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar on a table that fits',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', { name: 'Fits' });
+    const bar = await waitFor(() => barOf(table));
+
+    expect(table.closest('[data-scrolls]')).toBeNull();
+    await waitFor(() => expectCentredIn(bar, table));
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar in the visible width while the table scrolls',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    await step('at the start of the scroll', async () => {
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the start' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
+      expect(scroll.scrollWidth).toBeGreaterThan(scroll.clientWidth);
+      expect(scroll.scrollLeft).toBe(0);
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+
+    await step('at the end of the scroll', async () => {
+      const table = canvas.getByRole('grid', { name: 'Scrolls, at the end' });
+      const scroll = await scrollAreaOf(table);
+      const bar = await waitFor(() => barOf(table));
+
+      // The story scrolls this one to the end itself.
+      await waitFor(() =>
+        expect(scroll.scrollLeft + scroll.clientWidth).toBeGreaterThanOrEqual(
+          scroll.scrollWidth - 1
+        )
+      );
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Centres the action bar right to left too',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step }) => {
+    const table = canvas.getByRole('grid', { name: 'Scrolls, right to left' });
+    const scroll = await scrollAreaOf(table);
+    const bar = await waitFor(() => barOf(table));
+
+    await step('at the start of the scroll', async () => {
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+
+    await step('at the end of the scroll', async () => {
+      // Right to left, scrolling toward the end runs negative.
+      scroll.scrollLeft = -scroll.scrollWidth;
+      await waitFor(() => expect(scroll.scrollLeft).toBeLessThan(0));
+      await waitFor(() => expectCentredIn(bar, scroll));
+    });
+  }
+);
+
+ActionBarWhileScrolling.test(
+  'Keeps a bar wider than the visible width inside it',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid', {
+      name: 'Bar wider than the visible width',
+    });
+    const scroll = await scrollAreaOf(table);
+    const bar = await waitFor(() => barOf(table));
+
+    await waitFor(() => expectCentredIn(bar, scroll));
+    // Its content stays clear of the edge fade on both sides. Without
+    // scroll-driven animations there is no fade to stay clear of.
+    const fade = CSS.supports('animation-timeline: scroll()')
+      ? parseFloat(
+          getComputedStyle(scroll).getPropertyValue('--sc-mask-width')
+        ) * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      : 0;
+    const padding = parseFloat(getComputedStyle(bar).paddingInlineStart);
+    const barRect = bar.getBoundingClientRect();
+    const areaLeft = scroll.getBoundingClientRect().left + scroll.clientLeft;
+    expect(barRect.left + padding - areaLeft).toBeGreaterThanOrEqual(fade - 1);
+    expect(
+      areaLeft + scroll.clientWidth - (barRect.right - padding)
+    ).toBeGreaterThanOrEqual(fade - 1);
+    // The actions it can't show scroll inside the bar instead.
+    const toolbar = within(bar).getByRole('toolbar');
+    expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
+    // The first one shows in full, so the reader can tell there are actions.
+    const view = toolbar.getBoundingClientRect();
+    const first = within(toolbar)
+      .getByRole('button', { name: 'Archive' })
+      .getBoundingClientRect();
+    expect(first.left).toBeGreaterThanOrEqual(view.left - 1);
+    expect(first.right).toBeLessThanOrEqual(view.right + 1);
+  }
+);
 
 /**
  * A long table in a narrow box with a fixed height, so it scrolls both ways.

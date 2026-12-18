@@ -22,7 +22,7 @@ export const ActionBar: ThemeComponent<'ActionBar'> = {
   toolbar: cva({
     base: [
       'flex items-center gap-1',
-      'flex-1 justify-center',
+      'flex-1 justify-center-safe',
       'overflow-x-auto',
       'p-1 -m-1',
     ],
