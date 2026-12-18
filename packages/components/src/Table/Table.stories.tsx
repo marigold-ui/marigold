@@ -25,6 +25,7 @@ import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import {
+  alpha,
   expectFocusRingContrast,
   expectInsetFocusRingContrast,
   expectRowRingContrast,
@@ -5204,14 +5205,6 @@ export const ExpandableRowsDisabled = meta.story({
 ExpandableRowsDisabled.test(
   'A disabled row shows its expand button without a fill',
   async ({ canvas }) => {
-    const alpha = (color: string) => {
-      const match =
-        color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ??
-        color.match(/^rgba\((?:[^,]+,){3}\s*([\d.]+)()\)$/);
-      if (!match) return 1;
-      return match[2] === '%' ? Number(match[1]) / 100 : Number(match[1]);
-    };
-
     const enabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jul 2026'));
     const disabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jun 2026'));
 
