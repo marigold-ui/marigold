@@ -243,6 +243,7 @@ export type Theme = {
     > & {
       header?: ComponentStyleFunction<string, string>;
       count?: ComponentStyleFunction<string, string>;
+      media?: ComponentStyleFunction<string, string>;
     };
     NumberField?: Record<
       'group' | 'stepper' | 'input',

@@ -13,7 +13,7 @@ export interface MediaProps extends SlotProps {
   /**
    * Run the media to the edges of the surrounding container instead of
    * keeping its padding. Only has an effect inside a container that supports
-   * it.
+   * it, such as a `<SelectList layout="grid">` option.
    * @default false
    */
   bleed?: boolean;
@@ -23,8 +23,8 @@ export interface MediaProps extends SlotProps {
 
 /**
  * A role primitive for an image or other visual. On its own it renders a
- * cropped box; inside a container that supports it, it takes its size and
- * position from that container.
+ * cropped box; inside a container (e.g. a grid `SelectList.Option`) it takes
+ * its size and position from that container.
  */
 const Media = ({ ref: refProp, ...inputProps }: MediaProps) => {
   const [merged, ref] = useContextProps(

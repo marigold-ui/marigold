@@ -5,6 +5,7 @@ import { Description } from '../Description/Description';
 import { Dialog } from '../Dialog/Dialog';
 import { Form } from '../Form/Form';
 import { Inline } from '../Inline/Inline';
+import { Media } from '../Media/Media';
 import { ActionMenu } from '../Menu/ActionMenu';
 import { Menu } from '../Menu/Menu';
 import { Stack } from '../Stack/Stack';
@@ -903,6 +904,166 @@ export const BorderedWithSelectAll = meta.story({
     allowSelectAll: true,
   },
   render: renderAddOns,
+});
+
+// Inline SVG thumbnails in mixed aspect ratios (a wide banner next to square
+// logos), so the grid story shows how a fixed-ratio box with `object-contain`
+// keeps tiles even. Data URIs keep the story offline.
+const thumbnail = (width: number, height: number, fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" rx="8" fill="${fill}"/></svg>`
+  )}`;
+
+const libraryImages = [
+  {
+    id: 'logo-square',
+    name: 'logo-square.png',
+    src: thumbnail(120, 120, '#ea580c'),
+  },
+  {
+    id: 'logo-round',
+    name: 'logo-round.png',
+    src: thumbnail(120, 120, '#0f766e'),
+  },
+  {
+    id: 'header-banner',
+    name: 'header-banner.png',
+    src: thumbnail(350, 100, '#1d4ed8'),
+    reason: 'Too wide for this slot (2344 × 613 px)',
+  },
+  { id: 'icon-dark', name: 'icon-dark.png', src: thumbnail(96, 96, '#18181b') },
+  {
+    id: 'icon-light',
+    name: 'icon-light.png',
+    src: thumbnail(96, 96, '#a1a1aa'),
+  },
+  {
+    id: 'strip-wide',
+    name: 'strip-wide.png',
+    src: thumbnail(400, 120, '#7c3aed'),
+    reason: 'Too wide for this slot (1125 × 432 px)',
+  },
+];
+
+export const GridLayout = meta.story({
+  tags: ['component-test'],
+  args: {
+    onChange: fn(),
+  },
+  // `orientation` comes from the meta args, and grid layout rejects it at the
+  // type level, so it is dropped before the spread.
+  render: ({ orientation: _orientation, ...args }) => (
+    <SelectList
+      {...args}
+      layout="grid"
+      label="Apple logo / icon"
+      description="Choose the image for this slot."
+      defaultSelectedKeys={['logo-square']}
+      disabledKeys={libraryImages
+        .filter(image => image.reason)
+        .map(image => image.id)}
+    >
+      {libraryImages.map(image => (
+        <SelectList.Option key={image.id} id={image.id} textValue={image.name}>
+          <Media>
+            <img src={image.src} alt="" />
+          </Media>
+          <TextValue>{image.name}</TextValue>
+          {image.reason && <Description>{image.reason}</Description>}
+        </SelectList.Option>
+      ))}
+    </SelectList>
+  ),
+});
+
+GridLayout.test(
+  'selects a tile on click and notifies onChange',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ args, canvas, userEvent }) => {
+    const tile = await canvas.findByRole('row', { name: /logo-round/i });
+
+    await userEvent.click(tile);
+
+    await expect(tile).toHaveAttribute('aria-selected', 'true');
+    await expect(args.onChange).toHaveBeenCalledWith('logo-round');
+  }
+);
+
+GridLayout.test(
+  'a disabled tile shows its reason and cannot be selected',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ args, canvas, userEvent }) => {
+    const banner = await canvas.findByRole('row', { name: /header-banner/i });
+
+    await userEvent.click(banner);
+
+    await expect(banner).toHaveAttribute('aria-disabled', 'true');
+    await expect(banner).not.toHaveAttribute('aria-selected', 'true');
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await expect(banner).toHaveTextContent(/too wide for this slot/i);
+  }
+);
+
+export const GridLayoutBleed = meta.story({
+  tags: ['component-test'],
+  args: {
+    onChange: fn(),
+    variant: 'bordered',
+  },
+  render: ({ orientation: _orientation, ...args }) => (
+    <SelectList
+      {...args}
+      layout="grid"
+      label="Apple logo / icon"
+      defaultSelectedKeys={['logo-square']}
+      disabledKeys={libraryImages
+        .filter(image => image.reason)
+        .map(image => image.id)}
+    >
+      {libraryImages.map(image => (
+        <SelectList.Option key={image.id} id={image.id} textValue={image.name}>
+          {/* Source order does not matter: the tile always leads with the image. */}
+          <TextValue>{image.name}</TextValue>
+          <Media bleed>
+            <img src={image.src} alt="" />
+          </Media>
+        </SelectList.Option>
+      ))}
+    </SelectList>
+  ),
+});
+
+GridLayoutBleed.test(
+  'runs a bled image to the tile edges and puts it first',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const tile = await canvas.findByRole('row', { name: /logo-round/i });
+    const media = tile.querySelector('[data-bleed]');
+    await expect(media).not.toBeNull();
+    const tileBox = tile.getBoundingClientRect();
+    const mediaBox = media!.getBoundingClientRect();
+
+    await expect(mediaBox.left).toBeCloseTo(tileBox.left, 0);
+    await expect(mediaBox.right).toBeCloseTo(tileBox.right, 0);
+    await expect(mediaBox.top).toBeCloseTo(tileBox.top, 0);
+  }
+);
+
+export const GridLayoutBordered = meta.story({
+  ...GridLayout.input,
+  args: {
+    ...GridLayout.input.args,
+    variant: 'bordered',
+  },
+});
+
+export const GridLayoutMultiple = meta.story({
+  ...GridLayout.input,
+  args: {
+    ...GridLayout.input.args,
+    selectionMode: 'multiple',
+    allowSelectAll: true,
+  },
 });
 
 export const WithCustomPadding = meta.story({

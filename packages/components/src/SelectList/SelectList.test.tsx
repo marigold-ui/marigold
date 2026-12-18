@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { vi } from 'vitest';
@@ -14,6 +14,8 @@ import {
   Bordered,
   Disabled,
   EmptyState,
+  GridLayout,
+  GridLayoutMultiple,
   Horizontal,
   WithActionMenu,
   WithError,
@@ -357,6 +359,148 @@ describe('SelectList', () => {
 
       expect(document.activeElement).toBe(standardRow);
       /* eslint-enable testing-library/no-node-access */
+    });
+  });
+
+  describe('grid layout', () => {
+    // Narrow enough that the six story tiles wrap onto more than one row.
+    const Narrow = ({ children }: { children: ReactNode }) => (
+      <div style={{ width: 600 }}>{children}</div>
+    );
+
+    // Tiles that share the first tile's top edge make up the first row.
+    const firstRowLength = (rows: HTMLElement[]) => {
+      const top = rows[0].getBoundingClientRect().top;
+      return rows.filter(
+        row => Math.abs(row.getBoundingClientRect().top - top) < 1
+      ).length;
+    };
+
+    test('lays the options out as a wrapping grid', () => {
+      render(<GridLayout.Component />, { wrapper: Narrow });
+
+      const grid = screen.getByRole('grid');
+      const rows = screen.getAllByRole('row');
+
+      expect(getComputedStyle(grid).display).toBe('grid');
+      expect(firstRowLength(rows)).toBeGreaterThan(1);
+      expect(firstRowLength(rows)).toBeLessThan(rows.length);
+    });
+
+    test('keeps the list layout by default', () => {
+      render(<Basic.Component />);
+
+      const grid = screen.getByRole('grid');
+
+      expect(getComputedStyle(grid).display).toBe('flex');
+    });
+
+    test('moves focus in two dimensions with the arrow keys', async () => {
+      render(<GridLayout.Component />, { wrapper: Narrow });
+      const rows = screen.getAllByRole('row');
+      const columns = firstRowLength(rows);
+
+      await user.tab();
+      expect(rows[0]).toHaveFocus();
+
+      await user.keyboard('{ArrowRight}');
+      expect(rows[1]).toHaveFocus();
+
+      await user.keyboard('{ArrowLeft}');
+      await user.keyboard('{ArrowDown}');
+      // Focus lands on a later row in the same column.
+      const below = rows.find(row => row.matches(':focus'));
+      expect(below).toBeDefined();
+      expect(rows.indexOf(below!)).toBeGreaterThanOrEqual(columns);
+      expect(
+        Math.abs(
+          below!.getBoundingClientRect().left -
+            rows[0].getBoundingClientRect().left
+        )
+      ).toBeLessThan(1);
+
+      await user.keyboard('{ArrowUp}');
+      expect(rows[0]).toHaveFocus();
+    });
+
+    test('ignores orientation and flows row by row', () => {
+      render(
+        <MarigoldProvider theme={theme}>
+          <SelectList
+            aria-label="Images"
+            layout="grid"
+            // @ts-expect-error grid layout rejects `orientation` at the type level
+            orientation="horizontal"
+          >
+            <SelectList.Option id="a" textValue="A" />
+            <SelectList.Option id="b" textValue="B" />
+          </SelectList>
+        </MarigoldProvider>
+      );
+
+      const grid = screen.getByRole('grid');
+
+      expect(grid).toHaveAttribute('data-orientation', 'vertical');
+    });
+
+    test('selects several tiles and all of them with select-all', async () => {
+      const onChange = vi.fn();
+      render(<GridLayoutMultiple.Component onChange={onChange} />);
+
+      await user.click(screen.getByRole('row', { name: /logo-round/i }));
+
+      expect(onChange).toHaveBeenLastCalledWith(['logo-square', 'logo-round']);
+
+      await user.click(screen.getByRole('checkbox', { name: /select all/i }));
+
+      // Disabled tiles are not selectable, so select-all skips them.
+      expect(onChange).toHaveBeenLastCalledWith([
+        'logo-square',
+        'logo-round',
+        'icon-dark',
+        'icon-light',
+      ]);
+    });
+
+    test('keeps an inset image inside the tile padding by default', () => {
+      render(<GridLayout.Component />);
+
+      const tile = screen.getByRole('row', { name: /logo-round/i });
+      /* eslint-disable testing-library/no-node-access */
+      const media = tile.querySelector('img')!.parentElement!;
+      /* eslint-enable testing-library/no-node-access */
+
+      expect(media).not.toHaveAttribute('data-bleed');
+      expect(media.getBoundingClientRect().left).toBeGreaterThan(
+        tile.getBoundingClientRect().left
+      );
+    });
+
+    test('shows a check badge instead of a radio or checkbox', () => {
+      render(<GridLayoutMultiple.Component />);
+
+      const tile = screen.getByRole('row', { name: /logo-round/i });
+
+      // Only select-all is a checkbox; the badge is decorative and the row
+      // carries the selection state.
+      expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+      expect(within(tile).queryByRole('checkbox')).not.toBeInTheDocument();
+      expect(within(tile).queryByRole('radio')).not.toBeInTheDocument();
+    });
+
+    test('fades the media of a disabled tile', () => {
+      render(<GridLayout.Component />);
+
+      const banner = screen.getByRole('row', { name: /header-banner/i });
+      const square = screen.getByRole('row', { name: /logo-square/i });
+
+      /* eslint-disable testing-library/no-node-access */
+      const bannerMedia = banner.querySelector('img')!.parentElement!;
+      const squareMedia = square.querySelector('img')!.parentElement!;
+      /* eslint-enable testing-library/no-node-access */
+
+      expect(getComputedStyle(bannerMedia).opacity).toBe('0.5');
+      expect(getComputedStyle(squareMedia).opacity).toBe('1');
     });
   });
 
