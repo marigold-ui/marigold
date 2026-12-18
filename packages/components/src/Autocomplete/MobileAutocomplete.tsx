@@ -81,11 +81,15 @@ const MobileAutocomplete = ({
 }: MobileAutocompleteProps) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
-  const { triggerProps, valueProps } = useComboBoxTrayTrigger();
-  const onOpenChange = useComboBoxTrayCommit();
+  const { trayProps, triggerProps, valueProps } = useComboBoxTrayTrigger();
+  const commit = useComboBoxTrayCommit();
+  const onOpenChange = (isOpen: boolean) => {
+    trayProps.onOpenChange?.(isOpen);
+    commit(isOpen);
+  };
 
   return (
-    <Tray.Trigger onOpenChange={onOpenChange}>
+    <Tray.Trigger open={trayProps.open} onOpenChange={onOpenChange}>
       <RACButton {...triggerProps} className="group/trigger outline-none">
         <MobileAutocompleteTrigger
           placeholder={placeholder}

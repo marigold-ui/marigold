@@ -1,11 +1,15 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type RAC from 'react-aria-components';
 import { ButtonContext } from 'react-aria-components/Button';
 import { InputContext } from 'react-aria-components/Input';
 import { useSlottedContext } from 'react-aria-components/slots';
+import type { TrayTriggerProps } from '../Tray/TrayTrigger';
+import { openOnArrowKeys } from './openOnArrowKeys';
 import { joinIds } from './useLabelAddon';
 
 interface ComboBoxTrayTrigger {
+  /** Props for the `Tray.Trigger` around the button and the tray. */
+  trayProps: Pick<TrayTriggerProps, 'open' | 'onOpenChange'>;
   /** Props for the button that opens the tray. */
   triggerProps: RAC.ButtonProps;
   /** Props for the element that shows the field's text or the placeholder. */
@@ -25,6 +29,7 @@ interface ComboBoxTrayTrigger {
  */
 export const useComboBoxTrayTrigger = (): ComboBoxTrayTrigger => {
   const valueId = useId();
+  const [open, setOpen] = useState(false);
   const button = useSlottedContext(ButtonContext);
   const input = useSlottedContext(InputContext);
 
@@ -32,7 +37,9 @@ export const useComboBoxTrayTrigger = (): ComboBoxTrayTrigger => {
   const labelledBy = input?.['aria-labelledby'];
 
   return {
+    trayProps: { open, onOpenChange: setOpen },
     triggerProps: {
+      onKeyDown: openOnArrowKeys(() => setOpen(true)),
       excludeFromTabOrder: false,
       'aria-label': label,
       'aria-labelledby': joinIds(
