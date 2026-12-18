@@ -112,11 +112,7 @@ Some limits to know about:
 
 ## Under the hood
 
-- **`collapsed` padding.** `<Panel p="collapsed">` resolved the token to a variable that does not exist, and the padding fell back to `0` by accident. It now resolves to `--spacing-collapsed`, with the same result on screen. `@marigold/system` 18.1.0 exports the `isAxislessToken` predicate behind the fix, which recognizes tokens like `collapsed` that have no horizontal and vertical variant. `<SelectList>` uses the same check for its `p` prop.
-- **Theme authors.** `@marigold/theme-rui` 6.1.0 removes `--spacing-collapsed-x` and `--spacing-collapsed-y`. Nothing referenced them. A theme now declares `--spacing-collapsed` only. It adds the `ListView` styles, and the theme keys `treeIndent` and `expandButton` for expandable table rows.
-- **No z-index in theme styles.** Stacking order is a guarantee of the component, not of a theme. A duplicated `z-10` on `<ToggleButton>` was removed, and `pnpm check:theme-zindex` now fails CI on any z-index in a `*.styles.ts` file. Nothing changes on screen.
-- **No i18n imports from the shell.** A check now fails CI if `@marigold/components` takes `I18nProvider`, `useLocale` or `isRTL` from `@react-aria/i18n` instead of `react-aria-components`.
-- **`@marigold/icons` 2.0.1** only updates its dependency on `@marigold/system`.
+- **Theme authors.** `@marigold/theme-rui` 6.1.0 adds the `ListView` styles and the `treeIndent` and `expandButton` keys for expandable table rows. A theme now declares only `--spacing-collapsed`. The `-x` and `-y` variants are gone.
 
 ---
 
