@@ -122,10 +122,10 @@ Stacking order is a convention applied **in component source**, never in a theme
 There is deliberately no `z-20`. `z-100` exists once, on the `ui-touch-hitbox` utility in
 `themes/theme-rui/src/ui.css`. To see who sits where: `grep -rnE '\bz-[0-9]' packages/components/src`.
 
-## A new component lives in eight places
+## A new component lives in nine places
 
 Missing one fails late: no theme type fails typecheck, no barrel line ships nothing, no
-`meta.json` entry hides the docs page.
+`meta.json` entry hides the docs page, no snapshot entry fails the tree-shaking check in CI.
 
 | File                                                 | What                                                    |
 | ---------------------------------------------------- | ------------------------------------------------------- |
@@ -137,6 +137,7 @@ Missing one fails late: no theme type fails typecheck, no barrel line ships noth
 | `packages/components/src/<Name>/<Name>.stories.tsx`  | Stories, `component-test` tag                           |
 | `packages/components/src/<Name>/<Name>.test.tsx`     | Unit tests                                              |
 | `docs/content/components/<category>/meta.json`       | The page folder in `pages`. Explicit list, alphabetical |
+| `scripts/check-tree-shaking.snapshot.json`           | `pnpm build && pnpm check:tree-shaking --update`        |
 
 ## Barrel exports
 

@@ -32,6 +32,7 @@ describe('examplePages', () => {
     expect(names).not.toContain('Teams');
     expect(names).not.toContain('Billing');
     expect(names).not.toContain('Analytics');
+    expect(names).not.toContain('Events');
     expect(names).not.toContain('General');
     expect(names).not.toContain('Security');
   });
@@ -72,5 +73,19 @@ describe('config', () => {
         docsLabel: expect.any(String),
       });
     }
+  });
+});
+
+describe('resolveLabel', () => {
+  it('names a drill-in segment by the page it drills in from', () => {
+    expect(config.resolveLabel?.('headliner', 'users')).toBe(
+      "Chip 'Headliner' Patterson"
+    );
+    expect(config.resolveLabel?.('1', 'events')).toBe('Jazz Night');
+  });
+
+  it('leaves a segment under any other page unresolved', () => {
+    expect(config.resolveLabel?.('1', 'users')).toBeUndefined();
+    expect(config.resolveLabel?.('headliner', undefined)).toBeUndefined();
   });
 });

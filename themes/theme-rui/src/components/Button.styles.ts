@@ -6,9 +6,10 @@ export const Button: ThemeComponent<'Button'> = cva({
     'ui-button-base gap-2',
     'ease-out-quint duration-180 active:scale-[0.97] active:duration-90',
     'pressed:not-aria-expanded:scale-[0.97] pressed:not-aria-expanded:duration-90',
-    'pending:ui-state-disabled',
   ],
   variants: {
+    // A new variant needs a pending look: add it to the `pending:ui-state-disabled`
+    // compound below, or give it `pending:ui-state-disabled-ghost` if it has no surface.
     variant: {
       primary: [
         'ui-contrast',
@@ -19,14 +20,17 @@ export const Button: ThemeComponent<'Button'> = cva({
         'hover:[--ui-background-color:var(--color-soft-hover)] hover:[--soft-edge:var(--color-soft-edge-hover)]',
         'expanded:[--ui-background-color:var(--color-soft-hover)] expanded:[--soft-edge:var(--color-soft-edge-hover)]',
       ],
-      ghost: 'hover:ui-state-hover-ghost',
+      ghost:
+        'hover:ui-state-hover-ghost disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
       destructive: [
         'ui-contrast-destructive',
         'hover:[--ui-background-color:oklch(from_var(--color-destructive-bold)_calc(l-0.15)_c_h)]',
       ],
-      'destructive-ghost': 'text-destructive-accent hover:ui-state-hover-ghost',
-      // Room for the focus ring, layout unchanged.
-      link: 'text-link ui-touch-hitbox p-1 -m-1',
+      'destructive-ghost':
+        'text-destructive-accent hover:ui-state-hover-ghost disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
+      // Room for the focus ring, layout unchanged. No surface, so inactive it
+      // keeps none either, like the ghosts.
+      link: 'text-link ui-touch-hitbox p-1 -m-1 disabled:ui-state-disabled-ghost pending:ui-state-disabled-ghost',
     },
     size: {
       default: 'text-sm',
@@ -40,6 +44,12 @@ export const Button: ThemeComponent<'Button'> = cva({
     size: 'default',
   },
   compoundVariants: [
+    {
+      // Pending looks disabled. Ghost and link set their own pending state; two
+      // `pending:` utilities would race on sort order.
+      variant: ['primary', 'secondary', 'destructive'],
+      class: 'pending:ui-state-disabled',
+    },
     {
       // Must match the scale's conditions, see ui-cap-pressed.
       variant: ['primary', 'secondary', 'destructive'],

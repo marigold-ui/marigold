@@ -37,6 +37,7 @@ Always `pnpm`. On a fresh clone run `pnpm install && pnpm build` once. After tha
 | All tests                  | `pnpm vitest run` (about 4 minutes, Firefox via Playwright)                  |
 | Docs prose                 | `pnpm lint:prose`                                                            |
 | Repo guards                | `pnpm check:rac-imports`, `pnpm check:theme-zindex`, `pnpm check:memory`     |
+| Tree-shaking               | `pnpm check:tree-shaking` after `pnpm build`, `--update` to accept a change  |
 | Storybook / docs site      | `pnpm sb` (port 6006) / `pnpm start` (port 3000, needs `pnpm build` first)   |
 
 Prettier, Vale and ESLint (errors only) run on commit through lint-staged, so there is nothing to

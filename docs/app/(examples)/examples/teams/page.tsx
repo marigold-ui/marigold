@@ -8,32 +8,52 @@ import {
   Button,
   Card,
   Description,
+  EmptyState,
   Inline,
+  Link,
   Page,
+  Stack,
   Text,
   Tiles,
   Title,
 } from '@marigold/components';
+
+// One card per team: who leads it, how many people are in it and who is still
+// to accept an invitation. Finance has no members yet, so it shows the empty
+// state with the next step.
 
 const membersOf = (memberIds: readonly string[]): Person[] =>
   memberIds
     .map(id => people.find(person => person.id === id))
     .filter((person): person is Person => person !== undefined);
 
+const plural = (count: number, word: string) =>
+  `${count} ${word}${count === 1 ? '' : 's'}`;
+
+const memberSummary = (members: Person[]) => {
+  const invited = members.filter(person => person.status === 'invited').length;
+  const total = plural(members.length, 'member');
+  return invited > 0 ? `${total}, ${invited} invited` : total;
+};
+
 const TeamsPage = () => (
   <Page>
     <Page.Header>
       <Title>Teams</Title>
-      <Description>Group members into teams and assign their work.</Description>
+      <Description>
+        {teams.length} teams, {people.length} users. Every user belongs to one
+        team.
+      </Description>
       <Button variant="primary">
         <Plus />
         Create team
       </Button>
     </Page.Header>
 
-    <Tiles stretch equalHeight tilesWidth="20rem" space="regular">
+    <Tiles stretch tilesWidth="20rem" space="regular">
       {teams.map(team => {
         const members = membersOf(team.memberIds);
+        const lead = people.find(person => person.id === team.leadId);
         return (
           <Card key={team.id} stretch headingLevel={2}>
             <Card.Header>
@@ -41,39 +61,51 @@ const TeamsPage = () => (
               <Description>{team.description}</Description>
             </Card.Header>
             {members.length === 0 ? (
-              // An empty team keeps the card's shape: the footer row that
-              // would list members offers the next step instead.
-              <Card.Footer>
-                <Inline space="related" alignY="center">
-                  <Text variant="muted" fontSize="sm">
-                    No members yet
-                  </Text>
-                  <Button size="small">
-                    <Plus />
-                    Add members
-                  </Button>
-                </Inline>
-              </Card.Footer>
+              <Card.Content>
+                <EmptyState
+                  headingLevel={3}
+                  title="No members yet"
+                  description="Add people to this team to give them its work."
+                  action={
+                    <Button size="small">
+                      <Plus />
+                      Add members
+                    </Button>
+                  }
+                />
+              </Card.Content>
             ) : (
-              <Card.Footer>
-                <Inline space="related" alignY="center" noWrap>
-                  <Inline space="collapsed" alignY="center" noWrap>
-                    {members.map(member => (
-                      <img
-                        key={member.id}
-                        src={member.avatar}
-                        alt={member.name}
-                        className="block size-8 rounded-full ring-2 ring-white"
-                      />
-                    ))}
+              <Card.Content>
+                <Stack space="regular" alignX="left">
+                  {lead ? (
+                    // The lead's avatar is already in the member row below,
+                    // so the lead is named here without a second picture.
+                    <Stack>
+                      <Link href={`/examples/users/${lead.id}`}>
+                        {lead.name}
+                      </Link>
+                      <Text variant="muted" fontSize="sm">
+                        Team lead
+                      </Text>
+                    </Stack>
+                  ) : null}
+                  <Inline space="related" alignY="center">
+                    <Inline space="tight" alignY="center" noWrap>
+                      {members.map(member => (
+                        <img
+                          key={member.id}
+                          src={member.avatar}
+                          alt={member.name}
+                          className="block size-8 rounded-full"
+                        />
+                      ))}
+                    </Inline>
+                    <Text variant="muted" fontSize="sm">
+                      {memberSummary(members)}
+                    </Text>
                   </Inline>
-                  <Text variant="muted" fontSize="sm">
-                    {members.length === 1
-                      ? '1 member'
-                      : `${members.length} members`}
-                  </Text>
-                </Inline>
-              </Card.Footer>
+                </Stack>
+              </Card.Content>
             )}
           </Card>
         );

@@ -1,3 +1,5 @@
+import { daysAgo, daysBetween } from '@/lib/data/dates';
+import { events } from '@/lib/data/events';
 import { people } from '@/lib/data/people';
 import type { Person } from '@/lib/data/people';
 
@@ -43,9 +45,10 @@ export const currentUser = findCurrentUser();
 // User status
 // ---------------
 // One label and badge variant per status, so no page prints the raw lowercase
-// value. Colour only where it carries meaning (ADR-0009).
+// value. Colour only where it carries meaning (ADR-0009): most users are active,
+// so Active stays neutral and the states that need a look have colour.
 export const userStatus = {
-  active: { label: 'Active', variant: 'success' },
+  active: { label: 'Active', variant: 'default' },
   invited: { label: 'Invited', variant: 'info' },
   suspended: { label: 'Suspended', variant: 'error' },
 } as const;
@@ -61,6 +64,18 @@ export {
   monthsAgo,
   monthsFromNow,
 } from '@/lib/data/dates';
+
+// `people.ts` stores fixed dates, and the docs demos that read it expect them
+// as they are. The examples move every person's dates forward by the same
+// number of days, so the most recent sign-in is today and the gaps between
+// dates stay as written.
+const peopleAnchor = new Date(
+  Math.max(...people.map(({ lastActive }) => Date.parse(lastActive)))
+);
+
+/** A date from `people.ts`, moved forward so the newest one is today. */
+export const personDate = (isoDate: string) =>
+  daysAgo(daysBetween(new Date(isoDate), peopleAnchor));
 
 // Business figures
 // ---------------
@@ -82,8 +97,42 @@ export const ticketsSoldByVenue: Record<string, number> = {
   '9': 50,
 };
 
+// Events held this month per venue, same keys.
+export const eventsByVenue: Record<string, number> = {
+  '4': 3,
+  '10': 4,
+  '1': 3,
+  '6': 5,
+  '5': 6,
+  '8': 2,
+  '2': 4,
+  '7': 3,
+  '3': 1,
+  '9': 1,
+};
+
+// Ticket revenue this month per venue in EUR, same keys. Each is the venue's
+// tickets times a typical price there, so the per-ticket price varies. The
+// values add up to `revenue` below.
+export const revenueByVenue: Record<string, number> = {
+  '4': 69_440,
+  '10': 47_040,
+  '1': 28_820,
+  '6': 39_200,
+  '5': 13_320,
+  '8': 6_240,
+  '2': 3_200,
+  '7': 3_600,
+  '3': 1_200,
+  '9': 700,
+};
+
+const sum = (values: Record<string, number>) =>
+  Object.values(values).reduce((a, b) => a + b, 0);
+
 export const businessNumbers = {
-  ticketsSold: Object.values(ticketsSoldByVenue).reduce((a, b) => a + b, 0),
-  revenue: 214_300,
-  eventsOnSale: 24,
+  ticketsSold: sum(ticketsSoldByVenue),
+  revenue: sum(revenueByVenue),
+  // Counted from the events fixture, so it matches the events list.
+  eventsOnSale: events.filter(event => event.status === 'On sale').length,
 } as const;

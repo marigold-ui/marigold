@@ -38,6 +38,10 @@ export const Badge: ThemeComponent<'Badge'> = cva({
 - Use semantic tokens (`bg-primary`, `text-foreground`, `border-border`). Do not hard-code a
   palette colour or an arbitrary value where a token exists. If the token is missing, add it to
   `tokens.css` and say so in the changeset.
+- **Spacing** (`.memory/adr/0012-component-spacing-scale.md`): new padding uses the Inset
+  tokens (`p-squish-relaxed`, `stretch-regular`), or the plain scale where no token fits a
+  one-sided value. Never a Relation token (`related`, `group`): space between components is set
+  by the layout. Offsets, gaps, sizes and line heights use the plain Tailwind scale.
 - **No z-index here.** Stacking order belongs to the component (`pnpm check:theme-zindex`).
 - Slot names must match the component's entry in `packages/system/src/types/theme.ts`.
 - **A new `variant` or `size` value goes in the style file, never in the component's props.** The

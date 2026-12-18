@@ -7,8 +7,9 @@ export const Pagination: ThemeComponent<'Pagination'> = {
       'ui-button-base',
       'text-sm not-aria-disabled:hover:ui-state-hover-ghost',
       // Unusable Previous/Next stay focusable (aria-disabled instead of the
-      // native disabled), so they need the disabled look explicitly.
-      'aria-disabled:ui-state-disabled',
+      // native disabled), so they need the disabled look explicitly. Ghost:
+      // dim the label, no fill.
+      'aria-disabled:ui-state-disabled-ghost',
       'h-control py-2 gap-1 px-2.5',
       /**
        * Removes the spacing from the button when when there are hidden
@@ -26,7 +27,8 @@ export const Pagination: ThemeComponent<'Pagination'> = {
       // page keeps its ui-control fill and must not get the ghost overlay.
       'data-[selected=false]:not-aria-disabled:hover:ui-state-hover-ghost',
       'data-[selected=true]:ui-control',
-      'aria-disabled:ui-state-disabled',
+      // Only the unselected placeholder "1" (no data) is ever disabled.
+      'aria-disabled:ui-state-disabled-ghost',
     ],
   }),
   icon: cva({ base: 'h-4 w-4' }),

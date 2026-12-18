@@ -34,12 +34,6 @@ export const GeneralSettings = () => {
         <Panel.Content>
           <Stack space="regular">
             <TextField
-              label="Organization name"
-              defaultValue="Riverside Events GmbH"
-              description="Shown on tickets, invoices and event pages."
-              width={80}
-            />
-            <TextField
               label="Event name prefix"
               defaultValue="Riverside"
               description="Added in front of every new event name."
@@ -57,7 +51,7 @@ export const GeneralSettings = () => {
                 </Select.Option>
               ))}
             </Select>
-            <Select label="Language" defaultValue="de" width={44}>
+            <Select label="Event language" defaultValue="de" width={44}>
               <Select.Option id="de">German</Select.Option>
               <Select.Option id="en">English</Select.Option>
               <Select.Option id="fr">French</Select.Option>
