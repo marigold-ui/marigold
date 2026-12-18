@@ -41,7 +41,9 @@ export interface AppShellProps extends Omit<
    * screen. The initial load never moves focus, and neither does the first
    * value after `undefined`, so pass `undefined` until your router knows the
    * current route. This works whether the app keeps one `<Page>` across routes
-   * or renders a `<Page>` per route. Leave it out to handle focus yourself.
+   * or renders a `<Page>` per route. A route that renders no `<Page>` leaves
+   * the focus move pending, and the next `<Page>` to render takes it. Leave it
+   * out to handle focus yourself.
    */
   routeKey?: string;
   /**

@@ -131,7 +131,7 @@ Pass the current route key, usually the pathname, to `<AppShell>` as `routeKey`,
 
 Every screen gets that signal, whether or not it has a title. A page with a `<Title>` is announced by its heading. A page named by an `aria-label` alone is announced by its `<main>` landmark, which `<Page>` always renders.
 
-`<AppShell>` is router-agnostic and cannot observe navigation on its own, so the key comes from your app router, in the root layout where you already wire up [`RouterProvider`](/components/application/routerprovider) for links. It works whether the layout keeps one `<Page>` across routes or every route renders its own `<Page>`. A `<Page>` that only appears after a loading state, for example behind a route guard, still receives focus once it renders. A `<Page>` that remounts without a navigation, for example on a reload, leaves focus where it is.
+`<AppShell>` is router-agnostic and cannot observe navigation on its own, so the key comes from your app router, in the root layout where you already wire up [`RouterProvider`](/components/application/routerprovider) for links. It works whether the layout keeps one `<Page>` across routes or every route renders its own `<Page>`. Keep one `<Page>` inside the shell at a time, because with a nested `<Page>` the inner one takes the focus. A `<Page>` that only appears after a loading state, for example behind a route guard, still receives focus once it renders. A `<Page>` that remounts without a navigation, for example on a reload, leaves focus where it is.
 
 ```tsx
 import { Outlet, useLocation, useNavigate } from 'react-router';
