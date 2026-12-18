@@ -1165,6 +1165,22 @@
         "use-sync-external-store"
       ]
     },
+    "Media": {
+      "components": ["Media"],
+      "system": [
+        "defaultTheme",
+        "hooks/useClassNames",
+        "hooks/useTheme",
+        "utils/className.utils"
+      ],
+      "packages": [
+        "clsx",
+        "cva",
+        "react-aria",
+        "react-aria-components",
+        "tailwind-merge"
+      ]
+    },
     "Menu": {
       "components": [
         "Button",

@@ -1,0 +1,63 @@
+---
+title: Media
+description: An image or other visual that adapts to the component it sits in.
+badge: alpha
+---
+
+The `<Media>` component holds one image, or another visual, and crops it to fill its box. Like [`<TextValue>`](/components/content/text-value) and [`<Description>`](/components/content/description), it picks up its size and position from the component around it, so you write the same `<Media>` wherever an image goes.
+
+<ComponentDemo name="media-basic" />
+
+## Appearance
+
+`<Media>` only crops its image and rounds its corners. Where it sits, how large it is and at which aspect ratio come from the surrounding component, so images look the same everywhere that component is used.
+
+Styling is inferred automatically from the surrounding context. See [Slot-Driven Composition](/foundations/component-principles#slot-driven-composition) for how this works.
+
+## Usage
+
+Put a single `<img>` inside `<Media>`. The image fills the box and keeps its aspect ratio, cropping what doesn't fit. On its own the box takes the size of its parent and the height of the image.
+
+Inside a component that supports it, the component decides the rest, for example where the image goes and at which aspect ratio.
+
+<GuidelineTiles>
+  <Do>
+    <DoDescription>
+      Use `<Media>` for a picture of the thing itself, such as a photo of a
+      venue or a product image, so it lines up with other items.
+    </DoDescription>
+  </Do>
+  <Dont>
+    <DontDescription>
+      Don't use `<Media>` for an icon. Icons keep their own size and shouldn't
+      be cropped, use [`<SVG>`](/components/content/svg) or an icon instead.
+    </DontDescription>
+  </Dont>
+</GuidelineTiles>
+
+### Inset or bleed
+
+By default `<Media>` keeps the padding of the component around it. Set `bleed` to run it to the component's edges instead. Photos usually look best edge to edge, while logos and graphics need the room around them. `bleed` only has an effect inside a component that supports it, and does nothing on its own.
+
+```tsx
+<Media bleed>
+  <img src="/hall.jpg" alt="" />
+</Media>
+```
+
+## Accessibility
+
+Decide whether the image conveys information. When the text next to it already names the thing, give the image `alt=""` so screen readers skip it. Give it a real `alt` only when it says something the surrounding text does not.
+
+## Props
+
+<StorybookHintMessage component={'Media'} />
+
+### Media
+
+<AutoTypeTable path="Media" name="MediaProps" />
+
+## Alternative components
+
+- [SVG](/components/content/svg): Use for icons and other vector graphics that shouldn't be cropped.
+- [TextValue](/components/content/text-value): The label partner inside selection items.
