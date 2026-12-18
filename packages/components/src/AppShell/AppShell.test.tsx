@@ -2,7 +2,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
-import { Basic, RouteFocus, RouteFocusPagePerRoute } from './AppShell.stories';
+import {
+  Basic,
+  RouteFocus,
+  RouteFocusPagePerRoute,
+  RouteFocusRouterNotReady,
+} from './AppShell.stories';
 
 describe('AppShell', () => {
   test('renders sidebar, header, and main landmarks', () => {
@@ -64,9 +69,27 @@ describe('AppShell route focus', () => {
       </StrictMode>
     );
 
+    expect(document.body).toHaveFocus();
+  });
+
+  test('does not move focus when the router becomes ready, only on the next navigation', async () => {
+    const user = userEvent.setup();
+    render(
+      <StrictMode>
+        <RouteFocusRouterNotReady.Component />
+      </StrictMode>
+    );
+    const routerReady = screen.getByRole('button', { name: 'Router ready' });
+
+    await user.click(routerReady);
+
+    expect(routerReady).toHaveFocus();
+
+    await user.click(screen.getByRole('link', { name: 'Team members' }));
+
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Billing' })
-    ).not.toHaveFocus();
+      screen.getByRole('heading', { level: 1, name: 'Team members' })
+    ).toHaveFocus();
   });
 
   test('moves focus to the new page heading on navigation', async () => {
@@ -135,26 +158,26 @@ describe('AppShell route focus', () => {
     ).toHaveFocus();
   });
 
-  test('moves focus when returning from a route without a page', async () => {
+  test('leaves focus alone when a page remounts without a navigation', async () => {
     const user = userEvent.setup();
     render(<RouteFocusPagePerRoute.Component />);
-
     await user.click(screen.getByRole('link', { name: 'Reports' }));
-    await user.click(screen.getByRole('link', { name: 'Billing' }));
+    await user.click(screen.getByRole('button', { name: 'Finish loading' }));
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Billing' })
-    ).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
+    await user.click(screen.getByRole('button', { name: 'Finish loading' }));
+
+    // The pressed button unmounts, so focus falls back to <body>.
+    expect(document.body).toHaveFocus();
   });
 
   test('leaves focus alone without a routeKey', async () => {
     const user = userEvent.setup();
     render(<Basic.Component />);
+    const link = screen.getByRole('link', { name: 'Analytics' });
 
-    await user.click(screen.getByRole('link', { name: 'Analytics' }));
+    await user.click(link);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Analytics' })
-    ).not.toHaveFocus();
+    expect(link).toHaveFocus();
   });
 });

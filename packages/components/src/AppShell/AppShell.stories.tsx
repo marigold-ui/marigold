@@ -465,15 +465,17 @@ const routeLabels: Record<string, string> = {
 
 const RouteFocusFrame = ({
   route,
+  routerReady = true,
   navigate,
   children,
 }: {
   route: string;
+  routerReady?: boolean;
   navigate: (path: string) => void;
   children: ReactNode;
 }) => (
   <RouterProvider navigate={navigate}>
-    <AppShell routeKey={route}>
+    <AppShell routeKey={routerReady ? route : undefined}>
       <Sidebar>
         <Sidebar.Header>
           <Text weight="bold" fontSize="lg">
@@ -535,6 +537,7 @@ const AuditScreen = () => (
 );
 
 // Renders no `<Page>` until loaded, like a route guard or a data loader.
+// "Reload" remounts the `<Page>` without a navigation.
 const ReportsScreen = () => {
   const [loaded, setLoaded] = useState(false);
 
@@ -546,7 +549,15 @@ const ReportsScreen = () => {
     );
   }
 
-  return <TitledScreen route="/reports" />;
+  return (
+    <Page>
+      <Page.Header>
+        <Title>{routeLabels['/reports']}</Title>
+        <Button onPress={() => setLoaded(false)}>Reload</Button>
+      </Page.Header>
+      <RouteContent route="/reports" />
+    </Page>
+  );
 };
 
 // Every route renders its own `<Page>`, which remounts on navigation.
@@ -587,7 +598,8 @@ export const RouteFocus = meta.story({
 /**
  * The same with a `<Page>` per route, which remounts on every navigation. The
  * shell stays mounted, so it still notices the change. "Reports" shows a
- * loading view first, and focus moves once its `<Page>` appears.
+ * loading view first, and focus moves once its `<Page>` appears. Its "Reload"
+ * remounts the `<Page>` without a navigation, so focus stays put.
  */
 export const RouteFocusPagePerRoute = meta.story({
   tags: ['component-test'],
@@ -598,6 +610,36 @@ export const RouteFocusPagePerRoute = meta.story({
     return (
       <RouteFocusFrame route={route} navigate={setRoute}>
         <RouteScreen route={route} />
+      </RouteFocusFrame>
+    );
+  },
+});
+
+/**
+ * A router that does not know the route yet, like the Next.js Pages Router
+ * before hydration, passes `undefined` as the `routeKey`. The first key after
+ * that is the initial load, so it leaves focus alone. "Router ready" stands in
+ * for the router finishing hydration.
+ */
+export const RouteFocusRouterNotReady = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: function Render() {
+    const [route, setRoute] = useState('/billing');
+    const [routerReady, setRouterReady] = useState(false);
+
+    return (
+      <RouteFocusFrame
+        route={route}
+        routerReady={routerReady}
+        navigate={setRoute}
+      >
+        <TopNavigation>
+          <TopNavigation.End>
+            <Button onPress={() => setRouterReady(true)}>Router ready</Button>
+          </TopNavigation.End>
+        </TopNavigation>
+        <PersistentPage route={route} />
       </RouteFocusFrame>
     );
   },

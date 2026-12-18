@@ -38,9 +38,10 @@ export interface AppShellProps extends Omit<
    * A value that changes on navigation, usually the current pathname. When it
    * changes, focus moves to the new page's `<h1>`, or to its `<main>` when the
    * page has no `<Title>`, so screen-reader and keyboard users notice the new
-   * screen. The initial load never moves focus. This works whether the app
-   * keeps one `<Page>` across routes or renders a `<Page>` per route. Leave it
-   * out to handle focus yourself.
+   * screen. The initial load never moves focus, and neither does the first
+   * value after `undefined`, so pass `undefined` until your router knows the
+   * current route. This works whether the app keeps one `<Page>` across routes
+   * or renders a `<Page>` per route. Leave it out to handle focus yourself.
    */
   routeKey?: string;
   /**

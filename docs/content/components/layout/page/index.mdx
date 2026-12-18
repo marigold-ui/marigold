@@ -131,7 +131,7 @@ Pass the current route key, usually the pathname, to `<AppShell>` as `routeKey`,
 
 Every screen gets that signal, whether or not it has a title. A page with a `<Title>` is announced by its heading. A page named by an `aria-label` alone is announced by its `<main>` landmark, which `<Page>` always renders.
 
-`<AppShell>` is router-agnostic and cannot observe navigation on its own, so the key comes from your app router, in the root layout where you already wire up [`RouterProvider`](/components/application/routerprovider) for links. It works whether the layout keeps one `<Page>` across routes or every route renders its own `<Page>`. A `<Page>` that only appears after a loading state, for example behind a route guard, still receives focus once it renders.
+`<AppShell>` is router-agnostic and cannot observe navigation on its own, so the key comes from your app router, in the root layout where you already wire up [`RouterProvider`](/components/application/routerprovider) for links. It works whether the layout keeps one `<Page>` across routes or every route renders its own `<Page>`. A `<Page>` that only appears after a loading state, for example behind a route guard, still receives focus once it renders. A `<Page>` that remounts without a navigation, for example on a reload, leaves focus where it is.
 
 ```tsx
 import { Outlet, useLocation, useNavigate } from 'react-router';
@@ -153,7 +153,12 @@ const AppLayout = () => {
 };
 ```
 
-In Next.js, pass `usePathname()` from `next/navigation` with the App Router. With the Pages Router, pass `useRouter().asPath` without its query string.
+In Next.js, pass `usePathname()` from `next/navigation` with the App Router. With the Pages Router, pass `useRouter().asPath` without its query string and hash, and only once `router.isReady` is true. Before that, a dynamic route that Next.js optimizes statically reports its pattern, such as `/events/[id]`, so the real path arriving after hydration would read as a navigation and move focus on the initial load. `<AppShell>` treats the first key after `undefined` as the initial load.
+
+```tsx
+const router = useRouter();
+const routeKey = router.isReady ? router.asPath.split(/[?#]/)[0] : undefined;
+```
 
 Pass a key that changes only when the screen does. A query string or hash that changes on filtering, sorting or jumping to an anchor is not a new screen, and moving focus there would pull users away from the control they just used. When tabs or wizard steps are routes within one screen, leave that segment out of the key, so switching tabs keeps focus on the tab.
 
@@ -186,7 +191,7 @@ const AppLayout = () => {
 };
 ```
 
-Use either `routeKey` on `<AppShell>` or the hook, not both, or focus moves twice.
+Use either `routeKey` on `<AppShell>` or the hook, not both. They do the same job.
 
 #### Lazy-loaded titles
 
