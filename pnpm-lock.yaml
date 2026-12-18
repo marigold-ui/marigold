@@ -626,6 +626,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
+      tailwindcss-react-aria-components:
+        specifier: 2.2.0
+        version: 2.2.0(tailwindcss@4.3.5)
       tsx:
         specifier: 4.23.15
         version: 4.23.15
