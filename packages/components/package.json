@@ -1,6 +1,6 @@
 {
   "name": "@marigold/components",
-  "version": "18.7.0",
+  "version": "18.8.0",
   "description": "Components for the Marigold Design System",
   "license": "MIT",
   "keywords": [
@@ -91,7 +91,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-error-boundary": "6.1.7",
-    "tsdown": "0.23.8"
+    "tsdown": "0.23.10"
   },
   "scripts": {
     "build": "tsdown",

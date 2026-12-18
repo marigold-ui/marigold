@@ -369,6 +369,15 @@ const TableRoot = ({
     const container = containerRef.current;
     if (!container || minTableWidth === undefined) return;
 
+    // What the reader sees of the table, without a scrollbar, for centring
+    // the ActionBar while the table scrolls (DST-2067). Written here rather
+    // than read with container query units: `container-type` contains this
+    // box, which collapses a table in a `w-fit` parent to nothing.
+    container.style.setProperty(
+      '--table-visible-width',
+      `${container.clientWidth}px`
+    );
+
     // Only a `Scrollable` is left alone: it scrolls sideways and has a height
     // of its own for a sticky header to pin to. Reading `overflow-x` instead
     // would catch every vertical scroller too, because CSS computes it to
@@ -476,7 +485,22 @@ const TableRoot = ({
         >
           <ResizableTableContainer
             // Containment keeps the measured width from following the table (DST-1836).
-            className="w-full [contain:inline-size]"
+            className={cn(
+              'w-full [contain:inline-size]',
+              // Centres the bar in the visible width and keeps it there while the
+              // columns scroll, instead of centring it on the whole table. Sticky
+              // on both axes, so it stays a child of this box: its focus
+              // clearance watches its parent, and vertical pinning needs a parent
+              // as tall as the table (DST-2067).
+              // Logical insets, so it centres the same way right to left. The
+              // theme sets how far a bar as wide as the view stays in from the
+              // edges, to keep its content clear of the scroll area's edge fade.
+              scrolls && [
+                '[&>[data-actionbar]]:mx-0',
+                '[&>[data-actionbar]]:max-w-[calc(var(--table-visible-width)-2*var(--table-actionbar-inset,0px))]',
+                '[&>[data-actionbar]]:start-[calc((var(--table-visible-width)-var(--actionbar-width,var(--table-visible-width)))/2)]',
+              ]
+            )}
             style={{ minWidth: minTableWidth }}
           >
             <RACTable
