@@ -119,7 +119,7 @@ Put `<Panel>`s directly inside `<Page>` for the common case. Reach for the optio
 
 - **Landmark:** `<Page>` renders a `<main>` landmark. When a `<Title>` is present in `<Page.Header>`, the `<main>` is labelled by it via `aria-labelledby`, so screen-reader landmark navigation announces the page by its title.
 - **No title:** If a page has no `<Title>`, pass an `aria-label` to `<Page>` so the `<main>` still has an accessible name.
-- **Focusable landmark:** The `<main>` is not focusable by default. `usePageFocus` makes it focusable (`tabindex="-1"`) the first time it falls back to it on a page with no `<Title>`, and the [`<AppShell>` skip-link](/components/layout/app-shell#accessibility) makes it focusable while focus is on it, removing the `tabindex` again once focus moves on. Outside an `<AppShell>`, give `<Page>` an `id` and `tabIndex={-1}` to use it as the target of your own skip-link. On `-1` it is never a tab stop and draws no focus ring, because the focus move is meant to be invisible. A landmark you make tabbable with `tabIndex={0}` gets the standard focus ring, since a keyboard user can land on it.
+- **Focusable landmark:** The `<main>` is not focusable by default. [Focus on route change](#focus-on-route-change) makes it focusable (`tabindex="-1"`) the first time it falls back to it on a page with no `<Title>`, and the [`<AppShell>` skip-link](/components/layout/app-shell#accessibility) makes it focusable while focus is on it, removing the `tabindex` again once focus moves on. Outside an `<AppShell>`, give `<Page>` an `id` and `tabIndex={-1}` to use it as the target of your own skip-link. On `-1` it is never a tab stop and draws no focus ring, because the focus move is meant to be invisible. A landmark you make tabbable with `tabIndex={0}` gets the standard focus ring, since a keyboard user can land on it.
 - **Clicking page content:** Once the `<main>` is focusable, clicking text or any other non-interactive part of the page moves focus to the landmark, and the next `Tab` continues from the top of the page content instead of from the top of the document. Pages with a `<Title>` are not affected unless you set `tabIndex` yourself.
 - **Heading outline:** `<Page>` sets the base heading level to `1`, so the page title renders as the `<h1>` and each `<Panel>` below it as an `<h2>` (Panel collapsibles as `<h3>`). The outline a screen-reader user skims to jump between sections falls out of these defaults, with no heading levels to set by hand.
 
@@ -127,26 +127,15 @@ Put `<Panel>`s directly inside `<Page>` for the common case. Reach for the optio
 
 On client-side navigation the browser does not reset focus the way a full page load does: it lingers on the link that was clicked, or falls back to `<body>`. Screen-reader and keyboard users then get no signal that the screen changed and are stranded at the top of the tab order. The standard fix is to move focus to the new screen's heading, so the page is announced and the next `Tab` continues from the top of the content.
 
-`usePageFocus` does this. Pass it the current route key, usually the pathname, and every navigation moves focus to the top of the new screen. The initial load is left alone, so focus is never stolen on first paint.
+Pass the current route key, usually the pathname, to `<AppShell>` as `routeKey`, and every navigation moves focus to the top of the new screen. The initial load is left alone, so focus is never stolen on first paint.
 
 Every screen gets that signal, whether or not it has a title. A page with a `<Title>` is announced by its heading. A page named by an `aria-label` alone is announced by its `<main>` landmark, which `<Page>` always renders.
 
-`<Page>` is router-agnostic and cannot observe navigation on its own, so the route signal comes from your app router (the same [`RouterProvider`](/components/application/routerprovider) you already wire up for links). Call the hook from a component that persists across navigations (the layout / shell level), since the skip-first-render guard is per mount:
+`<AppShell>` is router-agnostic and cannot observe navigation on its own, so the key comes from your app router, in the root layout where you already wire up [`RouterProvider`](/components/application/routerprovider) for links. It works whether the layout keeps one `<Page>` across routes or every route renders its own `<Page>`. Keep one `<Page>` inside the shell at a time, because with a nested `<Page>` the inner one takes the focus. After a navigation to a route without a `<Page>`, the focus move waits for the next `<Page>` that renders, so a page that only appears after a loading state, for example behind a route guard, still receives focus. A `<Page>` that remounts without a navigation, for example on a reload, leaves focus where it is.
 
 ```tsx
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import {
-  Page,
-  RouterProvider,
-  Title,
-  usePageFocus,
-} from '@marigold/components';
-
-// Renders nothing; it just connects the route signal to the page heading.
-const PageFocus = ({ pathname }: { pathname: string }) => {
-  usePageFocus(pathname);
-  return null;
-};
+import { AppShell, RouterProvider, Sidebar } from '@marigold/components';
 
 const AppLayout = () => {
   const navigate = useNavigate();
@@ -154,21 +143,59 @@ const AppLayout = () => {
 
   return (
     <RouterProvider navigate={navigate}>
-      <Page>
-        <PageFocus pathname={pathname} />
-        <Page.Header>
-          <Title>{/* the current screen's title */}</Title>
-        </Page.Header>
+      <AppShell routeKey={pathname}>
+        <Sidebar>{/* navigation */}</Sidebar>
+        {/* Each route renders its own <Page>. */}
         <Outlet />
-      </Page>
+      </AppShell>
     </RouterProvider>
   );
 };
 ```
 
-Because the guard is per mount, keep the hook mounted across routes rather than calling it from a screen that unmounts on every navigation, otherwise every route reads as a first render and focus never moves.
+In Next.js, pass `usePathname()` from `next/navigation` with the App Router. With the Pages Router, pass `useRouter().asPath` without its query string and hash, and only once `router.isReady` is true. Before that, a dynamic route that Next.js optimizes statically reports its pattern, such as `/events/[id]`, so the real path arriving after hydration would read as a navigation and move focus on the initial load. `<AppShell>` treats the first key after `undefined` as the initial load.
 
-The heading lookup happens synchronously when the effect runs, so the `<h1>` must already be in the DOM at that point. If a route's `<Title>` renders behind a `React.lazy` + `<Suspense>` boundary, it can still be loading when the effect fires, and focus lands on the `<main>` landmark instead. On a page that also carries an `aria-label` that still announces the screen. On a page named only by its `<Title>`, the name is missing at that moment too, so the landmark announces as an unlabelled `main`. Hoist the title (or the route signal) above the Suspense boundary for routes that lazy-load their content.
+```tsx
+const router = useRouter();
+const routeKey = router.isReady ? router.asPath.split(/[?#]/)[0] : undefined;
+```
+
+Pass a key that changes only when the screen does. A query string or hash that changes on filtering, sorting or jumping to an anchor is not a new screen, and moving focus there would pull users away from the control they just used. When tabs or wizard steps are routes within one screen, leave that segment out of the key, so switching tabs keeps focus on the tab.
+
+#### Without an AppShell
+
+A `<Page>` used without an `<AppShell>` gets the same behaviour from the `usePageFocus` hook. Call it from a component inside a `<Page>` that stays mounted across routes, since the hook remembers the previous key per mount. Called from a screen that unmounts on every navigation, every route reads as a first render and focus never moves.
+
+```tsx
+import { Outlet, useLocation } from 'react-router';
+import { Page, Title, usePageFocus } from '@marigold/components';
+
+// Renders nothing. It connects the route signal to the page heading.
+const PageFocus = ({ pathname }: { pathname: string }) => {
+  usePageFocus(pathname);
+  return null;
+};
+
+const AppLayout = () => {
+  const { pathname } = useLocation();
+
+  return (
+    <Page>
+      <PageFocus pathname={pathname} />
+      <Page.Header>
+        <Title>{/* the current screen's title */}</Title>
+      </Page.Header>
+      <Outlet />
+    </Page>
+  );
+};
+```
+
+Use either `routeKey` on `<AppShell>` or the hook, not both. They do the same job.
+
+#### Lazy-loaded titles
+
+Focus moves as soon as the `<Page>` is in the DOM, so its `<h1>` must be there too. If a route's `<Title>` renders behind a `React.lazy` + `<Suspense>` boundary inside the `<Page>`, it can still be loading at that moment, and focus lands on the `<main>` landmark instead. On a page that also carries an `aria-label` that still announces the screen. On a page named only by its `<Title>`, the name is missing at that moment too, so the landmark announces as an unlabelled `main`. Hoist the title above the Suspense boundary for routes that lazy-load their content. A route that lazy-loads its whole `<Page>` is not affected, because the heading arrives together with the page.
 
 ## Props
 

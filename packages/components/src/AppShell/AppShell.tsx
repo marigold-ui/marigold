@@ -1,5 +1,12 @@
 import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
-import { use, useId, useMemo, useRef } from 'react';
+import {
+  use,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { cn, useClassNames } from '@marigold/system';
 import { focusLandmark } from '../Page/focusLandmark';
@@ -28,6 +35,18 @@ export interface AppShellProps extends Omit<
    */
   defaultSidebarOpen?: boolean;
   /**
+   * A value that changes on navigation, usually the current pathname. When it
+   * changes, focus moves to the new page's `<h1>`, or to its `<main>` when the
+   * page has no `<Title>`, so screen-reader and keyboard users notice the new
+   * screen. The initial load never moves focus, and neither does the first
+   * value after `undefined`, so pass `undefined` until your router knows the
+   * current route. This works whether the app keeps one `<Page>` across routes
+   * or renders a `<Page>` per route. A route that renders no `<Page>` leaves
+   * the focus move pending, and the next `<Page>` to render takes it. Leave it
+   * out to handle focus yourself.
+   */
+  routeKey?: string;
+  /**
    * Children of the component. Place `<Sidebar>`, `<TopNavigation>`, and
    * `<Page>` directly as children — each owns its own grid area, so the order
    * does not matter.
@@ -47,6 +66,7 @@ export interface AppShellProps extends Omit<
  */
 export const AppShell = ({
   defaultSidebarOpen,
+  routeKey,
   children,
   ref,
   ...props
@@ -59,7 +79,37 @@ export const AppShell = ({
 
   const mainId = useId();
   const mainRef = useRef<HTMLElement>(null);
-  const contextValue = useMemo(() => ({ mainId, mainRef }), [mainId]);
+
+  // The shell stays mounted across routes, so it notices a navigation even when
+  // every route renders its own `<Page>`. The page then moves focus itself.
+  const previousRouteKeyRef = useRef(routeKey);
+  const pendingFocusRef = useRef(false);
+  // A layout effect runs before the passive effects of the same commit, so the
+  // new page's effect already sees the pending navigation.
+  useLayoutEffect(() => {
+    const previous = previousRouteKeyRef.current;
+    previousRouteKeyRef.current = routeKey;
+    // The first key (initial load, or a router that just became ready) is not
+    // a navigation.
+    if (previous === undefined || routeKey === undefined) {
+      pendingFocusRef.current = false;
+      return;
+    }
+    if (previous !== routeKey) {
+      pendingFocusRef.current = true;
+    }
+  }, [routeKey]);
+
+  const claimRouteFocus = useCallback(() => {
+    const pending = pendingFocusRef.current;
+    pendingFocusRef.current = false;
+    return pending;
+  }, []);
+
+  const contextValue = useMemo(
+    () => ({ mainId, mainRef, routeKey, claimRouteFocus }),
+    [mainId, routeKey, claimRouteFocus]
+  );
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const skipLinkClassNames = useClassNames({
     component: 'Button',

@@ -19,6 +19,7 @@ import { useSlot } from '../utils/useSlot';
 import { PageContext } from './Context';
 import { PageContent } from './PageContent';
 import { PageHeader } from './PageHeader';
+import { useShellRouteFocus } from './useShellRouteFocus';
 
 // Props
 // ---------------
@@ -45,8 +46,8 @@ interface PageBaseProps extends Omit<
    * Tab index of the `<main>` landmark. Pass `-1` to make it a skip-link
    * target: programmatically focusable, never a tab stop, and drawing no focus
    * ring. Pass `0` to make it a real tab stop, which gives it the standard
-   * focus ring. `usePageFocus` makes an untitled page's landmark focusable
-   * itself, so it needs neither.
+   * focus ring. Route focus (`<AppShell routeKey>` or `usePageFocus`) makes an
+   * untitled page's landmark focusable itself, so it needs neither.
    */
   tabIndex?: number;
   /**
@@ -110,6 +111,7 @@ export const Page = ({
   );
   const classNames = useClassNames({ component: 'Page' });
   const [titleSlotRef, hasTitle] = useSlot(!ariaLabel);
+  useShellRouteFocus(shell, titleId, mainRef);
 
   const { px: resolvedPx, py: resolvedPy } = resolveInsetAxes({
     p,
@@ -182,7 +184,7 @@ export const Page = ({
         className={cn(
           'flex min-w-0 flex-col gap-y-(--page-gap) px-(--page-px) py-(--page-py) [grid-area:main]',
           // Inset ring for a container. Set here, not in the theme: `tabIndex` decides.
-          // No `tabIndex` counts as `-1`: `usePageFocus` sets it on the DOM.
+          // No `tabIndex` counts as `-1`: route focus sets it on the DOM.
           tabIndex === undefined || tabIndex < 0
             ? 'outline-none'
             : 'focus-visible:ui-state-focus-item',
