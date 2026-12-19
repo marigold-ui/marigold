@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { cn } from '@marigold/system';
 import { intlMessages } from '../intl/messages';
+import { flattenChildren } from '../utils/children.utils';
 import { hideClassNames } from '../utils/styleProps';
 import { SidebarProvider, useSidebar } from './Context';
 import {
@@ -16,7 +17,6 @@ import { SidebarRail } from './SidebarRail';
 import { SidebarRailItem } from './SidebarRailItem';
 import { SidebarFooter, SidebarHeader } from './SidebarSlots';
 import { SidebarToggle } from './SidebarToggle';
-import { flattenChildren } from './collection';
 
 /** True when a `Sidebar.Rail` sits among the children (two-level mode). */
 const hasRailChild = (children: ReactNode): boolean =>

@@ -4,6 +4,8 @@ description: Patterns for fetching, mutating and giving feedback with React Quer
 badge: alpha
 ---
 
+import { TextAlignStart } from 'lucide-react';
+
 Most applications spend their time reading and writing remote data. Done ad hoc, this leads to scattered `fetch` calls, duplicated loading flags, `useEffect` chains that fight the render, and inconsistent feedback. These patterns describe how to wire [@tanstack/react-query](https://tanstack.com/query/latest) to Marigold so that components stay readable and the experience stays predictable.
 
 <Callout title="New to React Query?">
@@ -80,14 +82,30 @@ queryClient.invalidateQueries({ queryKey: venueKeys.lists() });
 
 There are two distinct loading signals, and they map to two different pieces of UI.
 
-- **`isLoading`** is the initial fetch, before any data exists. Render a skeleton or placeholder in its place.
+- **`isLoading`** is the initial fetch, before any data exists. Set `loading` on the table and `skeletonRowCount` on `<Table.Body>`. The empty body then shows [skeleton rows](/components/collection/table#skeleton-rows) until the data arrives, and the table announces the load.
 - **`useIsFetching()`** counts queries currently fetching, including background refetches that happen while old data is still on screen. Use it for a subtle, non-blocking indicator built from Marigold's `ProgressCircle`.
 
 ```tsx
 const VenuesTable = () => {
-  const { items, isLoading } = useVenues();
-  if (isLoading) return <VenuesTableSkeleton />;
-  return <Table>{/* rows */}</Table>;
+  const { items, totalItems, isLoading } = useVenues();
+
+  return (
+    <>
+      {/* The table announces the load. This region announces the result. */}
+      <VisuallyHidden role="status">
+        {isLoading ? '' : `${totalItems} venues`}
+      </VisuallyHidden>
+      <Table aria-label="Venues" loading={isLoading}>
+        <Table.Header>{/* columns */}</Table.Header>
+        {/* While loading, the empty body shows a page of skeleton rows. */}
+        <Table.Body skeletonRowCount={10}>
+          {items.map(venue => (
+            <VenueRow key={venue.id} venue={venue} />
+          ))}
+        </Table.Body>
+      </Table>
+    </>
+  );
 };
 ```
 
@@ -100,9 +118,55 @@ const FetchingIndicator = () => {
 };
 ```
 
-Pair this with `placeholderData: keepPreviousData` so filtering and paging keep the previous rows visible instead of flashing an empty table. Keep skeletons next to the component they stand in for, and mirror its structure, so the two never drift apart. Avoid flashing one for sub-second or cached responses, where a brief blank reads better than a flicker.
+The snippet passes `isLoading` straight to the table, and that is right for a table with `skeletonRowCount`. Don't delay `loading` to avoid a short skeleton, as [Delay the skeleton](#delay-the-skeleton) advises for other content. While `loading` is false, the empty body shows its empty state, which tells people there is no data.
 
-A skeleton is a content placeholder, suited to results with a known shape like a table or list. Marigold's [Loading States](/patterns/feedback/loading-states) pattern documents the complementary options, an inline spinner inside a button and a `Loader` over a whole section, plus the rule of thumb to only show a loading state once a request runs past about a second.
+Pair this with `placeholderData: keepPreviousData` so filtering and paging keep the previous rows visible instead of flashing an empty table.
+
+How skeleton rows look and when to show them is covered under [Table: While the first page loads](/components/collection/table#skeleton-rows), and how the load is announced under [Table: Loading state](/components/collection/table#loading-state). The [Loading States](/patterns/feedback/loading-states) pattern documents the complementary options, an inline spinner inside a button and a `Loader` over a whole section.
+
+#### Delay the skeleton
+
+A skeleton that appears for a fraction of a second reads as a flicker. Show it only once a load has lasted about a second, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Fast and cached responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception, as described above.
+
+Derive this from `isLoading` with a small hook:
+
+```tsx
+// True once `loading` has lasted `delay`, and then for at least `minDuration`,
+// so a fast response shows no skeleton and a slow one never flashes it.
+const useShowSkeleton = (
+  loading: boolean,
+  { delay = 1000, minDuration = 1000 } = {}
+) => {
+  const [show, setShow] = useState(false);
+  const shownAtRef = useRef(0);
+
+  useEffect(() => {
+    if (loading && !show) {
+      const timer = setTimeout(() => {
+        shownAtRef.current = Date.now();
+        setShow(true);
+      }, delay);
+      return () => clearTimeout(timer);
+    }
+    if (!loading && show) {
+      const remaining = minDuration - (Date.now() - shownAtRef.current);
+      const timer = setTimeout(() => setShow(false), Math.max(0, remaining));
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [loading, show, delay, minDuration]);
+
+  return show;
+};
+```
+
+When you render, check `showSkeleton` before `isLoading`, because the skeleton can stay on screen for its minimum time after the data has arrived. During the first second of a load, render nothing. Fill in the status message only once the skeleton shows, so a fast response announces only its result.
+
+Press "Fast response" and the event appears without a skeleton. Press "Slow response" and the skeleton appears after a second:
+
+<ComponentDemo name="delayed-skeleton" />
+
+The [Skeleton page](/components/content/skeleton#show-it-while-loading) uses the hook in a component that also handles empty and failed loads.
 
 ### Errors and retries
 
@@ -236,6 +300,12 @@ The demo below puts the pieces together: confirmation, optimistic removal, toast
 
 <TeaserList
   items={[
+    {
+      title: 'Skeleton',
+      href: '/components/content/skeleton',
+      caption: 'Placeholders for the first load, before any data exists.',
+      icon: <TextAlignStart className="size-5" />,
+    },
     {
       title: 'Loading States',
       href: '/patterns/feedback/loading-states',
