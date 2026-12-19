@@ -1,5 +1,26 @@
 # @marigold/cli
 
+## 3.1.1
+
+### Patch Changes
+
+- 8ae3e0c: fix(DST-1983): `marigold validate` reads the theme's `variant` and `size` values again
+
+  The validator now loads the variant and size values `@marigold/theme-rui` declares, so it keeps checking and suggesting them now that components take those values from the theme.
+
+- 0840fed: fix(DST-766): `marigold migrate` knows the new `Skeleton` component
+
+  The v18 theme manifest now lists `Skeleton`, so the theme codemods of `marigold migrate` treat a `Skeleton` entry in your theme as a known component.
+
+- Updated dependencies [8ae3e0c]
+- Updated dependencies [8ae3e0c]
+- Updated dependencies [f8ee10c]
+- Updated dependencies [1471743]
+- Updated dependencies [0840fed]
+- Updated dependencies [0840fed]
+  - @marigold/theme-rui@6.6.0
+  - @marigold/components@18.9.0
+
 ## 3.1.0
 
 ### Minor Changes

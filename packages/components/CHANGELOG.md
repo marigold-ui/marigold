@@ -1,5 +1,52 @@
 # @marigold/components
 
+## 18.9.0
+
+### Minor Changes
+
+- 8ae3e0c: feat(DST-1983): `variant` and `size` suggest the values of the theme you use
+
+  `variant` and `size` no longer carry a fixed list of values. Each is typed from an interface, such as `ButtonVariants` and `ButtonSizes`, that the theme fills. Your editor suggests the active theme's values, and any other string still typechecks as a prop value.
+
+  If you derive types from these props, for example `Record<NonNullable<TableProps['variant']>, string>` or `Extract<ButtonProps['variant'], 'primary'>`, they now follow the theme's values instead of the old fixed list. Without the theme loaded they contain no values at all.
+
+  To get suggestions for values you add with `extendTheme`, or for a theme maintained outside Marigold, declare them on `'@marigold/components'`:
+
+  ```ts
+  export {}; // the file must be a module, or this replaces @marigold/components
+
+  declare module '@marigold/components' {
+    interface ButtonVariants {
+      tertiary: true;
+    }
+  }
+  ```
+
+  Without any declaration the props are plain strings.
+
+- 0840fed: feat(DST-766): add a `<Skeleton>` placeholder for content that is still loading
+
+  `<Skeleton>` draws a pulsing shape where content will appear, so a page keeps its layout during the first load. Pick what it stands in for with `variant`: `text` (the default), `label`, `description`, `title`, `field`, `button`, `badge` or `tag`. Each variant takes that component's size from the theme, and `size="small"` or `size="large"` matches the button sizes. `width` (a spacing-scale value, a fraction or `"full"`) and `height` override the size, and `variant="rounded"` draws round images. Arrange several to mirror the content they stand in for, for example a card or a form. A table draws its own skeleton rows, so use `skeletonRowCount` on `<Table.Body>` instead.
+
+  A skeleton is always hidden from screen readers. Announce the load once for the whole region instead: `loading` on a `<Table>` does this already, elsewhere add one status message. All skeletons on a page pulse in step, also ones that appear later, and the pulse stops when reduced motion is requested.
+
+  If your app has its own skeleton component, you can replace it with this one. The docs page covers when to use a skeleton instead of a `<Loader>`, and the Loading States pattern now includes skeletons.
+
+- 0840fed: feat(DST-766): render skeleton rows in a loading Table
+
+  `<Table.Body>` takes `skeletonRowCount`. While the table is `loading` and the body has no rows yet, it shows that many skeleton rows instead of its empty state, with a skeleton per column. Nobody can select a skeleton row, and "select all" is disabled until the data has arrived. Each skeleton fills its cell. Before the first load, every cell shows one bar. After that, skeleton rows take the average height of the table's real rows, so the table keeps its height, and each cell shows as many bars as its column had lines. A column of one line keeps the size of its content, so a badge becomes a short pill, an amount a short bar and an icon button a small square. Tables without `skeletonRowCount` behave as before. If you built skeleton rows by hand, replace them with `skeletonRowCount` and drop the `disabledKeys` and selection guard that came with them.
+
+  A loading table announces only that it is loading, not when the rows arrive. The Table and Skeleton docs now say to pair `loading` with a status message that announces the result, such as "42 events".
+
+### Patch Changes
+
+- f8ee10c: fix(DST-2068): opening the mobile `<Sidebar>` drawer moves focus into it
+
+  On small screens, focus stayed on the page behind the drawer, so Escape did nothing until you pressed Tab. Focus now moves to the current item, or to the branch that holds it when the item itself is out of view. When no item is current, it moves to the close button. Content with `autoFocus` keeps focus. Clicking an empty spot in the drawer no longer stops Escape from working. This also applies to `<Sidebar.Rail>`.
+
+- Updated dependencies [0840fed]
+  - @marigold/system@18.9.0
+
 ## 18.8.0
 
 ### Minor Changes
