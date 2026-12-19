@@ -1,5 +1,12 @@
 # @marigold/icons
 
+## 2.0.10
+
+### Patch Changes
+
+- Updated dependencies [0840fed]
+  - @marigold/system@18.9.0
+
 ## 2.0.9
 
 ### Patch Changes

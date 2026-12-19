@@ -1,5 +1,34 @@
 # @marigold/theme-rui
 
+## 6.6.0
+
+### Minor Changes
+
+- 8ae3e0c: feat(DST-1983): importing the theme makes its `variant` and `size` values show up as suggestions
+
+  `@marigold/theme-rui` now declares its values for the `variant` and `size` props of `@marigold/components`. They load automatically when you import the theme or `@marigold/theme-rui/appearances`. `Table`, for example, now suggests `admin` and `master` too, and `ButtonGroup`, `Link`, `List` and `Switch` suggest values where they took any string before.
+
+- 0840fed: feat(DST-766): add a `<Skeleton>` placeholder for content that is still loading
+
+  `<Skeleton>` draws a pulsing shape where content will appear, so a page keeps its layout during the first load. Pick what it stands in for with `variant`: `text` (the default), `label`, `description`, `title`, `field`, `button`, `badge` or `tag`. Each variant takes that component's size from the theme, and `size="small"` or `size="large"` matches the button sizes. `width` (a spacing-scale value, a fraction or `"full"`) and `height` override the size, and `variant="rounded"` draws round images. Arrange several to mirror the content they stand in for, for example a card or a form. A table draws its own skeleton rows, so use `skeletonRowCount` on `<Table.Body>` instead.
+
+  A skeleton is always hidden from screen readers. Announce the load once for the whole region instead: `loading` on a `<Table>` does this already, elsewhere add one status message. All skeletons on a page pulse in step, also ones that appear later, and the pulse stops when reduced motion is requested.
+
+  If your app has its own skeleton component, you can replace it with this one. The docs page covers when to use a skeleton instead of a `<Loader>`, and the Loading States pattern now includes skeletons.
+
+### Patch Changes
+
+- 1471743: fix(DST-2073): disabled tree rows no longer give their expand button a grey box
+
+  A `Table` row that is disabled with `disabledBehavior="all"` disables its expand button as well. That button has no background, and disabled it now keeps none: the caret only fades, like a disabled ghost `Button`.
+
+- Updated dependencies [8ae3e0c]
+- Updated dependencies [f8ee10c]
+- Updated dependencies [0840fed]
+- Updated dependencies [0840fed]
+  - @marigold/components@18.9.0
+  - @marigold/system@18.9.0
+
 ## 6.5.0
 
 ### Minor Changes
