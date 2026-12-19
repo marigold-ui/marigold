@@ -12,10 +12,12 @@ import { Tray } from '../Tray/Tray';
 import { ChevronsVertical } from '../icons/ChevronsVertical';
 import { intlMessages } from '../intl/messages';
 import { useComboBoxTrayRef } from '../utils/useComboBoxTrayRef';
+import { useComboBoxTrayTrigger } from '../utils/useComboBoxTrayTrigger';
 
 // Props
 // ---------------
 interface MobileComboBoxTriggerProps {
+  valueProps: { id: string };
   placeholder?: string;
 }
 
@@ -29,7 +31,10 @@ interface MobileComboBoxProps {
 
 // Trigger Display (for Mobile mode)
 // ---------------
-const MobileComboBoxTrigger = ({ placeholder }: MobileComboBoxTriggerProps) => {
+const MobileComboBoxTrigger = ({
+  placeholder,
+  valueProps,
+}: MobileComboBoxTriggerProps) => {
   const state = use(ComboBoxStateContext);
   const inputClassNames = useClassNames({ component: 'Input' });
   const comboBoxClassNames = useClassNames({ component: 'ComboBox' });
@@ -38,6 +43,7 @@ const MobileComboBoxTrigger = ({ placeholder }: MobileComboBoxTriggerProps) => {
   return (
     <div className={comboBoxClassNames.mobileTrigger}>
       <span
+        {...valueProps}
         className={cn(
           'w-full flex-1 text-left',
           // Error state: targets when parent FieldBase has data-error attribute
@@ -73,11 +79,15 @@ const MobileComboBox = ({
 }: MobileComboBoxProps) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
+  const { trayProps, triggerProps, valueProps } = useComboBoxTrayTrigger();
 
   return (
-    <Tray.Trigger>
-      <RACButton className="group/trigger outline-none">
-        <MobileComboBoxTrigger placeholder={placeholder} />
+    <Tray.Trigger {...trayProps}>
+      <RACButton {...triggerProps} className="group/trigger outline-none">
+        <MobileComboBoxTrigger
+          placeholder={placeholder}
+          valueProps={valueProps}
+        />
       </RACButton>
       <Tray ref={trayRef}>
         <Tray.Title>{label}</Tray.Title>

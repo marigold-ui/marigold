@@ -474,6 +474,35 @@ Mobile.test(
 );
 
 Mobile.test(
+  'Mobile Autocomplete opens by keyboard',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, step, userEvent }) => {
+    const trigger = await canvas.findByRole('button', {
+      name: /Select Favorite/,
+    });
+
+    await step('Tab reaches the trigger', async () => {
+      await userEvent.tab();
+
+      expect(trigger).toHaveFocus();
+    });
+
+    await step('Enter opens the tray and focuses the input', async () => {
+      await userEvent.keyboard('{Enter}');
+
+      const input = await canvas.findByRole('combobox');
+      await waitFor(() => expect(input).toHaveFocus());
+    });
+
+    await step('Escape closes it and focus returns', async () => {
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() => expect(trigger).toHaveFocus());
+    });
+  }
+);
+
+Mobile.test(
   'Mobile Autocomplete keyboard navigation',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, step }) => {

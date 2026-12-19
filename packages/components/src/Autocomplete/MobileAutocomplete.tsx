@@ -11,10 +11,12 @@ import { Tray } from '../Tray/Tray';
 import { Search } from '../icons/Search';
 import { intlMessages } from '../intl/messages';
 import { useComboBoxTrayRef } from '../utils/useComboBoxTrayRef';
+import { useComboBoxTrayTrigger } from '../utils/useComboBoxTrayTrigger';
 
 // Props
 // ---------------
 interface MobileAutocompleteTriggerProps {
+  valueProps: { id: string };
   loading?: boolean;
   placeholder?: string;
 }
@@ -32,6 +34,7 @@ interface MobileAutocompleteProps {
 // ---------------
 const MobileAutocompleteTrigger = ({
   placeholder,
+  valueProps,
 }: MobileAutocompleteTriggerProps) => {
   const state = use(ComboBoxStateContext);
   const inputClassNames = useClassNames({ component: 'Input' });
@@ -49,6 +52,7 @@ const MobileAutocompleteTrigger = ({
         )}
       />
       <span
+        {...valueProps}
         className={cn(
           'w-full flex-1 text-left',
           // Error state: targets when parent FieldBase has data-error attribute
@@ -76,11 +80,15 @@ const MobileAutocomplete = ({
 }: MobileAutocompleteProps) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
+  const { trayProps, triggerProps, valueProps } = useComboBoxTrayTrigger();
 
   return (
-    <Tray.Trigger>
-      <RACButton className="group/trigger outline-none">
-        <MobileAutocompleteTrigger placeholder={placeholder} />
+    <Tray.Trigger {...trayProps}>
+      <RACButton {...triggerProps} className="group/trigger outline-none">
+        <MobileAutocompleteTrigger
+          placeholder={placeholder}
+          valueProps={valueProps}
+        />
       </RACButton>
       <Tray ref={trayRef}>
         <Tray.Title>{label}</Tray.Title>

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { theme } from '@marigold/theme-rui';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
@@ -165,5 +165,114 @@ describe('mobile view', () => {
 
     // eslint-disable-next-line testing-library/no-node-access
     expect(dialog.closest('[aria-hidden="true"]')).toBeNull();
+  });
+
+  test('can be reached with Tab (DST-2078)', async () => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+
+    await user.tab();
+
+    expect(screen.getByRole('button')).toHaveFocus();
+  });
+
+  test.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('opens with %s and gives focus back on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    const input = await screen.findByRole('combobox');
+    await waitFor(() => expect(input).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  // The arrow keys toggle the field's own open state in React Aria, which is not
+  // the tray's. Without the tray following, the button says it is expanded while
+  // nothing is open.
+  test.each([
+    ['ArrowDown', '{ArrowDown}'],
+    ['ArrowUp', '{ArrowUp}'],
+  ])('opens with %s and is collapsed again on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    const input = await screen.findByRole('combobox');
+    await waitFor(() => expect(input).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('stays out of the tab order when disabled', async () => {
+    renderWithOverlay(<Basic.Component label="Label" disabled />);
+
+    await user.tab();
+
+    expect(screen.getByRole('button')).toBeDisabled();
+    expect(screen.getByRole('button')).not.toHaveFocus();
+  });
+
+  test('is named by the selected value and the label', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="dog" />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Dog Label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is named by the placeholder and the label without a selection', () => {
+    renderWithOverlay(<Basic.Component label="Label" placeholder="Pick one" />);
+
+    expect(
+      screen.getByRole('button', { name: 'Pick one Label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is named by the selected value and the aria-label', () => {
+    renderWithOverlay(
+      <Basic.Component
+        label={undefined}
+        aria-label="Hidden label"
+        defaultSelectedKey="dog"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Dog Hidden label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is described by the description', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" description="Some help" />
+    );
+
+    expect(screen.getByRole('button')).toHaveAccessibleDescription('Some help');
+  });
+
+  test('is described by the error message', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" error errorMessage="Something is wrong" />
+    );
+
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(
+      'Something is wrong'
+    );
   });
 });
