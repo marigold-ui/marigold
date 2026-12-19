@@ -1,0 +1,18 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // Only the `/appearances` entry, as built (`pnpm build`), so the values
+    // have to arrive through the `/// <reference>` that entry carries.
+    "paths": {
+      "@marigold/theme-rui/appearances": ["../../../dist/appearances.d.mts"],
+      "@marigold/*": [
+        "../../../../../packages/*/src/index.ts",
+        "../../../../../themes/*/src/index.ts"
+      ],
+      "class-variance-authority/dist/types": [
+        "../../../../../packages/system/node_modules/class-variance-authority/dist/types"
+      ]
+    }
+  },
+  "include": ["*.tsx"]
+}

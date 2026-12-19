@@ -5,6 +5,7 @@ import { WidthProp, cn, createWidthVar, useClassNames } from '@marigold/system';
 import { BooleanField } from '../FieldBase/BooleanField';
 import { LabelAddon } from '../utils/LabelAddon';
 import { useLabelAddon } from '../utils/useLabelAddon';
+import type { SwitchVariants } from '../variants';
 
 type RemovedProps =
   | 'children'
@@ -22,7 +23,7 @@ export interface SwitchProps extends Omit<RAC.SwitchFieldProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: string;
+  variant?: keyof SwitchVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

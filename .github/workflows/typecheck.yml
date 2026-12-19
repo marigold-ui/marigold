@@ -39,3 +39,7 @@ jobs:
       # Action
       - name: Typecheck
         run: pnpm typecheck
+      # The packed tarballs in a scratch app: `exports`, the `/// <reference>`
+      # banner and ESM/CJS resolution, which the repo's own typecheck never sees.
+      - name: Typecheck the packed packages in an app
+        run: pnpm check:packed-types

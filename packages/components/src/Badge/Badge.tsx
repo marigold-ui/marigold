@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useClassNames } from '@marigold/system';
 import { AccessIcon } from '../utils/AccessIcon';
 import { AddonContext } from '../utils/AddonContext';
+import type { BadgeSizes, BadgeVariants } from '../variants';
 
 // Props
 // ---------------
@@ -15,16 +16,7 @@ export interface BadgeProps {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?:
-    | 'default'
-    | 'primary'
-    | 'success'
-    | 'warning'
-    | 'info'
-    | 'error'
-    | 'admin'
-    | 'master'
-    | (string & {});
+  variant?: keyof BadgeVariants | (string & {});
   /**
    * Set the size of the badge. Use `inline` for a badge that sits *inside* a
    * text line, where a default-sized badge would make the line taller than
@@ -32,7 +24,7 @@ export interface BadgeProps {
    * `<Badge>` passed to its `addon`.
    * @default default
    */
-  size?: 'default' | 'inline' | (string & {});
+  size?: keyof BadgeSizes | (string & {});
 }
 
 // Component
