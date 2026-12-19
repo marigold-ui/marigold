@@ -33,7 +33,7 @@ import {
  * primitives share one variant vocabulary. Will become a typography
  * token in a future PR.
  */
-export type TextVariant = 'default' | 'muted';
+export type TextVariant = 'default' | 'muted' | 'positive' | 'negative';
 
 /**
  * The shared body-text size scale. Derived from the `textSize` style-prop

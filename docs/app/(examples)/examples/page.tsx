@@ -20,7 +20,6 @@ import {
   Stack,
   Table,
   Text,
-  Tiles,
   Title,
 } from '@marigold/components';
 import {
@@ -28,18 +27,18 @@ import {
   organisation,
   userStatus,
 } from '../_shared/demo-data';
-import { Stat, type StatProps } from '../_shared/stat';
+import { type KeyFigure, KeyFigures } from '../_shared/key-figures';
 import { getInvoices, invoiceStatus } from './billing/invoices';
 
 // The landing screen of the example app: what an organiser looks at first.
 // The figures come from `_shared/demo-data.ts`, so they match Analytics, and
 // every link lands on a real page.
 
-const stats: StatProps[] = [
+const stats: KeyFigure[] = [
   {
     label: 'Events on sale',
     value: <NumericFormat value={businessNumbers.eventsOnSale} />,
-    change: { value: 3, variant: 'success', against: 'vs previous 30 days' },
+    change: { value: 3, variant: 'positive', against: 'vs previous 30 days' },
   },
   {
     label: 'Tickets sold',
@@ -47,7 +46,7 @@ const stats: StatProps[] = [
     change: {
       value: 0.052,
       format: { style: 'percent', minimumFractionDigits: 1 },
-      variant: 'success',
+      variant: 'positive',
       against: 'vs previous 30 days',
     },
   },
@@ -72,7 +71,7 @@ const stats: StatProps[] = [
     change: {
       value: 0.081,
       format: { style: 'percent', minimumFractionDigits: 1 },
-      variant: 'success',
+      variant: 'positive',
       against: 'vs previous 30 days',
     },
   },
@@ -207,11 +206,7 @@ const DashboardPage = () => (
       </LinkButton>
     </Page.Header>
 
-    <Tiles stretch equalHeight tilesWidth="10rem" space="regular">
-      {stats.map(stat => (
-        <Stat key={stat.label} {...stat} />
-      ))}
-    </Tiles>
+    <KeyFigures label="Last 30 days" figures={stats} />
 
     <Columns columns={[2, 1]} space="regular" collapseAt="60rem">
       <Stack space="regular">

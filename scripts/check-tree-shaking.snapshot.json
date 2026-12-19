@@ -568,6 +568,16 @@
         "use-sync-external-store"
       ]
     },
+    "DataList": {
+      "components": ["DataList"],
+      "system": [
+        "defaultTheme",
+        "hooks/useClassNames",
+        "hooks/useTheme",
+        "utils/className.utils"
+      ],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
     "DateField": {
       "components": [
         "DateField",

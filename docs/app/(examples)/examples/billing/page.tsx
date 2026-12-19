@@ -2,11 +2,10 @@
 
 import { people } from '@/lib/data/people';
 import { Download } from 'lucide-react';
-import type { ReactNode } from 'react';
 import {
   Badge,
   Button,
-  Columns,
+  DataList,
   DateFormat,
   Description,
   Inline,
@@ -37,16 +36,6 @@ import { getInvoices, invoiceStatus } from './invoices';
 
 const Money = ({ value }: { value: number }) => (
   <NumericFormat value={value} style="currency" currency="EUR" />
-);
-
-// One pair of the wide-panel facts recipe: muted label over the value.
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <Stack space="tight">
-    <Text variant="muted" fontSize="sm">
-      {label}
-    </Text>
-    {children}
-  </Stack>
 );
 
 const BillingPage = () => {
@@ -104,27 +93,37 @@ const BillingPage = () => {
                 </Text>
                 <Text variant="muted">per month</Text>
               </Inline>
-              <Columns columns={[1, 1]} space="regular" collapseAt="24rem">
-                <Fact label="Plan">
-                  <Text weight="medium">{organisation.plan}</Text>
-                </Fact>
-                <Fact label="Users">
-                  <Text weight="medium">
-                    <NumericFormat value={people.length} /> of{' '}
-                    <NumericFormat value={organisation.seats} />
-                  </Text>
-                </Fact>
-              </Columns>
-              <Columns columns={[1, 1]} space="regular" collapseAt="24rem">
-                <Fact label="Next invoice">
-                  <Text weight="medium">
-                    <DateFormat value={monthsFromNow(1)} dateStyle="medium" />
-                  </Text>
-                </Fact>
-                <Fact label="Support">
-                  <Text weight="medium">Priority</Text>
-                </Fact>
-              </Columns>
+              <DataList orientation="vertical">
+                <DataList.Item>
+                  <DataList.Label>Plan</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">{organisation.plan}</Text>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>Users</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">
+                      <NumericFormat value={people.length} /> of{' '}
+                      <NumericFormat value={organisation.seats} />
+                    </Text>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>Next invoice</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">
+                      <DateFormat value={monthsFromNow(1)} dateStyle="medium" />
+                    </Text>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>Support</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">Priority</Text>
+                  </DataList.Value>
+                </DataList.Item>
+              </DataList>
             </Stack>
           </Panel.Content>
         </Panel>
@@ -135,9 +134,10 @@ const BillingPage = () => {
             <Button>Update</Button>
           </Panel.Header>
           <Panel.Content>
-            <Stack space="regular">
-              <Columns columns={[1, 1]} space="regular" collapseAt="24rem">
-                <Fact label="Card">
+            <DataList orientation="vertical">
+              <DataList.Item>
+                <DataList.Label>Card</DataList.Label>
+                <DataList.Value>
                   <Text weight="medium">Visa ending in 4242</Text>
                   <Text variant="muted" fontSize="sm">
                     Expires{' '}
@@ -147,16 +147,25 @@ const BillingPage = () => {
                       year="numeric"
                     />
                   </Text>
-                </Fact>
-                <Fact label="Billing email">
-                  <Text weight="medium">{organisation.billingEmail}</Text>
-                </Fact>
-              </Columns>
-              <Columns columns={[1, 1]} space="regular" collapseAt="24rem">
-                <Fact label="VAT ID">
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Billing emails</DataList.Label>
+                {organisation.billingEmails.map(email => (
+                  <DataList.Value key={email}>
+                    <Text weight="medium">{email}</Text>
+                  </DataList.Value>
+                ))}
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>VAT ID</DataList.Label>
+                <DataList.Value>
                   <Text weight="medium">{organisation.vatId}</Text>
-                </Fact>
-                <Fact label="Billing address">
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Billing address</DataList.Label>
+                <DataList.Value>
                   <Text weight="medium">
                     {organisation.name}
                     <br />
@@ -166,9 +175,9 @@ const BillingPage = () => {
                     <br />
                     {address.country}
                   </Text>
-                </Fact>
-              </Columns>
-            </Stack>
+                </DataList.Value>
+              </DataList.Item>
+            </DataList>
           </Panel.Content>
         </Panel>
       </Tiles>
