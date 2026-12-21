@@ -1738,6 +1738,17 @@
         "use-sync-external-store"
       ]
     },
+    "Skeleton": {
+      "components": ["Skeleton", "utils"],
+      "system": [
+        "defaultTheme",
+        "hooks/useClassNames",
+        "hooks/useTheme",
+        "utils/className.utils",
+        "utils/css-variables.utils"
+      ],
+      "packages": ["clsx", "cva", "react-aria", "tailwind-merge"]
+    },
     "Slider": {
       "components": [
         "Description",
@@ -1833,6 +1844,7 @@
         "Label",
         "Menu",
         "Overlay",
+        "Skeleton",
         "Table",
         "Title",
         "icons",

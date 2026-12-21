@@ -25,13 +25,14 @@ import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import {
+  alpha,
   expectFocusRingContrast,
   expectInsetFocusRingContrast,
   expectRowRingContrast,
 } from '../contrast.utils';
 import { useListData } from '../hooks';
 import type { Selection } from '../types';
-import type { TableProps } from './Table';
+import type { TableBodyProps, TableProps } from './Table';
 import { Table } from './Table';
 import { TableDragPreview } from './TableDragPreview';
 
@@ -932,6 +933,29 @@ Empty.test(
   }
 );
 
+Empty.test(
+  'Keeps the empty state while loading without skeletonRowCount',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { loading: true },
+  },
+  async ({ canvas }) => {
+    await expect(canvas.getByText('No results found.')).toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(2);
+  }
+);
+
+Empty.test(
+  'Disables select-all while there are no rows',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { selectionMode: 'multiple' },
+  },
+  async ({ canvas }) => {
+    await expect(canvas.getByRole('checkbox')).toBeDisabled();
+  }
+);
+
 export const Loading = meta.story({
   tags: ['component-test'],
   // `loading` changes no pixels, the tests below guard it instead.
@@ -997,6 +1021,739 @@ Loading.test(
       expect(screen.getByRole('toolbar')).toBeInTheDocument();
     });
     expect(screen.getAllByRole('status')).toHaveLength(1);
+  }
+);
+
+// Rendered skeletons: decorative, so hidden, and sized through `--width`.
+// Firefox reports `rounded-full` as `calc(infinity * 1px)`.
+const isPill = (el: HTMLElement) => {
+  const radius = getComputedStyle(el).borderTopLeftRadius;
+  return (
+    /infinity/i.test(radius) ||
+    parseFloat(radius) >= el.getBoundingClientRect().height / 2
+  );
+};
+
+const skeletonsIn = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
+    el => el.style.getPropertyValue('--width') !== ''
+  );
+
+/**
+ * The first load: `skeletonRowCount` fills an empty, loading body with skeleton
+ * rows that follow the columns, until the data arrives.
+ */
+const SkeletonRowsTable = (args: TableProps) => {
+  const [rows, setRows] = useState<typeof users>([]);
+  const loading = rows.length === 0;
+
+  return (
+    <Stack space={4}>
+      <Table aria-label="Orders" loading={loading} {...args}>
+        <Table.Header>
+          <Table.Column rowHeader>Name</Table.Column>
+          <Table.Column>Email</Table.Column>
+          <Table.Column alignX="right">Status</Table.Column>
+        </Table.Header>
+        <Table.Body
+          lang="en"
+          items={rows}
+          skeletonRowCount={3}
+          emptyState={() => <Text>No orders.</Text>}
+        >
+          {user => (
+            <Table.Row id={user.email}>
+              <Table.Cell>{user.name}</Table.Cell>
+              <Table.Cell>{user.email}</Table.Cell>
+              <Table.Cell alignX="right">{user.status}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+      <Button onPress={() => setRows(users.slice(0, 2))}>Finish load</Button>
+    </Stack>
+  );
+};
+
+export const SkeletonRows = meta.story({
+  tags: ['component-test'],
+  args: { selectionMode: 'multiple' },
+  render: args => <SkeletonRowsTable {...args} />,
+});
+
+SkeletonRows.test(
+  'Renders the skeleton rows with one skeleton per column',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement }) => {
+    // Header plus three skeleton rows.
+    await expect(canvas.getAllByRole('row')).toHaveLength(4);
+    await expect(skeletonsIn(canvasElement)).toHaveLength(9);
+    await expect(canvas.queryByText('No orders.')).not.toBeInTheDocument();
+  }
+);
+
+SkeletonRows.test(
+  'Keeps the skeleton rows out of selection',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
+
+    await expect(selectAll).toBeDisabled();
+    // Focus stays on the cell, so it says so as well.
+    await expect(canvas.getAllByRole('columnheader')[0]).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    for (const checkbox of rowCheckboxes) {
+      await expect(checkbox).toBeDisabled();
+    }
+
+    await userEvent.click(selectAll);
+
+    await expect(selectAll).not.toBeChecked();
+  }
+);
+
+SkeletonRows.test(
+  'Ignores select-all by keyboard',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    // Disabled rows take no focus, so the grid itself receives it.
+    await userEvent.tab();
+    await expect(canvas.getByRole('grid')).toHaveFocus();
+    // React Aria reads Cmd on macOS and Ctrl elsewhere.
+    const mod = /Mac/.test(navigator.platform) ? 'Meta' : 'Control';
+    await userEvent.keyboard(`{${mod}>}a{/${mod}}`);
+
+    await expect(canvas.getAllByRole('checkbox')[0]).not.toBeChecked();
+    for (const row of canvas.getAllByRole('row').slice(1)) {
+      await expect(row).not.toHaveAttribute('aria-selected', 'true');
+    }
+  }
+);
+
+SkeletonRows.test(
+  'Keeps keyboard focus out of the skeleton rows',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    const skeletonRows = canvas.getAllByRole('row').slice(1);
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('grid')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+
+    for (const row of skeletonRows) {
+      await expect(row.contains(document.activeElement)).toBe(false);
+    }
+  }
+);
+
+SkeletonRows.test(
+  'Aligns a skeleton like its column',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvasElement }) => {
+    // The last skeleton sits in the right-aligned "Status" column.
+    const skeleton = skeletonsIn(canvasElement).at(-1)!;
+    const cell = skeleton.closest<HTMLElement>('[data-cell-content]')!;
+
+    await expect(cell).toHaveClass('text-right');
+  }
+);
+
+SkeletonRows.test(
+  'Replaces the skeletons with the data, nothing selected',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, canvasElement, userEvent, step }) => {
+    await step('Finish the load', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Finish load' })
+      );
+
+      await expect(skeletonsIn(canvasElement)).toHaveLength(0);
+      const [selectAll, ...rowCheckboxes] = canvas.getAllByRole('checkbox');
+      await expect(rowCheckboxes).toHaveLength(2);
+      await expect(selectAll).toBeEnabled();
+      await expect(canvas.getAllByRole('columnheader')[0]).not.toHaveAttribute(
+        'aria-disabled'
+      );
+      await expect(selectAll).not.toBeChecked();
+    });
+
+    await step('Select all the real rows', async () => {
+      await userEvent.click(canvas.getAllByRole('checkbox')[0]);
+
+      for (const checkbox of canvas.getAllByRole('checkbox')) {
+        await expect(checkbox).toBeChecked();
+      }
+    });
+  }
+);
+
+SkeletonRows.test(
+  'Keeps the body props while the skeleton rows show',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const [, body] = canvas.getAllByRole('rowgroup');
+
+    await expect(body).toHaveAttribute('lang', 'en');
+  }
+);
+
+SkeletonRows.test(
+  'Keeps the skeleton rows out of onRowAction when disabled rows stay actionable',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    args: { disabledBehavior: 'selection', onRowAction: fn() },
+  },
+  async ({ args, canvas, step, userEvent }) => {
+    await step('A skeleton row does not reach the handler', async () => {
+      const [, skeletonRow] = canvas.getAllByRole('row');
+      await userEvent.click(
+        within(skeletonRow).getAllByRole('gridcell').at(-1)!
+      );
+
+      await expect(args.onRowAction).not.toHaveBeenCalled();
+    });
+
+    await step('A real row does, once the data has arrived', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Finish load' })
+      );
+      await userEvent.click(canvas.getByText(users[0].email));
+
+      await expect(args.onRowAction).toHaveBeenCalledWith(users[0].email);
+    });
+  }
+);
+
+const composedColumns = ['Name', 'Email', 'Status'];
+
+// A wrapper of the kind apps write: the table can't see through it.
+const StatusColumn = () => <Table.Column>Status</Table.Column>;
+
+const ComposedSkeletonTable = ({
+  header,
+  ...args
+}: TableProps & { header: 'fragment' | 'wrapper' }) => {
+  const loading = true;
+
+  return (
+    <Table aria-label="Orders" loading={loading} {...args}>
+      <Table.Header>
+        {header === 'fragment' ? (
+          <>
+            {composedColumns.map((name, i) => (
+              <Table.Column key={name} rowHeader={i === 0}>
+                {name}
+              </Table.Column>
+            ))}
+          </>
+        ) : (
+          [
+            <Table.Column key="name" rowHeader>
+              Name
+            </Table.Column>,
+            <Table.Column key="email">Email</Table.Column>,
+            <StatusColumn key="status" />,
+          ]
+        )}
+      </Table.Header>
+      <Table.Body
+        skeletonRowCount={3}
+        emptyState={() => <Text>No orders.</Text>}
+      >
+        {/* Children as apps often write them: `false` while loading. */}
+        {!loading &&
+          users.map(user => (
+            <Table.Row key={user.email}>
+              <Table.Cell>{user.name}</Table.Cell>
+              <Table.Cell>{user.email}</Table.Cell>
+              <Table.Cell>{user.status}</Table.Cell>
+            </Table.Row>
+          ))}
+      </Table.Body>
+    </Table>
+  );
+};
+
+// A wrapper of the kind apps write around the body.
+const WrappedBody = <T extends object>(props: TableBodyProps<T>) => (
+  <Table.Body {...props} />
+);
+
+/**
+ * The button swaps the rows for skeleton rows and back, so you can compare
+ * both: the skeleton rows take the real rows' average height. Cells of two and
+ * three lines make the real rows differ.
+ */
+const SkeletonRowsToggleTable = ({
+  Body = Table.Body,
+  initialLoading = false,
+  items = users,
+  ...args
+}: TableProps & {
+  Body?: typeof Table.Body;
+  initialLoading?: boolean;
+  items?: typeof users;
+}) => {
+  const [loading, setLoading] = useState(initialLoading);
+
+  return (
+    <Stack space={4} alignX="left">
+      <Button onPress={() => setLoading(!loading)}>
+        {loading ? 'Show data' : 'Show skeleton'}
+      </Button>
+      <Table aria-label="Users" loading={loading} {...args}>
+        <Table.Header>
+          <Table.Column rowHeader>User</Table.Column>
+          <Table.Column>Contact</Table.Column>
+          <Table.Column>Status</Table.Column>
+          <Table.Column alignX="right">Balance</Table.Column>
+          <Table.Column alignX="right">
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </Table.Column>
+        </Table.Header>
+        <Body items={loading ? [] : items} skeletonRowCount={items.length}>
+          {user => (
+            <Table.Row id={user.email}>
+              <Table.Cell textValue={user.name}>
+                <Stack>
+                  <Text weight="medium">{user.name}</Text>
+                  <Text color="secondary">{user.handle}</Text>
+                </Stack>
+              </Table.Cell>
+              <Table.Cell>
+                <Stack>
+                  <Text>{user.email}</Text>
+                  {user.location !== '' && (
+                    <Text color="secondary">{user.location}</Text>
+                  )}
+                  {/* Only some rows have a third line. */}
+                  {user.balance > 1000 && (
+                    <Text color="secondary">Key account</Text>
+                  )}
+                </Stack>
+              </Table.Cell>
+              <Table.Cell>
+                <Badge>{user.status}</Badge>
+              </Table.Cell>
+              <Table.Cell alignX="right">
+                <NumericFormat
+                  style="currency"
+                  currency="EUR"
+                  value={user.balance}
+                />
+              </Table.Cell>
+              <Table.Cell alignX="right">
+                <ActionMenu
+                  aria-label={`Actions for ${user.name}`}
+                  variant="ghost"
+                  size="small"
+                >
+                  <ActionMenu.Item id="edit">Edit</ActionMenu.Item>
+                  <ActionMenu.Item id="delete">Delete</ActionMenu.Item>
+                </ActionMenu>
+              </Table.Cell>
+            </Table.Row>
+          )}
+        </Body>
+      </Table>
+    </Stack>
+  );
+};
+
+/**
+ * Starts loading, so it shows both loads in turn: the first with one line per
+ * cell, as nothing was measured yet, and every later one with the lines and
+ * height of the real rows.
+ */
+export const SkeletonRowsToggleMultiLine = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { selectionMode: 'multiple' },
+  render: args => <SkeletonRowsToggleTable {...args} initialLoading />,
+});
+
+SkeletonRowsToggleMultiLine.test(
+  'Gives each skeleton cell one line on the first load',
+  async ({ canvas }) => {
+    const row = within(canvas.getAllByRole('row')[1]);
+    const user = row.getByRole('rowheader');
+    const [, contact] = row.getAllByRole('gridcell');
+
+    await expect(skeletonsIn(user)).toHaveLength(1);
+    await expect(skeletonsIn(contact)).toHaveLength(1);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Gives each skeleton cell as many lines as its column had',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    const row = within(canvas.getAllByRole('row')[1]);
+    const user = row.getByRole('rowheader');
+    const [, contact, status] = row.getAllByRole('gridcell');
+    await expect(skeletonsIn(user)).toHaveLength(2);
+    await expect(skeletonsIn(contact)).toHaveLength(2);
+    await expect(skeletonsIn(status)).toHaveLength(1);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the size and shape of one-line content',
+  async ({ canvas, userEvent }) => {
+    // The first gridcell holds the checkbox.
+    const cellsOf = (row: HTMLElement) => within(row).getAllByRole('gridcell');
+    const contentOf = (cell: HTMLElement) =>
+      cell.querySelector<HTMLElement>('[data-cell-content]')!;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const rows = canvas.getAllByRole('row').slice(1);
+    const badgeWidths = rows.map(
+      row =>
+        contentOf(cellsOf(row)[2]).firstElementChild!.getBoundingClientRect()
+          .width
+    );
+    const menuWidth = contentOf(
+      cellsOf(rows[0])[4]
+    ).firstElementChild!.getBoundingClientRect().width;
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    const [, , status, balance, actions] = cellsOf(
+      canvas.getAllByRole('row')[1]
+    );
+    const [pill] = skeletonsIn(status);
+    const pillWidth = pill.getBoundingClientRect().width;
+    await expect(pillWidth).toBeGreaterThanOrEqual(
+      Math.floor(Math.min(...badgeWidths))
+    );
+    await expect(pillWidth).toBeLessThanOrEqual(
+      Math.ceil(Math.max(...badgeWidths))
+    );
+    await expect(isPill(pill)).toBe(true);
+    const [button] = skeletonsIn(actions);
+    await expect(button.getBoundingClientRect().width).toBeCloseTo(
+      menuWidth,
+      0
+    );
+    // The amount is short and stays right-aligned, as the text was.
+    const [amount] = skeletonsIn(balance);
+    const content = contentOf(balance);
+    await expect(amount.getBoundingClientRect().right).toBeCloseTo(
+      content.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(content).paddingRight),
+      0
+    );
+    await expect(amount.getBoundingClientRect().width).toBeLessThan(
+      content.getBoundingClientRect().width / 2
+    );
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the table as tall as the data while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Keeps the table as tall as the data when half the rows have a line more',
+  {
+    // Contact has three lines in two rows and two in the others.
+    render: args => (
+      <SkeletonRowsToggleTable
+        {...args}
+        items={users.slice(0, 4)}
+        initialLoading
+      />
+    ),
+  },
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Gives a column as many lines as fit the average row when one row is short',
+  {
+    // Contact has one line in the first row and three in the others. The user
+    // column keeps that row two lines tall, so the average row has room for
+    // two and three quarter lines: two bars.
+    render: args => (
+      <SkeletonRowsToggleTable
+        {...args}
+        items={[{ ...users[1], location: '' }, users[0], users[3], users[6]]}
+        initialLoading
+      />
+    ),
+  },
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    const [, contact] = within(canvas.getAllByRole('row')[1]).getAllByRole(
+      'gridcell'
+    );
+    await expect(skeletonsIn(contact)).toHaveLength(2);
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Sets the skeleton row height only while the skeleton shows',
+  async ({ canvas, userEvent }) => {
+    const rowHeight = () =>
+      canvas.getByRole('grid').style.getPropertyValue('--skeleton-row-height');
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+    await expect(rowHeight()).not.toBe('');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+
+    await expect(rowHeight()).toBe('');
+  }
+);
+
+SkeletonRowsToggleMultiLine.test(
+  'Measures again after a resize rewraps the rows',
+  async ({ canvas, canvasElement, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+    const wide = bodyHeight();
+
+    try {
+      // Narrower columns wrap the text onto more lines.
+      canvasElement.style.width = '480px';
+      await waitFor(() => expect(bodyHeight()).toBeGreaterThan(wide));
+      const narrow = bodyHeight();
+
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Show skeleton' })
+      );
+
+      await expect(bodyHeight()).toBeCloseTo(narrow, 0);
+    } finally {
+      canvasElement.style.width = '';
+    }
+  }
+);
+
+/** A body inside a wrapper component, which the table can't see through. */
+export const SkeletonRowsWrappedBody = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { selectionMode: 'multiple' },
+  render: args => <SkeletonRowsToggleTable {...args} Body={WrappedBody} />,
+});
+
+SkeletonRowsWrappedBody.test(
+  'Sizes the skeleton rows like the real rows behind a wrapper',
+  async ({ canvas, userEvent }) => {
+    const bodyHeight = () =>
+      canvas.getAllByRole('rowgroup')[1].getBoundingClientRect().height;
+    const loaded = bodyHeight();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show skeleton' })
+    );
+
+    await expect(bodyHeight()).toBeCloseTo(loaded, 0);
+  }
+);
+
+SkeletonRowsWrappedBody.test(
+  'Keeps the skeleton rows out of selection behind a wrapper',
+  async ({ canvas, userEvent, step }) => {
+    await step('Show the skeleton', async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Show skeleton' })
+      );
+
+      await expect(canvas.getAllByRole('checkbox')[0]).toBeDisabled();
+    });
+
+    await step('Select all once the data is back', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Show data' }));
+      await userEvent.click(canvas.getAllByRole('checkbox')[0]);
+
+      await expect(canvas.getAllByRole('checkbox')[0]).toBeChecked();
+    });
+  }
+);
+
+/** Columns inside a Fragment, and body children that are `false` while loading. */
+export const SkeletonRowsInFragment = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { selectionMode: 'multiple' },
+  render: args => <ComposedSkeletonTable {...args} header="fragment" />,
+});
+
+SkeletonRowsInFragment.test(
+  'Shows skeleton rows when the children are false',
+  async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByText('No orders.')).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(4);
+    await expect(skeletonsIn(canvasElement)).toHaveLength(9);
+  }
+);
+
+/** A column behind a wrapper component, which the table can't see through. */
+export const SkeletonRowsWrappedColumn = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { selectionMode: 'multiple' },
+  render: args => <ComposedSkeletonTable {...args} header="wrapper" />,
+});
+
+SkeletonRowsWrappedColumn.test(
+  'Fills every column behind a wrapper component',
+  async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('row')).toHaveLength(4);
+    await expect(skeletonsIn(canvasElement)).toHaveLength(9);
+  }
+);
+
+const venues = [
+  { id: 1, name: 'Concert hall' },
+  { id: 2, name: 'Jazz club' },
+];
+
+const NumericIdSkeletonTable = ({
+  skeletonRowCount = 3,
+  ...args
+}: TableProps & { skeletonRowCount?: number }) => {
+  const [rows, setRows] = useState<typeof venues>([]);
+
+  return (
+    <Stack space={4}>
+      <Table aria-label="Venues" loading={rows.length === 0} {...args}>
+        <Table.Header>
+          <Table.Column rowHeader>Name</Table.Column>
+        </Table.Header>
+        <Table.Body
+          items={rows}
+          skeletonRowCount={skeletonRowCount}
+          emptyState={() => <Text>No venues.</Text>}
+        >
+          {venue => (
+            <Table.Row id={venue.id}>
+              <Table.Cell>{venue.name}</Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </Table>
+      <Button onPress={() => setRows(venues)}>Finish load</Button>
+    </Stack>
+  );
+};
+
+/** Rows with numeric ids, which must not collide with the skeleton rows' ids. */
+export const SkeletonRowsNumericIds = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  render: args => <NumericIdSkeletonTable {...args} />,
+});
+
+SkeletonRowsNumericIds.test(
+  'Swaps the skeleton rows for rows with numeric ids',
+  async ({ canvas, canvasElement, userEvent }) => {
+    await expect(skeletonsIn(canvasElement)).toHaveLength(3);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Finish load' }));
+
+    await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(3);
+  }
+);
+
+SkeletonRowsNumericIds.test(
+  'Shows the empty state for a negative count',
+  {
+    render: args => <NumericIdSkeletonTable {...args} skeletonRowCount={-3} />,
+  },
+  async ({ canvas }) => {
+    await expect(canvas.getByText('No venues.')).toBeInTheDocument();
+  }
+);
+
+SkeletonRowsNumericIds.test(
+  'Rounds a fractional count down',
+  {
+    render: args => <NumericIdSkeletonTable {...args} skeletonRowCount={2.7} />,
+  },
+  async ({ canvas }) => {
+    // Header plus two skeleton rows.
+    await expect(canvas.getAllByRole('row')).toHaveLength(3);
+  }
+);
+
+function* venueItems() {
+  yield { id: 'hall', name: 'Concert hall' };
+  yield { id: 'club', name: 'Jazz club' };
+  yield { id: 'arena', name: 'Arena' };
+}
+
+/** Items from a generator, which can be read only once. */
+export const SkeletonRowsGeneratorItems = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { loading: true },
+  render: args => (
+    <Table aria-label="Venues" {...args}>
+      <Table.Header>
+        <Table.Column rowHeader>Name</Table.Column>
+      </Table.Header>
+      <Table.Body items={venueItems()} skeletonRowCount={3}>
+        {venue => (
+          <Table.Row id={venue.id}>
+            <Table.Cell>{venue.name}</Table.Cell>
+          </Table.Row>
+        )}
+      </Table.Body>
+    </Table>
+  ),
+});
+
+SkeletonRowsGeneratorItems.test(
+  'Keeps every row of a one-shot iterable while loading',
+  async ({ canvas }) => {
+    await expect(canvas.getByText('Concert hall')).toBeInTheDocument();
+    await expect(canvas.getAllByRole('row')).toHaveLength(4);
   }
 );
 
@@ -5486,5 +6243,64 @@ EditableCell.test(
         await waitFor(() => expectFocusRingContrast(button));
       });
     }
+  }
+);
+
+/**
+ * A disabled group row disables its expand button too (React Aria passes the
+ * row's disabled state to the chevron slot). The button has no surface, so
+ * disabled it takes the ghost treatment: no fill, a faded caret. DST-2073.
+ */
+export const ExpandableRowsDisabled = meta.story({
+  tags: ['component-test'],
+  parameters: { chromatic: { disableSnapshot: true } },
+  args: { treeColumn: 'clearing', disabledBehavior: 'all' },
+  render: args => (
+    <Table aria-label="Clearings" {...args}>
+      <Table.Header>
+        <Table.Column id="clearing" rowHeader>
+          Clearing no.
+        </Table.Column>
+        <Table.Column id="event">Event</Table.Column>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row id="run-2026-07-01">
+          <Table.Cell>Settlement run 1 Jul 2026</Table.Cell>
+          <Table.Cell>—</Table.Cell>
+          <Table.Row id="CLR-10231">
+            <Table.Cell>CLR-10231</Table.Cell>
+            <Table.Cell>Night market</Table.Cell>
+          </Table.Row>
+        </Table.Row>
+        <Table.Row id="run-2026-06-01" disabled>
+          <Table.Cell>Settlement run 1 Jun 2026</Table.Cell>
+          <Table.Cell>—</Table.Cell>
+          <Table.Row id="CLR-10101">
+            <Table.Cell>CLR-10101</Table.Cell>
+            <Table.Cell>Spring fair</Table.Cell>
+          </Table.Row>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  ),
+});
+
+ExpandableRowsDisabled.test(
+  'A disabled row shows its expand button without a fill',
+  async ({ canvas }) => {
+    const enabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jul 2026'));
+    const disabled = chevronOf(rowByName(canvas, 'Settlement run 1 Jun 2026'));
+
+    await expect(disabled).toBeDisabled();
+    // The reference: the enabled caret is opaque and has no fill.
+    await expect(alpha(getComputedStyle(enabled).color)).toBe(1);
+    await expect(getComputedStyle(enabled).backgroundColor).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
+
+    const style = getComputedStyle(disabled);
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    await expect(alpha(style.color)).toBeLessThan(1);
+    await expect(style.cursor).toBe('not-allowed');
   }
 );

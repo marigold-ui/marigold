@@ -12,6 +12,7 @@ import {
   useTableState,
 } from '@react-stately/table';
 import { WidthProp, cn, useClassNames } from '@marigold/system';
+import type { LegacyTableVariants } from '../../variants';
 import { TableContext } from './Context';
 import { TableBody } from './TableBody';
 import { TableCell } from './TableCell';
@@ -33,7 +34,7 @@ export interface TableProps
       | 'showDragButtons'
       | 'allowDuplicateSelectionEvents'
     > {
-  variant?: 'grid' | 'default' | 'muted' | (string & {});
+  variant?: keyof LegacyTableVariants | (string & {});
   size?: string;
 
   /**
@@ -193,7 +194,7 @@ Table.Header = Header;
 Table.Row = Row;
 
 export interface RowProps extends ReactAriaRowProps<any> {
-  variant?: 'default' | 'grid' | 'admin' | 'master' | (string & {});
+  variant?: keyof LegacyTableVariants | (string & {});
   size?: string;
 }
 

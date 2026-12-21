@@ -41,7 +41,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@babel/parser": "8.1.6",
+    "@babel/parser": "8.1.7",
     "@clack/prompts": "1.9.0",
     "ci-info": "4.5.0",
     "magic-string": "1.4.5",
@@ -92,14 +92,14 @@
     "@marigold/system": "workspace:*",
     "@marigold/theme-rui": "workspace:*",
     "@marigold/tsconfig": "workspace:*",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "playwright": "1.65.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.10",
     "vite": "8.4.2",
     "vitest": "4.1.12"
   },

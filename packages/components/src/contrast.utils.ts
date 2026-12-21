@@ -74,6 +74,18 @@ export const flatten = (layers: readonly string[]) => {
   return [r!, g!, b!] as const;
 };
 
+/**
+ * Paints a computed colour onto a transparent pixel and reads its alpha back,
+ * so the check holds whatever colour syntax the browser serialises to.
+ */
+export const alphaOf = (color: string) => {
+  const context = surface();
+  context.clearRect(0, 0, 1, 1);
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  return context.getImageData(0, 0, 1, 1).data[3]!;
+};
+
 export const contrast = (a: readonly number[], b: readonly number[]) => {
   const luminance = (rgb: readonly number[]) => {
     const [r, g, b] = rgb.map(value => {
@@ -217,4 +229,16 @@ export const expectRowRingContrast = (cell: HTMLElement) => {
     ratio,
     `row ring is ${ratio.toFixed(2)}:1, needs ${WCAG_NON_TEXT}:1`
   ).toBeGreaterThanOrEqual(WCAG_NON_TEXT);
+};
+
+/**
+ * The alpha of a computed colour, from `rgba(r, g, b, a)` or a `… / a)` form
+ * such as `oklab(l a b / a)`. Opaque when it has neither.
+ */
+export const alpha = (color: string) => {
+  const match =
+    color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ??
+    color.match(/^rgba\((?:[^,]+,){3}\s*([\d.]+)()\)$/);
+  if (!match) return 1;
+  return match[2] === '%' ? Number(match[1]) / 100 : Number(match[1]);
 };

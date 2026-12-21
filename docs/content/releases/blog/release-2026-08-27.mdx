@@ -1,0 +1,119 @@
+---
+title: Marigold v18.1.0
+date: 2026-08-27
+type: Blog
+changed:
+  - components/collection/listview
+  - components/collection/table
+  - components/layout/panel
+  - components/form/checkbox
+  - components/form/switch
+  - components/form/calendar
+  - patterns/feedback/destructive-actions
+  - getting-started/cli
+---
+
+v18.1.0 adds `<ListView>` for rows people work through in place, and expandable rows for `<Table>`. The undo toast gets a visible button, checkboxes, radios and switches react to hover, and a handful of bugs are gone, from a jumping dialog to a tray that closed while you scrolled it.
+
+## Components
+
+### ListView
+
+The new [`<ListView>`](/components/collection/listview) shows a collection as rows that users operate where they sit: dismiss a notification with a `<Button>`, open a per-row `<ActionMenu>`, or follow a link, all without leaving the page. It is in beta.
+
+It fills the gap between the existing list components. `<List>` is presentational, `<SelectList>` is a form field, `<Table>` is for comparing columns and `<Menu>` closes when you pick something. A `<ListView>` has none of that. It is not a form field and does not submit a value.
+
+A row takes a `<TextValue>`, an optional `<Description>` and trailing controls. A bare string works as the row's text. A row with two or more controls wraps them in a `<ButtonGroup>`, otherwise they claim the same cell and stack.
+
+```tsx
+<ListView aria-label="Notifications">
+  <ListView.Item id="deploy" textValue="Deploy succeeded">
+    <TextValue>Deploy succeeded</TextValue>
+    <Description>2 minutes ago</Description>
+    <ButtonGroup size="icon">
+      <Button aria-label="Archive Deploy succeeded">
+        <Archive />
+      </Button>
+    </ButtonGroup>
+  </ListView.Item>
+</ListView>
+```
+
+The list is flat and draws only divider lines, the way `<Table>` does, so it sits cleanly inside a `<Card>` or a `<Panel>` without a frame inside a frame. In a `<Panel>` with bled content, rows line up with the panel edge. For a standalone framed list, wrap it in a `<Card>`. Pass an [`<EmptyState>`](/components/content/empty-state) to `emptyState` for a list with nothing to show. A `<Title>` inside a row renders as a `<span>`, so a long list does not add a heading per row.
+
+### Table
+
+**Expandable rows.** A [`<Table>`](/components/collection/table) can now nest rows, so records that belong together, like a settlement run and its clearings or an order and its line items, share one table. Set `treeColumn` to the `id` of the column that carries the hierarchy and nest `<Table.Row>` inside `<Table.Row>`. Nothing changes for tables that do not set it.
+
+```tsx
+<Table aria-label="Clearings" treeColumn="clearing">
+  <Table.Header>
+    <Table.Column id="clearing" rowHeader>
+      Clearing no.
+    </Table.Column>
+    <Table.Column id="event">Event</Table.Column>
+  </Table.Header>
+  <Table.Body>
+    <Table.Row id="run-2026-07-01">
+      <Table.Cell>Settlement run 1 Jul 2026</Table.Cell>
+      <Table.Cell>—</Table.Cell>
+
+      <Table.Row id="CLR-10231">
+        <Table.Cell>CLR-10231</Table.Cell>
+        <Table.Cell>Night market</Table.Cell>
+      </Table.Row>
+    </Table.Row>
+  </Table.Body>
+</Table>
+```
+
+When the nested rows come from data, render them with the new `<Table.ExpandableRows>` inside the parent row. Mark a row `expandable` when its children are fetched only once it is opened. Rows are collapsed by default. Control them with `expandedKeys`, `defaultExpandedKeys` and `onExpandedChange`.
+
+Nested rows stay real table rows, so their values line up under the same headers and each one has its own actions. The tree column draws the expand control, and nested rows get a filled band so you can see which rows belong to a group. Selection, drag and drop, inline editing and the `size` variants all work alongside it.
+
+Some limits to know about:
+
+- Selection does not cascade. Each row selects on its own, and a group row shows no partial state.
+- Collapsed rows are not rendered, so to find or link to a nested row, expand its parents first.
+- Sorting does not reorder levels for you. Sort each level in your own data.
+- There is no expand-all control. Set `expandedKeys` to every group's key when you need one.
+- Moving a row from one level to another is not supported.
+
+<Callout title="Update tests for expandable tables" type="warning">
+  A table with `treeColumn` now has the role `treegrid` instead of `grid`, so
+  screen readers announce expanded state and nesting level. Tests that use
+  `getByRole('grid')` on such a table need to use `getByRole('treegrid')`.
+  Tables without `treeColumn` are unaffected.
+</Callout>
+
+## Design
+
+- **A visible undo button.** The action of the undo toast was a ghost button, which has no fill and no border until you hover it. That is easy to overlook for a toast that appears away from the control you used and leaves after five seconds. It now uses the default secondary button. It is not a destructive button on purpose, because undo is the safe action. See the [Destructive Actions](/patterns/feedback/destructive-actions) pattern.
+- **Hover on checkboxes, radios and switches.** Hovering an unselected [`<Checkbox>`](/components/form/checkbox) or `<Radio>` now darkens its border, and hovering an off `<Switch>` darkens its track. They were the only interactive controls without a hover state. Selected, indeterminate, disabled and read-only controls look the same on hover.
+
+## Bug fixes
+
+- **Dialogs no longer jump on checkbox and switch clicks.** The hidden input of a [`<Checkbox>`](/components/form/checkbox) or [`<Switch>`](/components/form/switch) was positioned against whatever ancestor happened to be positioned, which could be the surrounding dialog. Clicking a row far down a list focused an input the browser thought was far away and scrolled the dialog to it. In a dialog with `overflow: hidden`, it ended up blank. The labels now contain their input. If you set `position: relative` on your own scroll containers as a workaround, you can remove it.
+- **Indeterminate checkbox.** An indeterminate `<Checkbox>` was drawn as an empty white box with a resting border. It now shows its filled box.
+- **Switch cursor.** Hovering the label text of a `<Switch>` showed the default arrow. The pointer now covers the whole control, and the disabled and read-only cursors apply to it as well.
+- **Icon buttons keep their square.** A `size="icon"` `<Button>` could be squeezed out of shape in a tight flex row, for example next to text that does not shrink. It no longer shrinks.
+- **Trays and gestures.** A vertical swipe inside `<Tray.Content>` was read as drag-to-dismiss. Scrolling a list or swiping over a calendar closed the tray instead, including the trays that `<DatePicker>` and `<DateRangePicker>` open on mobile. The gesture now only starts on the tray's chrome, which is the drag handle, title and actions. Content can scroll vertically and text in it is selectable again.
+- **Calendar presets with the right locale.** [`<Calendar>`](/components/form/calendar) read the locale from `@react-aria/i18n`. When an app's lockfile resolved two copies of `react-aria`, the `<I18nProvider>` was never read and presets silently used the default locale. It now takes `useLocale` from `react-aria-components`.
+
+## CLI
+
+`@marigold/cli` 2.0.0 is a major version, but the CLI itself did not change. The release only updates it to the new component and theme versions.
+
+<Callout title="Raised peer dependency versions" type="warning">
+  The peer dependency ranges moved from `@marigold/components` `>=18.0.0` to
+  `>=18.1.0` and from `@marigold/theme-rui` `>=6.0.0` to `>=6.1.0`. If you use
+  the [`marigold` CLI](/getting-started/cli), update both packages along with it.
+</Callout>
+
+## Under the hood
+
+- **Theme authors.** `@marigold/theme-rui` 6.1.0 adds the `ListView` styles and the `treeIndent` and `expandButton` keys for expandable table rows. A theme now declares only `--spacing-collapsed`. The `-x` and `-y` variants are gone.
+
+---
+
+That's v18.1.0. If you have a list of things people dismiss or open a menu on, try `<ListView>`.

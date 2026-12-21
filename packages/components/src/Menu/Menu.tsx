@@ -7,6 +7,7 @@ import { cn, useClassNames, useSmallScreen } from '@marigold/system';
 import { ButtonContext, type ButtonContextValue } from '../Button/Context';
 import type { PopoverProps } from '../Overlay/Popover';
 import { Popover } from '../Overlay/Popover';
+import type { MenuSizes, MenuVariants } from '../variants';
 import { MenuItem } from './MenuItem';
 import { MenuSection } from './MenuSection';
 import { MenuTray } from './MenuTray';
@@ -38,12 +39,12 @@ export interface MenuProps
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | 'ghost' | (string & {});
+  variant?: keyof MenuVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'default' | 'small' | 'large' | 'icon' | (string & {});
+  size?: keyof MenuSizes | (string & {});
 
   /**
    * Handler that is called when an action is performed on an item.
