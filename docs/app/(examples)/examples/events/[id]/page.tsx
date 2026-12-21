@@ -3,7 +3,6 @@
 import type { EventStatus } from '@/lib/data/events';
 import { venueTypes } from '@/lib/data/venues';
 import { Plus } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import {
   ActionMenu,
@@ -12,10 +11,10 @@ import {
   Button,
   ButtonGroup,
   Columns,
+  DataList,
   DateFormat,
   Description,
   EmptyState,
-  Inline,
   Link,
   LinkButton,
   NumericFormat,
@@ -55,32 +54,6 @@ const destructiveAction = (status: EventStatus) => {
       return undefined;
   }
 };
-
-// One row of the facts recipe for a narrow panel: muted label, value beside it.
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <Inline space="related" alignX="between" alignY="center">
-    <Text variant="muted" fontSize="sm">
-      {label}
-    </Text>
-    {children}
-  </Inline>
-);
-
-// One pair of the facts recipe for a wide panel: label above the value.
-const FactPair = ({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) => (
-  <Stack space="tight">
-    <Text variant="muted" fontSize="sm">
-      {label}
-    </Text>
-    <Text weight="medium">{children}</Text>
-  </Stack>
-);
 
 const EventDetailPage = () => {
   const params = useParams<{ id: string }>();
@@ -220,18 +193,37 @@ const EventDetailPage = () => {
                         {venue.description}
                       </Text>
                     </Stack>
-                    <FactPair label="Address">
-                      {venue.street}, {venue.postcode} {venue.city}
-                    </FactPair>
-                    <FactPair label="Type">{venueTypes[venue.type]}</FactPair>
-                    <FactPair label="Walk to public transport">
-                      <NumericFormat
-                        value={venue.publicTransitMinutes}
-                        style="unit"
-                        unit="minute"
-                        unitDisplay="long"
-                      />
-                    </FactPair>
+                    <DataList orientation="vertical">
+                      <DataList.Item>
+                        <DataList.Label>Address</DataList.Label>
+                        <DataList.Value>
+                          <Text weight="medium">
+                            {venue.street}, {venue.postcode} {venue.city}
+                          </Text>
+                        </DataList.Value>
+                      </DataList.Item>
+                      <DataList.Item>
+                        <DataList.Label>Type</DataList.Label>
+                        <DataList.Value>
+                          <Text weight="medium">{venueTypes[venue.type]}</Text>
+                        </DataList.Value>
+                      </DataList.Item>
+                      <DataList.Item>
+                        <DataList.Label>
+                          Walk to public transport
+                        </DataList.Label>
+                        <DataList.Value>
+                          <Text weight="medium">
+                            <NumericFormat
+                              value={venue.publicTransitMinutes}
+                              style="unit"
+                              unit="minute"
+                              unitDisplay="long"
+                            />
+                          </Text>
+                        </DataList.Value>
+                      </DataList.Item>
+                    </DataList>
                   </Stack>
                 </Columns>
               ) : (
@@ -255,47 +247,68 @@ const EventDetailPage = () => {
             <Title>Overview</Title>
           </Panel.Header>
           <Panel.Content>
-            <Stack space="related">
-              <Fact label="Status">
-                <Badge variant={status.variant}>{status.label}</Badge>
-              </Fact>
-              <Fact label="Category">
-                <Text weight="medium">{event.category}</Text>
-              </Fact>
-              <Fact label="Date">
-                <Text weight="medium">
-                  <DateFormat
-                    value={start}
-                    dateStyle="medium"
-                    timeStyle="short"
-                    timeZone="UTC"
-                  />
-                </Text>
-              </Fact>
-              <Fact label="Capacity">
-                <Text weight="medium">
-                  <NumericFormat value={event.capacity} />
-                </Text>
-              </Fact>
-              <Fact label="Sold">
-                <Text weight="medium">
-                  <NumericFormat value={event.reservations} /> (
-                  <NumericFormat
-                    value={event.reservations / event.capacity}
-                    style="percent"
-                  />
-                  )
-                </Text>
-              </Fact>
-              <Fact label="Organiser">
-                <Text weight="medium">{organisation.name}</Text>
-              </Fact>
-              <Fact label="Contact">
-                <Link href={`/examples/users/${contact.id}`}>
-                  {contact.name}
-                </Link>
-              </Fact>
-            </Stack>
+            <DataList>
+              <DataList.Item>
+                <DataList.Label>Status</DataList.Label>
+                <DataList.Value>
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Category</DataList.Label>
+                <DataList.Value>
+                  <Text weight="medium">{event.category}</Text>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Date</DataList.Label>
+                <DataList.Value>
+                  <Text weight="medium">
+                    <DateFormat
+                      value={start}
+                      dateStyle="medium"
+                      timeStyle="short"
+                      timeZone="UTC"
+                    />
+                  </Text>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Capacity</DataList.Label>
+                <DataList.Value>
+                  <Text weight="medium">
+                    <NumericFormat value={event.capacity} />
+                  </Text>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Sold</DataList.Label>
+                <DataList.Value>
+                  <Text weight="medium">
+                    <NumericFormat value={event.reservations} /> (
+                    <NumericFormat
+                      value={event.reservations / event.capacity}
+                      style="percent"
+                    />
+                    )
+                  </Text>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Organiser</DataList.Label>
+                <DataList.Value>
+                  <Text weight="medium">{organisation.name}</Text>
+                </DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Contact</DataList.Label>
+                <DataList.Value>
+                  <Link href={`/examples/users/${contact.id}`}>
+                    {contact.name}
+                  </Link>
+                </DataList.Value>
+              </DataList.Item>
+            </DataList>
           </Panel.Content>
         </Panel>
       </Columns>
