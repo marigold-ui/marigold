@@ -16,6 +16,10 @@ export const lineBox = String.raw`flex h-lh items-center before:content-['\200b'
 export const alignInCell =
   '[[data-cell-content].text-center_&]:mx-auto [[data-cell-content].text-right_&]:ml-auto';
 
+/** Average of the measured heights: keeps the total, so nothing below moves. */
+export const average = (values: number[]) =>
+  values.reduce((sum, value) => sum + value, 0) / values.length;
+
 /** Whether a collection's `items` or static `children` hold nothing to render. */
 export const isEmptyCollection = <T>({
   items,
@@ -37,3 +41,20 @@ export const isEmptyCollection = <T>({
   // Unlike `Children.count`, drops `false` and `null` from `{loaded && rows}`.
   return Children.toArray(children).length === 0;
 };
+
+/** A negative or fractional count would hide the empty state or break the rows. */
+export const skeletonCount = (count?: number) =>
+  Math.max(0, Math.floor(count ?? 0));
+
+/**
+ * How many skeletons a collection shows: its count while loading with nothing
+ * to render yet, else 0. Shared by Table and the GridList-based lists.
+ */
+export const skeletonsShown = <T>(
+  loading: boolean | undefined,
+  count: number | undefined,
+  collection: {
+    items?: Iterable<T>;
+    children?: ReactNode | ((item: T) => ReactNode);
+  }
+) => (loading && isEmptyCollection(collection) ? skeletonCount(count) : 0);

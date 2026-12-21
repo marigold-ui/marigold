@@ -31,6 +31,7 @@ import {
   expectRowRingContrast,
 } from '../contrast.utils';
 import { useListData } from '../hooks';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import type { Selection } from '../types';
 import type { TableBodyProps, TableProps } from './Table';
 import { Table } from './Table';
@@ -1033,11 +1034,6 @@ const isPill = (el: HTMLElement) => {
     parseFloat(radius) >= el.getBoundingClientRect().height / 2
   );
 };
-
-const skeletonsIn = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')).filter(
-    el => el.style.getPropertyValue('--width') !== ''
-  );
 
 /**
  * The first load: `skeletonRowCount` fills an empty, loading body with skeleton

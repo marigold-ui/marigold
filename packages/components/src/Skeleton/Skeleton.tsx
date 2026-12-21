@@ -40,10 +40,12 @@ export interface SkeletonProps {
   height?: Exclude<HeightProp['height'], ContentSize>;
   /**
    * What the placeholder stands in for. Each variant takes that component's
-   * size from the theme, such as `button` or `badge`. `rounded` fully rounds
-   * the ends, for round images (equal `width` and `height`) and pills. Which
-   * values exist is defined by the theme and listed in the "Appearance"
-   * section of the component's documentation.
+   * size from the theme, such as `button` or `badge`. `label` and
+   * `description` are a form field's label and description. Other text, such
+   * as a list item's, uses `text`. `rounded` fully rounds the ends, for round
+   * images (equal `width` and `height`) and pills. Which values exist is
+   * defined by the theme and listed in the "Appearance" section of the
+   * component's documentation.
    * @default text
    */
   variant?:

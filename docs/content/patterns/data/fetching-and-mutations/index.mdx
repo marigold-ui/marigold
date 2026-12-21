@@ -126,7 +126,7 @@ How skeleton rows look and when to show them is covered under [Table: While the 
 
 #### Delay the skeleton
 
-A skeleton that appears for a fraction of a second reads as a flicker. Show it only once a load has lasted about a second, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Fast and cached responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception, as described above.
+A skeleton that appears for a fraction of a second reads as a flicker. Show it only once a load has lasted about a second, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Fast and cached responses then never show a skeleton at all. A table with `skeletonRowCount` is the exception, as described above, and so are a `<ListView>` with `skeletonItemCount` and a `<SelectList>` with `skeletonOptionCount`.
 
 Derive this from `isLoading` with a small hook:
 
