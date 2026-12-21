@@ -412,7 +412,7 @@ describe('Sidebar.Rail — mobile', () => {
     await openDrawer();
 
     // Scoped: the top-bar breadcrumb mirrors leaf names as links.
-    const drawer = await screen.findByRole('complementary', {
+    const drawer = await screen.findByRole('dialog', {
       name: 'Seitenleiste',
     });
     await waitFor(() =>

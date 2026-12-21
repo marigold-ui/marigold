@@ -733,17 +733,16 @@ describe('focus when the mobile drawer opens', () => {
 
     await openWithKeyboard();
 
-    expect(await screen.findByRole('complementary', { name: 'Sidebar' })).toBe(
-      ref.current
-    );
+    // The sheet is the named dialog, the ref reaches the `aside` inside it.
+    const drawer = await screen.findByRole('dialog', { name: 'Sidebar' });
+    expect(ref.current?.tagName).toBe('ASIDE');
+    expect(drawer).toContainElement(ref.current);
   });
 
   test('lets Escape close the drawer after a click on an empty spot', async () => {
     render(<Drawer current="/analytics" />);
     const toggle = await openWithKeyboard();
-    const drawer = await screen.findByRole('complementary', {
-      name: 'Sidebar',
-    });
+    const drawer = await screen.findByRole('dialog', { name: 'Sidebar' });
     await waitFor(() =>
       expect(
         within(drawer).getByRole('link', { name: 'Analytics' })
