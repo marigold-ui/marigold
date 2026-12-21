@@ -8,6 +8,7 @@ import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { useClassNames } from '@marigold/system';
 import { ProgressCircleSvg } from '../ProgressCircle/ProgressCircle';
 import { intlMessages } from '../intl/messages';
+import type { LoaderSizes, LoaderVariants } from '../variants';
 import type { LoaderVisualType } from './Loader';
 
 // Props
@@ -20,8 +21,8 @@ export interface BaseLoaderProps extends Pick<
    * Children of the component that will make up the label.
    */
   children?: ReactNode;
-  variant?: 'default' | 'inverted' | (string & {});
-  size?: 'default' | 'large' | 'fit' | (string & {});
+  variant?: keyof LoaderVariants | (string & {});
+  size?: keyof LoaderSizes | (string & {});
   loaderType?: LoaderVisualType;
 }
 

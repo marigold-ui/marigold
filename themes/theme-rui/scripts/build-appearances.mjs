@@ -49,6 +49,123 @@ const sharedAppearances = {
 const emptyAppearances = ['TextValue'];
 
 /**
+ * The `variant`/`size` interfaces `@marigold/components` declares (see
+ * `packages/components/src/variants.ts`) and where each one takes its values
+ * from. The generated `declare module '@marigold/components'` block fills them,
+ * so apps get autocomplete for this theme's values.
+ *
+ * Key: the interface name without its `Variants`/`Sizes` suffix.
+ * Value: `{ from, variant?, size? }`. `from` names the appearance to read
+ * (defaults to the key). `variant`/`size` either list a curated subset or are
+ * `false` to skip values the theme defines for a prop that does not read this
+ * interface. Do not set `false` on a prop with no values yet: then the
+ * generator throws once the theme adds some, which is the reminder to declare
+ * the interface.
+ *
+ * @type {Record<string, { from?: string, variant?: string[] | false, size?: string[] | false }>}
+ */
+const typeAugmentations = {
+  Accordion: {},
+  Badge: {},
+  Breadcrumbs: {},
+  Button: {},
+  // Its `size` reads `ButtonSizes`.
+  ButtonGroup: { size: false },
+  Card: {},
+  Collapsible: {},
+  Dialog: {},
+  Divider: {},
+  Drawer: {},
+  FileField: {},
+  IconButton: {},
+  LegacyTable: {},
+  Link: {},
+  List: {},
+  ListView: {},
+  Loader: {},
+  // `Menu`'s own props style the trigger, its items carry the rest.
+  Menu: { variant: ['default', 'ghost'] },
+  MenuItem: {
+    from: 'Menu',
+    variant: ['destructive', 'default', 'master', 'admin'],
+    size: false,
+  },
+  Panel: {},
+  ProgressCircle: {},
+  SegmentedControl: {},
+  SelectList: {},
+  Stepper: {},
+  Switch: {},
+  Table: {},
+  // `size` keeps its own `TextSize` scale.
+  Text: { size: false },
+  ToggleButton: {},
+  Tooltip: {},
+};
+
+/**
+ * Render the module augmentation for `@marigold/components`. Interfaces whose
+ * value list is empty are left out: they stay empty and the prop stays `string`.
+ */
+function renderAugmentation(appearances, declared) {
+  // Without an entry the interface stays empty and its prop a plain `string`,
+  // and no type test notices.
+  for (const name of declared) {
+    const prop = name.endsWith('Sizes') ? 'size' : 'variant';
+    const entry = typeAugmentations[name.replace(/(Variants|Sizes)$/, '')];
+    if (!entry || entry[prop] === false) {
+      throw new Error(
+        `@marigold/components declares ${name} (packages/components/src/variants.ts), but typeAugmentations has no entry that reads it.`
+      );
+    }
+  }
+
+  const lines = ["declare module '@marigold/components' {"];
+
+  for (const [name, config] of Object.entries(typeAugmentations).sort(
+    ([a], [b]) => a.localeCompare(b)
+  )) {
+    const source = appearances[config.from ?? name];
+    if (!source) {
+      throw new Error(
+        `typeAugmentations.${name} reads appearance "${config.from ?? name}", which does not exist.`
+      );
+    }
+
+    for (const [prop, suffix] of [
+      ['variant', 'Variants'],
+      ['size', 'Sizes'],
+    ]) {
+      if (config[prop] === false) continue;
+      const values = config[prop] ?? source[prop];
+      const unknown = values.filter(v => !source[prop].includes(v));
+      if (unknown.length) {
+        throw new Error(
+          `typeAugmentations.${name}.${prop} lists ${unknown.join(', ')}, which the theme does not define.`
+        );
+      }
+      if (!values.length) continue;
+
+      // An augmentation of an interface the package does not declare is not
+      // an error, it silently creates a new one nothing reads.
+      if (!declared.has(`${name}${suffix}`)) {
+        throw new Error(
+          `typeAugmentations.${name}.${prop}: @marigold/components declares no ${name}${suffix} (packages/components/src/variants.ts).`
+        );
+      }
+
+      lines.push(`  interface ${name}${suffix} {`);
+      for (const value of values)
+        lines.push(`    ${JSON.stringify(value)}: true;`);
+      lines.push('  }');
+    }
+  }
+
+  lines.push('}');
+  return lines;
+}
+
+/**
  * Extract property name keys from a `variants` object literal in a cva() call.
  * Returns `{ variant: string[], size: string[] }`.
  */
@@ -108,6 +225,19 @@ function findCvaCalls(node) {
   }
   visit(node);
   return calls;
+}
+
+/**
+ * The variant/size interfaces `@marigold/components` declares.
+ */
+async function readDeclaredInterfaces() {
+  const source = await readFile(
+    resolve(__dirname, '../../../packages/components/src/variants.ts'),
+    'utf-8'
+  );
+  return new Set(
+    [...source.matchAll(/^export interface (\w+)/gm)].map(([, name]) => name)
+  );
 }
 
 async function main() {
@@ -216,8 +346,37 @@ async function main() {
   const outFile = resolve(__dirname, '../src/appearances.ts');
   await writeFile(outFile, lines.join('\n'), 'utf-8');
 
+  // Types only: nothing imports it at runtime, so Vitest and Storybook keep
+  // working without a build. `tsdown.config.ts` ships it and references it
+  // from every entry's declarations. (The declaration bundler drops a
+  // type-only import or a reference in the source, which is why it is not
+  // wired up from `src/index.ts`.)
+  //
+  // One copy per module format. The package is not `"type": "module"`, so a
+  // `.d.ts` would resolve `@marigold/components` through its `require`
+  // condition. An ESM app under node16/nodenext loads the `import` one, and
+  // the values would land on a copy of the interfaces it never sees.
+  const augmentation = [
+    '// Auto-generated by scripts/build-appearances.mjs — DO NOT EDIT',
+    "// Run 'pnpm build' in themes/theme-rui to regenerate.",
+    '//',
+    '// Fills the variant/size interfaces of `@marigold/components`, so apps get',
+    "// autocomplete for this theme's values.",
+    'export {};',
+    '',
+    ...renderAugmentation(appearances, await readDeclaredInterfaces()),
+    '',
+  ];
+  for (const ext of ['d.mts', 'd.cts']) {
+    await writeFile(
+      resolve(__dirname, `../src/augmentation.${ext}`),
+      augmentation.join('\n'),
+      'utf-8'
+    );
+  }
+
   console.log(
-    `✅ Generated appearances for ${Object.keys(appearances).length} components → src/appearances.ts`
+    `✅ Generated appearances for ${Object.keys(appearances).length} components → src/appearances.ts, src/augmentation.d.{mts,cts}`
   );
 }
 

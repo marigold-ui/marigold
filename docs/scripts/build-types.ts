@@ -20,6 +20,18 @@ const CACHE_ROOT = path.join(rootDir, '.next', 'cache', 'fumadocs-typescript');
 const LOCKFILE = path.join(REPO_ROOT, 'pnpm-lock.yaml');
 const OUT_FILE = path.join(rootDir, '.registry', 'props.json');
 const CONTENT_DIR = path.join(rootDir, 'content');
+// theme-rui's `declare module '@marigold/components'` block, as its build
+// ships it. It fills the `variant`/`size` interfaces, so the tables list the
+// theme's values instead of a bare `string & {}`. Read from `dist`, which
+// turbo restores on a cache hit (the generated copy in `src` it does not).
+const AUGMENTATION_FILE = path.join(
+  REPO_ROOT,
+  'themes/theme-rui/dist/augmentation.d.mts'
+);
+const VARIANTS_MODULE = path.join(
+  REPO_ROOT,
+  'packages/components/src/variants'
+);
 
 type Pkg = 'components' | 'system';
 
@@ -125,9 +137,32 @@ const findReferences = async (mdxFiles: string[]) => {
   return seen;
 };
 
+// The generator's program holds only the documented file and what it imports,
+// so the augmentation is put on top of that file, aimed at the module that
+// declares the interfaces. Aimed at `@marigold/components` it only reaches them
+// through that entry's `export *`, which needs the whole entry in the program
+// and changes how every other type in the tables is printed. Being part of
+// the source the cache keys on, new theme values also retire the cache.
+const loadAugmentation = async () => {
+  const augmentation = await fs
+    .readFile(AUGMENTATION_FILE, 'utf-8')
+    .catch(() => {
+      throw new Error(
+        `${path.relative(REPO_ROOT, AUGMENTATION_FILE)} is missing. Build theme-rui first (pnpm build).`
+      );
+    });
+  return augmentation
+    .replace(
+      "declare module '@marigold/components'",
+      `declare module '${VARIANTS_MODULE}'`
+    )
+    .replace(/^export \{\};$/m, '');
+};
+
 const buildTypes = async () => {
   console.log('🧬 Building prop tables...');
   const start = Date.now();
+  const header = await loadAugmentation();
 
   // fumadocs-typescript is ESM-only; tsx runs this script in CJS mode by
   // default, so a static import would crash. Dynamic import works.
@@ -150,10 +185,15 @@ const buildTypes = async () => {
   for (const [key, ref] of refs) {
     try {
       const filePath = resolveComponentPath(ref);
-      const docs = await generator.generateTypeTable(
-        { path: filePath, name: ref.name },
+      const source = await fs.readFile(filePath, 'utf-8');
+      const docs = await generator.generateDocumentation(
+        { path: filePath, content: `${source}\n${header}` },
+        ref.name,
         { transform: autoTypeTableTransform }
       );
+      if (docs.length === 0) {
+        throw new Error(`${ref.name} in ${filePath} doesn't exist`);
+      }
       const entries = docs.flatMap(d => d.entries);
       out[key] = { ...ref, entries };
       succeeded++;

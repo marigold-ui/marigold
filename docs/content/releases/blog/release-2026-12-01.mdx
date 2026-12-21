@@ -1,0 +1,32 @@
+---
+title: Marigold v18.7.0
+date: 2026-12-01
+type: Blog
+changed:
+  - components/collection/listview
+  - getting-started/cli
+---
+
+v18.7.0 lets `<ListView>` infer the type of your items, so the render function needs no cast. `marigold init` also prints far less when its output is piped.
+
+## Components
+
+### ListView
+
+**Typed items.** The render function of [`<ListView>`](/components/collection/listview) now receives the type of the array you pass to `items`, so you no longer cast the item inside it. `ListViewProps` takes the item type as an optional argument, `ListViewProps<Venue>`. Without one it stays `object`, so existing code compiles unchanged.
+
+```tsx
+<ListView aria-label="Venues" items={venues}>
+  {venue => <ListView.Item id={venue.id}>{venue.name}</ListView.Item>}
+</ListView>
+```
+
+## CLI
+
+`@marigold/cli` 3.0.4 makes the output of [`marigold init`](/getting-started/cli) readable when it is piped or captured.
+
+- **One line per step when piped.** If the output is piped or captured, `marigold init` now prints one line when the install starts and one when it ends, instead of a line for every spinner frame.
+
+---
+
+That's v18.7.0. If you cast the item inside a `<ListView>` render function, you can remove the cast.

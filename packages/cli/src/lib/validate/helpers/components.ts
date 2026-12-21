@@ -8,6 +8,7 @@ import ts from 'typescript';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { resolveThemeDir } from './resolve-theme.js';
 
 export type ComponentPropInfo = {
   name: string;
@@ -127,6 +128,18 @@ const loadDtsSource = (): SourceFile => {
     },
   });
   cachedSource = project.addSourceFileAtPath(dts);
+  // The `variant` and `size` props are `keyof ButtonVariants | (string & {})`,
+  // and those interfaces are empty until a theme fills them through module
+  // augmentation. Load theme-rui's augmentation the way an app that imports
+  // the theme does, or every variant reads as a plain `string` and the known
+  // values are lost. A missing theme is not an error: the props stay open.
+  const themeDir = resolveThemeDir();
+  const augmentation = themeDir
+    ? path.join(themeDir, 'dist', 'augmentation.d.mts')
+    : undefined;
+  if (augmentation && fs.existsSync(augmentation)) {
+    project.addSourceFileAtPath(augmentation);
+  }
   return cachedSource;
 };
 

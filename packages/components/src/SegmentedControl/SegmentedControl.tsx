@@ -10,6 +10,10 @@ import { SelectionIndicator } from 'react-aria-components/SelectionIndicator';
 import { type WidthProp, cn, useClassNames } from '@marigold/system';
 import { FieldBase } from '../FieldBase/FieldBase';
 import { useWheelScrollX } from '../utils/useWheelScrollX';
+import type {
+  SegmentedControlSizes,
+  SegmentedControlVariants,
+} from '../variants';
 import { SegmentedControlContext } from './Context';
 
 // SegmentedControl
@@ -32,11 +36,11 @@ export interface SegmentedControlProps extends Omit<
    * The visual style of the control.
    * @default default
    */
-  variant?: 'default' | 'ghost' | (string & {});
+  variant?: keyof SegmentedControlVariants | (string & {});
   /**
    * @default default
    */
-  size?: 'default' | (string & {});
+  size?: keyof SegmentedControlSizes | (string & {});
   /**
    * Set the label of the control.
    */

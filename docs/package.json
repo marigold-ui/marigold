@@ -30,7 +30,7 @@
     "@marigold/icons": "workspace:*",
     "@marigold/system": "workspace:*",
     "@marigold/theme-rui": "workspace:*",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@octokit/core": "7.0.8",
     "@react-aria/i18n": "3.13.1",
     "@react-types/shared": "3.37.1",
@@ -81,6 +81,7 @@
     "next-validate-link": "^1.6.7",
     "p-limit": "7.3.3",
     "tailwindcss": "^4.3.3",
+    "tailwindcss-react-aria-components": "2.2.0",
     "tsx": "4.23.15",
     "typescript": "^6.0.0",
     "zx": "8.8.5"

@@ -55,8 +55,10 @@ describe('loadMarigoldRegistry (registry source of truth)', () => {
 
     const variant = props.find(p => p.name === 'variant');
     expect(variant).toBeDefined();
-    // Button variants are an open union ('primary' | … | (string & {})), so
-    // literals are suggestions, not a closed contract.
+    // `variant` is `keyof ButtonVariants | (string & {})`, and the components
+    // declare `ButtonVariants` empty. 'primary' is only known here because
+    // the registry loads theme-rui's augmentation, so this is the test that
+    // proves it does. The values stay suggestions: any string is allowed.
     expect(variant?.knownValues).toContain('primary');
     expect(variant?.openValues).toBe(true);
 
