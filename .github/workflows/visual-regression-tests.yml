@@ -101,7 +101,7 @@ jobs:
         run: pnpm build:sb
       - name: Run visual regression tests on chromatic
         id: chromatic
-        uses: chromaui/action@fadcb6a5065f7ae06c433f5f13edd4aad5184bdd # v18.18.1
+        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
         env:
           # Force Chromatic to record the build against the real checked-out
           # commit instead of GITHUB_SHA, which on pull_request events is an
