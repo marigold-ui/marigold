@@ -38,7 +38,7 @@ const MobileComboBoxTrigger = ({
   const state = use(ComboBoxStateContext);
   const inputClassNames = useClassNames({ component: 'Input' });
   const comboBoxClassNames = useClassNames({ component: 'ComboBox' });
-  const displayText = state?.selectedItem?.textValue || '';
+  const displayText = state?.inputValue;
 
   return (
     <div className={comboBoxClassNames.mobileTrigger}>

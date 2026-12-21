@@ -39,7 +39,7 @@ const MobileAutocompleteTrigger = ({
   const state = use(ComboBoxStateContext);
   const inputClassNames = useClassNames({ component: 'Input' });
   const autocompleteClassNames = useClassNames({ component: 'Autocomplete' });
-  const displayText = state?.selectedItem?.textValue || '';
+  const displayText = state?.inputValue;
 
   return (
     <div className={autocompleteClassNames.mobileTrigger} data-icon="">
