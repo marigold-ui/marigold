@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { mockMatchMedia, renderWithOverlay } from '../test.utils';
 import { Basic } from './ComboBox.stories';
@@ -279,7 +280,7 @@ describe('mobile view', () => {
   test.each([
     ['defaultValue', { defaultValue: 'My own place' }],
     ['value', { value: 'My own place' }],
-  ])('shows text set with `%s` (DST-2081)', (_, props) => {
+  ])('shows text set with `%s`', (_, props) => {
     renderWithOverlay(
       <Basic.Component label="Label" placeholder="Pick one" {...props} />
     );
@@ -290,7 +291,7 @@ describe('mobile view', () => {
     expect(screen.queryByText('Pick one')).not.toBeInTheDocument();
   });
 
-  test('shows prefilled text that matches an option (DST-2081)', () => {
+  test('shows prefilled text that matches an option', () => {
     renderWithOverlay(
       <Basic.Component
         label="Label"
@@ -304,7 +305,7 @@ describe('mobile view', () => {
     ).toBeInTheDocument();
   });
 
-  test('shows typed text after closing the tray (DST-2081)', async () => {
+  test('shows typed text after closing the tray', async () => {
     renderWithOverlay(
       <Basic.Component label="Label" placeholder="Pick one" allowsCustomValue />
     );
@@ -375,6 +376,27 @@ describe('mobile view', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
     expect(trigger).toHaveAccessibleName('Dog Label');
+  });
+
+  test('keeps a custom-value field selected on Escape', async () => {
+    const onSelectionChange = vi.fn();
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        allowsCustomValue
+        defaultSelectedKey="dog"
+        onSelectionChange={onSelectionChange}
+      />
+    );
+    await user.click(screen.getByRole('button'));
+    await user.type(await screen.findByRole('combobox'), 'xyz');
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   test('validates the text when the tray closes', async () => {

@@ -10,7 +10,6 @@ import { ListBox, type ListBoxProps } from '../ListBox/ListBox';
 import { Tray } from '../Tray/Tray';
 import { Search } from '../icons/Search';
 import { intlMessages } from '../intl/messages';
-import { useComboBoxTrayCommit } from '../utils/useComboBoxTrayCommit';
 import { useComboBoxTrayRef } from '../utils/useComboBoxTrayRef';
 import { useComboBoxTrayTrigger } from '../utils/useComboBoxTrayTrigger';
 
@@ -82,14 +81,9 @@ const MobileAutocomplete = ({
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const trayRef = useComboBoxTrayRef();
   const { trayProps, triggerProps, valueProps } = useComboBoxTrayTrigger();
-  const commit = useComboBoxTrayCommit();
-  const onOpenChange = (isOpen: boolean) => {
-    trayProps.onOpenChange?.(isOpen);
-    commit(isOpen);
-  };
 
   return (
-    <Tray.Trigger open={trayProps.open} onOpenChange={onOpenChange}>
+    <Tray.Trigger {...trayProps}>
       <RACButton {...triggerProps} className="group/trigger outline-none">
         <MobileAutocompleteTrigger
           placeholder={placeholder}

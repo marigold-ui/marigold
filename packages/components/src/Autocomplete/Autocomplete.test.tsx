@@ -418,7 +418,7 @@ describe('mobile view', () => {
   test.each([
     ['defaultValue', { defaultValue: 'My own place' }],
     ['value', { value: 'My own place' }],
-  ])('shows text set with `%s` (DST-2081)', (_, props) => {
+  ])('shows text set with `%s`', (_, props) => {
     renderWithOverlay(
       <Basic.Component label="Label" placeholder="Pick one" {...props} />
     );
@@ -429,7 +429,7 @@ describe('mobile view', () => {
     expect(screen.queryByText('Pick one')).not.toBeInTheDocument();
   });
 
-  test('shows prefilled text that matches an option (DST-2081)', () => {
+  test('shows prefilled text that matches an option', () => {
     renderWithOverlay(
       <Basic.Component
         label="Label"
@@ -443,7 +443,7 @@ describe('mobile view', () => {
     ).toBeInTheDocument();
   });
 
-  test('shows typed text after closing the tray (DST-2081)', async () => {
+  test('shows typed text after closing the tray', async () => {
     renderWithOverlay(<Basic.Component label="Label" placeholder="Pick one" />);
     const trigger = screen.getByRole('button');
 
@@ -503,6 +503,25 @@ describe('mobile view', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
     expect(trigger).toHaveAccessibleName('Star Wars Label');
+  });
+
+  test('keeps the option selected on Escape', async () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="Star Wars" />
+    );
+    const trigger = screen.getByRole('button');
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), ' 2');
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+
+    await user.click(trigger);
+
+    expect(
+      await screen.findByRole('option', { name: 'Star Wars' })
+    ).toHaveAttribute('aria-selected', 'true');
   });
 
   test('validates the text when the tray closes', async () => {
