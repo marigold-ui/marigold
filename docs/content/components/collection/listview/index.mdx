@@ -133,6 +133,22 @@ Pass an [`<EmptyState>`](/components/content/empty-state) to the `emptyState` pr
 
 <ComponentDemo name="listview-empty-state" />
 
+### While the items load [#skeleton-items]
+
+When a page with a list opens, its items can take a moment to arrive. Instead of an empty list, show skeleton items: people see right away where the items will appear, and the page moves far less when they arrive.
+
+To show them, set `skeletonItemCount` in addition to `loading`. Use about the number of items people usually see, so the list already takes up about the room the items will need.
+
+<ComponentDemo name="listview-skeleton-items" />
+
+- **The list draws them for you.** You don't build skeleton items yourself or place a [Skeleton](/components/content/skeleton) in each item.
+- **They look like your items.** On the very first load, each skeleton item is one line tall. Once people have seen real items, later skeleton items take on their average height, with a second bar when most items had a description.
+- **They can't be selected.** People can't select or open a skeleton item, and "select all" stays off until the data has arrived.
+
+`loading` marks the list as busy and tells screen readers that it is loading. Screen readers don't read out the new items on their own, so add a status message that announces the result, such as "12 files", as described under [Skeleton: Accessibility](/components/content/skeleton#accessibility).
+
+Show the skeleton items as soon as the request starts. Other skeletons wait about a second before they appear, as described under [Skeleton: Usage](/components/content/skeleton#usage), but a list that waits shows its empty state in the meantime, and that tells people there is nothing there.
+
 ### ListView vs. SelectList
 
 On screen these two are hard to tell apart: the same stack of rich rows, an indicator on each, a description under the label. What differs is what the selection is for.
