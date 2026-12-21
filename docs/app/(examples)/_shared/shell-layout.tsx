@@ -209,7 +209,7 @@ export const ShellLayout = ({
   return (
     <RouterProvider navigate={href => router.push(href)}>
       <Sidebar.Provider defaultOpen>
-        <AppShell>
+        <AppShell routeKey={pathname}>
           <Sidebar>
             <Sidebar.Rail current={pathname}>
               {/* Brand for the mobile drawer — on desktop it lives in the top bar. */}
