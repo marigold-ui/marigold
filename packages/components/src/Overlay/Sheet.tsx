@@ -1,4 +1,11 @@
-import { type Ref, use, useCallback, useRef } from 'react';
+import {
+  type Ref,
+  type RefObject,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 import type RAC from 'react-aria-components';
 import { OverlayTriggerStateContext } from 'react-aria-components/Dialog';
 import {
@@ -8,6 +15,7 @@ import {
   SheetOverlay,
 } from 'react-aria-components/Sheet';
 import { DismissButton } from '@react-aria/overlays';
+import { useEffectEvent } from '@react-aria/utils';
 import { cn, useClassNames } from '@marigold/system';
 import { ResetButtonContext } from '../Button/ResetButtonContext';
 
@@ -230,6 +238,46 @@ const SheetDismissButton = () => {
   return <DismissButton onDismiss={() => state?.close()} />;
 };
 
+/**
+ * Closes the sheet on Escape while it slides in. RAC (1.23) hears Escape only
+ * from inside the sheet but moves focus in only once it has entered, so until
+ * then the key lands on the trigger and is lost. Stops once focus is inside.
+ */
+const SheetEarlyEscape = ({
+  overlayRef,
+}: {
+  overlayRef: RefObject<HTMLDivElement | null>;
+}) => {
+  const state = use(OverlayTriggerStateContext);
+  // RAC's state is a new object every render, so the effect runs only once.
+  const close = useEffectEvent(() => state?.close());
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay || overlay.contains(document.activeElement)) return;
+
+    const listeners = new AbortController();
+    document.addEventListener(
+      'keydown',
+      event => {
+        if (event.key !== 'Escape') return;
+        // Consumed, so an overlay the sheet was opened from stays open.
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      },
+      { capture: true, signal: listeners.signal }
+    );
+    overlay.addEventListener('focusin', () => listeners.abort(), {
+      signal: listeners.signal,
+    });
+
+    return () => listeners.abort();
+  }, [overlayRef]);
+
+  return null;
+};
+
 // Component
 // ---------------
 export const Sheet = ({
@@ -268,7 +316,8 @@ export const Sheet = ({
       onOpenChange={onOpenChange}
       position={position}
       preventDismissal={!dismissable}
-      // Closing mid slide-in skips RAC's focus restore, like Escape it waits.
+      // Closing mid slide-in skips RAC's focus restore, and a press outside
+      // moves focus away, so it waits. Escape doesn't, see `SheetEarlyEscape`.
       shouldCloseOnInteractOutside={() =>
         !overlayRef.current?.hasAttribute('data-entering')
       }
@@ -311,6 +360,7 @@ export const Sheet = ({
           </SheetContent>
         </ResetButtonContext>
         {dismissable && dismissButtonAfter && <SheetDismissButton />}
+        {dismissable && <SheetEarlyEscape overlayRef={overlayRef} />}
       </RACSheet>
     </SheetOverlay>
   );

@@ -54,12 +54,17 @@ interface SheetTestContext {
 }
 
 // RAC moves focus into the sheet once it has slid in.
-const openSheet = async ({ canvas, userEvent }: SheetTestContext) => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Open sheet' }));
+const waitForOpen = async ({ canvas }: Pick<SheetTestContext, 'canvas'>) => {
   const dialog = await waitFor(() => canvas.getByRole('dialog'));
   await waitFor(() => expect(dialog).toHaveFocus());
 
   return dialog;
+};
+
+const openSheet = async ({ canvas, userEvent }: SheetTestContext) => {
+  await userEvent.click(canvas.getByRole('button', { name: 'Open sheet' }));
+
+  return waitForOpen({ canvas });
 };
 
 Basic.test(
@@ -147,14 +152,40 @@ Basic.test(
 Basic.test(
   'Ignores Escape and a press outside when not dismissable',
   { args: { dismissable: false } },
+  async ({ canvas, userEvent, step }) => {
+    await step('while it slides in', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Open sheet' }));
+
+      await userEvent.keyboard('{Escape}');
+
+      await waitForOpen({ canvas });
+      expect(canvas.getByText('Sheet is open')).toBeInTheDocument();
+    });
+
+    await step('once open', async () => {
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(document.body);
+
+      expect(canvas.getByRole('dialog')).toBeInTheDocument();
+      expect(canvas.getByText('Sheet is open')).toBeInTheDocument();
+    });
+  }
+);
+
+Basic.test(
+  'Closes on Escape while it slides in',
   async ({ canvas, userEvent }) => {
-    await openSheet({ canvas, userEvent });
+    const trigger = canvas.getByRole('button', { name: 'Open sheet' });
+    await userEvent.click(trigger);
 
+    // Focus is still on the trigger, RAC moves it in only once it has entered.
     await userEvent.keyboard('{Escape}');
-    await userEvent.click(document.body);
 
-    expect(canvas.getByRole('dialog')).toBeInTheDocument();
-    expect(canvas.getByText('Sheet is open')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    expect(canvas.getByText('Sheet is closed')).toBeInTheDocument();
+    await waitFor(() => expect(trigger).toHaveFocus());
   }
 );
 
@@ -442,7 +473,10 @@ Basic.test(
       await gone();
     });
 
-    expect(canvas.getByRole('button', { name: 'Open sheet' })).toHaveFocus();
+    // Since React Aria 1.23 focus returns a moment after the sheet unmounts.
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Open sheet' })).toHaveFocus()
+    );
   }
 );
 

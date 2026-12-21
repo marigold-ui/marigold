@@ -188,7 +188,7 @@ The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+
 `Select`, `ComboBox`, `Autocomplete`, `TagField`, `DatePicker`, `DateRangePicker`, `Menu`, `ActionMenu` and the calendar presets open a tray on small screens, as before. Their props are unchanged. What a user, or an end-to-end test, notices:
 
 - A downward swipe anywhere on the tray closes it, not only on the handle. Scrollable content scrolls first.
-- Escape and a press outside are ignored while the tray slides in.
+- A press outside is ignored while the tray slides in.
 - A search field in a tray takes focus only after the slide-in.
 - The tray moves above the on-screen keyboard.
 - The tray of a `Menu` or `ActionMenu` has no "Close" button below the list any more. It closes when an item is picked, on a swipe, Escape or a press outside. A menu that stays open after a pick, with `selectionMode="multiple"` or `shouldCloseOnSelect={false}` on the menu or on an item, keeps the button.
@@ -196,7 +196,7 @@ The toggle shortcut listens for <kbd>Cmd+B</kbd> on Apple devices and <kbd>Ctrl+
 
 **Gotchas.**
 
-- End-to-end tests that press Escape or click outside right after opening a tray may need to wait for the slide-in.
+- End-to-end tests that click outside right after opening a tray may need to wait for the slide-in.
 - Tests that click "Close" in a menu's tray fail. Close it with Escape or a press outside instead.
 - A test that looks up the hidden "Dismiss" button across the whole page finds two in an open tray. Take the first match, or close the tray with Escape.
 
