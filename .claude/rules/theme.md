@@ -18,6 +18,7 @@ a breaking change for consumers. Ask before making one, and target the next majo
 | `src/variants.css`                | Custom Tailwind variants                                           |
 | `src/theme.css`, `src/styles.css` | Consumer entry points. Rarely edited                               |
 | `src/appearances.ts`              | **Generated** by the build and gitignored. Never edit              |
+| `src/augmentation.d.{mts,cts}`    | **Generated** too: the values the component props suggest          |
 
 ## Style files
 
@@ -43,10 +44,16 @@ export const Badge: ThemeComponent<'Badge'> = cva({
   by the layout. Offsets, gaps, sizes and line heights use the plain Tailwind scale.
 - **No z-index here.** Stacking order belongs to the component (`pnpm check:theme-zindex`).
 - Slot names must match the component's entry in `packages/system/src/types/theme.ts`.
-- A variant exists in two places, released separately: the style file here and the prop union
-  in the component. Change both, or the value renders unstyled or cannot be reached, with no
-  error either way. A component without its own style file shares one: see the alias map at
-  the top of `themes/theme-rui/scripts/build-appearances.mjs`.
+- **A new `variant` or `size` value goes in the style file, never in the component's props.** The
+  build passes it on to the prop types through `typeAugmentations` in
+  `themes/theme-rui/scripts/build-appearances.mjs`:
+  - The component has an entry there: nothing else to do. If the entry lists its values
+    (`Menu`, `MenuItem`), add the new one to that list. `ButtonGroup` has its list in
+    `sharedAppearances`, in the same file.
+  - It has no entry, or the build says the interface is missing: declare the interface in
+    `packages/components/src/variants.ts`, use it in the component's prop type and add the
+    entry if there is none.
+- A component without its own style file shares one: see `sharedAppearances` in the same script.
 
 ## Seeing a change
 

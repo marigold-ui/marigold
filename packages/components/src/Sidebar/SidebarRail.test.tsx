@@ -406,6 +406,22 @@ describe('Sidebar.Rail — mobile', () => {
     ).toHaveAttribute('data-position', 'active');
   });
 
+  test('opening the drawer moves focus to the current item', async () => {
+    render(<Rail.Component />);
+
+    await openDrawer();
+
+    // Scoped: the top-bar breadcrumb mirrors leaf names as links.
+    const drawer = await screen.findByRole('complementary', {
+      name: 'Seitenleiste',
+    });
+    await waitFor(() =>
+      expect(
+        within(drawer).getByRole('link', { current: 'page' })
+      ).toHaveFocus()
+    );
+  });
+
   test('the drilled-in section name is a heading, and tapping it hits the back button', async () => {
     render(<Rail.Component />);
     await openDrawer();

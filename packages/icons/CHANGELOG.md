@@ -21,6 +21,13 @@
 - Updated dependencies [0d96d86]
   - @marigold/system@19.0.0-beta.0
 
+## 2.0.9
+
+### Patch Changes
+
+- Updated dependencies [e834846]
+  - @marigold/system@18.8.0
+
 ## 2.0.8
 
 ### Patch Changes

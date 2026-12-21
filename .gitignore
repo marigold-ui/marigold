@@ -5,6 +5,8 @@
 
 # generated files
 themes/theme-rui/src/appearances.ts
+themes/theme-rui/src/augmentation.d.mts
+themes/theme-rui/src/augmentation.d.cts
 node_modules
 .swc
 coverage

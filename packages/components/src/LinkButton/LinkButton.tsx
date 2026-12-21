@@ -4,6 +4,7 @@ import { Link } from 'react-aria-components/Link';
 import { useSlottedContext } from 'react-aria-components/slots';
 import { cn, useClassNames } from '@marigold/system';
 import { ButtonContext } from '../Button/Context';
+import type { ButtonSizes, ButtonVariants } from '../variants';
 
 type RemovedProps = 'isDisabled' | 'isPending' | 'className' | 'style';
 
@@ -12,19 +13,12 @@ export interface LinkButtonProps extends Omit<RAC.LinkProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?:
-    | 'primary'
-    | 'secondary'
-    | 'destructive'
-    | 'destructive-ghost'
-    | 'ghost'
-    | 'link'
-    | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'default' | 'small' | 'large' | 'icon' | (string & {});
+  size?: keyof ButtonSizes | (string & {});
 
   /**
    * If true, the element stretches to fill the available width.

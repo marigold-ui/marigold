@@ -3,6 +3,7 @@ import {
   type DisclosureProps,
 } from 'react-aria-components/Disclosure';
 import { cn, useClassNames } from '@marigold/system';
+import type { CollapsibleSizes, CollapsibleVariants } from '../variants';
 import { CollapsibleContent } from './CollapsibleContent';
 import { CollapsibleTrigger } from './CollapsibleTrigger';
 import { CollapsibleProvider } from './Context';
@@ -11,8 +12,8 @@ export interface CollapsibleProps extends Omit<
   DisclosureProps,
   'className' | 'style'
 > {
-  variant?: 'default' | 'link' | (string & {});
-  size?: 'default' | (string & {});
+  variant?: keyof CollapsibleVariants | (string & {});
+  size?: keyof CollapsibleSizes | (string & {});
 
   /**
    * Removes the form's visual container so that it does not impact the layout,

@@ -1,6 +1,7 @@
 import type RAC from 'react-aria-components';
 import { Separator } from 'react-aria-components/Separator';
 import { cn, useClassNames } from '@marigold/system';
+import type { DividerVariants } from '../variants';
 
 type RemovedProps = 'className' | 'style';
 export interface DividerProps extends Omit<RAC.SeparatorProps, RemovedProps> {
@@ -8,7 +9,7 @@ export interface DividerProps extends Omit<RAC.SeparatorProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | 'bold' | (string & {});
+  variant?: keyof DividerVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

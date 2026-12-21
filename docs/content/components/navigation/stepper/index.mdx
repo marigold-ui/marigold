@@ -21,26 +21,10 @@ A `<Stepper>` is a navigation landmark wrapping an ordered list. Each step carri
 
 <StepperAnatomy />
 
-<ul>
-  <li>
-    <b>Step:</b> One entry in the task, added with `<Stepper.Item>`. It is a
-    link when it has an `href`, a button when it can be returned to, and plain
-    text when it cannot.
-  </li>
-  <li>
-    <b>Marker:</b> The circle that carries the step's state. It shows the step
-    number, a check once the step is done, or a warning when it failed.
-  </li>
-  <li>
-    <b>Label:</b> The name of the step, passed as the item's children. It is
-    also the step's accessible name, so it is never optional.
-  </li>
-  <li>
-    <b>Connector:</b> The line running to the next step. It takes the done
-    colour once the step before it is complete, which is what makes progress
-    readable as a filled trail rather than as four separate circles.
-  </li>
-</ul>
+- **Step:** One entry in the task, added with `<Stepper.Item>`. It is a link when it has an `href`, a button when it can be returned to, and plain text when it cannot.
+- **Marker:** The circle that carries the step's state. It shows the step number, a check once the step is done, or a warning when it failed.
+- **Label:** The name of the step, passed as the item's children. It is also the step's accessible name, so it is never optional.
+- **Connector:** The line running to the next step. It takes the done colour once the step before it is complete, which is what makes progress readable as a filled trail rather than as four separate circles.
 
 ### Compact layout
 
@@ -217,15 +201,5 @@ The stepper switches to its [compact layout](#compact-layout) below the small-sc
 
 ## Alternative components
 
-<ul>
-  <li>
-    [Tabs](/components/navigation/tabs): Use tabs when the sections are at the
-    same level and can be visited in any order. A stepper implies a sequence
-    with a beginning and an end.
-  </li>
-  <li>
-    [Breadcrumbs](/components/navigation/breadcrumbs): Breadcrumbs show where a
-    page sits in a hierarchy. A stepper shows how far along a task is, which is
-    progress rather than location.
-  </li>
-</ul>
+- [Tabs](/components/navigation/tabs): Use tabs when the sections are at the same level and can be visited in any order. A stepper implies a sequence with a beginning and an end.
+- [Breadcrumbs](/components/navigation/breadcrumbs): Breadcrumbs show where a page sits in a hierarchy. A stepper shows how far along a task is, which is progress rather than location.

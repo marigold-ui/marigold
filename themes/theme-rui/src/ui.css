@@ -302,8 +302,9 @@
  *
  * Label and fill are derived from the ink rather than painted from fixed charcoal
  * rungs, so the state keeps one weight on white, on the charcoal-100 page and on a
- * dark ui-contrast ground (e.g. a ghost Button on the ActionBar). The element's
- * own color and background are replaced, so every variant reads the same.
+ * dark ui-contrast ground (e.g. the ActionBar). The element's own color and
+ * background are replaced, so every variant with a surface reads the same.
+ * Controls without a surface (ghost, link) use ui-state-disabled-ghost below.
  *
  * - `color`: in the color property `currentColor` is the *inherited* color, so the
  *   label fades relative to the ground's ink, not the variant's own text color.
@@ -341,6 +342,15 @@
   /* The ui-cap paint sits on ::before: drop its fill and glint too. */
   --cap-fill: none;
   --cap-glint: transparent;
+}
+
+/*
+ * ui-state-disabled without the fill, for controls that have no surface. Use as
+ * `disabled:`/`pending:` variants so it sorts after ui-button-base's disabled rule.
+ */
+@utility ui-state-disabled-ghost {
+  @apply ui-state-disabled;
+  background: transparent;
 }
 
 /*

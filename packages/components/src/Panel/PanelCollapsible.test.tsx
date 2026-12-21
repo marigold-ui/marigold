@@ -75,6 +75,30 @@ describe('Panel.CollapsibleHeader', () => {
     expect(button.getAttribute('aria-describedby')).toBe(description.id);
   });
 
+  test('keeps the description out of the heading but announces it on the trigger', () => {
+    render(<WithCollapsible.Component />);
+
+    const heading = screen.getByRole('heading', { level: 3 });
+    const button = screen.getByRole('button', { name: 'Advanced Options' });
+    // What a screen reader reads as the heading in browse mode: its text
+    // minus anything hidden from assistive technology. This is the guard:
+    // the accessible name below was already the title through the button's
+    // `aria-labelledby`.
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    let headingText = '';
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement?.closest('[aria-hidden="true"]')) {
+        headingText += walker.currentNode.textContent;
+      }
+    }
+
+    expect(headingText).toBe('Advanced Options');
+    expect(heading).toHaveAccessibleName('Advanced Options');
+    expect(button).toHaveAccessibleDescription(
+      'Fine-tune URL slugs, tracking, and other optional settings.'
+    );
+  });
+
   test('omits aria-describedby when no description is present', () => {
     render(<ControlledCollapsible.Component />);
 

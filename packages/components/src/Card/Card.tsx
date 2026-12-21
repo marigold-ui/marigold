@@ -15,6 +15,7 @@ import {
 } from '@marigold/system';
 import { useDevWarning } from '../utils/useDevWarning';
 import { useSlot } from '../utils/useSlot';
+import type { CardVariants } from '../variants';
 import { CardContent } from './CardContent';
 import { CardContext } from './CardContext';
 import { CardFooter } from './CardFooter';
@@ -35,7 +36,7 @@ interface CardBaseProps extends Omit<
    * and `<Description>`.
    */
   children?: ReactNode;
-  variant?: 'default' | 'master' | 'admin' | (string & {});
+  variant?: keyof CardVariants | (string & {});
   size?: string;
 
   /**

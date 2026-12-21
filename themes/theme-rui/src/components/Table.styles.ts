@@ -200,6 +200,8 @@ export const Table: ThemeComponent<'Table'> = {
       'my-[calc((var(--tree-chevron-size)-1lh)/-2)]',
       'text-secondary',
       'hover:ui-state-hover-ghost',
+      // A disabled row disables the button too. No surface, so no fill.
+      'disabled:ui-state-disabled-ghost',
       'ui-press',
     ],
   }),
@@ -285,6 +287,11 @@ export const Table: ThemeComponent<'Table'> = {
     base: 'motion-safe:transition-[height] motion-safe:duration-200',
   }),
   container: cva({
-    base: 'ui-scroll-mask-x ui-scrollbar',
+    base: [
+      'ui-scroll-mask-x ui-scrollbar',
+      // The edge fade minus the ActionBar's own `px-6`.
+      'supports-[animation-timeline:scroll()]:[--table-actionbar-inset:calc(var(--sc-mask-width)---spacing(6))]',
+      '[&_[data-actionbar]]:gap-4',
+    ],
   }),
 };

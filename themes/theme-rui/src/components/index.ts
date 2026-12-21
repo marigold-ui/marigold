@@ -47,6 +47,7 @@ export { Select } from './Select.styles';
 export { SelectList } from './SelectList.styles';
 export { Sheet } from './Sheet.styles';
 export { Sidebar } from './Sidebar.styles';
+export { Skeleton } from './Skeleton.styles';
 export { Slider } from './Slider.styles';
 export { Stepper } from './Stepper.styles';
 export { Switch } from './Switch.styles';
