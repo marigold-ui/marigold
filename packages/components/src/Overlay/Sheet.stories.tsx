@@ -3,6 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import { keepSheetsOpenInChromatic } from '.storybook/chromatic';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
+import { Dialog } from '../Dialog/Dialog';
 import { useAutoFocus } from '../utils/useAutoFocus';
 import { Sheet } from './Sheet';
 
@@ -185,6 +186,85 @@ Basic.test(
       expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
     );
     expect(canvas.getByText('Sheet is closed')).toBeInTheDocument();
+    await waitFor(() => expect(trigger).toHaveFocus());
+  }
+);
+
+Basic.test(
+  'Consumes the Escape it closes on while it slides in',
+  async ({ canvas, userEvent }) => {
+    // Stands in for Escape handlers outside React Aria's overlay stack, like
+    // the ActionBar's, which would otherwise hear it too.
+    let heard = false;
+    const listen = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') heard = true;
+    };
+    window.addEventListener('keydown', listen);
+
+    try {
+      const trigger = canvas.getByRole('button', { name: 'Open sheet' });
+      await userEvent.click(trigger);
+      expect(trigger).toHaveFocus();
+
+      await userEvent.keyboard('{Escape}');
+
+      await waitFor(() =>
+        expect(canvas.queryByRole('dialog')).not.toBeInTheDocument()
+      );
+      expect(heard).toBe(false);
+    } finally {
+      window.removeEventListener('keydown', listen);
+    }
+  }
+);
+
+export const InsideDialog = meta.story({
+  tags: ['component-test'],
+  render: function Render() {
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [sheetOpen, setSheetOpen] = useState(false);
+
+    return (
+      <>
+        <Dialog.Trigger open={dialogOpen} onOpenChange={setDialogOpen}>
+          <Button>Open dialog</Button>
+          <Dialog aria-label="Dialog">
+            <Button onPress={() => setSheetOpen(true)}>Open sheet</Button>
+            <Sheet
+              aria-label="Sheet"
+              open={sheetOpen}
+              onOpenChange={setSheetOpen}
+            >
+              <p>Sheet content</p>
+            </Sheet>
+          </Dialog>
+        </Dialog.Trigger>
+        <p>Dialog is {dialogOpen ? 'open' : 'closed'}</p>
+      </>
+    );
+  },
+});
+
+InsideDialog.test(
+  'Escape while it slides in leaves the dialog it was opened from open',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
+    const trigger = await waitFor(() =>
+      canvas.getByRole('button', { name: 'Open sheet' })
+    );
+    await userEvent.click(trigger);
+    // The sheet has not slid in, focus is still on the trigger in the dialog.
+    expect(trigger).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('dialog', { name: 'Sheet' })
+      ).not.toBeInTheDocument()
+    );
+    expect(canvas.getByRole('dialog', { name: 'Dialog' })).toBeInTheDocument();
+    expect(canvas.getByText('Dialog is open')).toBeInTheDocument();
     await waitFor(() => expect(trigger).toHaveFocus());
   }
 );
