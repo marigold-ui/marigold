@@ -1104,6 +1104,10 @@ UnsavedChanges.test(
   'Asks before discarding changes, and blocks Escape while dirty',
   async ({ canvas, userEvent, step }) => {
     let dialog: HTMLElement;
+    // The sheet leaves the DOM only after it slid out, which can take longer
+    // than the default second on a busy CI runner.
+    const waitForClosed = () =>
+      waitFor(() => expect(dialog).not.toBeInTheDocument(), { timeout: 3000 });
 
     await step('edit the form', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Edit event' }));
@@ -1148,7 +1152,7 @@ UnsavedChanges.test(
       await userEvent.click(
         within(alert).getByRole('button', { name: 'Discard' })
       );
-      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitForClosed();
     });
 
     await step('after "Save", Escape closes it again', async () => {
@@ -1156,9 +1160,12 @@ UnsavedChanges.test(
       dialog = await waitFor(() =>
         canvas.getByRole('dialog', { name: 'Edit event' })
       );
+      await waitFor(() =>
+        expect(dialog.parentElement).toHaveAttribute('data-expanded')
+      );
       await userEvent.type(canvas.getByLabelText('Name'), '!');
       await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
-      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitForClosed();
 
       await userEvent.click(canvas.getByRole('button', { name: 'Edit event' }));
       dialog = await waitFor(() =>
@@ -1169,7 +1176,7 @@ UnsavedChanges.test(
       );
       expect(canvas.getByLabelText('Name')).toHaveValue(`${SAVED_NAME}!`);
       await userEvent.keyboard('{Escape}');
-      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await waitForClosed();
     });
   }
 );

@@ -72,6 +72,8 @@ ActionMenu shines wherever a row or item has more actions than fit comfortably i
 
 On small screens the popover is replaced with a `<Tray>` automatically. No extra wiring is needed. The trigger position and accessibility behaviour stay the same. The items just open in a bottom sheet instead of an anchored popover.
 
+The sheet has no visible close button: it closes when an item is picked, on a tap outside, a swipe down or Escape. See [Menu: Closing on small screens](/components/overlay/menu#closing-on-small-screens).
+
 ### Destructive actions
 
 Actions with significant or irreversible consequences should use `variant="destructive"` on the relevant `<ActionMenu.Item>`. Pair destructive actions with a confirmation dialog when the action can't be undone. See [Button: Destructive buttons](/components/actions/button#destructive-buttons) for the underlying guidance.

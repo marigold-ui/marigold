@@ -111,6 +111,8 @@ const Menu = ({
           aria-label={ariaLabel}
           aria-labelledby={props['aria-labelledby']}
           nameFromTrigger
+          selectionMode={props.selectionMode}
+          shouldCloseOnSelect={props.shouldCloseOnSelect}
         >
           <RACMenu {...props} className={classNames.container}>
             {children}

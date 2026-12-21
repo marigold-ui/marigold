@@ -1,11 +1,13 @@
-import { type Ref, useCallback, useRef } from 'react';
+import { type Ref, use, useCallback, useRef } from 'react';
 import type RAC from 'react-aria-components';
+import { OverlayTriggerStateContext } from 'react-aria-components/Dialog';
 import {
   Sheet as RACSheet,
   SheetBackdrop,
   SheetContent,
   SheetOverlay,
 } from 'react-aria-components/Sheet';
+import { DismissButton } from '@react-aria/overlays';
 import { cn, useClassNames } from '@marigold/system';
 import { ResetButtonContext } from '../Button/ResetButtonContext';
 
@@ -65,6 +67,13 @@ export interface SheetProps extends Omit<
    * Ref to the dialog element.
    */
   ref?: Ref<HTMLElement>;
+
+  /**
+   * Render a second hidden dismiss button after the dialog, see
+   * `SheetDismissButton`. Only when `dismissable`.
+   * @default false
+   */
+  dismissButtonAfter?: boolean;
 }
 
 /** Keeps actions above the software keyboard (DST-1739), RAC never resizes. */
@@ -206,6 +215,21 @@ export const followSheetContent = (node: HTMLElement | null) => {
   return () => observer.disconnect();
 };
 
+/**
+ * RAC's modal renders a hidden dismiss button before the dialog. VoiceOver on
+ * iOS moves through a sheet by swiping, so this second one after the dialog
+ * lets screen reader users leave from either end, which matters when no visible
+ * close is shown (DSTSUP-344, ADR-0013). `<Tray>` turns it on for every tray,
+ * since a menu tray shows no visible close. `Drawer` and `Sidebar` always show
+ * a close, so they keep a single one. Like RAC's, it sits outside the
+ * dialog, so a query inside the dialog does not see it.
+ */
+const SheetDismissButton = () => {
+  const state = use(OverlayTriggerStateContext);
+
+  return <DismissButton onDismiss={() => state?.close()} />;
+};
+
 // Component
 // ---------------
 export const Sheet = ({
@@ -214,6 +238,7 @@ export const Sheet = ({
   position = 'bottom',
   height = 'content',
   dismissable = true,
+  dismissButtonAfter = false,
   children,
   ref,
   ...props
@@ -285,6 +310,7 @@ export const Sheet = ({
             )}
           </SheetContent>
         </ResetButtonContext>
+        {dismissable && dismissButtonAfter && <SheetDismissButton />}
       </RACSheet>
     </SheetOverlay>
   );

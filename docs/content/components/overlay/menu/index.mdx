@@ -135,7 +135,7 @@ The description is wired to the item's accessible description automatically, so 
 
 Sometimes a menu's own rows are settings to switch on and off rather than commands to run once, such as which columns a table shows, which layers are visible, or how a list is sorted. Set `selectionMode` to `"single"` or `"multiple"` and each row becomes a toggle. Use `"multiple"` for independent switches where any number can be on at once, which react-aria exposes as a `menuitemcheckbox` on each row, and `"single"` for a set where exactly one is active at a time, such as a sort order, where each row becomes a `menuitemradio`.
 
-Selected rows show a checkmark and a highlighted background, aligned like `<ListBox>`. The menu stays open as the user works, so they can flip several toggles in one visit instead of reopening it for each change.
+Selected rows show a checkmark and a highlighted background, aligned like `<ListBox>`. With `"multiple"` the menu stays open as the user works, so they can flip several toggles in one visit instead of reopening it for each change. With `"single"` it closes when the user clicks or taps an option.
 
 <ComponentDemo name="menu-selection" />
 
@@ -174,6 +174,14 @@ Reach for it when an item has more actions than you can or should show inline. R
 Because a kebab hides its actions behind an extra click, keep it for secondary actions and never bury a single primary action behind one, since a lone action should just be a button. Give the trigger an `aria-label` such as "Row actions", since an icon-only button has no visible text, and place the kebab in the same spot on every row so people learn where to find it.
 
 <ComponentDemo name="menu-action-table" />
+
+### Closing on small screens
+
+On small screens the menu's bottom sheet has no visible close button. It closes the way people expect a short menu to close: picking an item, tapping outside, swiping it down or pressing Escape. Screen reader users get a hidden dismiss button at the start and the end of the sheet, so they can leave from wherever they are.
+
+A menu that stays open after a pick keeps a close button below the list. That is a menu with `selectionMode="multiple"`, or with `shouldCloseOnSelect={false}` on the menu or on any of its items.
+
+A destructive item needs no extra cancel button in the sheet. It should open a [confirmation dialog](#confirming-and-collecting-input) before anything happens.
 
 ## Accessibility
 
