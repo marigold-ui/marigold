@@ -6,6 +6,7 @@ import {
   TooltipTriggerStateContext,
 } from 'react-aria-components/Tooltip';
 import { cn, useClassNames } from '@marigold/system';
+import type { TooltipVariants } from '../variants';
 import { TooltipArrow } from './TooltipArrow';
 import { TooltipTrigger } from './TooltipTrigger';
 
@@ -21,7 +22,7 @@ export interface TooltipProps extends Omit<RAC.TooltipProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | 'white' | (string & {});
+  variant?: keyof TooltipVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

@@ -13,6 +13,7 @@ import {
   resolveInsetAxes,
   useClassNames,
 } from '@marigold/system';
+import type { AccordionVariants } from '../variants';
 import { AccordionProvider } from './AccordionContext';
 import { AccordionHeader } from './AccordionHeader';
 import { AccordionItem } from './AccordionItem';
@@ -30,7 +31,7 @@ interface AccordionBaseProps extends Omit<
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | 'card' | (string & {});
+  variant?: keyof AccordionVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

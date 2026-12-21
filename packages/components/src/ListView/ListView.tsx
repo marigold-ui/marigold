@@ -8,6 +8,7 @@ import { cn, useClassNames } from '@marigold/system';
 import { SelectAllHeader, useSelectableKeys } from '../utils/SelectAll';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
 import { ListSkeletonItems, useListSkeleton } from '../utils/useListSkeleton';
+import type { ListViewVariants } from '../variants';
 import { ListViewContext } from './Context';
 import { ListViewItem } from './ListViewItem';
 
@@ -32,7 +33,7 @@ export interface ListViewProps<T extends object = object> extends Omit<
    * only — the container around it owns the surface.
    * @default 'default'
    */
-  variant?: 'default' | (string & {});
+  variant?: keyof ListViewVariants | (string & {});
   /**
    * Size token applied to the list.
    */

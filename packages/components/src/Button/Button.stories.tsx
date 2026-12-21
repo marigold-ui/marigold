@@ -6,7 +6,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { ActionMenu } from '../Menu/ActionMenu';
 import { Menu } from '../Menu/Menu';
 import { Stack } from '../Stack/Stack';
-import { expectFocusRingContrast } from '../contrast.utils';
+import { alpha, expectFocusRingContrast } from '../contrast.utils';
 import { ChevronRight } from '../icons/ChevronRight';
 import { Button } from './Button';
 
@@ -366,16 +366,6 @@ DisabledGhost.test(
   'Inactive ghost controls have no surface, secondary keeps its tint',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas }) => {
-    // The alpha of a computed colour, from `rgba(r, g, b, a)` or a
-    // `… / a)` form such as `oklab(l a b / a)`. Opaque when it has neither.
-    const alpha = (color: string) => {
-      const match =
-        color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ??
-        color.match(/^rgba\((?:[^,]+,){3}\s*([\d.]+)()\)$/);
-      if (!match) return 1;
-      return match[2] === '%' ? Number(match[1]) / 100 : Number(match[1]);
-    };
-
     for (const groundName of ['Light ground', 'Dark ground']) {
       const scope = within(canvas.getByRole('group', { name: groundName }));
       // The reference: an enabled ghost label is opaque.

@@ -128,8 +128,8 @@ export interface ButtonProps {
 
 // Good
 export interface ButtonProps {
-  variant?: 'primary' | 'secondary' | (string & {});
-  size?: 'default' | 'small' | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
+  size?: keyof ButtonSizes | (string & {});
 }
 ```
 

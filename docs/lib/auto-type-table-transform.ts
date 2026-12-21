@@ -12,6 +12,7 @@ import type { GenerateOptions } from 'fumadocs-typescript';
 
 type Transformer = NonNullable<GenerateOptions['transform']>;
 type Entry = Parameters<Transformer>[0];
+type PropertyType = Parameters<Transformer>[1];
 type PropertySymbol = Parameters<Transformer>[2];
 type Context = ThisParameterType<Transformer>;
 type Checker = Context['checker'];
@@ -90,6 +91,31 @@ const getIndexedAccessWrapperName = (
   return undefined;
 };
 
+// `variant`/`size` props are typed `keyof ButtonVariants | (string & {})`,
+// with the values coming from the theme's module augmentation. The printer
+// keeps the `keyof` form, so it is replaced with the literals the union
+// resolved to, sorted the way the printer sorts a plain literal union.
+const THEME_KEYOF_REGEX = /\bkeyof \w+(?:Variants|Sizes) \| /;
+
+const expandThemeKeyof = (entry: Entry, propertyType: PropertyType) => {
+  if (!THEME_KEYOF_REGEX.test(entry.type) || !propertyType.isUnionType()) {
+    return;
+  }
+  const literals = propertyType
+    .getTypes()
+    .flatMap(type => (type.isStringLiteralType() ? [type.value] : []))
+    .sort()
+    .map(value => `${JSON.stringify(value)} | `);
+  entry.type = entry.type.replace(THEME_KEYOF_REGEX, literals.join(''));
+};
+
+// With no values declared the prop is a bare `string & {}`, which fumadocs
+// labels `object & string`. To a reader it is a string.
+const labelOpenString = (entry: Entry) => {
+  if (entry.simplifiedType === 'object & string')
+    entry.simplifiedType = 'string';
+};
+
 const promoteExpanded = (entry: Entry, summary: string) => {
   entry.type = entry.simplifiedType;
   entry.simplifiedType = summary;
@@ -101,6 +127,9 @@ export const autoTypeTableTransform: Transformer = function (
   propertySymbol
 ) {
   if (entry.tags.some(t => t.name === 'remarks')) return;
+
+  expandThemeKeyof(entry, propertyType);
+  labelOpenString(entry);
 
   const printed = this.checker.typeToString(
     propertyType,

@@ -230,3 +230,15 @@ export const expectRowRingContrast = (cell: HTMLElement) => {
     `row ring is ${ratio.toFixed(2)}:1, needs ${WCAG_NON_TEXT}:1`
   ).toBeGreaterThanOrEqual(WCAG_NON_TEXT);
 };
+
+/**
+ * The alpha of a computed colour, from `rgba(r, g, b, a)` or a `… / a)` form
+ * such as `oklab(l a b / a)`. Opaque when it has neither.
+ */
+export const alpha = (color: string) => {
+  const match =
+    color.match(/\/\s*([\d.]+)(%?)\s*\)$/) ??
+    color.match(/^rgba\((?:[^,]+,){3}\s*([\d.]+)()\)$/);
+  if (!match) return 1;
+  return match[2] === '%' ? Number(match[1]) / 100 : Number(match[1]);
+};

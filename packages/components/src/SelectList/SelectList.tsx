@@ -34,6 +34,7 @@ import { useFieldHelpText } from '../utils/useFieldHelpText';
 import { useAddonDescription } from '../utils/useLabelAddon';
 import { useLiftedSelection } from '../utils/useLiftedSelection';
 import { ListSkeletonItems, useListSkeleton } from '../utils/useListSkeleton';
+import type { SelectListVariants } from '../variants';
 import { SelectListContext } from './Context';
 import { SelectListOption } from './SelectListOption';
 
@@ -63,7 +64,7 @@ type SelectListBaseProps<Mode extends SelectionMode = 'single'> = Omit<
    * - `bordered`: each item is its own bordered, rounded container with a gap between items.
    * @default 'default'
    */
-  variant?: 'default' | 'bordered' | (string & {});
+  variant?: keyof SelectListVariants | (string & {});
   size?: string;
 
   /**

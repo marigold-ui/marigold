@@ -10,6 +10,7 @@ import { AccessIcon } from '../utils/AccessIcon';
 import { AccessLabel } from '../utils/AccessLabel';
 import { useMergedKeyboardSlot } from '../utils/useMergedKeyboardSlot';
 import { useMergedTextSlots } from '../utils/useMergedTextSlots';
+import type { MenuItemVariants } from '../variants';
 
 // Props
 // ---------------
@@ -19,7 +20,7 @@ export interface MenuItemProps extends Omit<RAC.MenuItemProps, RemovedProps> {
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'destructive' | 'default' | 'master' | 'admin' | (string & {});
+  variant?: keyof MenuItemVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.

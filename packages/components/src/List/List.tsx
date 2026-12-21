@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useClassNames } from '@marigold/system';
+import type { ListSizes } from '../variants';
 import { ListContext } from './Context';
 import { ListItem } from './ListItem';
 
@@ -13,7 +14,7 @@ export interface ListProps {
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: string;
+  size?: keyof ListSizes | (string & {});
   /**
    * Displaying a unordered or ordered list for showing Information.
    * @default 'ul'

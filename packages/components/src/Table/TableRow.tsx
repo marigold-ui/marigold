@@ -14,6 +14,7 @@ import { Checkbox } from '../Checkbox/Checkbox';
 import { GripVertical } from '../icons/GripVertical';
 import { lineBox } from '../utils/skeleton.utils';
 import { verticalAlign } from '../utils/styleProps';
+import type { TableSizes, TableVariants } from '../variants';
 import { TableRowLevelContext, useTableContext } from './Context';
 import type { TableContextProps } from './Context';
 import { renderStickyCell } from './TableStickyCell';
@@ -28,12 +29,12 @@ export interface TableRowProps<T extends object = object> extends Omit<
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'grid' | 'default' | 'muted' | (string & {});
+  variant?: keyof TableVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'compact' | 'default' | 'spacious' | (string & {});
+  size?: keyof TableSizes | (string & {});
   /**
    * Whether the row can be expanded even though its nested rows are not there
    * yet. Only needed when they are fetched on demand: without it the row gets no

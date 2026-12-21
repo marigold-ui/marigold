@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import type RAC from 'react-aria-components';
+import type { BreadcrumbsSizes, BreadcrumbsVariants } from '../variants';
 
 type RemovedProps = 'className' | 'style';
 
@@ -11,12 +12,12 @@ export interface BreadcrumbsItemProps extends Omit<
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | (string & {});
+  variant?: keyof BreadcrumbsVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'small' | 'default' | 'large' | (string & {});
+  size?: keyof BreadcrumbsSizes | (string & {});
 
   /**
    * The content inside the breadcrumb.

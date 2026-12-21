@@ -17,6 +17,7 @@ import { useOverlayState } from '../Overlay/useOverlayState';
 import { intlMessages } from '../intl/messages';
 import { useOverlayRootSlotProps } from '../utils/useOverlayRootSlotProps';
 import { useSlot } from '../utils/useSlot';
+import type { DrawerSizes } from '../variants';
 import { DrawerContext, DrawerNestingContext } from './Context';
 import { DrawerActions } from './DrawerActions';
 import { DrawerContent } from './DrawerContent';
@@ -37,7 +38,7 @@ export interface DrawerProps extends Omit<
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'xsmall' | 'small' | 'medium' | (string & {});
+  size?: keyof DrawerSizes | (string & {});
   /**
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
