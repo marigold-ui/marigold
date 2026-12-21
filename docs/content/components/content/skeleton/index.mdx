@@ -48,7 +48,7 @@ Use a skeleton for the first load of content whose shape you already know, such 
 A skeleton is not the right choice for every wait:
 
 - **Background updates:** when data is refreshed while old data is still on screen, keep the old data visible instead of swapping it for a skeleton. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
-- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with React Query. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
+- **Short waits:** a skeleton that flashes for a fraction of a second reads as a flicker. Wait about a second before you show one, and once it is visible, keep it for at least a second, as the [Loading States](/patterns/feedback/loading-states) pattern recommends. Cached or fast responses then never show a skeleton at all. [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton) shows how to build this with TanStack Query. A table with `skeletonRowCount` is the exception: set `loading` as soon as the fetch starts. If you hold it back, the empty body shows its empty state during the wait, which tells people there is no data.
 
 ### Show it while loading
 
@@ -56,7 +56,7 @@ Render the skeleton in place of the content while it loads, and the content once
 
 Show right away what doesn't depend on the data, such as the card or panel around the content and its title. Put the skeleton only where the data goes. Then the empty state and the error state appear in the same frame, and the outline doesn't change while the content loads.
 
-A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with React Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
+A load does not always end with data, so the snippet covers all of its outcomes: an [EmptyState](/components/content/empty-state) when the request returns nothing, and an [ErrorState](/components/content/error-state) when it fails. `useEvents` stands for your data hook, here one built with TanStack Query, and `useShowSkeleton` holds the skeleton back for short loads, as described in [Delay the skeleton](/patterns/data/fetching-and-mutations#delay-the-skeleton).
 
 ```tsx
 const EventsContent = ({

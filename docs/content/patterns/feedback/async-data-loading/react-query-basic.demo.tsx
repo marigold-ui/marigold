@@ -1,58 +1,59 @@
+import type { VenueQueryResult } from '@/lib/data/venues-query';
 import {
   QueryClient,
   QueryClientProvider,
+  keepPreviousData,
   useQuery,
 } from '@tanstack/react-query';
 import { useDeferredValue, useState } from 'react';
 import { Autocomplete, Center } from '@marigold/components';
 
-const useTickets = (searchTerm: string) => {
-  return useQuery({
-    queryKey: ['tickets', searchTerm],
-    placeholderData: prev => prev,
-    queryFn: async () => {
-      try {
-        const response = await fetch(
-          `https://687680f7814c0dfa653c571a.mockapi.io/tickets?search=${searchTerm}`
-        );
-        const data = await response.json();
-        if (typeof data === 'string') {
-          throw new Error('Unexpected response format');
-        }
-        return data;
-      } catch (error) {
-        console.error('Error fetching tickets:', error);
-        return [];
-      }
-    },
-  });
+const fetchVenues = async (
+  searchTerm: string,
+  signal: AbortSignal
+): Promise<VenueQueryResult> => {
+  const params = new URLSearchParams({ q: searchTerm, pageSize: '10' });
+  const response = await fetch(`/api/venues?${params}`, { signal });
+  if (!response.ok) {
+    throw new Error(`Could not load venues (${response.status})`);
+  }
+  return response.json();
 };
+
+const venueKeys = {
+  all: ['venues'] as const,
+  search: (term: string) => [...venueKeys.all, 'search', term] as const,
+};
+
+const useVenues = (searchTerm: string) =>
+  useQuery({
+    queryKey: venueKeys.search(searchTerm),
+    queryFn: ({ signal }) => fetchVenues(searchTerm, signal),
+    select: result => result.items,
+    placeholderData: keepPreviousData,
+  });
 
 const ReactQueryAutocomplete = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const debouncedSearchTerm = useDeferredValue(searchTerm);
-  const { data: items, isLoading } = useTickets(debouncedSearchTerm);
+  const deferredSearchTerm = useDeferredValue(searchTerm);
+  const { data: items, isLoading, isError } = useVenues(deferredSearchTerm);
   return (
     <Autocomplete
-      label="Search Tickets"
+      label="Search venues"
       items={items}
       value={searchTerm}
       onChange={setSearchTerm}
       allowsEmptyCollection
-      emptyState={<Center>no tickets found</Center>}
+      emptyState={<Center>No venues found</Center>}
       loading={isLoading}
+      error={isError}
+      errorMessage="Venues could not be loaded. Try again."
     >
-      {(item: any) => {
-        return (
-          <Autocomplete.Option
-            key={item.id}
-            textValue={`${item.name}`}
-            id={item.id}
-          >
-            {item.name}
-          </Autocomplete.Option>
-        );
-      }}
+      {item => (
+        <Autocomplete.Option id={item.id} textValue={item.name}>
+          {item.name}
+        </Autocomplete.Option>
+      )}
     </Autocomplete>
   );
 };
