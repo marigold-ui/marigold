@@ -108,7 +108,8 @@ Basic.test(
       await userEvent.keyboard('{Escape}');
 
       await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
-      await expect(trigger).toHaveFocus();
+      // RAC restores focus a frame after the popover unmounts.
+      await waitFor(() => expect(trigger).toHaveFocus());
     });
   }
 );
@@ -183,7 +184,7 @@ Dismissal.test(
     await step('the close slot closes it', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
       await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
-      await expect(trigger).toHaveFocus();
+      await waitFor(() => expect(trigger).toHaveFocus());
     });
   }
 );
