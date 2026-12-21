@@ -18,7 +18,7 @@ Not to be confused with <neighbouring term>, which is <distinction>.
 
 The persistent furniture around an application's content — the sidebar, the top navigation, the page header. "Chrome" is used at every scale in this codebase, always relative to some content boundary: a dialog has chrome (its header padding), a page has chrome, an application has chrome.
 
-Not to be confused with a frame, which is a specific component. Chrome is a _role_ something plays and never a component name — see [ADR-0002](adr/0002-app-chrome-vs-frame.md).
+Not to be confused with a frame, which is a specific component. Chrome is a _role_ something plays and never a component name — see [ADR-0013](adr/0013-app-shell-frame-holds-cross-route-state.md).
 
 ### Compound component
 
@@ -28,7 +28,7 @@ Not to be confused with a role primitive, which is standalone and adapts to whic
 
 ### Frame
 
-The outer structural container of an application: `<AppShell>`. It owns named grid areas and the sidebar provider, and nothing else. One per application.
+The outer structural container of an application: `<AppShell>`. It owns named grid areas, the sidebar provider, and the state that only a component mounted across routes can hold (the skip-link target and the `routeKey` navigation signal). One per application.
 
 Not to be confused with app chrome, which is the furniture the frame arranges. The frame also contains the page area, which is content rather than chrome.
 
