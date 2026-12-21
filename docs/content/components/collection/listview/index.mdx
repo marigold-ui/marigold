@@ -139,6 +139,8 @@ When a page with a list opens, its items can take a moment to arrive. Instead of
 
 To show them, set `skeletonItemCount` in addition to `loading`. Use about the number of items people usually see, so the list already takes up about the room the items will need.
 
+<ComponentDemo name="listview-skeleton-items" />
+
 - **The list draws them for you.** You don't build skeleton items yourself or place a [Skeleton](/components/content/skeleton) in each item.
 - **They look like your items.** On the very first load, each skeleton item is one line tall. Once people have seen real items, later skeleton items take on their average height, with a second bar when most items had a description.
 - **They can't be selected.** People can't select or open a skeleton item, and "select all" stays off until the data has arrived.
