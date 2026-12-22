@@ -1,7 +1,12 @@
 /* eslint-disable testing-library/no-node-access */
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { StrictMode } from 'react';
+import {
+  mockMatchMedia,
+  renderWithOverlay,
+  smallScreenQuery,
+} from '../test.utils';
 import {
   Basic,
   RouteFocus,
@@ -179,5 +184,53 @@ describe('AppShell route focus', () => {
     await user.click(link);
 
     expect(link).toHaveFocus();
+  });
+
+  describe('from the mobile drawer', () => {
+    const originalMatchMedia = window.matchMedia;
+
+    beforeEach(() => {
+      window.matchMedia = mockMatchMedia([smallScreenQuery]);
+    });
+
+    afterEach(() => {
+      window.matchMedia = originalMatchMedia;
+    });
+
+    test.each([
+      [
+        'a click',
+        (user: UserEvent) =>
+          user.click(screen.getByRole('link', { name: 'Team members' })),
+      ],
+      [
+        'the keyboard',
+        (user: UserEvent) => {
+          screen.getByRole('link', { name: 'Team members' }).focus();
+          return user.keyboard('{Enter}');
+        },
+      ],
+    ])(
+      'moves focus to the new page heading after following a link with %s',
+      async (_, follow) => {
+        const user = userEvent.setup();
+        renderWithOverlay(<RouteFocus.Component />);
+        await user.click(
+          screen.getByRole('button', { name: 'Toggle navigation' })
+        );
+
+        await follow(user);
+
+        // Closing the drawer restores focus to its toggle, so check once it is gone.
+        await waitFor(() => {
+          expect(
+            screen.queryByRole('link', { name: 'Team members' })
+          ).not.toBeInTheDocument();
+        });
+        expect(
+          screen.getByRole('heading', { level: 1, name: 'Team members' })
+        ).toHaveFocus();
+      }
+    );
   });
 });

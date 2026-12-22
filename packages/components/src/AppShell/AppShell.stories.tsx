@@ -467,11 +467,13 @@ const RouteFocusFrame = ({
   route,
   routerReady = true,
   navigate,
+  actions,
   children,
 }: {
   route: string;
   routerReady?: boolean;
   navigate: (path: string) => void;
+  actions?: ReactNode;
   children: ReactNode;
 }) => (
   <RouterProvider navigate={navigate}>
@@ -490,6 +492,12 @@ const RouteFocusFrame = ({
           ))}
         </Sidebar.Nav>
       </Sidebar>
+      <TopNavigation>
+        <TopNavigation.Start>
+          <Sidebar.Toggle />
+        </TopNavigation.Start>
+        {actions && <TopNavigation.End>{actions}</TopNavigation.End>}
+      </TopNavigation>
       {children}
     </AppShell>
   </RouterProvider>
@@ -613,12 +621,10 @@ export const RouteFocusRouterNotReady = meta.story({
         route={route}
         routerReady={routerReady}
         navigate={setRoute}
+        actions={
+          <Button onPress={() => setRouterReady(true)}>Router ready</Button>
+        }
       >
-        <TopNavigation>
-          <TopNavigation.End>
-            <Button onPress={() => setRouterReady(true)}>Router ready</Button>
-          </TopNavigation.End>
-        </TopNavigation>
         <RoutePage route={route} />
       </RouteFocusFrame>
     );
