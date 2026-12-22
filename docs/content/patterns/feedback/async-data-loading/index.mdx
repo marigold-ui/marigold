@@ -1,46 +1,41 @@
 ---
 title: Async Data Loading
-description: Learn how to implement async data loading patterns in interactive components.
+description: Load options from a server into Autocomplete, ComboBox and other fields.
 ---
 
-Async data loading patterns provide clear guidelines for implementing components that fetch data from remote sources. These patterns ensure consistent user experience across `<ComboBox>`, `<Autocomplete>`, and other interactive components that work with dynamic data.
+Some options can't ship with the page. A venue search covers more venues than you would ever load at once, and a list of contacts depends on the account that is signed in. Fields like `<Autocomplete>` and `<ComboBox>` then fetch their options from a server while people type. This page shows how to load those options so the field stays responsive, keeps its results steady, and tells people when nothing matches or something went wrong.
 
 ## Usage
 
-There are two main approaches for async data loading:
+Use [TanStack Query](https://tanstack.com/query/latest) for options that come from a server. It caches each response, merges identical requests into one and refreshes stale data in the background, so a search people repeat answers right away and the options stay current. This page applies the [Fetching and Mutations](/patterns/data/fetching-and-mutations) pattern to a single field. Read that guide for query keys, mutations and optimistic updates.
 
-**useAsyncList**: Built-in filtering and loading states, perfect for search-as-you-type functionality.
+When only one field ever reads the options, the lighter [`useAsyncList`](#when-useasynclist-is-enough) hook can be enough.
 
-**React Query**: Advanced caching with automatic request deduplication, ideal for complex data needs.
+### TanStack Query (Recommended)
 
-### useAsyncList (Recommended)
+Take a venue search in an event form. Put the request in a custom hook, such as `useVenues`, and let the field render what the hook returns. Key the query on the search term, so every term gets its own cache entry. Someone who types "park", refines it and goes back then gets the first results straight from the cache. Set `placeholderData: keepPreviousData` so the current options stay on screen while the next ones load. Without it, the list empties and shows the loading state for every new search term.
 
-For most async data loading scenarios, we recommend using `useAsyncList` from `@react-stately/data`.
+Then map the query state onto the field:
 
-This hook is specifically designed for handling async data in lists and provides built-in loading states, error handling, and filtering capabilities.
+- **`isLoading` to `loading`**: it is true only for the first load, before any options exist.
+- **`allowsEmptyCollection` and an `emptyState`**: tell people their search matched nothing, instead of closing the list. The list also shows the empty state during the first load and after a failed request, so pick its text from `isError` and `isLoading`.
+- **`isError` to `error`, with an `errorMessage`**: a failed request then reads as a problem to retry, not as a search without results. `error` marks the field as invalid, so while the message shows, screen readers announce the field as invalid and a form around it won't submit.
 
-You can also prefetch initial options on component mount to ensure data is immediately available when users interact with the component.
-
-Handle empty states when no data is available or search returns no results.
-
-<ComponentDemo name="use-async-list" />
-
-`useAsyncList` handles the complexity of async data management automatically and integrates seamlessly with Marigold components. For more detailed examples and advanced usage, see our [useAsyncList documentation](/components/hooks-and-utils/useAsyncList).
-
-### React Query
-
-React Query provides automatic caching, request deduplication, and built-in loading states for async data. Use when you need sophisticated caching strategies.
-
-It also supports prefetching data on component mount or during user interactions.
+The query also runs once with an empty term when the field mounts, so the first options are ready when people open the list. TanStack Query retries a failed request three times by default, so an error would only show after about seven seconds. The demo sets `retry: 1`, so a failure shows after about a second.
 
 <ComponentDemo name="react-query-basic" />
 
-<Callout title="Beyond a single component">
-  This page covers loading data into one component. For app-level architecture
-  with React Query (custom hooks, query keys, mutations, optimistic updates and
-  feedback), see the [Fetching and
-  Mutations](/patterns/data/fetching-and-mutations) pattern.
-</Callout>
+Type "park" to narrow the venues, then a term that matches nothing to see the empty state. The demo passes the term through `useDeferredValue`, which keeps typing smooth but is not a debounce. If your API is rate limited or slow to answer, debounce the term before it reaches the query key.
+
+### When useAsyncList is enough
+
+`useAsyncList` fits a picker that lives in one place and fetches its own options, such as choosing a default venue in a settings dialog. It loads the list on the client and tracks the loading state and the filter text, with no provider and no cache. Every change to the filter text starts a fresh request, and nothing is kept once the field unmounts.
+
+Switch to TanStack Query as soon as that changes: the same options appear in a filter bar and in a form, results should still be there when people reopen the dialog, or the data changes on the server while the page is open, like venue availability.
+
+<ComponentDemo name="use-async-list" />
+
+For sorting, pagination and the full API, see the [useAsyncList documentation](/components/hooks-and-utils/useAsyncList).
 
 ## Related
 

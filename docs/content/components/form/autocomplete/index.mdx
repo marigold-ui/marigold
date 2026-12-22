@@ -144,7 +144,7 @@ For options that need a primary label and a secondary line, compose with `<TextV
 - API-backed search where results come from a server
 - Dynamic filtering where options change based on input
 
-The `useAsyncList` hook provides built-in support for async loading, handling request states, cancellation, and filtering automatically. When implementing async loading.
+For a search backed by a server, such as looking up venues or customers, load the options with TanStack Query as the [Async Data Loading](/patterns/feedback/async-data-loading) pattern shows. The demo below uses the lighter [`useAsyncList`](/components/hooks-and-utils/useAsyncList) hook instead. It handles request states, cancellation and filtering, which is all a field needs when nothing else on the page reads its options.
 
 <ComponentDemo name="autocomplete-async" />
 
@@ -216,9 +216,9 @@ This can be achieved by wrapping the options in the `<Autocomplete.Section>` com
       ),
     },
     {
-      title: 'useAsyncList',
-      href: '/components/hooks-and-utils/useAsyncList',
-      caption: 'Represents usage of useAsyncList.',
+      title: 'Async Data Loading',
+      href: '/patterns/feedback/async-data-loading',
+      caption: 'Load suggestions from a server as people type.',
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"

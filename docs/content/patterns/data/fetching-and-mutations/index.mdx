@@ -1,6 +1,6 @@
 ---
 title: Fetching and Mutations
-description: Patterns for fetching, mutating and giving feedback with React Query and Marigold.
+description: Patterns for fetching, mutating and giving feedback with TanStack Query and Marigold.
 badge: alpha
 ---
 
@@ -8,7 +8,7 @@ import { TextAlignStart } from 'lucide-react';
 
 Most applications spend their time reading and writing remote data. Done ad hoc, this leads to scattered `fetch` calls, duplicated loading flags, `useEffect` chains that fight the render, and inconsistent feedback. These patterns describe how to wire [@tanstack/react-query](https://tanstack.com/query/latest) to Marigold so that components stay readable and the experience stays predictable.
 
-<Callout title="New to React Query?">
+<Callout title="New to TanStack Query?">
   Read the
   [Overview](https://tanstack.com/query/latest/docs/framework/react/overview)
   and [Quick
@@ -49,7 +49,7 @@ export const useVenues = () => {
 };
 ```
 
-Because the hook is keyed on its inputs, you can call it from more than one component. React Query deduplicates identical keys, so the table and the pagination below it share a single request and a single cache entry.
+Because the hook is keyed on its inputs, you can call it from more than one component. TanStack Query deduplicates identical keys, so the table and the pagination below it share a single request and a single cache entry.
 
 ### Centralize query keys
 
@@ -172,7 +172,7 @@ The [Skeleton page](/components/content/skeleton#show-it-while-loading) uses the
 
 Separate the two ways an error reaches the user. For rendering, derive from state (`isError` and `error`). For side effects such as a toast or a redirect, use the mutation callbacks, never a `useEffect` watching a flag.
 
-For queries, let failures bubble to an error boundary that isolates the failing region rather than blanking the page. React Query's `throwOnError` does exactly that, and `useQueryErrorResetBoundary` wires the boundary's reset to a refetch, so the retry affordance can be a plain Marigold `Button`.
+For queries, let failures bubble to an error boundary that isolates the failing region rather than blanking the page. TanStack Query's `throwOnError` does exactly that, and `useQueryErrorResetBoundary` wires the boundary's reset to a refetch, so the retry affordance can be a plain Marigold `Button`.
 
 ```tsx
 const VenuesData = () => {
@@ -218,7 +218,7 @@ Resist watching the result flags from a `useEffect`. An effect that fires a toas
 
 ## Mutations
 
-Running a mutation is React Query's job, and its [Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/mutations) guide covers the basics. A plain mutation is `mutationFn` plus the success and error callbacks shown above. The two cases that lean on Marigold, and so earn their own treatment here, are optimistic feedback and confirming destructive actions.
+Running a mutation is TanStack Query's job, and its [Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/mutations) guide covers the basics. A plain mutation is `mutationFn` plus the success and error callbacks shown above. The two cases that lean on Marigold, and so earn their own treatment here, are optimistic feedback and confirming destructive actions.
 
 <Callout title="Using Server Components instead?">
   With React Server Components and Server Actions the same principles hold,
@@ -259,7 +259,7 @@ useMutation({
 });
 ```
 
-This is wired end to end in the demo below and in the [filter example](/examples/filter). For the concurrent edge cases, see React Query's [Optimistic Updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) guide.
+This is wired end to end in the demo below and in the [filter example](/examples/filter). For the concurrent edge cases, see TanStack Query's [Optimistic Updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) guide.
 
 ### Destructive actions
 

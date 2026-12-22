@@ -46,7 +46,7 @@ This can be achieved by wrapping the options in the `<ComboBox.Section>` compone
 
 ### Working with asynchronous Data
 
-The ComboBox component supports working with asynchronous data. In the example below, the [`useAsyncList`](/components/hooks-and-utils/useAsyncList) hook is used to handle the loading and filtering of data from the server.
+The ComboBox component supports working with asynchronous data. When the options come from a server, such as venues or event categories, load them with TanStack Query as the [Async Data Loading](/patterns/feedback/async-data-loading) pattern shows. The example below uses the lighter [`useAsyncList`](/components/hooks-and-utils/useAsyncList) hook, which loads and filters the options as people type. It is enough when nothing else on the page reads those options.
 
 <ComponentDemo name="combobox-async" />
 

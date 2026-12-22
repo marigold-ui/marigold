@@ -1,22 +1,19 @@
+import type { VenueQueryResult } from '@/lib/data/venues-query';
 import { useEffect, useState } from 'react';
 import { Center, ComboBox, useAsyncList } from '@marigold/components';
 
 export default function Example() {
   const [showLoading, setShowLoading] = useState(false);
 
-  const list = useAsyncList<{ name: string }>({
-    async load({ signal, filterText }) {
-      const res = await fetch(
-        `https://swapi.py4e.com/api/people/?search=${filterText}`,
-        {
-          signal,
-        }
-      );
-      const json = await res.json();
-
-      return {
-        items: json.results,
-      };
+  const list = useAsyncList({
+    async load({ signal, filterText = '' }) {
+      const params = new URLSearchParams({ q: filterText, pageSize: '10' });
+      const response = await fetch(`/api/venues?${params}`, { signal });
+      if (!response.ok) {
+        throw new Error(`Could not load venues (${response.status})`);
+      }
+      const { items }: VenueQueryResult = await response.json();
+      return { items };
     },
   });
 
@@ -30,19 +27,26 @@ export default function Example() {
     }
   }, [list.isLoading]);
 
+  const isError = list.loadingState === 'error';
+  const emptyMessage = isError
+    ? 'Venues could not be loaded'
+    : list.loadingState === 'loading'
+      ? 'Loading venues…'
+      : 'No venues found';
+
   return (
     <ComboBox
-      label="Search Star Wars Characters"
+      label="Default venue"
       items={list.items}
       value={list.filterText}
       onChange={list.setFilterText}
       loading={showLoading}
       allowsEmptyCollection
-      emptyState={<Center>No results found</Center>}
+      emptyState={<Center>{emptyMessage}</Center>}
+      error={isError}
+      errorMessage="Venues could not be loaded. Try again."
     >
-      {(item: any) => (
-        <ComboBox.Option id={item.name}>{item.name}</ComboBox.Option>
-      )}
+      {item => <ComboBox.Option id={item.id}>{item.name}</ComboBox.Option>}
     </ComboBox>
   );
 }

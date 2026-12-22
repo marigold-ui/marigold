@@ -10,6 +10,15 @@ It also manages loading and error states, supports abortable requests and works 
 
 More information can be found in the [react-spectrum documentation](https://react-spectrum.adobe.com/react-stately/useAsyncList.html).
 
+<Callout title="Server data">
+  `useAsyncList` suits data that only one component reads, such as the options
+  of a default-venue picker in a settings dialog or the table below. It keeps
+  nothing between loads. When the same data shows up in several places, should
+  still be there after a dialog closes and reopens, or changes on the server
+  while the page is open, use TanStack Query instead. The [Async Data
+  Loading](/patterns/feedback/async-data-loading) pattern compares the two.
+</Callout>
+
 ## Import
 
 ```tsx

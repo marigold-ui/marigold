@@ -37,9 +37,10 @@ can see at a glance what we recommend and decide what fits your use case.
 
 ## Data fetching
 
-- **[TanStack Query](https://tanstack.com/query/latest)**: Use it when you need
-  sophisticated caching, request deduplication or background refetching. For
-  simpler cases, Marigold also exports
+- **[TanStack Query](https://tanstack.com/query/latest)**: Use it to load server
+  data. It caches responses, deduplicates requests and refetches in the
+  background. See [Fetching and Mutations](/patterns/data/fetching-and-mutations).
+  For a list that only one component reads, Marigold also exports the lighter
   [`useAsyncList`](/components/hooks-and-utils/useAsyncList) from
   `@marigold/components` (see
   [async data loading](/patterns/feedback/async-data-loading)).
