@@ -13,7 +13,16 @@ export default defineConfig({
   // types only, so they are shipped as is and referenced from every entry's
   // declarations, each format its own: importing the theme, or `/appearances`,
   // is enough to load them.
-  copy: ['src/augmentation.d.mts', 'src/augmentation.d.cts'],
+  copy: [
+    'src/augmentation.d.mts',
+    'src/augmentation.d.cts',
+    // CSS entry points ship as is. `styles.css` is not listed: postcss builds it.
+    'src/theme.css',
+    'src/tokens.css',
+    'src/variants.css',
+    'src/ui.css',
+    'src/preflight.css',
+  ],
   banner: ({ format }) => ({
     dts: `/// <reference path="./augmentation.d.${format === 'cjs' ? 'cts' : 'mts'}" />`,
   }),
