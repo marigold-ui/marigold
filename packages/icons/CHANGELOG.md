@@ -1,5 +1,13 @@
 # @marigold/icons
 
+## 2.0.7-beta.2
+
+### Patch Changes
+
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+  - @marigold/system@19.0.0-beta.2
+
 ## 2.0.7-beta.1
 
 ### Patch Changes
