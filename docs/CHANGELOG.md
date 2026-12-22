@@ -1,5 +1,92 @@
 # @marigold/docs
 
+## 19.0.0-beta.2
+
+### Minor Changes
+
+- 83d3e3a: feat(DST-2057): add `DataList` for label and value pairs
+
+  `DataList` shows facts about one record, such as a plan, a date or an amount, as real `<dl>`, `<dt>` and `<dd>` elements, so screen readers announce each label with its value. Write each pair as a `DataList.Item` holding a `DataList.Label` and one or more `DataList.Value`s. By default the label sits beside the value and values are pushed to the end of the row. `orientation="vertical"` puts the label above the value and lays the items out in columns, and `alignValue="left"` starts values right after the label column. The label column sizes itself to the widest label, up to a maximum, and longer labels wrap. Wrap several lists in `DataList.Group` to line up their label columns, and end a breakdown with `variant="total"` on its last item to set the total apart. `size="large"` turns values into key figures, for example a row of KPIs in a vertical list with a line between the columns. The component has no surface of its own, so put it in a `Panel` or another container. It needs this version of `@marigold/theme-rui`, so update both packages together.
+
+  `Text` gets two new variants, `positive` and `negative`, for a change that is good or bad, such as "+9.4%" next to a key figure. They color an icon inside, such as an arrow for the direction, with the existing success and destructive accent colors, and leave the text itself readable. Render them with `as="span"`, because they are made to sit inside a line of text. Add "improvement" or "decline" for screen readers with `VisuallyHidden`, because color alone doesn't say which it is.
+
+### Patch Changes
+
+- f56bafc: refactor(DST-1828): remove the `disabled-border` token
+
+  `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are removed. Use `control-edge-disabled` instead.
+
+  The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+- 83d3e3a: docs(DST-1983): explain how to get suggestions for your own variants and sizes
+
+  The `extendTheme` page now shows how to declare the values you add, so your editor suggests them, and which components accept such a declaration. The prop tables list the theme's values for `variant` and `size`.
+
+- f56bafc: docs(DST-2022): the v19 migration guide is a docs page
+
+  The guide for upgrading an app or a custom theme from Marigold 18 to 19 is now a page under Getting started, so `marigold docs migration-v19` returns it and `marigold search` finds it. It covers every breaking change on v19 for app developers and custom theme authors, says which ones `marigold migrate v19` handles, and ends with a verification checklist.
+
+- f56bafc: feat(DST-2038): `marigold migrate v19` warns on three changes it used to miss
+
+  - `keyboardDismissable` on `Tray`, which v19 removed. Use `dismissable`, which also blocks Escape now (DST-2038).
+  - Props of the old internal `Popover` primitive, such as `open`, `keyboardDismissDisabled` and `matchTriggerWidth`, which the new compound `Popover` doesn't have, and a `Popover` with its own `triggerRef`, the old primitive used without a trigger (DST-2039).
+  - Test files (`*.test.*`, `*.spec.*`, `*.cy.*`, `__tests__`) that query the removed `drawer-modal` test id or the mobile `Sidebar` as a `complementary` landmark, which is a `dialog` now (DST-2040). These are reported even when the test doesn't import from `@marigold/`.
+
+  The run only reports these, it doesn't rewrite them. Each needs a decision, described in the migration guide.
+
+- 83d3e3a: fix(DST-2068): Escape closes a tray, drawer or mobile sidebar while it slides in
+
+  On small screens, Escape did nothing during the short slide-in of a tray, a `<Drawer>` or the `<Sidebar>` drawer, so it had to be pressed again. It now closes them right away and focus stays on the trigger. A press outside is still ignored while they slide in.
+
+- 83d3e3a: fix(DST-2068): opening the mobile `<Sidebar>` drawer moves focus into it
+
+  On small screens, focus stayed on the page behind the drawer, so Escape did nothing until you pressed Tab. Focus now moves to the current item, or to the branch that holds it when the item itself is out of view. When no item is current, it moves to the close button. Content with `autoFocus` keeps focus. Clicking an empty spot in the drawer no longer stops Escape from working. This also applies to `<Sidebar.Rail>`.
+
+- 83d3e3a: fix(DST-766): the "Last update" line no longer breaks hydration on recently edited docs pages
+
+  The line shows the date until the page has loaded and then switches to the relative time, so the prerendered page and the browser agree on the first render.
+
+- 83d3e3a: feat(DST-766): render skeleton items in a loading SelectList and ListView
+
+  `<SelectList>` and `<ListView>` take `loading`, which marks the list as busy and announces the load to screen readers. The list doesn't announce when the data arrives, so pair it with a status message that announces the result. For the first load, add `skeletonOptionCount` to a `<SelectList>` or `skeletonItemCount` to a `<ListView>`. While the list is `loading` and has no items yet, it shows that many skeleton items instead of its empty state. Nobody can select or open a skeleton item, and "select all" is disabled until the data has arrived. Before the first load, an item shows one bar for its label. After that, skeleton items take the average height of the real items and add a description bar if most items had one. Lists without these props behave as before. If you put skeletons into `emptyState` to show a loading list, replace them with the new props.
+
+- 83d3e3a: feat(DST-766): add a `<Skeleton>` placeholder for content that is still loading
+
+  `<Skeleton>` draws a pulsing shape where content will appear, so a page keeps its layout during the first load. Pick what it stands in for with `variant`: `text` (the default), `label`, `description`, `title`, `field`, `button`, `badge` or `tag`. Each variant takes that component's size from the theme, and `size="small"` or `size="large"` matches the button sizes. `width` (a spacing-scale value, a fraction or `"full"`) and `height` override the size, and `variant="rounded"` draws round images. Arrange several to mirror the content they stand in for, for example a card or a form. A table draws its own skeleton rows, so use `skeletonRowCount` on `<Table.Body>` instead.
+
+  A skeleton is always hidden from screen readers. Announce the load once for the whole region instead: `loading` on a `<Table>` does this already, elsewhere add one status message. All skeletons on a page pulse in step, also ones that appear later, and the pulse stops when reduced motion is requested.
+
+  If your app has its own skeleton component, you can replace it with this one. The docs page covers when to use a skeleton instead of a `<Loader>`, and the Loading States pattern now includes skeletons.
+
+- 83d3e3a: feat(DST-766): render skeleton rows in a loading Table
+
+  `<Table.Body>` takes `skeletonRowCount`. While the table is `loading` and the body has no rows yet, it shows that many skeleton rows instead of its empty state, with a skeleton per column. Nobody can select a skeleton row, and "select all" is disabled until the data has arrived. Each skeleton fills its cell. Before the first load, every cell shows one bar. After that, skeleton rows take the average height of the table's real rows, so the table keeps its height, and each cell shows as many bars as its column had lines. A column of one line keeps the size of its content, so a badge becomes a short pill, an amount a short bar and an icon button a small square. Tables without `skeletonRowCount` behave as before. If you built skeleton rows by hand, replace them with `skeletonRowCount` and drop the `disabledKeys` and selection guard that came with them.
+
+  A loading table announces only that it is loading, not when the rows arrive. The Table and Skeleton docs now say to pair `loading` with a status message that announces the result, such as "42 events".
+
+- b100133: feat(DSTSUP-344): menu trays on small screens drop the Close footer
+
+  **Breaking: menu trays lose their "Close" button.** On small screens a `<Menu>` or `<ActionMenu>` opens as a bottom sheet. Before, that sheet always showed a "Close" button below the list. Now it shows no visible close: it closes when an item is picked, on a tap outside, a swipe down or Escape. Tests that click "Close" in a menu's sheet fail and can't be fixed automatically. Close the sheet another way in the test, for example by pressing Escape. A menu that stays open after a pick, with `selectionMode="multiple"` or `shouldCloseOnSelect={false}` on the menu or on any item, keeps the "Close" button.
+
+  **Breaking: every tray gets a second hidden dismiss button.** Every bottom sheet a component opens on small screens, such as those of `<Select>`, `<ComboBox>`, `<DatePicker>` and `<Menu>`, now has a hidden dismiss button for screen readers after its content, in addition to the one before it. A test that looks up the hidden button by name across the whole page ("Dismiss", or "Schließen" in German) now finds two. Take the first match instead. A test that looks for a visible "Schließen" button should query inside the sheet's dialog, because the hidden ones sit outside it.
+
+- Updated dependencies [f56bafc]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [b100133]
+  - @marigold/theme-rui@7.0.0-beta.2
+  - @marigold/components@19.0.0-beta.2
+  - @marigold/system@19.0.0-beta.2
+  - @marigold/icons@2.0.7-beta.2
+
 ## 19.0.0-beta.1
 
 ### Patch Changes

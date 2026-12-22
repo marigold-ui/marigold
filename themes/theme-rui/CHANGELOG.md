@@ -1,5 +1,57 @@
 # @marigold/theme-rui
 
+## 7.0.0-beta.2
+
+### Major Changes
+
+- f56bafc: refactor(DST-1828): remove the `disabled-border` token
+
+  `--color-disabled-border` and its utilities (`border-disabled-border`, `bg-disabled-border` and the rest) are removed. Use `control-edge-disabled` instead.
+
+  The token was an opaque charcoal-300, the same step as the `selected` fill, so an edge drawn with it disappeared on a picked row (1.00:1) and was weak on the page ground (1.38:1). Nothing in Marigold read it any more. `control-edge-disabled` holds 1.53:1 to 1.57:1 on surface, page and `selected`.
+
+### Minor Changes
+
+- 83d3e3a: feat(DST-1983): importing the theme makes its `variant` and `size` values show up as suggestions
+
+  `@marigold/theme-rui` now declares its values for the `variant` and `size` props of `@marigold/components`. They load automatically when you import the theme or `@marigold/theme-rui/appearances`. `Table`, for example, now suggests `admin` and `master` too, and `ButtonGroup`, `Link`, `List` and `Switch` suggest values where they took any string before.
+
+- 83d3e3a: feat(DST-2057): add `DataList` for label and value pairs
+
+  `DataList` shows facts about one record, such as a plan, a date or an amount, as real `<dl>`, `<dt>` and `<dd>` elements, so screen readers announce each label with its value. Write each pair as a `DataList.Item` holding a `DataList.Label` and one or more `DataList.Value`s. By default the label sits beside the value and values are pushed to the end of the row. `orientation="vertical"` puts the label above the value and lays the items out in columns, and `alignValue="left"` starts values right after the label column. The label column sizes itself to the widest label, up to a maximum, and longer labels wrap. Wrap several lists in `DataList.Group` to line up their label columns, and end a breakdown with `variant="total"` on its last item to set the total apart. `size="large"` turns values into key figures, for example a row of KPIs in a vertical list with a line between the columns. The component has no surface of its own, so put it in a `Panel` or another container. It needs this version of `@marigold/theme-rui`, so update both packages together.
+
+  `Text` gets two new variants, `positive` and `negative`, for a change that is good or bad, such as "+9.4%" next to a key figure. They color an icon inside, such as an arrow for the direction, with the existing success and destructive accent colors, and leave the text itself readable. Render them with `as="span"`, because they are made to sit inside a line of text. Add "improvement" or "decline" for screen readers with `VisuallyHidden`, because color alone doesn't say which it is.
+
+- 83d3e3a: feat(DST-766): add a `<Skeleton>` placeholder for content that is still loading
+
+  `<Skeleton>` draws a pulsing shape where content will appear, so a page keeps its layout during the first load. Pick what it stands in for with `variant`: `text` (the default), `label`, `description`, `title`, `field`, `button`, `badge` or `tag`. Each variant takes that component's size from the theme, and `size="small"` or `size="large"` matches the button sizes. `width` (a spacing-scale value, a fraction or `"full"`) and `height` override the size, and `variant="rounded"` draws round images. Arrange several to mirror the content they stand in for, for example a card or a form. A table draws its own skeleton rows, so use `skeletonRowCount` on `<Table.Body>` instead.
+
+  A skeleton is always hidden from screen readers. Announce the load once for the whole region instead: `loading` on a `<Table>` does this already, elsewhere add one status message. All skeletons on a page pulse in step, also ones that appear later, and the pulse stops when reduced motion is requested.
+
+  If your app has its own skeleton component, you can replace it with this one. The docs page covers when to use a skeleton instead of a `<Loader>`, and the Loading States pattern now includes skeletons.
+
+### Patch Changes
+
+- 83d3e3a: fix(DST-1983): `<Popover>` suggests the `size` values of the theme you use
+
+  `size` on `<Popover>` no longer carries a fixed list of values. It is typed from the new `PopoverSizes` interface, which `@marigold/theme-rui` fills with `small`, `medium`, `large` and `fit`. Declare your own values on `PopoverSizes` to get suggestions for them. Any other string still typechecks.
+
+- 83d3e3a: fix(DST-2073): disabled tree rows no longer give their expand button a grey box
+
+  A `Table` row that is disabled with `disabledBehavior="all"` disables its expand button as well. That button has no background, and disabled it now keeps none: the caret only fades, like a disabled ghost `Button`.
+
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [83d3e3a]
+- Updated dependencies [b100133]
+  - @marigold/components@19.0.0-beta.2
+  - @marigold/system@19.0.0-beta.2
+
 ## 7.0.0-beta.1
 
 ### Major Changes
