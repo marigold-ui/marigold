@@ -19,7 +19,8 @@ export const organisation = {
   // A demo value in the German format, not a real VAT ID.
   vatId: 'DE 123 456 789',
   domain: 'example.com',
-  billingEmail: 'billing@example.com',
+  /** Every address receives the invoices. */
+  billingEmails: ['billing@example.com', 'accounting@example.com'],
   // An invented street in an invented town.
   address: {
     street: 'Uferweg 12',

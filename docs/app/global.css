@@ -5,6 +5,12 @@
 /* rui theme */
 @import '@marigold/theme-rui/styles.css';
 
+/* This file runs its own Tailwind pass over the component sources, so it needs
+   the same variants as the theme: without the plugin, `hover:` and friends
+   compile to plain pseudo-classes and ignore React Aria's data-hovered (a
+   disabled option would still show its hover). */
+@plugin 'tailwindcss-react-aria-components';
+
 /* demos */
 @source './../content/**/*.{js,ts,jsx,tsx,mdx}';
 

@@ -568,6 +568,16 @@
         "use-sync-external-store"
       ]
     },
+    "DataList": {
+      "components": ["DataList"],
+      "system": [
+        "defaultTheme",
+        "hooks/useClassNames",
+        "hooks/useTheme",
+        "utils/className.utils"
+      ],
+      "packages": ["clsx", "cva", "tailwind-merge"]
+    },
     "DateField": {
       "components": [
         "DateField",
@@ -1086,6 +1096,7 @@
         "HelpText",
         "Label",
         "ListView",
+        "Skeleton",
         "TextValue",
         "icons",
         "intl",
@@ -1684,6 +1695,7 @@
         "HiddenSelection",
         "Label",
         "SelectList",
+        "Skeleton",
         "icons",
         "intl",
         "utils"

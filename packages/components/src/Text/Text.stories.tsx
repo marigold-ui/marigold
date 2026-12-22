@@ -1,4 +1,7 @@
+import { expect } from 'storybook/test';
 import preview from '.storybook/preview';
+import { ArrowDown, ArrowUp } from '@marigold/icons';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden';
 import { Text } from './Text';
 
 const meta = preview.meta({
@@ -9,7 +12,7 @@ const meta = preview.meta({
       control: {
         type: 'select',
       },
-      options: ['none', 'bold', 'muted'],
+      options: ['default', 'muted', 'positive', 'negative'],
       description: 'The variant of the text',
     },
     align: {
@@ -80,3 +83,45 @@ export const Basic = meta.story({
   },
   render: args => <Text {...args} />,
 });
+
+// A good and a bad change. Both sit inside a line of text, so they render as a
+// `span`.
+export const Change = meta.story({
+  tags: ['component-test'],
+  render: args => (
+    <>
+      <Text>
+        Revenue{' '}
+        <Text {...args} as="span" variant="positive">
+          <ArrowUp size={14} aria-hidden />
+          9.4%
+          <VisuallyHidden>, improvement</VisuallyHidden>
+        </Text>
+      </Text>
+      <Text>
+        Tickets sold{' '}
+        <Text {...args} as="span" variant="negative">
+          <ArrowDown size={14} aria-hidden />
+          2.1%
+          <VisuallyHidden>, decline</VisuallyHidden>
+        </Text>
+      </Text>
+    </>
+  ),
+});
+
+Change.test(
+  'Colors only the icon, differently for a good and a bad change',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const color = (el: Element) => getComputedStyle(el).color;
+    const changes = [canvas.getByText(/9\.4%/), canvas.getByText(/2\.1%/)];
+    const icons = changes.map(el => el.querySelector('svg') as SVGElement);
+
+    for (const [index, change] of changes.entries()) {
+      await expect(color(change)).toBe(color(change.parentElement!));
+      await expect(color(icons[index])).not.toBe(color(change));
+    }
+    await expect(color(icons[0])).not.toBe(color(icons[1]));
+  }
+);

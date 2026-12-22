@@ -2,7 +2,6 @@
 
 import { type Person, people } from '@/lib/data/people';
 import { teamName } from '@/lib/data/teams';
-import type { ReactNode } from 'react';
 import { notFound, useParams } from 'next/navigation';
 import {
   ActionMenu,
@@ -10,6 +9,7 @@ import {
   Button,
   ButtonGroup,
   Columns,
+  DataList,
   DateFormat,
   Description,
   Inline,
@@ -50,16 +50,6 @@ const getStatusActions = (status: Person['status']) => {
       return [{ id: 'reactivate', label: 'Reactivate user' }];
   }
 };
-
-// One row of the facts recipe: muted label, regular-weight value.
-const Fact = ({ label, children }: { label: string; children: ReactNode }) => (
-  <Inline space="related" alignX="between" alignY="center">
-    <Text variant="muted" fontSize="sm">
-      {label}
-    </Text>
-    {children}
-  </Inline>
-);
 
 const UserDetailPage = () => {
   const params = useParams<{ id: string }>();
@@ -153,37 +143,52 @@ const UserDetailPage = () => {
               <Title>Overview</Title>
             </Panel.Header>
             <Panel.Content>
-              <Stack space="related">
-                <Fact label="Status">
-                  <Badge variant={status.variant}>{status.label}</Badge>
-                </Fact>
-                <Fact label="Role">
-                  <Text weight="medium">{person.role}</Text>
-                </Fact>
-                <Fact label="Team">
-                  <Text weight="medium">{teamName(person.team)}</Text>
-                </Fact>
-                <Fact
-                  label={person.status === 'invited' ? 'Invited' : 'Joined'}
-                >
-                  <Text weight="medium">
-                    <DateFormat
-                      value={personDate(person.joined)}
-                      dateStyle="medium"
-                    />
-                  </Text>
-                </Fact>
-                {person.status !== 'invited' && (
-                  <Fact label="Last active">
+              <DataList>
+                <DataList.Item>
+                  <DataList.Label>Status</DataList.Label>
+                  <DataList.Value>
+                    <Badge variant={status.variant}>{status.label}</Badge>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>Role</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">{person.role}</Text>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>Team</DataList.Label>
+                  <DataList.Value>
+                    <Text weight="medium">{teamName(person.team)}</Text>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>
+                    {person.status === 'invited' ? 'Invited' : 'Joined'}
+                  </DataList.Label>
+                  <DataList.Value>
                     <Text weight="medium">
                       <DateFormat
-                        value={personDate(person.lastActive)}
+                        value={personDate(person.joined)}
                         dateStyle="medium"
                       />
                     </Text>
-                  </Fact>
+                  </DataList.Value>
+                </DataList.Item>
+                {person.status !== 'invited' && (
+                  <DataList.Item>
+                    <DataList.Label>Last active</DataList.Label>
+                    <DataList.Value>
+                      <Text weight="medium">
+                        <DateFormat
+                          value={personDate(person.lastActive)}
+                          dateStyle="medium"
+                        />
+                      </Text>
+                    </DataList.Value>
+                  </DataList.Item>
                 )}
-              </Stack>
+              </DataList>
             </Panel.Content>
           </Panel>
 

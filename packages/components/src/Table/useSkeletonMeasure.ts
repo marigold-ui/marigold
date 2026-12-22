@@ -1,10 +1,7 @@
 import type { RefObject } from 'react';
+import { average } from '../utils/skeleton.utils';
 import { useMeasureRows } from '../utils/useMeasureRows';
 import type { SkeletonShape } from './Context';
-
-// The average keeps the table's total height, so nothing below it moves.
-const average = (values: number[]) =>
-  values.reduce((sum, value) => sum + value, 0) / values.length;
 
 const median = (values: number[]) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];

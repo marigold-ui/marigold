@@ -9,6 +9,7 @@ import {
 } from '@marigold/components';
 
 const featured = venues.slice(0, 3);
+const booked = featured[2].id;
 
 export default () => (
   <SelectList
@@ -24,6 +25,7 @@ export default () => (
         key={venue.id}
         id={venue.id}
         textValue={`${venue.name}, ${venueTypes[venue.type]}`}
+        disabled={venue.id === booked}
       >
         <div className="col-start-2 row-span-2 w-48 min-w-0">
           <Stack space="regular">
@@ -48,6 +50,7 @@ export default () => (
             <Stack space="tight">
               <Inline space="related">
                 <Badge variant="info">{venueTypes[venue.type]}</Badge>
+                {venue.id === booked ? <Badge>Booked</Badge> : null}
               </Inline>
               <Text size="sm" variant="muted">
                 Up to <NumericFormat tabular={false} value={venue.capacity} />{' '}

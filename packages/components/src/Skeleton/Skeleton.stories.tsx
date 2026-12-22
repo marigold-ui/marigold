@@ -12,16 +12,8 @@ import { TextField } from '../TextField/TextField';
 import { Title } from '../Title/Title';
 import { alphaOf } from '../contrast.utils';
 import { fillOf } from '../control.utils';
+import { skeletonsIn } from '../skeletonQuery.utils';
 import { Skeleton, type SkeletonProps } from './Skeleton';
-
-// Placeholders are aria-hidden, so role queries can't reach them. The pulse
-// tells them apart from other hidden boxes, such as a table's.
-const skeletonsIn = (root: HTMLElement) =>
-  Array.from(
-    root.querySelectorAll<HTMLElement>(
-      'div[aria-hidden="true"][class*="animate-pulse"]'
-    )
-  );
 
 const meta = preview.meta({
   title: 'Components/Skeleton',
