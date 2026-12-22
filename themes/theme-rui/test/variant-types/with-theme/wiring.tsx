@@ -81,6 +81,7 @@ export type Wiring = [
   >,
   Expect<Wired<M.PanelProps['variant'], M.PanelVariants>>,
   Expect<Wired<M.PanelProps['size'], M.PanelSizes>>,
+  Expect<Wired<M.PopoverProps['size'], M.PopoverSizes>>,
   Expect<Wired<M.ProgressCircleProps['variant'], M.ProgressCircleVariants>>,
   Expect<Wired<M.ProgressCircleProps['size'], M.ProgressCircleSizes>>,
   Expect<Wired<M.SegmentedControlProps['variant'], M.SegmentedControlVariants>>,

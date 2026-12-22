@@ -77,6 +77,8 @@ export interface MenuItemVariants {}
 export interface PanelVariants {}
 export interface PanelSizes {}
 
+export interface PopoverSizes {}
+
 export interface ProgressCircleVariants {}
 export interface ProgressCircleSizes {}
 

@@ -104,6 +104,7 @@ const typeAugmentations = {
     size: false,
   },
   Panel: {},
+  Popover: {},
   ProgressCircle: {},
   SegmentedControl: {},
   SelectList: {},
