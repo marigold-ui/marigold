@@ -1,4 +1,7 @@
-import type { VenueQueryResult } from '@/lib/data/venues-query';
+import type {
+  VenueQueryParams,
+  VenueQueryResult,
+} from '@/lib/data/venues-query';
 import {
   QueryClient,
   QueryClientProvider,
@@ -22,12 +25,13 @@ const fetchVenues = async (
 
 const venueKeys = {
   all: ['venues'] as const,
-  search: (term: string) => [...venueKeys.all, 'search', term] as const,
+  lists: () => [...venueKeys.all, 'list'] as const,
+  list: (params: VenueQueryParams) => [...venueKeys.lists(), params] as const,
 };
 
 const useVenues = (searchTerm: string) =>
   useQuery({
-    queryKey: venueKeys.search(searchTerm),
+    queryKey: venueKeys.list({ q: searchTerm }),
     queryFn: ({ signal }) => fetchVenues(searchTerm, signal),
     select: result => result.items,
     placeholderData: keepPreviousData,
@@ -38,6 +42,11 @@ const ReactQueryAutocomplete = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const { data: items, isLoading, isError } = useVenues(deferredSearchTerm);
+  const emptyMessage = isError
+    ? 'Venues could not be loaded'
+    : isLoading
+      ? 'Loading venues…'
+      : 'No venues found';
   return (
     <Autocomplete
       label="Search venues"
@@ -45,7 +54,7 @@ const ReactQueryAutocomplete = () => {
       value={searchTerm}
       onChange={setSearchTerm}
       allowsEmptyCollection
-      emptyState={<Center>No venues found</Center>}
+      emptyState={<Center>{emptyMessage}</Center>}
       loading={isLoading}
       error={isError}
       errorMessage="Venues could not be loaded. Try again."

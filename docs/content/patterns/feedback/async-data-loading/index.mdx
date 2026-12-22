@@ -18,7 +18,7 @@ Take a venue search in an event form. Put the request in a custom hook, such as 
 Then map the query state onto the field:
 
 - **`isLoading` to `loading`**: it is true only for the first load, before any options exist.
-- **`allowsEmptyCollection` and an `emptyState`**: tell people their search matched nothing, instead of closing the list.
+- **`allowsEmptyCollection` and an `emptyState`**: tell people their search matched nothing, instead of closing the list. The list also shows the empty state during the first load and after a failed request, so pick its text from `isError` and `isLoading`.
 - **`isError` to `error`, with an `errorMessage`**: a failed request then reads as a problem to retry, not as a search without results. `error` marks the field as invalid, so while the message shows, screen readers announce the field as invalid and a form around it won't submit.
 
 The query also runs once with an empty term when the field mounts, so the first options are ready when people open the list. TanStack Query retries a failed request three times by default, so an error would only show after about seven seconds. The demo sets `retry: 1`, so a failure shows after about a second.

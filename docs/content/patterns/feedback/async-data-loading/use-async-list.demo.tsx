@@ -27,6 +27,13 @@ export default function Example() {
     }
   }, [list.isLoading]);
 
+  const isError = list.loadingState === 'error';
+  const emptyMessage = isError
+    ? 'Venues could not be loaded'
+    : list.loadingState === 'loading'
+      ? 'Loading venues…'
+      : 'No venues found';
+
   return (
     <ComboBox
       label="Default venue"
@@ -35,8 +42,8 @@ export default function Example() {
       onChange={list.setFilterText}
       loading={showLoading}
       allowsEmptyCollection
-      emptyState={<Center>No venues found</Center>}
-      error={list.loadingState === 'error'}
+      emptyState={<Center>{emptyMessage}</Center>}
+      error={isError}
       errorMessage="Venues could not be loaded. Try again."
     >
       {item => <ComboBox.Option id={item.id}>{item.name}</ComboBox.Option>}
