@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { use, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import type RAC from 'react-aria-components';
 import { Button as RACButton } from 'react-aria-components/Button';
 import {
   Select as ReactAriaSelect,
+  SelectStateContext,
   SelectValue,
 } from 'react-aria-components/Select';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
@@ -14,8 +15,10 @@ import { IconButton } from '../IconButton/IconButton';
 import { ListBox, type ListBoxProps } from '../ListBox/ListBox';
 import { Popover } from '../Overlay/Popover';
 import { Tray } from '../Tray/Tray';
+import type { TrayTriggerProps } from '../Tray/TrayTrigger';
 import { ChevronsVertical } from '../icons/ChevronsVertical';
 import { intlMessages } from '../intl/messages';
+import { openOnArrowKeys } from '../utils/openOnArrowKeys';
 
 export type SelectionMode = 'single' | 'multiple';
 
@@ -169,6 +172,25 @@ const TriggerValue = <T extends object>({
   );
 };
 
+/**
+ * `Tray.Trigger` has its own open state next to the one of React Aria's
+ * `Select`. Closing the tray closes both, otherwise the button still says it is
+ * expanded.
+ */
+const SelectTrayTrigger = ({ onOpenChange, ...props }: TrayTriggerProps) => {
+  const state = use(SelectStateContext);
+
+  return (
+    <Tray.Trigger
+      {...props}
+      onOpenChange={isOpen => {
+        if (!isOpen) state?.close();
+        onOpenChange?.(isOpen);
+      }}
+    />
+  );
+};
+
 function SelectBase<T extends object, M extends SelectionMode = 'single'>({
   disabled,
   required,
@@ -219,8 +241,9 @@ function SelectBase<T extends object, M extends SelectionMode = 'single'>({
       {...props}
     >
       {isSmallScreen ? (
-        <Tray.Trigger open={trayOpen} onOpenChange={setTrayOpen}>
+        <SelectTrayTrigger open={trayOpen} onOpenChange={setTrayOpen}>
           <IconButton
+            onKeyDown={openOnArrowKeys(() => setTrayOpen(true))}
             className={cn(
               'flex w-(--field-width) max-w-full min-w-0 items-center justify-between gap-1 overflow-hidden',
               classNames.select
@@ -240,7 +263,7 @@ function SelectBase<T extends object, M extends SelectionMode = 'single'>({
               <Button slot="close">{stringFormatter.format('close')}</Button>
             </Tray.Actions>
           </Tray>
-        </Tray.Trigger>
+        </SelectTrayTrigger>
       ) : (
         <>
           <RACButton
