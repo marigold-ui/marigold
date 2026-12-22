@@ -13,15 +13,15 @@ When only one field ever reads the options, the lighter [`useAsyncList`](#when-u
 
 ### TanStack Query (Recommended)
 
-Take a venue search in an event form. Put the request in a custom hook, such as `useVenues`, and let the field render what the hook returns. Key the query on the search term, so every term gets its own cache entry. Someone who types "park", refines it and goes back then gets the first results straight from the cache. Set `placeholderData: keepPreviousData` so the current options stay on screen while the next ones load. Without it, the list empties and shows the loading state on every keystroke.
+Take a venue search in an event form. Put the request in a custom hook, such as `useVenues`, and let the field render what the hook returns. Key the query on the search term, so every term gets its own cache entry. Someone who types "park", refines it and goes back then gets the first results straight from the cache. Set `placeholderData: keepPreviousData` so the current options stay on screen while the next ones load. Without it, the list empties and shows the loading state for every new search term.
 
 Then map the query state onto the field:
 
 - **`isLoading` to `loading`**: it is true only for the first load, before any options exist.
 - **`allowsEmptyCollection` and an `emptyState`**: tell people their search matched nothing, instead of closing the list.
-- **`isError` to `error`, with an `errorMessage`**: a failed request then reads as a problem to retry, not as a search without results.
+- **`isError` to `error`, with an `errorMessage`**: a failed request then reads as a problem to retry, not as a search without results. `error` marks the field as invalid, so while the message shows, screen readers announce the field as invalid and a form around it won't submit.
 
-The query also runs once with an empty term when the field mounts, so the first options are ready when people open the list.
+The query also runs once with an empty term when the field mounts, so the first options are ready when people open the list. TanStack Query retries a failed request three times by default, so an error would only show after about seven seconds. The demo sets `retry: 1`, so a failure shows after about a second.
 
 <ComponentDemo name="react-query-basic" />
 

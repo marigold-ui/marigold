@@ -31,6 +31,7 @@ const useVenues = (searchTerm: string) =>
     queryFn: ({ signal }) => fetchVenues(searchTerm, signal),
     select: result => result.items,
     placeholderData: keepPreviousData,
+    retry: 1,
   });
 
 const ReactQueryAutocomplete = () => {

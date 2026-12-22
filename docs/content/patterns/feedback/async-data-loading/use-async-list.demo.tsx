@@ -36,7 +36,7 @@ export default function Example() {
       loading={showLoading}
       allowsEmptyCollection
       emptyState={<Center>No venues found</Center>}
-      error={list.error !== undefined}
+      error={list.loadingState === 'error'}
       errorMessage="Venues could not be loaded. Try again."
     >
       {item => <ComboBox.Option id={item.id}>{item.name}</ComboBox.Option>}
