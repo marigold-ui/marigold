@@ -25,4 +25,10 @@ module.exports = {
   ],
   importOrderSeparation: false,
   importOrderSortSpecifiers: true,
+  overrides: [
+    {
+      files: ['*.md', '*.mdx'],
+      options: { importOrderExclude: ['*'] },
+    },
+  ],
 };
