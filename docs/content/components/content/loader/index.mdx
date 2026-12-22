@@ -3,6 +3,8 @@ title: Loader
 description: Used to indicate the progress of the task.
 ---
 
+import { TextAlignStart } from 'lucide-react';
+
 The `<Loader>` component indicates a task in progress, serving as a placeholder during loading or blocking interactions during processes like data fetching or form submission, keeping users informed and reducing confusion.
 
 ## Appearance
@@ -46,10 +48,26 @@ Use section loaders for non-blocking tasks, like loading a list of items. They s
 
 <AutoTypeTable path="Loader" name="LoaderProps" />
 
+## Alternative components
+
+<ul>
+  <li>
+    [Skeleton](/components/content/skeleton): When content is loading for the
+    first time and you know its layout. Placeholders in the shape of the content
+    keep the page stable and don't block interaction.
+  </li>
+</ul>
+
 ## Related
 
 <TeaserList
   items={[
+    {
+      title: 'Skeleton',
+      href: '/components/content/skeleton',
+      caption: 'Placeholders in the shape of content that is still loading.',
+      icon: <TextAlignStart className="size-5" />,
+    },
     {
       title: 'Loading States',
       href: '/patterns/feedback/loading-states',

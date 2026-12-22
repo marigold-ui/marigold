@@ -13,6 +13,7 @@ import { TriangleAlert } from '../icons/TriangleAlert';
 import { intlMessages } from '../intl/messages';
 import { MotionFeatures } from '../lazyMotion';
 import { INDICATOR_TRANSITION } from '../motionTransitions';
+import type { StepperSizes, StepperVariants } from '../variants';
 import { StepperItem, type StepperItemProps } from './StepperItem';
 
 type StepState = 'completed' | 'current' | 'error' | 'disabled' | 'upcoming';
@@ -81,15 +82,13 @@ export interface StepperProps {
 
   /**
    * Selects a themed appearance.
-   * @default 'default'
    */
-  variant?: 'default' | (string & {});
+  variant?: keyof StepperVariants | (string & {});
 
   /**
    * Selects a themed size.
-   * @default 'default'
    */
-  size?: 'default' | (string & {});
+  size?: keyof StepperSizes | (string & {});
 
   /**
    * Labels the navigation landmark.

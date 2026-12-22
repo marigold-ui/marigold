@@ -83,6 +83,10 @@ export type Theme = {
       'trigger' | 'container' | 'title' | 'description' | 'content',
       ComponentStyleFunction<string, string>
     >;
+    DataList?: Record<
+      'container' | 'item' | 'label' | 'value' | 'group',
+      ComponentStyleFunction<string, string>
+    >;
     DateField?: Record<
       'segment' | 'field' | 'input' | 'action',
       ComponentStyleFunction<string, string>
@@ -392,6 +396,7 @@ export type Theme = {
       'container' | 'loader' | 'label',
       ComponentStyleFunction<string, string>
     >;
+    Skeleton?: ComponentStyleFunction<string, string>;
     FileField?: Record<
       | 'container'
       | 'dropZone'

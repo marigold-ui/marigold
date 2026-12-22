@@ -59,6 +59,7 @@ export const v18: MigrationManifest = {
     CloseButton: null,
     Collapsible: ['container', 'trigger', 'content'],
     ContextualHelp: ['trigger', 'container', 'title', 'description', 'content'],
+    DataList: ['container', 'item', 'label', 'value', 'group'],
     DateField: ['segment', 'field', 'input', 'action'],
     Dialog: [
       'closeButton',
@@ -261,6 +262,7 @@ export const v18: MigrationManifest = {
     ],
     EmptyState: ['container', 'title', 'description', 'action'],
     ErrorState: ['container', 'title', 'description', 'action'],
+    Skeleton: null,
     ToggleButton: ['group', 'button'],
     SegmentedControl: ['group', 'list', 'field', 'option', 'indicator'],
     Sidebar: [

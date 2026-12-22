@@ -5,6 +5,12 @@
 /* rui theme */
 @import '@marigold/theme-rui/styles.css';
 
+/* This file runs its own Tailwind pass over the component sources, so it needs
+   the same variants as the theme: without the plugin, `hover:` and friends
+   compile to plain pseudo-classes and ignore React Aria's data-hovered (a
+   disabled option would still show its hover). */
+@plugin 'tailwindcss-react-aria-components';
+
 /* demos */
 @source './../content/**/*.{js,ts,jsx,tsx,mdx}';
 
@@ -38,4 +44,23 @@
 html[data-consent='granted'] #mg-consent-banner:not([data-reopened]),
 html[data-consent='denied'] #mg-consent-banner:not([data-reopened]) {
   display: none;
+}
+
+/*
+ * MDX wraps the text of a multi-line `<li>` in a `<p>`, and the typography
+ * plugin gives the outer paragraphs of a list item a 20px margin. Without it
+ * those lists are spaced like any other; paragraphs inside an item keep their
+ * gap.
+ *
+ * Unlayered so it wins over the plugin's rules. `.not-prose` keeps it out of
+ * demos and Do/Don't tiles.
+ */
+.prose li > p:where(:not(.not-prose, .not-prose *)) {
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 }

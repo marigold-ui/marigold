@@ -1,0 +1,105 @@
+---
+title: DataList
+description: Shows facts about one thing as label and value pairs
+---
+
+import { DataListAnatomy } from './data-list-anatomy';
+
+A `<DataList>` shows the details of one thing as a list of labels and values. Each row names a detail and gives its value, like "Status: Paid" or "Seats: 12, 13".
+
+Use it for the details of an order, a ticket or an event, for a breakdown that ends in a total, or for the key figures at the top of a dashboard. People read these details, they don't change them. To compare many records with the same details, use a [`<Table>`](/components/collection/table) instead.
+
+## Anatomy
+
+A data list shows facts as pairs of a label and a value. Each pair is an item, and the items stack into a list.
+
+<DataListAnatomy />
+
+- **List:** Holds the items. It has no border or background of its own, so it takes on the look of the surface it sits on.
+- **Item:** One fact. It keeps a label and its value together, so they are read as one unit.
+- **Label:** The name of the fact, like "Payment method". It stays short and muted, so the value draws the eye.
+- **Value:** The fact itself. One label can have several values when they are separate, like the seats in one row.
+
+## Usage
+
+Most detail pages answer the same question first: what are the facts about this one thing? An order has a number, a status, a buyer and a payment method. An event has a date, a venue and a capacity. Written as running text or scattered across a layout, these facts are hard to find. A data list puts each one on its own row, with its name in front, so people can scan the names and stop at the one they need.
+
+A data list usually sits in a [panel](/components/layout/panel) next to the main content of a page, or at the top of a dashboard. It has no box of its own, so the container around it decides where it starts and ends. Keep one topic per list: the facts of an order belong together, but the buyer's contact details are their own list.
+
+Data lists are for reading. When people need to change a value, use form fields instead, which name themselves. When people need to compare several records with the same facts, like all orders of a day, use a [table](/components/collection/table), where each record is a row and each fact a column.
+
+### Layout
+
+Put the label beside the value in a narrow panel or side column, like the facts of an order next to its tickets. This is the default, and it pushes the value to the end of the row.
+
+<ComponentDemo name="data-list-basic" />
+
+For an overview in a wide panel, like the details of a ticket, put the label above the value with `orientation="vertical"`. A single column of rows would leave most of the width empty, so the items fill as many columns as there is room for, and fewer as the space shrinks.
+
+<ComponentDemo name="data-list-vertical" />
+
+### Groups
+
+When the facts fall into groups with a heading each, wrap the lists in `<DataList.Group>`. Their label columns line up, so the values start at the same place in every group and the eye does not have to search for them. Write the headings between the lists yourself, at the level that fits the page. Put the lists directly into the group: a list wrapped in a `<Stack>` or a `<Panel>` keeps its own columns and no longer lines up with the others.
+
+Set `alignValue="left"` when the values are long text. Pushed to the end of a wide row, they are hard to trace back to their label.
+
+<ComponentDemo name="data-list-group" />
+
+### Multiple values
+
+When one label has several separate values, like each seat in a row, give each its own `<DataList.Value>`. Screen readers then announce them as separate values of the same label. Keep values that belong together, like an amount and its note, in one `<DataList.Value>`.
+
+<ComponentDemo name="data-list-multiple-values" />
+
+### Totals
+
+List the parts first and end with `variant="total"` on the last item. A line above it sets the total apart from the items it sums. Screen readers read it as an ordinary item, so name it clearly, like "Total" or "Payout".
+
+Amounts use figures of equal width, so they line up by their last digit. A label can hold more than text when the reader needs it, like a colour marker that matches a chart, or a `<ContextualHelp>` that explains a fee.
+
+<ComponentDemo name="data-list-breakdown" />
+
+### Key figures
+
+For a few numbers that sum up a page, like presale results, use a vertical list with `size="large"`. The values become key figures, and a line separates the columns. There is no separate stat component: a key figure is a label and its value.
+
+When a note follows the figure, such as "of 1,700", wrap the figure in an element too, for example a `<NumericFormat>` or a `<Text>`. Everything after the first element in the value is styled as a note. Plain text is not an element, so without the wrapper the note itself comes first and looks as bold as the figure.
+
+<ComponentDemo name="data-list-key-figures" />
+
+### Trends
+
+Put the change next to the figure, in the same value, as small text that starts with an arrow icon. Use a `<Text>` with `variant="positive"` or `variant="negative"`: it colours the arrow by whether the change is good, not by which way it went. A falling refund rate gets a down arrow in green, a rising one an up arrow in red. Colour alone does not tell screen readers this, so add "improvement" or "decline" with `<VisuallyHidden>`. Put what the change compares against below, as muted text.
+
+<ComponentDemo name="data-list-trends" />
+
+### Empty values
+
+Leave out a row that does not apply, like the presale period of an event without one. When a fact applies but has no value yet, keep the row and show a dash, with "Not set" for screen readers. A dash on its own is read out as "dash" or not at all. Use one wording for this across your app.
+
+<ComponentDemo name="data-list-empty" />
+
+## Props
+
+<StorybookHintMessage component={'DataList'} />
+
+### DataList
+
+<AutoTypeTable path="DataList" name="DataListProps" />
+
+### DataList.Item
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListItemProps" />
+
+### DataList.Label
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListLabelProps" />
+
+### DataList.Value
+
+<AutoTypeTable path="DataList/DataListItem" name="DataListValueProps" />
+
+### DataList.Group
+
+<AutoTypeTable path="DataList" name="DataListGroupProps" />

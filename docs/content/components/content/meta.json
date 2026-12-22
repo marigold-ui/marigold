@@ -1,6 +1,7 @@
 {
   "pages": [
     "badge",
+    "data-list",
     "description",
     "divider",
     "empty-state",
@@ -10,6 +11,7 @@
     "list",
     "loader",
     "section-message",
+    "skeleton",
     "text",
     "text-value",
     "title"

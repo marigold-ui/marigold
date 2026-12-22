@@ -6,7 +6,6 @@ import {
   Badge,
   Button,
   EmptyState,
-  Inline,
   Link,
   LinkButton,
   Stack,
@@ -62,29 +61,6 @@ const NoDataEmptyState = () => (
     description="Create your first event to start selling tickets."
     action={<LinkButton href="/examples/event-form">Create event</LinkButton>}
   />
-);
-
-// Co-located skeleton that mirrors the table's row rhythm. Shown only for the
-// initial fetch (`isLoading`); background refetches keep the previous rows on
-// screen and surface activity through FetchingIndicator instead.
-export const EventsTableSkeleton = ({ rows = 10 }: { rows?: number }) => (
-  <>
-    <VisuallyHidden role="status">Loading events…</VisuallyHidden>
-    <div aria-hidden>
-      <Stack space="regular">
-        {Array.from({ length: rows }, (_, i) => `skeleton-${i}`).map(key => (
-          <Inline key={key} space="regular" alignY="center">
-            <div className="h-4 w-1/4 animate-pulse rounded bg-current/10" />
-            <div className="h-4 w-1/6 animate-pulse rounded bg-current/10" />
-            <div className="h-4 grow animate-pulse rounded bg-current/10" />
-            <div className="h-4 w-16 animate-pulse rounded bg-current/10" />
-            <div className="h-4 w-12 animate-pulse rounded bg-current/10" />
-            <div className="h-4 w-6 animate-pulse rounded bg-current/10" />
-          </Inline>
-        ))}
-      </Stack>
-    </div>
-  </>
 );
 
 // Per-row menu for one-off operations (see the Table Records pattern). It
@@ -198,18 +174,20 @@ export const EventsTable = () => {
   const { items, totalItems, pageSize, isFiltered, isLoading } = useEvents();
   const { selected, setSelected } = useSelection();
 
-  if (isLoading) {
-    return <EventsTableSkeleton rows={pageSize} />;
-  }
-
-  const summary = `${totalItems} event${totalItems === 1 ? '' : 's'}`;
+  // The table announces the load itself (`loading`). This region announces the
+  // result, and stays mounted so only its text changes: a region mounted
+  // together with its text is often not announced.
+  const status = isLoading
+    ? ''
+    : `${totalItems} event${totalItems === 1 ? '' : 's'}`;
   const hasSelection = selected === 'all' || selected.size > 0;
 
   return (
     <div id={EVENTS_REGION_ID} className="scroll-mt-4">
-      <VisuallyHidden role="status">{summary}</VisuallyHidden>
+      <VisuallyHidden role="status">{status}</VisuallyHidden>
       <Table
         aria-label="Events"
+        loading={isLoading}
         selectionMode="multiple"
         selectedKeys={selected}
         onSelectionChange={setSelected}
@@ -242,6 +220,7 @@ export const EventsTable = () => {
           </Table.Column>
         </Table.Header>
         <Table.Body
+          skeletonRowCount={pageSize}
           emptyState={() =>
             isFiltered ? <FilterEmptyState /> : <NoDataEmptyState />
           }

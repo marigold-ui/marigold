@@ -37,7 +37,16 @@ test('allows opting out of tabular digits', () => {
   const currency = screen.getByText('$20.00');
 
   expect(currency).not.toHaveClass('tabular-nums');
-  expect(currency).not.toHaveAttribute('class', '');
+});
+
+test('keeps the value on one line', () => {
+  render(
+    <I18nProvider locale="de-DE">
+      <NumericFormat value={1250000} />
+    </I18nProvider>
+  );
+
+  expect(screen.getByText('1.250.000')).toHaveClass('whitespace-nowrap');
 });
 
 test('supports formatting currency in different language', () => {

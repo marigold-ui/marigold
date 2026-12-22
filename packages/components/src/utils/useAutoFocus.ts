@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from 'react';
+import { useEffectEvent } from '@react-aria/utils';
 
 /**
  * Replaces a native `autoFocus`, which scrolls the page behind a `Sheet`.
@@ -6,13 +7,25 @@ import { type RefObject, useEffect, useRef } from 'react';
  * https://github.com/adobe/react-spectrum/issues/10878#issuecomment-6482173390
  * It focuses at most once, the first time it is enabled, not again when `ref`
  * changes. In a sheet it waits for the slide-in, and skips focusing when the
- * user moved focus before that.
+ * user moved focus before that. `moveFocus` picks the target itself instead
+ * of focusing `ref`, which then only locates the sheet.
  */
 export const useAutoFocus = (
   ref: RefObject<HTMLElement | null>,
-  enabled = true
+  enabled = true,
+  moveFocus?: (element: HTMLElement) => void
 ) => {
   const focusedRef = useRef(false);
+  const focusElement = useEffectEvent(
+    (element: HTMLElement, inSheet: boolean) => {
+      if (moveFocus) {
+        moveFocus(element);
+        return;
+      }
+      // In a sheet, RAC would scroll the content mid slide-in to reveal it.
+      element.focus({ preventScroll: inSheet });
+    }
+  );
 
   useEffect(() => {
     const element = ref.current;
@@ -21,8 +34,7 @@ export const useAutoFocus = (
     const sheet = element.closest<HTMLElement>('[data-sheet-content]');
     const focus = () => {
       focusedRef.current = true;
-      // In a sheet, RAC would scroll the content mid slide-in to reveal it.
-      element.focus({ preventScroll: sheet !== null });
+      focusElement(element, sheet !== null);
     };
 
     if (!sheet) {

@@ -16,6 +16,7 @@ import { Tray } from '../Tray/Tray';
 import { intlMessages } from '../intl/messages';
 import { useOverlayHeaderSlotProps } from '../utils/useOverlayHeaderSlotProps';
 import { useSlot } from '../utils/useSlot';
+import type { PopoverSizes } from '../variants';
 import { PopoverContext, PopoverTriggerContext } from './Context';
 import { PopoverContent } from './PopoverContent';
 import { PopoverSearch } from './PopoverSearch';
@@ -60,7 +61,7 @@ export interface PopoverProps extends Omit<OverlayPopoverProps, RemovedProps> {
    * up to the `large` width. On small screens the tray spans the screen.
    * @default 'medium'
    */
-  size?: 'small' | 'medium' | 'large' | 'fit' | (string & {});
+  size?: keyof PopoverSizes | (string & {});
 
   /**
    * Content of the popover: an optional `<Title>` and `<Description>`, an

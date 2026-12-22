@@ -41,11 +41,11 @@ Marigold app, so they follow one set of rules. They all belong to one invented c
    `rowHeader` on the name column, `alignX="right"` on numeric columns, a `VisuallyHidden`
    "Actions" header on an action column instead of `&nbsp;`. A wide table pins its name
    column with `sticky="start"`.
-10. **Facts recipe**, until Marigold has a description list. In a narrow panel, rows of
-    `Inline alignX="between"` with a muted `fontSize="sm"` label and a `weight="medium"`
-    value, stacked with `Stack space="related"`. In a wide panel, `Stack space="tight"` pairs
-    laid out with `Columns`. Never make every value semibold. A `Badge` sits beside the label
-    row, not inside `Text`.
+10. **Facts are a `DataList`**, never hand-built `Inline` or `Stack` rows. In a narrow
+    panel, the default (label beside the value). In a wide panel, `orientation="vertical"`.
+    Headed groups whose labels should line up go in one `DataList.Group`. Wrap a text value
+    in `Text weight="medium"`, never semibold. A `Badge` goes straight into
+    `DataList.Value`, not inside `Text`.
 11. **Empty and error states use `EmptyState` and `ErrorState`**, with the next action inside
     them.
 12. **Sibling surfaces sit `regular` (24px) apart**, the same gap `Page` puts between its

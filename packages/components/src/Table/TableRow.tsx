@@ -12,18 +12,14 @@ import {
 import { cn, useClassNames } from '@marigold/system';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { GripVertical } from '../icons/GripVertical';
+import { lineBox } from '../utils/skeleton.utils';
 import { verticalAlign } from '../utils/styleProps';
+import type { TableSizes, TableVariants } from '../variants';
 import { TableRowLevelContext, useTableContext } from './Context';
 import type { TableContextProps } from './Context';
 import { renderStickyCell } from './TableStickyCell';
 
 type RemovedProps = 'className' | 'style';
-
-// One line of the cell's text tall, so `alignY` centers the 16px control on the
-// neighbouring text's first or last line instead of flushing it to the cell's
-// edge. The zero-width strut gives the box a text baseline for `baseline`.
-// `String.raw` so the class Tailwind scans is the one that renders.
-const lineBox = String.raw`flex h-lh items-center before:content-['\200b']`;
 
 export interface TableRowProps<T extends object = object> extends Omit<
   RAC.RowProps<T>,
@@ -33,12 +29,12 @@ export interface TableRowProps<T extends object = object> extends Omit<
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'grid' | 'default' | 'muted' | (string & {});
+  variant?: keyof TableVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'compact' | 'default' | 'spacious' | (string & {});
+  size?: keyof TableSizes | (string & {});
   /**
    * Whether the row can be expanded even though its nested rows are not there
    * yet. Only needed when they are fetched on demand: without it the row gets no

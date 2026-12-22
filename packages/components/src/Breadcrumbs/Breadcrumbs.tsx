@@ -9,6 +9,7 @@ import { Link } from 'react-aria-components/Link';
 import { useObjectRef } from '@react-aria/utils';
 import { cn, useClassNames } from '@marigold/system';
 import { ChevronRight } from '../icons/ChevronRight';
+import type { BreadcrumbsSizes, BreadcrumbsVariants } from '../variants';
 import { BreadcrumbEllipsis } from './BreadcrumbEllipsis';
 import { BreadcrumbsItem, BreadcrumbsItemProps } from './BreadcrumbsItem';
 import { HiddenBreadcrumbs } from './HiddenBreadcrumbs';
@@ -24,12 +25,12 @@ export interface BreadcrumbsProps extends Omit<
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?: 'default' | (string & {});
+  variant?: keyof BreadcrumbsVariants | (string & {});
   /**
    * Size of the component. Which values exist is defined by the theme and listed
    * in the "Appearance" section of the component's documentation.
    */
-  size?: 'small' | 'default' | 'large' | (string & {});
+  size?: keyof BreadcrumbsSizes | (string & {});
 
   /**
    * Disables the breadcrumbs.

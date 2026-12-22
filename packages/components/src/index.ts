@@ -1,5 +1,6 @@
 // Core exports
 export * from './types';
+export * from './variants';
 // Explicit named re-exports (not `export *`) so bundlers can statically see
 // which runtime values the barrel forwards from `react-aria-components` and
 // `@marigold/system`, keeping them tree-shakeable.
@@ -145,6 +146,13 @@ export type { DatePickerProps } from './DatePicker/DatePicker';
 export { DateRangePicker } from './DateRangePicker/DateRangePicker';
 export type { DateRangePickerProps } from './DateRangePicker/DateRangePicker';
 
+export { DataList } from './DataList/DataList';
+export type { DataListProps, DataListGroupProps } from './DataList/DataList';
+export type {
+  DataListItemProps,
+  DataListLabelProps,
+  DataListValueProps,
+} from './DataList/DataListItem';
 export { Description } from './Description/Description';
 export type { DescriptionProps } from './Description/Description';
 
@@ -360,6 +368,8 @@ export type {
   TableDragPreviewProps,
 } from './Table/Table';
 
+export { Skeleton } from './Skeleton/Skeleton';
+export type { SkeletonProps } from './Skeleton/Skeleton';
 export { Sidebar } from './Sidebar/Sidebar';
 export type { SidebarProps } from './Sidebar/Sidebar';
 export type { SidebarProviderProps } from './Sidebar/Context';

@@ -48,8 +48,8 @@ packages/components/src/<Name>/
 type RemovedProps = 'isDisabled' | 'isPending' | 'className' | 'style';
 
 export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
-  variant?: 'primary' | 'secondary' | (string & {});
-  size?: 'default' | 'small' | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
+  size?: keyof ButtonSizes | (string & {});
   /** Disables the button. @default false */
   disabled?: RAC.ButtonProps['isDisabled'];
   loading?: RAC.ButtonProps['isPending'];
@@ -62,6 +62,17 @@ export interface ButtonProps extends Omit<RAC.ButtonProps, RemovedProps> {
   `isSelected`→`selected`.
 - **Never expose `className` or `style`.** Appearance is `variant` and `size`, both ending in
   `(string & {})` so a theme can add values.
+- **`variant`/`size` values belong to the theme, never to the component.** Type them
+  `keyof <Name>Variants | (string & {})` with the empty interface from
+  `packages/components/src/variants.ts` (a component that reuses another's styles reuses its
+  interface). theme-rui fills the interfaces: add the component to `typeAugmentations` in
+  `themes/theme-rui/scripts/build-appearances.mjs`. No literal unions for theme styles: other
+  themes exist, outside this repo too. Two kinds of literal stay and are not to be "fixed": a
+  value the component itself acts on beyond styling (`ConfirmationDialog`'s `'destructive'`
+  picks the focused button), and a scale that is not the theme's (`Headline`'s
+  `HeadlineSize`). `pnpm typecheck` runs the type tests in
+  `themes/theme-rui/test/variant-types/`. They read the built theme, so run
+  `pnpm build:themes` first.
 - **`ref` is a prop** (React 19). Do not use `forwardRef`: no component here does, and
   `@eslint-react/no-forward-ref` flags it.
 - **JSDoc every public prop.** The docs props table is generated from these types, so the
@@ -111,10 +122,12 @@ Stacking order is a convention applied **in component source**, never in a theme
 There is deliberately no `z-20`. `z-100` exists once, on the `ui-touch-hitbox` utility in
 `themes/theme-rui/src/ui.css`. To see who sits where: `grep -rnE '\bz-[0-9]' packages/components/src`.
 
-## A new component lives in nine places
+## A new component lives in eleven places
 
 Missing one fails late: no theme type fails typecheck, no barrel line ships nothing, no
-`meta.json` entry hides the docs page, no snapshot entry fails the tree-shaking check in CI.
+`meta.json` entry hides the docs page, no snapshot entry fails the tree-shaking check in CI. A component
+without a `variants.ts` interface and a `typeAugmentations` entry types its `variant` and `size`
+as plain `string`, and no check fails.
 
 | File                                                 | What                                                    |
 | ---------------------------------------------------- | ------------------------------------------------------- |
@@ -126,6 +139,8 @@ Missing one fails late: no theme type fails typecheck, no barrel line ships noth
 | `packages/components/src/<Name>/<Name>.stories.tsx`  | Stories, `component-test` tag                           |
 | `packages/components/src/<Name>/<Name>.test.tsx`     | Unit tests                                              |
 | `docs/content/components/<category>/meta.json`       | The page folder in `pages`. Explicit list, alphabetical |
+| `packages/components/src/variants.ts`                | `<Name>Variants` / `<Name>Sizes`, if it has either prop |
+| `themes/theme-rui/scripts/build-appearances.mjs`     | Its entry in `typeAugmentations`                        |
 | `scripts/check-tree-shaking.snapshot.json`           | `pnpm build && pnpm check:tree-shaking --update`        |
 
 ## Barrel exports

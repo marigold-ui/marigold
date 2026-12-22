@@ -1,4 +1,6 @@
 import {
+  act,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -6,12 +8,14 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { createRef, useState } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
 import { MarigoldProvider } from '../Provider/MarigoldProvider';
 import { RouterProvider } from '../RouterProvider/RouterProvider';
+import { TextField } from '../TextField/TextField';
 import {
   ensureOverlayContainer,
   mockMatchMedia,
@@ -534,6 +538,240 @@ test('mobile keeps sheet open when branch item is clicked', async () => {
   await mobileUser.click(screen.getByRole('link', { name: 'Management' }));
 
   expect(linkByText('Users')).toBeInTheDocument();
+});
+
+describe('focus when the mobile drawer opens', () => {
+  const Drawer = ({
+    current,
+    header = <Sidebar.Header>Acme</Sidebar.Header>,
+    footer,
+    ref,
+  }: {
+    current?: string;
+    header?: ReactNode;
+    footer?: ReactNode;
+    ref?: Ref<HTMLElement>;
+  }) => (
+    <RouterProvider navigate={() => {}}>
+      <MarigoldProvider theme={theme}>
+        <Sidebar.Provider>
+          <Sidebar.Toggle />
+          <Sidebar ref={ref}>
+            {header}
+            <Sidebar.Nav current={current}>
+              <Sidebar.Item href="/overview">Overview</Sidebar.Item>
+              <Sidebar.Item href="/analytics">Analytics</Sidebar.Item>
+              <Sidebar.Item id="management" textValue="Management">
+                Management
+                <Sidebar.Item href="/users">Users</Sidebar.Item>
+                <Sidebar.Item id="access" textValue="Access">
+                  Access
+                  <Sidebar.Item href="/roles">Roles</Sidebar.Item>
+                </Sidebar.Item>
+              </Sidebar.Item>
+            </Sidebar.Nav>
+            {footer}
+          </Sidebar>
+        </Sidebar.Provider>
+      </MarigoldProvider>
+    </RouterProvider>
+  );
+
+  const openWithKeyboard = async () => {
+    const toggle = screen.getByRole('button', { name: 'Toggle navigation' });
+    await user.tab();
+    expect(toggle).toHaveFocus();
+    await user.keyboard('{Enter}');
+    return toggle;
+  };
+
+  // Assistive technology sends a bare `click` without pointer or key events.
+  const openWithScreenReader = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle navigation' }));
+
+  beforeEach(() => {
+    window.matchMedia = mockMatchMedia([smallScreenQuery]);
+    ensureOverlayContainer();
+  });
+
+  test('moves to the current item', async () => {
+    render(<Drawer current="/analytics" />);
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Analytics' })).toHaveFocus()
+    );
+  });
+
+  test('moves to the current item inside an opened branch', async () => {
+    render(<Drawer current="/users" />);
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Users' })).toHaveFocus()
+    );
+  });
+
+  test('moves to the close button when no item is current', async () => {
+    render(<Drawer />);
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Close navigation' })
+      ).toHaveFocus()
+    );
+  });
+
+  test('stays on content that focuses itself', async () => {
+    render(
+      <Drawer
+        current="/analytics"
+        header={
+          <Sidebar.Header>
+            <TextField aria-label="Search" autoFocus />
+          </Sidebar.Header>
+        }
+      />
+    );
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus()
+    );
+  });
+
+  test('stays on content that focuses itself when opened by a screen reader', async () => {
+    render(
+      <Drawer
+        current="/analytics"
+        header={
+          <Sidebar.Header>
+            <TextField aria-label="Search" autoFocus />
+          </Sidebar.Header>
+        }
+      />
+    );
+
+    openWithScreenReader();
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus()
+    );
+  });
+
+  test('moves to the current item when opened by a screen reader', async () => {
+    render(<Drawer current="/analytics" />);
+
+    openWithScreenReader();
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Analytics' })).toHaveFocus()
+    );
+  });
+
+  test('moves to the visible branch when the current item is nested below it', async () => {
+    render(<Drawer current="/roles" />);
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Access' })).toHaveFocus()
+    );
+  });
+
+  test('moves to the close button when the current item cannot take focus', async () => {
+    render(
+      <Drawer
+        footer={
+          <Sidebar.Footer>
+            <span aria-current="page">Profile</span>
+          </Sidebar.Footer>
+        }
+      />
+    );
+
+    await openWithKeyboard();
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Close navigation' })
+      ).toHaveFocus()
+    );
+  });
+
+  test('does not move focus again when the app re-renders', async () => {
+    // An inline `ref` is a new function on every render. The button stands in
+    // for an overlay that was opened from the drawer.
+    const App = () => (
+      <>
+        <Drawer current="/analytics" ref={() => {}} />
+        <button data-react-aria-top-layer="true">Outside</button>
+      </>
+    );
+    const { rerender } = render(<App />);
+    await openWithKeyboard();
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Analytics' })).toHaveFocus()
+    );
+    const outside = screen.getByText('Outside');
+    act(() => outside.focus());
+    expect(outside).toHaveFocus();
+
+    rerender(<App />);
+
+    expect(outside).toHaveFocus();
+  });
+
+  test('forwards the ref to the drawer', async () => {
+    const ref = createRef<HTMLElement>();
+    render(<Drawer ref={ref} />);
+
+    await openWithKeyboard();
+
+    // The sheet is the named dialog, the ref reaches the `aside` inside it.
+    const drawer = await screen.findByRole('dialog', { name: 'Sidebar' });
+    expect(ref.current?.tagName).toBe('ASIDE');
+    expect(drawer).toContainElement(ref.current);
+  });
+
+  test('lets Escape close the drawer after a click on an empty spot', async () => {
+    render(<Drawer current="/analytics" />);
+    const toggle = await openWithKeyboard();
+    const drawer = await screen.findByRole('dialog', { name: 'Sidebar' });
+    await waitFor(() =>
+      expect(
+        within(drawer).getByRole('link', { name: 'Analytics' })
+      ).toHaveFocus()
+    );
+
+    await user.click(within(drawer).getByText('Acme'));
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(drawer).not.toBeInTheDocument());
+    await waitFor(() => expect(toggle).toHaveFocus());
+  });
+
+  test('lets Escape close the drawer right away and returns to the toggle', async () => {
+    render(<Drawer current="/analytics" />);
+    const toggle = await openWithKeyboard();
+    expect(
+      await screen.findByRole('link', { name: 'Analytics' })
+    ).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('link', { name: 'Analytics' })
+      ).not.toBeInTheDocument()
+    );
+    await waitFor(() => expect(toggle).toHaveFocus());
+  });
 });
 
 test('separator renders as divider element', () => {

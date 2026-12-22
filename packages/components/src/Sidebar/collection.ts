@@ -1,5 +1,6 @@
-import { Children, Fragment, isValidElement } from 'react';
+import { isValidElement } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { flattenChildren } from '../utils/children.utils';
 import type {
   SidebarGroupLabelProps,
   SidebarItemIconProps,
@@ -62,26 +63,6 @@ const isSidebarItemIcon = (
   isValidElement(child) &&
   (child.type as { __SIDEBAR_ITEM_ICON__?: boolean }).__SIDEBAR_ITEM_ICON__ ===
     true;
-
-/**
- * Flatten children like `Children.toArray`, but additionally unwrap
- * `<Fragment>`s: `toArray` treats a fragment as a single opaque element, so
- * nav items wrapped in one (e.g. returned from a helper as `<>…</>`) would
- * silently fall through the type guards and vanish from the collection.
- */
-export const flattenChildren = (children: ReactNode): ReactNode[] => {
-  const result: ReactNode[] = [];
-  for (const child of Children.toArray(children)) {
-    if (isValidElement(child) && child.type === Fragment) {
-      result.push(
-        ...flattenChildren((child.props as { children?: ReactNode }).children)
-      );
-    } else {
-      result.push(child);
-    }
-  }
-  return result;
-};
 
 /**
  * Extract a text value from children. If any child is a string,

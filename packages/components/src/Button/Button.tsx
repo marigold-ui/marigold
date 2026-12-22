@@ -5,6 +5,7 @@ import { useContextProps } from 'react-aria-components/slots';
 import { cn, useClassNames } from '@marigold/system';
 import { ProgressCircle } from '../ProgressCircle/ProgressCircle';
 import type { SlotProps } from '../types';
+import type { ButtonSizes, ButtonVariants } from '../variants';
 import { ButtonContext, type ButtonContextValue } from './Context';
 
 type RemovedProps = 'isDisabled' | 'isPending' | 'className' | 'style';
@@ -15,21 +16,14 @@ export interface ButtonProps
    * Visual variant of the component. Which values exist is defined by the theme
    * and listed in the "Appearance" section of the component's documentation.
    */
-  variant?:
-    | 'primary'
-    | 'secondary'
-    | 'destructive'
-    | 'destructive-ghost'
-    | 'ghost'
-    | 'link'
-    | (string & {});
+  variant?: keyof ButtonVariants | (string & {});
 
   /**
    * The size of the button. `icon` renders a square, icon-only button and
    * composes with any `variant` (e.g. `variant="ghost" size="icon"`).
    * @default 'default'
    */
-  size?: 'default' | 'small' | 'large' | 'icon' | (string & {});
+  size?: keyof ButtonSizes | (string & {});
 
   /**
    * If true, the element stretches to fill the available width.
