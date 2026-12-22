@@ -28,11 +28,11 @@ The app frame divides the screen into a top bar, the sidebar area, and the page.
 - **Section panel:** Shows the navigation of the active section next to the rail. Users can collapse it with the toggle to give the content more room. Rail and panel together are composed through [`<Sidebar>`](/components/navigation/sidebar).
 - **Page:** Takes up the remaining space. This is the scrollable content area. Wrap it in a [`<Page>`](/components/layout/page), which renders the `main` landmark and owns the page's padding and rhythm. A page is a [`<Page.Header>`](/components/layout/page#header) followed by [`<Panel>`](/components/layout/panel)s.
 
-[`RouterProvider`](/components/application/routerprovider) handles page navigation and `AppShell` positions everything on a CSS Grid. `AppShell` manages the sidebar's open/collapsed state internally, so the toggle in the header and the sidebar share state with no provider boilerplate.
+[`RouterProvider`](/components/application/routerprovider) handles page navigation and `AppShell` positions everything on a CSS Grid. `AppShell` manages the sidebar's open/collapsed state internally, so the toggle in the header and the sidebar share state with no provider boilerplate. Pass it the current path as `routeKey`, and every navigation moves focus to the new page's heading for screen-reader and keyboard users (see [Focus on route change](/components/layout/page#focus-on-route-change)).
 
 ```tsx
 <RouterProvider navigate={navigate}>
-  <AppShell>
+  <AppShell routeKey={path}>
     <Sidebar>
       <Sidebar.Rail current={path}>
         <Sidebar.RailItem icon={<Ticket />} id="tickets">

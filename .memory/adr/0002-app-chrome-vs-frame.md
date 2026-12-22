@@ -1,6 +1,6 @@
 ---
 id: ADR-0002
-status: accepted # accepted | superseded-by ADR-NNNN
+status: superseded-by ADR-0013 # accepted | superseded-by ADR-NNNN
 date: 2026-08-17
 applies_to:
   - 'packages/components/src/AppShell/**'
