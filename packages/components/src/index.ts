@@ -216,6 +216,9 @@ export type { ActionMenuProps } from './Menu/ActionMenu';
 /** @internal */
 export { ActionMenuContext } from './Menu/ActionMenuContext';
 
+export { Media } from './Media/Media';
+export type { MediaProps } from './Media/Media';
+
 export { Menu } from './Menu/Menu';
 export type { MenuProps } from './Menu/Menu';
 

@@ -176,6 +176,7 @@ export type Theme = {
       header?: ComponentStyleFunction<string, string>;
       count?: ComponentStyleFunction<string, string>;
     };
+    Media?: ComponentStyleFunction<string, string>;
     Menu?: Record<
       | 'container'
       | 'section'
