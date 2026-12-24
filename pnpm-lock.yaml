@@ -383,7 +383,7 @@ importers:
         version: 8.1.7
       '@babel/eslint-parser':
         specifier: ^8.0.0
-        version: 8.1.7(@babel/core@8.1.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
+        version: 8.1.8(@babel/core@8.1.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))
       '@babel/plugin-syntax-flow':
         specifier: ^8.0.0
         version: 8.1.5(@babel/core@8.1.7)
@@ -1063,8 +1063,8 @@ packages:
     resolution: {integrity: sha512-H8ZCZ7iq4Gh+CMe14cf2MiA3njhQ+ko5L8fKphEsIsdAsCtM1wpaujpdWMOEcLvkzNaeDM7XTmpVR9n6eBTDAw==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
-  '@babel/eslint-parser@8.1.7':
-    resolution: {integrity: sha512-yIpiffZ/vomatGRl2fDpc64hQoZclblHyo4V/xgW24y9oKG6D/JFBYvNYkb1FP3A2qvRm+3jlIdASnzCCWy7wg==}
+  '@babel/eslint-parser@8.1.8':
+    resolution: {integrity: sha512-PZPbPEMsiDYm/7XkqDTZIrwtDc7EI2uy9xM1jGH4WCfvB5wQ8u+2ZTYx+KYkD1e5Ys4k9Qf+SPbhKsifw4kLDQ==}
     engines: {node: ^22.18.0 || >=24.11.0}
     peerDependencies:
       '@babel/core': ^8.0.0
@@ -8272,7 +8272,7 @@ snapshots:
       obug: 3.0.0
       verkit: 0.5.0
 
-  '@babel/eslint-parser@8.1.7(@babel/core@8.1.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))':
+  '@babel/eslint-parser@8.1.8(@babel/core@8.1.7)(eslint@10.17.0(jiti@2.7.0)(supports-color@11.0.0))':
     dependencies:
       '@babel/core': 8.1.7
       eslint: 10.17.0(jiti@2.7.0)(supports-color@11.0.0)
