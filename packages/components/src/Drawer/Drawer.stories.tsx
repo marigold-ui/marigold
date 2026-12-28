@@ -20,6 +20,10 @@ import { Drawer } from './Drawer';
 const meta = preview.meta({
   title: 'Components/Drawer',
   component: Drawer,
+  parameters: {
+    // Known violations: DST-2094
+    a11y: { test: 'todo' },
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

@@ -39,7 +39,11 @@ import { TableDragPreview } from './TableDragPreview';
 
 const meta = preview.meta({
   title: 'Components/Table',
-  parameters: { bleed: true },
+  parameters: {
+    // Known violations: DST-2092, DST-2097
+    a11y: { test: 'todo' },
+    bleed: true,
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

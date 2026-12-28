@@ -7,6 +7,10 @@ import { Keyboard } from './Keyboard';
 const meta = preview.meta({
   title: 'Components/Keyboard',
   component: Keyboard,
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { test: 'todo' },
+  },
 });
 
 export const Basic = meta.story({

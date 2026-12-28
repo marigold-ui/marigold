@@ -314,6 +314,15 @@ test('renders correctly', () => {
 
 ## Accessibility
 
+### Automated Checks
+
+**Rule**: A new axe violation fails the story tests. It gets fixed, not opted out.
+
+Check for:
+- A new `a11y: { test: 'todo' }`, `test: 'off'` or disabled axe rule in a story file. Only
+  violations that predate the check are opted out, each with a ticket in a comment.
+- New stories without the `component-test` tag. The check does not run on them.
+
 ### ARIA Attributes
 
 **Rule**: Use proper ARIA attributes when native HTML semantics are insufficient.

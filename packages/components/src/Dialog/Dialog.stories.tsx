@@ -25,7 +25,11 @@ import { Dialog } from './Dialog';
 const meta = preview.meta({
   title: 'Components/Dialog',
   component: Dialog,
-  parameters: { surface: false },
+  parameters: {
+    // Known violations: DST-2094
+    a11y: { test: 'todo' },
+    surface: false,
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

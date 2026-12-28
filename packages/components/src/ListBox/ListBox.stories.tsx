@@ -7,6 +7,8 @@ import { ListBox } from './ListBox';
 const meta = preview.meta({
   title: 'Components/ListBox',
   parameters: {
+    // Known violations: DST-2093, DST-2099
+    a11y: { test: 'todo' },
     surface: false,
   },
 });

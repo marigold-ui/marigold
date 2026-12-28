@@ -20,6 +20,10 @@ import { Checkbox } from './Checkbox';
 const meta = preview.meta({
   title: 'Components/Checkbox',
   component: Checkbox,
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { test: 'todo' },
+  },
   argTypes: {
     label: {
       control: {

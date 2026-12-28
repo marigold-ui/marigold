@@ -15,6 +15,8 @@ const meta = preview.meta({
   title: 'Components/Columns',
   component: Columns,
   parameters: {
+    // Known violations: DST-2094, DST-2099
+    a11y: { test: 'todo' },
     surface: false,
   },
   argTypes: {

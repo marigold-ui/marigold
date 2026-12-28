@@ -89,7 +89,14 @@ test('supports custom props', () => {
 
 ## What the suite does not catch
 
-Accessibility checks run as `a11y.test: 'todo'` (`.storybook/preview.tsx`), so violations show
-in the Storybook UI and **do not fail a test**. Assert accessible names and roles explicitly,
-which querying by role does for free. CI gates merged coverage at 90% statements, functions and
-lines and 85% branches.
+Every story test ends with an axe check, and a violation fails it (`a11y.test: 'error'` in
+`.storybook/preview.tsx`). Two gaps remain:
+
+- Stories without the `component-test` tag never run, so nothing checks them.
+- Components with known violations are opted out in their story meta, with the ticket in a
+  comment: `a11y: { test: 'todo' }`. Their violations only show in the Storybook UI. Remove the
+  opt-out when you fix the last ticket it names. Do not add one to get a new violation through.
+
+axe does not test keyboard use or focus order. Assert those, and accessible names and roles,
+explicitly. Querying by role covers the last two for free. CI gates merged coverage at 90%
+statements, functions and lines and 85% branches.

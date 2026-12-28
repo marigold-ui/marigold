@@ -14,7 +14,11 @@ import { Tray } from './Tray';
 
 const meta = preview.meta({
   title: 'Components/Tray',
-  parameters: { surface: false },
+  parameters: {
+    // Known violations: DST-2094
+    a11y: { test: 'todo' },
+    surface: false,
+  },
   component: Tray,
   decorators: [
     Story => (

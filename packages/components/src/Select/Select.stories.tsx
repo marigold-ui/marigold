@@ -17,6 +17,10 @@ import { Select } from './Select';
 const meta = preview.meta({
   title: 'Components/Select',
   component: Select,
+  parameters: {
+    // Known violations: DST-2093
+    a11y: { test: 'todo' },
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

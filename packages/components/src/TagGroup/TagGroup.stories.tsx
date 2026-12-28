@@ -12,6 +12,10 @@ import { Tag } from './Tag';
 const meta = preview.meta({
   title: 'Components/Tag',
   component: Tag.Group,
+  parameters: {
+    // Known violations: DST-2095
+    a11y: { test: 'todo' },
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

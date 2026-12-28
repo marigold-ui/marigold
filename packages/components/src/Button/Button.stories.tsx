@@ -14,6 +14,8 @@ const meta = preview.meta({
   title: 'Components/Button',
   component: Button,
   parameters: {
+    // Known violations: DST-2092, DST-2098
+    a11y: { test: 'todo' },
     surface: false,
   },
   argTypes: {

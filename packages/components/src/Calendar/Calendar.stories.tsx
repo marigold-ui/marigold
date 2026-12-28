@@ -32,6 +32,8 @@ const meta = preview.meta({
     ),
   ],
   parameters: {
+    // Known violations: DST-2095
+    a11y: { test: 'todo' },
     surface: false,
   },
   argTypes: {

@@ -22,6 +22,10 @@ const smallScreenQuery = `(width < ${theme.screens?.sm})`;
 const meta = preview.meta({
   title: 'Components/DateRangePicker',
   component: DateRangePicker,
+  parameters: {
+    // Known violations: DST-2093
+    a11y: { test: 'todo' },
+  },
   argTypes: {
     disabled: {
       control: { type: 'boolean' },

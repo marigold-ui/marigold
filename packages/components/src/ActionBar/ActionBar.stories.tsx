@@ -27,6 +27,8 @@ const meta = preview.meta({
   title: 'Components/ActionBar',
   component: ActionBar,
   parameters: {
+    // Known violations: DST-2092
+    a11y: { test: 'todo' },
     surface: false,
   },
   decorators: [

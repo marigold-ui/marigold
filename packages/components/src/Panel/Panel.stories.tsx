@@ -33,6 +33,8 @@ const meta = preview.meta({
   title: 'Components/Panel',
   component: Panel,
   parameters: {
+    // Known violations: DST-2092, DST-2093
+    a11y: { test: 'todo' },
     surface: false,
   },
   args: {

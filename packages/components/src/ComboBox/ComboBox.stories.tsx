@@ -11,6 +11,10 @@ import { ComboBox } from './ComboBox';
 const meta = preview.meta({
   title: 'Components/ComboBox',
   component: ComboBox,
+  parameters: {
+    // Known violations: DST-2093, DST-2096
+    a11y: { test: 'todo' },
+  },
   decorators: [
     Story => (
       <div id="storybook-root" className="p-4">
