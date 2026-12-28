@@ -230,8 +230,7 @@ jobs:
               not formatting.
             - `docs`: documentation content and the docs app. Prose, MDX, and
               the `.tsx` demo and app files under `docs/`. Apply the checklist's
-              React, TypeScript and accessibility rules to that `.tsx`. Do not
-              report a missing changeset unless a published package changed.
+              React, TypeScript and accessibility rules to that `.tsx`.
             - `tests`: the checklist's testing conventions. Vitest over Jest,
               userEvent over fireEvent, stories imported instead of fixtures,
               accessible queries over getByTestId.
@@ -268,10 +267,11 @@ jobs:
             - Formatting. Prettier and ESLint already gate that in CI.
             - Missing or stale visual regression tests. The
               Visual-Regression-Tests workflow owns that and reports separately.
+            - A PR that adds no changeset at all. The changeset guard owns that,
+              including the `no-changeset` label that opts out.
 
-            Missing changesets ARE worth reporting when a PR changes a published
-            package. Nothing gates that on a PR: changesets/action only runs on
-            push to main, after merge.
+            A changeset that leaves out a changed published package IS worth
+            reporting, the guard does not check that.
 
             If nothing is worth raising, reply with "No issues found against
             the Marigold review checklist." and nothing else before the footer
