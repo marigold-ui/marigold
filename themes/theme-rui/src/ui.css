@@ -687,6 +687,80 @@
   }
 }
 
+@keyframes sc-shadow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility ui-scroll-shadow {
+  --sc-shadow-size: 1.5rem;
+
+  opacity: 0;
+
+  &:is([data-edge='top'], [data-edge='bottom']) {
+    height: var(--sc-shadow-size);
+  }
+  &:is([data-edge='start'], [data-edge='end']) {
+    width: var(--sc-shadow-size);
+  }
+
+  &[data-edge='top'] {
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-scroll-shadow),
+      transparent
+    );
+  }
+  &[data-edge='bottom'] {
+    background-image: linear-gradient(
+      to top,
+      var(--color-scroll-shadow),
+      transparent
+    );
+  }
+  &:is([data-edge='start']:dir(ltr), [data-edge='end']:dir(rtl)) {
+    background-image: linear-gradient(
+      to right,
+      var(--color-scroll-shadow),
+      transparent
+    );
+  }
+  &:is([data-edge='end']:dir(ltr), [data-edge='start']:dir(rtl)) {
+    background-image: linear-gradient(
+      to left,
+      var(--color-scroll-shadow),
+      transparent
+    );
+  }
+
+  @variant forced-colors {
+    --sc-shadow-size: 1px;
+    background-color: CanvasText;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    animation: sc-shadow linear both;
+
+    &:is([data-edge='top'], [data-edge='bottom']) {
+      animation-timeline: scroll(nearest block);
+    }
+    &:is([data-edge='start'], [data-edge='end']) {
+      animation-timeline: scroll(nearest inline);
+    }
+    &:is([data-edge='top'], [data-edge='start']) {
+      animation-range: 0 1.5rem;
+    }
+    &:is([data-edge='bottom'], [data-edge='end']) {
+      animation-direction: reverse;
+      animation-range: calc(100% - 1.5rem) 100%;
+    }
+  }
+}
+
 @keyframes sc-edge-b {
   to {
     box-shadow: 0 1px 0 0 var(--color-border);

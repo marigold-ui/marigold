@@ -1502,8 +1502,13 @@
     },
     "Scrollable": {
       "components": ["Scrollable", "utils"],
-      "system": ["utils/className.utils", "utils/css-variables.utils"],
-      "packages": ["clsx", "cva", "tailwind-merge"]
+      "system": [
+        "defaultTheme",
+        "hooks/useTheme",
+        "utils/className.utils",
+        "utils/css-variables.utils"
+      ],
+      "packages": ["clsx", "cva", "react-aria", "tailwind-merge"]
     },
     "SearchField": {
       "components": [

@@ -233,6 +233,10 @@ export type Theme = {
       | 'count',
       ComponentStyleFunction<string, string>
     >;
+    Scrollable?: Record<
+      'container' | 'edge',
+      ComponentStyleFunction<string, string>
+    >;
     Select?: Record<'select' | 'icon', ComponentStyleFunction<string, string>>;
     SelectList?: Record<
       | 'container'

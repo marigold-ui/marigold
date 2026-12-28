@@ -26,6 +26,14 @@ Here too, the content must extend beyond the container for the scroll bar to be 
 
 <ComponentDemo name="scroll-horizontal" />
 
+### Edge shadows
+
+A soft shadow marks every edge that has more content behind it. It is there before anyone scrolls, disappears when that end is reached, and never shows when everything fits. There is nothing to turn on.
+
+The shadow is decorative. Screen readers ignore it, it takes no focus, and content under it stays clickable. The scrollbar remains the main sign that an area scrolls, so do not rely on the shadow alone when people must not miss what is further down.
+
+Browsers without scroll-driven animations, such as Safari before version 26 and Firefox before version 159, show only the scrollbar. In right-to-left layouts, Safari moves the shadow along with the content once it is scrolled sideways.
+
 ## Props
 
 <StorybookHintMessage component={'Scrollable'} />

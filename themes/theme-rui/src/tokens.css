@@ -314,6 +314,10 @@
     0px 8px 8px 0px oklch(from var(--color-charcoal-950) 0.14 0.035 h / 0.075),
     0px 16px 16px 0px oklch(from var(--color-charcoal-950) 0.14 0.035 h / 0.055);
 
+  --color-scroll-shadow: oklch(
+    from var(--color-charcoal-950) 0.14 0.035 h / 0.12
+  );
+
   /* ==================== */
   /*        SPACING       */
   /* ==================== */
