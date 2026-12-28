@@ -34,7 +34,14 @@ const meta = preview.meta({
   component: Panel,
   parameters: {
     // Known violations: DST-2092, DST-2093
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [
+          { id: 'color-contrast', enabled: false },
+          { id: 'label-content-name-mismatch', enabled: false },
+        ],
+      },
+    },
     surface: false,
   },
   args: {

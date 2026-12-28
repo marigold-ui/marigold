@@ -28,7 +28,7 @@ const meta = preview.meta({
   component: ActionBar,
   parameters: {
     // Known violations: DST-2092
-    a11y: { test: 'todo' },
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
     surface: false,
   },
   decorators: [

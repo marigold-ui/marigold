@@ -16,7 +16,11 @@ const meta = preview.meta({
   title: 'Components/Tray',
   parameters: {
     // Known violations: DST-2094
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [{ id: 'scrollable-region-focusable', enabled: false }],
+      },
+    },
     surface: false,
   },
   component: Tray,

@@ -15,7 +15,14 @@ const meta = preview.meta({
   component: Button,
   parameters: {
     // Known violations: DST-2092, DST-2098
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [
+          { id: 'color-contrast', enabled: false },
+          { id: 'role-img-alt', enabled: false },
+        ],
+      },
+    },
     surface: false,
   },
   argTypes: {

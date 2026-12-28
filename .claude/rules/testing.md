@@ -93,9 +93,11 @@ Every story test ends with an axe check, and a violation fails it (`a11y.test: '
 `.storybook/preview.tsx`). Two gaps remain:
 
 - Stories without the `component-test` tag never run, so nothing checks them.
-- Components with known violations are opted out in their story meta, with the ticket in a
-  comment: `a11y: { test: 'todo' }`. Their violations only show in the Storybook UI. Remove the
-  opt-out when you fix the last ticket it names. Do not add one to get a new violation through.
+- Components with known violations disable the failing axe rules in their story meta
+  (`a11y.config.rules`), with the ticket in a comment. Those rules do not show in the Storybook
+  UI either. When you fix a ticket, remove its rules and its key. Do not disable a rule to get a
+  new violation through. If a rule does not apply to a single story, disable it on that story
+  and say why in a comment.
 
 axe does not test keyboard use or focus order. Assert those, and accessible names and roles,
 explicitly. Querying by role covers the last two for free. CI gates merged coverage at 90%

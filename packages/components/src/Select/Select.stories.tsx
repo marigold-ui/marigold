@@ -19,7 +19,11 @@ const meta = preview.meta({
   component: Select,
   parameters: {
     // Known violations: DST-2093
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+      },
+    },
   },
   decorators: [
     Story => (

@@ -319,8 +319,11 @@ test('renders correctly', () => {
 **Rule**: A new axe violation fails the story tests. It gets fixed, not opted out.
 
 Check for:
-- A new `a11y: { test: 'todo' }`, `test: 'off'` or disabled axe rule in a story file. Only
-  violations that predate the check are opted out, each with a ticket in a comment.
+- A new `a11y: { test: 'todo' }` or `test: 'off'`. Both mute every axe rule.
+- A new axe rule disabled in the story meta. Only violations that predate the check are opted
+  out there, each with a ticket in a comment.
+- An axe rule disabled for a single story without a comment that explains why the rule does not
+  apply to it.
 - New stories without the `component-test` tag. The check does not run on them.
 
 ### ARIA Attributes

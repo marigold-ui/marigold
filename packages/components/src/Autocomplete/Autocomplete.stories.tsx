@@ -14,7 +14,14 @@ const meta = preview.meta({
   component: Autocomplete,
   parameters: {
     // Known violations: DST-2093, DST-2096
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [
+          { id: 'label-content-name-mismatch', enabled: false },
+          { id: 'aria-hidden-focus', enabled: false },
+        ],
+      },
+    },
   },
   decorators: [
     Story => (

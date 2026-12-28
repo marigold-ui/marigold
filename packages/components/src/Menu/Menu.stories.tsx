@@ -22,7 +22,14 @@ const meta = preview.meta({
   component: Menu,
   parameters: {
     // Known violations: DST-2093, DST-2099
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [
+          { id: 'label-content-name-mismatch', enabled: false },
+          { id: 'button-name', enabled: false },
+        ],
+      },
+    },
   },
   decorators: [
     Story => (

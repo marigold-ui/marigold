@@ -28,7 +28,7 @@ const meta = preview.meta({
   component: ListView,
   parameters: {
     // Known violations: DST-2092
-    a11y: { test: 'todo' },
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
   // A row's `<ActionMenu>`/`<Popover>` portals into "storybook-root" (see the
   // global `OverlayContainerProvider`); this decorator provides that container

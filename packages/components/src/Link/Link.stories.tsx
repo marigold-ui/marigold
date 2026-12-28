@@ -9,7 +9,11 @@ const meta = preview.meta({
   component: Link,
   parameters: {
     // Known violations: DST-2093
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+      },
+    },
     surface: 'both',
   },
   argTypes: {

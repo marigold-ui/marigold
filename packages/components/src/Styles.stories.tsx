@@ -28,7 +28,7 @@ const meta = preview.meta({
   title: 'Styles/RUI',
   parameters: {
     // Known violations: DST-2092
-    a11y: { test: 'todo' },
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
 });
 

@@ -74,7 +74,7 @@ const meta = preview.meta({
   component: SelectList,
   parameters: {
     // Known violations: DST-2092
-    a11y: { test: 'todo' },
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
   },
   argTypes: {
     selectionMode: {

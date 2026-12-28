@@ -22,7 +22,11 @@ const meta = preview.meta({
   component: Drawer,
   parameters: {
     // Known violations: DST-2094
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [{ id: 'scrollable-region-focusable', enabled: false }],
+      },
+    },
   },
   decorators: [
     Story => (

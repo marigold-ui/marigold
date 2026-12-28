@@ -41,7 +41,15 @@ const meta = preview.meta({
   title: 'Components/Table',
   parameters: {
     // Known violations: DST-2092, DST-2097
-    a11y: { test: 'todo' },
+    a11y: {
+      config: {
+        rules: [
+          { id: 'color-contrast', enabled: false },
+          { id: 'empty-table-header', enabled: false },
+          { id: 'aria-dialog-name', enabled: false },
+        ],
+      },
+    },
     bleed: true,
   },
   decorators: [

@@ -14,7 +14,7 @@ const meta = preview.meta({
   component: Tag.Group,
   parameters: {
     // Known violations: DST-2095
-    a11y: { test: 'todo' },
+    a11y: { config: { rules: [{ id: 'aria-allowed-attr', enabled: false }] } },
   },
   decorators: [
     Story => (
