@@ -186,8 +186,7 @@ Edges.test(
   async ({ canvas }) => {
     const scroller = canvas.getByRole('region');
 
-    await waitFor(() => expect(edgeOf(scroller, 'bottom')).toBeInTheDocument());
-
+    expect(edgeOf(scroller, 'bottom')).toBeInTheDocument();
     expect(visibleEdges(scroller)).toEqual([]);
   }
 );
@@ -301,10 +300,8 @@ Edges.test(
 Edges.test('Adds nothing to the accessibility tree', async ({ canvas }) => {
   const scroller = canvas.getByRole('region');
 
-  await waitFor(() => expect(edgeOf(scroller, 'bottom')).toBeInTheDocument());
-
-  expect(edgeOf(scroller, 'bottom').closest('[aria-hidden="true"]')).not.toBe(
-    null
-  );
+  expect(
+    edgeOf(scroller, 'bottom').closest('[aria-hidden="true"]')
+  ).not.toBeNull();
   expect(scroller.querySelectorAll('[tabindex]')).toHaveLength(0);
 });

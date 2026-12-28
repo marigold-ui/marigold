@@ -28,8 +28,8 @@
 
 /* In Chromatic, scroll fades stay off. Frozen at their last frame, they fade
    the leading edge of every row and list, also ones that fit, whatever the
-   scroll position. Nothing tests the fade itself: story tests run in Firefox,
-   which has no scroll-driven animations. See preview.tsx. */
+   scroll position. Edge shadows would freeze the same way. The Scrollable
+   story tests cover those, nothing tests the fades. See preview.tsx. */
 [data-chromatic] :is(.ui-scroll-mask-x, .ui-scroll-mask-y, .ui-scroll-shadow) {
   animation: none !important;
 }

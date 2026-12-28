@@ -21,6 +21,13 @@ export interface ScrollableProps extends AriaRegionProps, HideProp {
    */
   height?: string;
 }
+const edges = {
+  top: 'inset-x-0 -top-(--scrollable-height) max-h-(--scrollable-height)',
+  bottom: 'inset-x-0 bottom-0 max-h-(--scrollable-height)',
+  start: 'start-0 bottom-0 h-(--scrollable-height) max-w-full',
+  end: 'end-0 bottom-0 h-(--scrollable-height) max-w-full',
+};
+
 export const Scrollable = ({
   children,
   width = 'full',
@@ -34,9 +41,9 @@ export const Scrollable = ({
   const styles = useTheme().components.Scrollable;
 
   const measure = () => {
-    if (!ref.current) return;
+    if (!ref.current || !edgesRef.current) return;
 
-    edgesRef.current?.style.setProperty(
+    edgesRef.current.style.setProperty(
       '--scrollable-height',
       `${ref.current.clientHeight}px`
     );
@@ -69,34 +76,13 @@ export const Scrollable = ({
           aria-hidden="true"
           className="pointer-events-none sticky start-0 top-(--scrollable-height) z-10 h-0"
         >
-          <div
-            data-edge="top"
-            className={cn(
-              'absolute inset-x-0 -top-(--scrollable-height) max-h-(--scrollable-height)',
-              styles.edge()
-            )}
-          />
-          <div
-            data-edge="bottom"
-            className={cn(
-              'absolute inset-x-0 bottom-0 max-h-(--scrollable-height)',
-              styles.edge()
-            )}
-          />
-          <div
-            data-edge="start"
-            className={cn(
-              'absolute start-0 bottom-0 h-(--scrollable-height) max-w-full',
-              styles.edge()
-            )}
-          />
-          <div
-            data-edge="end"
-            className={cn(
-              'absolute end-0 bottom-0 h-(--scrollable-height) max-w-full',
-              styles.edge()
-            )}
-          />
+          {Object.entries(edges).map(([edge, position]) => (
+            <div
+              key={edge}
+              data-edge={edge}
+              className={cn('absolute', position, styles.edge())}
+            />
+          ))}
         </div>
       )}
       {children}

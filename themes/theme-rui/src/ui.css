@@ -687,19 +687,16 @@
   }
 }
 
-@keyframes sc-shadow {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @utility ui-scroll-shadow {
   --sc-shadow-size: 1.5rem;
+  --sc-scroll-buffer: 1.5rem;
 
   opacity: 0;
+  background-image: linear-gradient(
+    var(--sc-shadow-to),
+    var(--color-scroll-shadow),
+    transparent
+  );
 
   &:is([data-edge='top'], [data-edge='bottom']) {
     height: var(--sc-shadow-size);
@@ -709,32 +706,16 @@
   }
 
   &[data-edge='top'] {
-    background-image: linear-gradient(
-      to bottom,
-      var(--color-scroll-shadow),
-      transparent
-    );
+    --sc-shadow-to: to bottom;
   }
   &[data-edge='bottom'] {
-    background-image: linear-gradient(
-      to top,
-      var(--color-scroll-shadow),
-      transparent
-    );
+    --sc-shadow-to: to top;
   }
   &:is([data-edge='start']:dir(ltr), [data-edge='end']:dir(rtl)) {
-    background-image: linear-gradient(
-      to right,
-      var(--color-scroll-shadow),
-      transparent
-    );
+    --sc-shadow-to: to right;
   }
   &:is([data-edge='end']:dir(ltr), [data-edge='start']:dir(rtl)) {
-    background-image: linear-gradient(
-      to left,
-      var(--color-scroll-shadow),
-      transparent
-    );
+    --sc-shadow-to: to left;
   }
 
   @variant forced-colors {
@@ -743,7 +724,7 @@
   }
 
   @supports (animation-timeline: scroll()) {
-    animation: sc-shadow linear both;
+    animation: fade-in linear both;
 
     &:is([data-edge='top'], [data-edge='bottom']) {
       animation-timeline: scroll(nearest block);
@@ -752,11 +733,11 @@
       animation-timeline: scroll(nearest inline);
     }
     &:is([data-edge='top'], [data-edge='start']) {
-      animation-range: 0 1.5rem;
+      animation-range: 0 var(--sc-scroll-buffer);
     }
     &:is([data-edge='bottom'], [data-edge='end']) {
       animation-direction: reverse;
-      animation-range: calc(100% - 1.5rem) 100%;
+      animation-range: calc(100% - var(--sc-scroll-buffer)) 100%;
     }
   }
 }
