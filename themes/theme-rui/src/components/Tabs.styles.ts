@@ -33,8 +33,8 @@ export const Tabs: ThemeComponent<'Tabs'> = {
   }),
   tabIndicator: cva({
     base: [
-      'absolute inset-x-0 bottom-0 -mb-1 h-0.5 bg-foreground',
-      'origin-left',
+      'absolute bottom-0 left-0 -mb-1 h-0.5 w-full bg-foreground',
+      'transition-[translate,width] duration-250 ease-out-quart motion-reduce:transition-none',
     ],
   }),
   tabpanel: cva({
