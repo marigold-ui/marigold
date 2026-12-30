@@ -109,6 +109,7 @@ export const Stepper: ThemeComponent<'Stepper'> = {
     base: [
       'data-[placement=marker]:border-2 data-[placement=marker]:border-primary',
       'data-[placement=segment]:bg-primary',
+      'transition-[translate] duration-250 ease-out-quart motion-reduce:transition-none',
     ],
   }),
 };

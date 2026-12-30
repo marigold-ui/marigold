@@ -1,19 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { vi } from 'vitest';
+import { commands } from 'vitest/browser';
 import { Controlled } from './Stepper.stories';
-
-const motion = vi.hoisted(() => ({ reduced: false }));
-
-vi.mock('motion/react', async importOriginal => ({
-  ...(await importOriginal<typeof import('motion/react')>()),
-  useReducedMotion: () => motion.reduced,
-}));
-
-// A long glide, so the control is still mid-flight however slow the runner.
-vi.mock('../motionTransitions', () => ({
-  INDICATOR_TRANSITION: { duration: 10, ease: 'linear' },
-}));
 
 const nextFrame = () =>
   new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -30,25 +18,37 @@ const indicatorOffset = (stepNumber: string) => {
   );
 };
 
-test('moves the current-step indicator without gliding', async () => {
-  const user = userEvent.setup();
-  motion.reduced = false;
-  render(<Controlled.Component />);
-  // Same module `MotionFeatures` loads, so its layout features are in.
-  await import('../motionFeatures.js');
-  await nextFrame();
+// A long glide, so it is still mid-flight however slow the runner.
+const SlowGlide = () => (
+  <>
+    <style>{'[data-placement] { transition-duration: 10s !important; }'}</style>
+    <Controlled.Component />
+  </>
+);
 
-  // Control: without reduced motion the indicator is still mid-glide.
+afterEach(async () => {
+  await commands.emulateReducedMotion(null);
+});
+
+test('glides the current-step indicator to the new step', async () => {
+  const user = userEvent.setup();
+  render(<SlowGlide />);
+
   await user.click(screen.getByRole('button', { name: /Account/ }));
   await nextFrame();
   await nextFrame();
-  const gliding = indicatorOffset('1');
 
-  motion.reduced = true;
-  await user.click(screen.getByRole('button', { name: /Profile/ }));
+  expect(Math.abs(indicatorOffset('1'))).toBeGreaterThan(1);
+});
+
+test('moves the current-step indicator without gliding under reduced motion', async () => {
+  const user = userEvent.setup();
+  await commands.emulateReducedMotion('reduce');
+  render(<SlowGlide />);
+
+  await user.click(screen.getByRole('button', { name: /Account/ }));
   await nextFrame();
   await nextFrame();
 
-  expect(Math.abs(gliding)).toBeGreaterThan(1);
-  expect(indicatorOffset('2')).toBeCloseTo(0, 0);
+  expect(indicatorOffset('1')).toBeCloseTo(0, 0);
 });
