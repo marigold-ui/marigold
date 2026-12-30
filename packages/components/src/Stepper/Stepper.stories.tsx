@@ -166,21 +166,14 @@ export const Controlled = meta.story({
   },
   render: function Render(args) {
     const [selectedKey, setSelectedKey] = useState<Key>('profile');
-    const [completedKeys, setCompletedKeys] = useState<Key[]>(['account']);
-
-    const select = (key: Key) => {
-      setCompletedKeys(keys =>
-        keys.includes(selectedKey) ? keys : [...keys, selectedKey]
-      );
-      setSelectedKey(key);
-    };
 
     return (
       <Stepper
         {...args}
         selectedKey={selectedKey}
-        completedKeys={completedKeys}
-        onSelectionChange={select}
+        completedKeys={['account']}
+        selectableKeys={['account', 'profile']}
+        onSelectionChange={setSelectedKey}
       >
         <Stepper.Item id="account">Account</Stepper.Item>
         <Stepper.Item id="profile">Profile</Stepper.Item>
@@ -210,6 +203,18 @@ Controlled.test(
 
     await expect(
       canvas.getByRole('button', { name: /Profile/ })
+    ).toBeInTheDocument();
+  }
+);
+
+Controlled.test(
+  'completes no step when walking back',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: /Account/ }));
+
+    await expect(
+      canvas.getByRole('button', { name: /Profile.*not completed/ })
     ).toBeInTheDocument();
   }
 );
