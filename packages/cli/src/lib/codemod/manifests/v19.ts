@@ -161,6 +161,14 @@ export const v19: MigrationManifest = {
       component: 'Stepper',
       text: "v19 gives Stepper a compact layout below the small-screen breakpoint. The migration adds its new slots with styles that keep your current row on every screen size. To get the compact layout, copy `root`, `summary`, `currentLabel`, `segment`, `progressFill` and `currentIndicator` from theme-rui's `Stepper.styles.ts`, and the `max-sm:` rules it adds to the existing slots.",
     },
+    {
+      component: 'Stepper',
+      text: "v19 glides the current step's indicator with CSS (DST-1977), and the theme owns the transition. Once your theme styles `currentIndicator`, add `transition-[translate] duration-250 ease-out motion-reduce:transition-none` to it. Without a transition the indicator jumps to the new step.",
+    },
+    {
+      component: 'Tabs',
+      text: 'v19 glides the tab indicator with CSS (DST-1977), and the theme owns the transition. In `Tabs.tabIndicator`, replace `inset-x-0` with `left-0 w-full`, because an `auto` width does not transition, and add `transition-[translate,width] duration-250 ease-out motion-reduce:transition-none`. Without a transition the indicator jumps to the new tab.',
+    },
   ],
   slotDefaults: {
     Stepper: {
