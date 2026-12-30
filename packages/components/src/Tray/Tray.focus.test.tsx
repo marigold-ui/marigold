@@ -3,12 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { renderWithOverlay } from '../test.utils';
 import { Basic } from './Tray.stories';
 
-// Kept apart from `Tray.test.tsx`, which mocks `motion`: these tests need the
-// real exit animation, which keeps the dialog mounted after it closes.
 const user = userEvent.setup();
 
-// The slide-in only starts once motion's lazy features have loaded, and a tray
-// closed before it moves skips the exit animation. Wait until it is fully open.
+// A tray closed before it has slid in skips the exit animation, so wait until it
+// is fully open.
 const waitForTrayOpen = async () => {
   const dialog = await screen.findByRole('dialog');
   await waitFor(

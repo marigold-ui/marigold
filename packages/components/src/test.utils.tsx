@@ -88,6 +88,15 @@ export const mockMatchMedia = (matches: string[]) =>
 export const smallScreenQuery = `(width < ${theme.screens!.sm})`;
 
 /**
+ * Waits two animation frames, so a change made now has been laid out and its
+ * transitions have started.
+ */
+export const nextFrames = () =>
+  new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+  );
+
+/**
  * user-event keys for a global ⌘/Ctrl shortcut on the platform the browser
  * reports, e.g. `shortcutKeys('b')`. Pass `{ other: true }` for the modifier
  * the platform does not use, to assert it is ignored.

@@ -60,11 +60,11 @@ test('draws the chevron with a d attribute in both states', () => {
 test('only transitions when the user has not asked for reduced motion', () => {
   render(<SidebarToggleIcon data-testid="icon" />);
   const svg = screen.getByTestId('icon');
-  // eslint-disable-next-line testing-library/no-node-access
-  const animated = svg.querySelectorAll('g, path:nth-of-type(2)');
+  /* eslint-disable testing-library/no-node-access */
+  const guarded = svg.querySelectorAll('[class*="motion-safe:[transition:"]');
+  const unguarded = svg.querySelectorAll('[style*="transition"]');
+  /* eslint-enable testing-library/no-node-access */
 
-  animated.forEach(el => {
-    expect(el.getAttribute('class')).toContain('motion-safe:[transition:');
-    expect((el as SVGElement).style.transition).toBe('');
-  });
+  expect(guarded).toHaveLength(3);
+  expect(unguarded).toHaveLength(0);
 });

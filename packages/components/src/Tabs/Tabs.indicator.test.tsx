@@ -1,10 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { commands, page } from 'vitest/browser';
+import { nextFrames } from '../test.utils';
 import { Basic, Mobile } from './Tabs.stories';
-
-const nextFrame = () =>
-  new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
 
 const indicatorOffset = (tab: HTMLElement) =>
   within(tab).getByTestId('tab-indicator').getBoundingClientRect().left -
@@ -33,8 +31,7 @@ test('glides the indicator to the new tab', async () => {
   const tab = screen.getAllByRole('tab', { name: 'Keyboard Settings' })[0];
 
   await user.click(tab);
-  await nextFrame();
-  await nextFrame();
+  await nextFrames();
 
   expect(Math.abs(indicatorOffset(tab))).toBeGreaterThan(1);
 });
@@ -51,8 +48,7 @@ test('moves the indicator without gliding under reduced motion', async () => {
   const tab = screen.getAllByRole('tab', { name: 'Keyboard Settings' })[0];
 
   await user.click(tab);
-  await nextFrame();
-  await nextFrame();
+  await nextFrames();
 
   expect(indicatorOffset(tab)).toBeCloseTo(0, 0);
 });
@@ -72,8 +68,7 @@ test('leaves the indicator of another tab list in place', async () => {
   await user.click(
     within(secondList).getByRole('tab', { name: 'Keyboard Settings' })
   );
-  await nextFrame();
-  await nextFrame();
+  await nextFrames();
 
   expect(indicatorOffset(untouched)).toBeCloseTo(0, 0);
 });
@@ -85,8 +80,7 @@ test('settles the indicator under a tab scrolled into view', async () => {
   const tab = screen.getAllByRole('tab', { name: 'Audit log' })[0];
 
   await user.click(tab);
-  await nextFrame();
-  await nextFrame();
+  await nextFrames();
   const indicator = within(tab).getByTestId('tab-indicator');
   await Promise.all(indicator.getAnimations().map(({ finished }) => finished));
 

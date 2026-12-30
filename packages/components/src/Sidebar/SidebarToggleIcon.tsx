@@ -5,9 +5,6 @@ import type { IconProps } from '../icons/Icons.types';
 const CHEVRON_LEFT = 'M 16 15 L 13 12 L 16 9';
 const CHEVRON_RIGHT = 'M 13 15 L 16 12 L 13 9';
 
-// Transitions use ease-out-quint (fast start, smooth settle, no overshoot) and
-// are gated by `motion-safe:` so `prefers-reduced-motion` turns them off in CSS.
-
 export interface SidebarToggleIconProps extends IconProps {
   /** Whether the sidebar is currently expanded. Controls the chevron direction. */
   expanded?: boolean;
