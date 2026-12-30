@@ -80,7 +80,7 @@ The connector is the one part not driven by that single state. It reads completi
 
 Split a form into steps when one page of it would be discouraging, when the fields fall into groups that stand on their own, or when later fields depend on earlier answers. Splitting costs the user a click per step, so a short form is better off on one page. Once it is split, the stepper is what tells people how many steps are left and lets them get back to one they have already filled.
 
-The stepper reports progress, it does not drive it. Your "Continue" button owns both the panel that is shown and the keys handed back to `<Stepper>`: it adds the step being left to `completedKeys` and moves `selectedKey` on. Because completed steps stay clickable, the user can jump back to anything they have already finished without losing it.
+The stepper reports progress, it does not drive it. Your "Continue" button owns both the panel that is shown and the keys handed back to `<Stepper>`: it adds the step being left to `completedKeys` and moves `selectedKey` on. Because completed steps stay clickable, the user can jump back to anything they have already finished without losing it. The example also passes the step after the last completed one in `selectableKeys`, so a user who goes back can return to it with one click.
 
 Put Back on the far left and Continue on the far right, so each button sits on the side it moves the user towards. Neither button needs an icon, because the position and the button's emphasis already show the direction. On the last step, name the button after what it does, such as "Place order", because that press commits rather than moves on.
 

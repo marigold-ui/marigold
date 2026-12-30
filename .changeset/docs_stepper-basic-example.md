@@ -2,6 +2,7 @@
 '@marigold/docs': patch
 ---
 
-docs: stop the basic `Stepper` example from completing a step when you go back
+docs: fix going back in the `Stepper` examples
 
-Going back to an earlier step marked the step you left as completed and filled the line after it. The example now lists the steps the user can reach in `selectableKeys` and leaves `completedKeys` alone.
+- **Basic example:** going back no longer marks the step you left as completed, so the line after it stays unfilled.
+- **Multi-step form:** after going back, you can click the step you had already reached. Before, its line was filled but only "Continue" led there.

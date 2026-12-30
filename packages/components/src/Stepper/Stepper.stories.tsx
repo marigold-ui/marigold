@@ -425,6 +425,10 @@ export const MultiStepForm = meta.story({
     const goTo = (key: Key) =>
       setIndex(FORM_STEPS.findIndex(step => step.id === key));
 
+    const reachable = FORM_STEPS.slice(0, completed.length + 1).map(
+      step => step.id
+    );
+
     const advance = () => {
       // Ignore a second press instead of disabling the focused button.
       if (placed) return;
@@ -443,7 +447,7 @@ export const MultiStepForm = meta.story({
           {...args}
           selectedKey={FORM_STEPS[index].id}
           completedKeys={completed}
-          selectableKeys={placed ? [] : undefined}
+          selectableKeys={placed ? [] : reachable}
           onSelectionChange={goTo}
         >
           {FORM_STEPS.map(step => (
@@ -510,6 +514,21 @@ MultiStepForm.test(
 
     await expect(
       canvas.getByRole('textbox', { name: 'Full name' })
+    ).toBeInTheDocument();
+  }
+);
+
+MultiStepForm.test(
+  'returns to a step already reached from the stepper itself',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Contact/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /Review/ }));
+
+    await expect(
+      canvas.getByRole('heading', { name: 'Review' })
     ).toBeInTheDocument();
   }
 );
