@@ -429,13 +429,13 @@ tabIndicator: cva({
 tabIndicator: cva({
   base: [
     'absolute bottom-0 left-0 h-0.5 w-full bg-foreground',
-    'transition-[translate,width] duration-250 ease-out motion-reduce:transition-none',
+    'transition-[translate,width] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none',
   ],
 }),
 ```
 
 - Set the width with `w-full`. A width that comes from `inset-x-0` is `auto`, which does not transition.
-- If your theme styles `Stepper.currentIndicator`, add `transition-[translate] duration-250 ease-out motion-reduce:transition-none` to it.
+- If your theme styles `Stepper.currentIndicator`, add `transition-[translate] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none` to it.
 - Keep `motion-reduce:transition-none`. It turns the glide off for users who ask for reduced motion.
 
 ### B10. What the codemod can't see in a theme `[manual]`

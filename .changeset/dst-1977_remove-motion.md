@@ -9,7 +9,7 @@ refactor(DST-1977): remove the `motion` dependency
 
 With a custom theme, the glide of the `Tabs` and `Stepper` indicators now comes from the theme. Without a transition the indicator jumps to its new place.
 
-- **`Tabs.tabIndicator`**: replace `inset-x-0` with `left-0 w-full` and add `transition-[translate,width] duration-250 ease-out motion-reduce:transition-none`.
-- **`Stepper.currentIndicator`**: add `transition-[translate] duration-250 ease-out motion-reduce:transition-none`.
+- **`Tabs.tabIndicator`**: replace `inset-x-0` with `left-0 w-full` and add `transition-[translate,width] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none`.
+- **`Stepper.currentIndicator`**: add `transition-[translate] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none`.
 
 Both indicators now render a `<div>` instead of a `<span>`, so check custom CSS and tests that select them by tag.
