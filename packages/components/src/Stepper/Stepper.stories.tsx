@@ -278,24 +278,17 @@ export const WithHrefs = meta.story({
   },
   render: function Render(args) {
     const [path, setPath] = useState('/checkout/plan');
-    const [visited, setVisited] = useState(['/checkout/signin']);
     const current =
       CHECKOUT_ROUTES.find(route => route.href === path) ?? CHECKOUT_ROUTES[0];
 
-    const navigate = (href: string) => {
-      setVisited(paths => (paths.includes(path) ? paths : [...paths, path]));
-      setPath(href);
-    };
-
     return (
-      <RouterProvider navigate={navigate}>
+      <RouterProvider navigate={setPath}>
         <Stack space={4}>
           <Stepper
             {...args}
             selectedKey={current.id}
-            completedKeys={CHECKOUT_ROUTES.filter(route =>
-              visited.includes(route.href)
-            ).map(route => route.id)}
+            completedKeys={['signin']}
+            selectableKeys={['signin', 'plan']}
           >
             {CHECKOUT_ROUTES.map(route => (
               <Stepper.Item key={route.id} id={route.id} href={route.href}>
@@ -353,6 +346,18 @@ WithHrefs.test(
 
     await expect(
       canvas.getByRole('link', { name: /Choose plan/ })
+    ).toBeInTheDocument();
+  }
+);
+
+WithHrefs.test(
+  'completes no step when routing back',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('link', { name: /Sign in/ }));
+
+    await expect(
+      canvas.getByRole('link', { name: /Choose plan.*not completed/ })
     ).toBeInTheDocument();
   }
 );
@@ -606,6 +611,9 @@ export const ValidationErrors = meta.story({
     const [placed, setPlaced] = useState(false);
     const step = CHECKOUT_STEPS[index];
     const isLast = index === CHECKOUT_STEPS.length - 1;
+    const reachable = CHECKOUT_STEPS.slice(0, completed.length + 1).map(
+      item => item.id
+    );
 
     const edit = (field: string) => (value: string) => {
       setValues(current => ({ ...current, [field]: value }));
@@ -637,7 +645,7 @@ export const ValidationErrors = meta.story({
           {...args}
           selectedKey={step.id}
           completedKeys={completed}
-          selectableKeys={placed ? [] : undefined}
+          selectableKeys={placed ? [] : reachable}
           errorKeys={failed}
           onSelectionChange={key =>
             setIndex(CHECKOUT_STEPS.findIndex(item => item.id === key))
@@ -726,6 +734,24 @@ ValidationErrors.test(
       'ada@example.com'
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+
+    await expect(
+      canvas.getByRole('textbox', { name: 'Card number' })
+    ).toBeInTheDocument();
+  }
+);
+
+ValidationErrors.test(
+  'returns to a step already reached from the stepper itself',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole('textbox', { name: 'Email' }),
+      'ada@example.com'
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    await userEvent.click(canvas.getByRole('button', { name: /Contact/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /Payment/ }));
 
     await expect(
       canvas.getByRole('textbox', { name: 'Card number' })

@@ -38,6 +38,7 @@ export default () => {
   const [placed, setPlaced] = useState(false);
   const step = STEPS[index];
   const isLast = index === STEPS.length - 1;
+  const reachable = STEPS.slice(0, completed.length + 1).map(item => item.id);
 
   const edit = (field: string) => (value: string) => {
     setValues(current => ({ ...current, [field]: value }));
@@ -67,7 +68,7 @@ export default () => {
         aria-label="Checkout progress"
         selectedKey={step.id}
         completedKeys={completed}
-        selectableKeys={placed ? [] : undefined}
+        selectableKeys={placed ? [] : reachable}
         errorKeys={failed}
         onSelectionChange={key =>
           setIndex(STEPS.findIndex(item => item.id === key))

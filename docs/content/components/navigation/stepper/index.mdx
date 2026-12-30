@@ -98,7 +98,7 @@ When a user submits a step that fails validation, they need to see which step br
 
 <ComponentDemo name="stepper-validation-errors" />
 
-Two things are worth copying from the example. Clear the step's key as soon as the user edits the field, so the marker and the input never disagree about whether the step is still broken. And remember that an errored step stays selectable by default: if your flow lets people move past a failed step, the red marker is their way back to it.
+Two things are worth copying from the example. Clear the step's key as soon as the user edits the field, so the marker and the input never disagree about whether the step is still broken. And remember that an errored step stays selectable by default: if your flow lets people move past a failed step, the red marker is their way back to it. The example passes its own `selectableKeys` so that the last step reached stays clickable, and that list includes the failed step.
 
 ### Which steps can be clicked
 
