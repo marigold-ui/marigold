@@ -687,58 +687,76 @@
   }
 }
 
-@utility ui-scroll-shadow {
-  --sc-shadow-size: 1.5rem;
+/*
+ * Both axes at once, for a scroller with any content. The fades are cut out of
+ * an unclipped mask, so an outline around the box survives (not in Safari). An
+ * edge that holds something sticky stays solid: that part does not scroll away.
+ */
+@utility ui-scroll-mask {
+  --sc-mask-width: 3rem;
   --sc-scroll-buffer: 1.5rem;
+  --sc-fade-top: 1;
+  --sc-fade-bottom: 1;
+  --sc-fade-start: 1;
+  --sc-fade-end: 1;
+  --sc-start: left;
+  --sc-end: right;
 
-  opacity: 0;
-  background-image: linear-gradient(
-    var(--sc-shadow-to),
-    var(--color-scroll-shadow),
-    transparent
-  );
+  /* Keeps a focused item clear of the fade. */
+  scroll-padding: min(var(--sc-mask-width), 25%);
 
-  &:is([data-edge='top'], [data-edge='bottom']) {
-    height: var(--sc-shadow-size);
+  &:dir(rtl) {
+    --sc-start: right;
+    --sc-end: left;
   }
-  &:is([data-edge='start'], [data-edge='end']) {
-    width: var(--sc-shadow-size);
+  &:has(thead.sticky) {
+    --sc-fade-top: 0;
   }
-
-  &[data-edge='top'] {
-    --sc-shadow-to: to bottom;
+  &:has(tfoot.sticky, [data-actionbar]) {
+    --sc-fade-bottom: 0;
   }
-  &[data-edge='bottom'] {
-    --sc-shadow-to: to top;
+  &:has([data-sticky='start']) {
+    --sc-fade-start: 0;
   }
-  &:is([data-edge='start']:dir(ltr), [data-edge='end']:dir(rtl)) {
-    --sc-shadow-to: to right;
-  }
-  &:is([data-edge='end']:dir(ltr), [data-edge='start']:dir(rtl)) {
-    --sc-shadow-to: to left;
-  }
-
-  @variant forced-colors {
-    --sc-shadow-size: 1px;
-    background-color: CanvasText;
+  &:has([data-sticky='end']) {
+    --sc-fade-end: 0;
   }
 
   @supports (animation-timeline: scroll()) {
-    animation: fade-in linear both;
+    mask-image:
+      linear-gradient(#000 0 0), linear-gradient(to bottom, #000, transparent),
+      linear-gradient(to top, #000, transparent),
+      linear-gradient(to var(--sc-end), #000, transparent),
+      linear-gradient(to var(--sc-start), #000, transparent);
+    mask-size:
+      auto,
+      100% min(var(--sc-mask-top) * var(--sc-fade-top), 25%),
+      100% min(var(--sc-mask-bottom) * var(--sc-fade-bottom), 25%),
+      min(var(--sc-mask-left) * var(--sc-fade-start), 25%) 100%,
+      min(var(--sc-mask-right) * var(--sc-fade-end), 25%) 100%;
+    mask-position:
+      0 0,
+      top,
+      bottom,
+      var(--sc-start),
+      var(--sc-end);
+    mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    mask-clip: no-clip;
+    mask-composite: subtract, add, add, add, add;
 
-    &:is([data-edge='top'], [data-edge='bottom']) {
-      animation-timeline: scroll(nearest block);
-    }
-    &:is([data-edge='start'], [data-edge='end']) {
-      animation-timeline: scroll(nearest inline);
-    }
-    &:is([data-edge='top'], [data-edge='start']) {
-      animation-range: 0 var(--sc-scroll-buffer);
-    }
-    &:is([data-edge='bottom'], [data-edge='end']) {
-      animation-direction: reverse;
-      animation-range: calc(100% - var(--sc-scroll-buffer)) 100%;
-    }
+    animation:
+      sc-reveal-top linear both,
+      sc-hide-bottom linear both,
+      sc-reveal-left linear both,
+      sc-hide-right linear both;
+    animation-timeline:
+      scroll(self block), scroll(self block), scroll(self inline),
+      scroll(self inline);
+    animation-range:
+      0 var(--sc-scroll-buffer),
+      calc(100% - var(--sc-scroll-buffer)) 100%,
+      0 var(--sc-scroll-buffer),
+      calc(100% - var(--sc-scroll-buffer)) 100%;
   }
 }
 

@@ -1508,7 +1508,7 @@
         "utils/className.utils",
         "utils/css-variables.utils"
       ],
-      "packages": ["clsx", "cva", "react-aria", "tailwind-merge"]
+      "packages": ["clsx", "cva", "tailwind-merge"]
     },
     "SearchField": {
       "components": [

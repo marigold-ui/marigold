@@ -24,7 +24,7 @@ test('should have classNames', () => {
   const scroll = screen.getByTestId('scroll');
 
   expect(scroll.className).toMatchInlineSnapshot(
-    `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto scroll-p-6"`
+    `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto ui-scroll-mask"`
   );
   // A fractional width maps to the fractional calc value.
   expect(scroll.style.getPropertyValue('--width')).toBe('calc((1 / 5) * 100%)');
@@ -40,18 +40,20 @@ test('support width and height prop', () => {
   const scroll = screen.getByTestId('scroll');
 
   expect(scroll.className).toMatchInlineSnapshot(
-    `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto scroll-p-6"`
+    `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto ui-scroll-mask"`
   );
   expect(scroll.style.getPropertyValue('--width')).toBe('calc((1 / 2) * 100%)');
   expect(scroll.style.getPropertyValue('--height')).toBe('200px');
 });
 
-test('renders without shadows when the theme has no Scrollable styles', () => {
+test('renders without a fade when the theme has no Scrollable styles', () => {
   render(
     <ThemeProvider theme={defaultTheme}>
       <Scrollable role="region" aria-label="Scroll area" />
     </ThemeProvider>
   );
 
-  expect(screen.getByRole('region')).toBeEmptyDOMElement();
+  expect(screen.getByRole('region').className).toMatchInlineSnapshot(
+    `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto"`
+  );
 });

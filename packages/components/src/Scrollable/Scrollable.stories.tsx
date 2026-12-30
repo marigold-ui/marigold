@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import preview from '.storybook/preview';
 import { Button } from '../Button/Button';
 import { Card } from '../Card/Card';
+import { Table } from '../Table/Table';
 import { Scrollable } from './Scrollable';
 
 const meta = preview.meta({
@@ -102,24 +102,24 @@ export const Horizontal = meta.story({
   ),
 });
 
-const edgeOf = (scroller: HTMLElement, name: string) =>
-  scroller.querySelector<HTMLElement>(`[data-edge="${name}"]`)!;
+const fades = [
+  ['top', '--sc-mask-top', '--sc-fade-top'],
+  ['bottom', '--sc-mask-bottom', '--sc-fade-bottom'],
+  ['start', '--sc-mask-left', '--sc-fade-start'],
+  ['end', '--sc-mask-right', '--sc-fade-end'],
+];
 
-const visibleEdges = (scroller: HTMLElement) =>
-  [...scroller.querySelectorAll<HTMLElement>('[data-edge]')]
-    .filter(edge => Number(getComputedStyle(edge).opacity) > 0)
-    .map(edge => edge.dataset.edge)
-    .sort();
+const fadedEdges = (scroller: HTMLElement) => {
+  const style = getComputedStyle(scroller);
+  const read = (name: string) => parseFloat(style.getPropertyValue(name));
 
-const GrowingContent = () => {
-  const [grown, setGrown] = useState(false);
-
-  return (
-    <div className={grown ? 'h-60 w-200' : 'h-20 w-200'}>
-      <Button onPress={() => setGrown(true)}>Grow</Button>
-    </div>
-  );
+  return fades
+    .filter(([, size, on]) => read(size) * read(on) > 0)
+    .map(([edge]) => edge);
 };
+
+const scrollToMiddle = (scroller: HTMLElement) =>
+  scroller.scrollTo({ left: 200, top: 200, behavior: 'instant' });
 
 export const Edges = meta.story({
   tags: ['component-test'],
@@ -137,28 +137,23 @@ export const Edges = meta.story({
   ),
 });
 
-Edges.test(
-  'Shows a shadow at rest on every edge with more content',
-  async ({ canvas }) => {
-    const scroller = canvas.getByRole('region');
-
-    await waitFor(() =>
-      expect(visibleEdges(scroller)).toEqual(['bottom', 'end'])
-    );
-  }
-);
-
-Edges.test('Shows all shadows between the ends', async ({ canvas }) => {
+Edges.test('Fades every edge with more content at rest', async ({ canvas }) => {
   const scroller = canvas.getByRole('region');
 
-  scroller.scrollTo({ left: 200, top: 200, behavior: 'instant' });
+  await waitFor(() => expect(fadedEdges(scroller)).toEqual(['bottom', 'end']));
+});
+
+Edges.test('Fades all edges between the ends', async ({ canvas }) => {
+  const scroller = canvas.getByRole('region');
+
+  scrollToMiddle(scroller);
 
   await waitFor(() =>
-    expect(visibleEdges(scroller)).toEqual(['bottom', 'end', 'start', 'top'])
+    expect(fadedEdges(scroller)).toEqual(['top', 'bottom', 'start', 'end'])
   );
 });
 
-Edges.test('Drops the shadow of an end once reached', async ({ canvas }) => {
+Edges.test('Drops the fade of an end once reached', async ({ canvas }) => {
   const scroller = canvas.getByRole('region');
 
   scroller.scrollTo({
@@ -167,59 +162,32 @@ Edges.test('Drops the shadow of an end once reached', async ({ canvas }) => {
     behavior: 'instant',
   });
 
-  await waitFor(() => expect(visibleEdges(scroller)).toEqual(['start', 'top']));
+  await waitFor(() => expect(fadedEdges(scroller)).toEqual(['top', 'start']));
 });
 
 Edges.test(
-  'Shows a shadow only on the axis that overflows',
+  'Fades only the axis that overflows',
   { args: { children: <div className="h-200" /> } },
   async ({ canvas }) => {
     const scroller = canvas.getByRole('region');
 
-    await waitFor(() => expect(visibleEdges(scroller)).toEqual(['bottom']));
+    await waitFor(() => expect(fadedEdges(scroller)).toEqual(['bottom']));
   }
 );
 
 Edges.test(
-  'Shows no shadow when everything fits',
+  'Fades nothing when everything fits',
   { args: { children: <div className="h-10" /> } },
   async ({ canvas }) => {
     const scroller = canvas.getByRole('region');
 
-    expect(edgeOf(scroller, 'bottom')).toBeInTheDocument();
-    expect(visibleEdges(scroller)).toEqual([]);
+    expect(scroller).toHaveClass('ui-scroll-mask');
+    expect(fadedEdges(scroller)).toEqual([]);
   }
 );
 
 Edges.test(
-  'Adds no overflow around content shorter than the shadow',
-  { args: { height: undefined, children: <div className="h-2 w-200" /> } },
-  async ({ canvas }) => {
-    const scroller = canvas.getByRole('region');
-
-    await waitFor(() => expect(visibleEdges(scroller)).toEqual(['end']));
-
-    expect(scroller.scrollHeight).toBe(scroller.clientHeight);
-  }
-);
-
-Edges.test(
-  'Side shadows follow the height of growing content',
-  { args: { height: undefined, children: <GrowingContent /> } },
-  async ({ canvas, userEvent }) => {
-    const scroller = canvas.getByRole('region');
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Grow' }));
-
-    await waitFor(() => {
-      expect(scroller.clientHeight).toBe(240);
-      expect(edgeOf(scroller, 'end').offsetHeight).toBe(240);
-    });
-  }
-);
-
-Edges.test(
-  'Shows the end shadow on the left in right-to-left',
+  'Fades the end on the left in right-to-left',
   {
     decorators: [
       Story => (
@@ -233,43 +201,68 @@ Edges.test(
     const scroller = canvas.getByRole('region');
 
     await waitFor(() =>
-      expect(visibleEdges(scroller)).toEqual(['bottom', 'end'])
+      expect(fadedEdges(scroller)).toEqual(['bottom', 'end'])
     );
 
-    expect(edgeOf(scroller, 'end').getBoundingClientRect().left).toBeCloseTo(
-      scroller.getBoundingClientRect().left,
-      0
+    expect(getComputedStyle(scroller).maskPosition.split(', ').at(-1)).toMatch(
+      /^(left|0%)/
     );
   }
 );
 
 Edges.test(
-  'Leaves the content under a shadow clickable',
+  'Keeps edges with a sticky table header, footer or column solid',
   {
     args: {
       children: (
-        <button type="button" className="h-200 w-200">
-          Under the shadow
-        </button>
+        <div className="h-200 w-200">
+          <Table aria-label="Sticky">
+            <Table.Header sticky>
+              <Table.Column id="name" rowHeader sticky="start" width={120}>
+                Name
+              </Table.Column>
+              <Table.Column id="city" width={400}>
+                City
+              </Table.Column>
+              <Table.Column id="actions" sticky="end" width={72}>
+                Actions
+              </Table.Column>
+            </Table.Header>
+            <Table.Body>
+              <Table.Row id="1">
+                <Table.Cell>Ada</Table.Cell>
+                <Table.Cell>London</Table.Cell>
+                <Table.Cell>Edit</Table.Cell>
+              </Table.Row>
+            </Table.Body>
+            <Table.Footer sticky>
+              <Table.Row>
+                <Table.Cell>Total</Table.Cell>
+                <Table.Cell>1</Table.Cell>
+                <Table.Cell />
+              </Table.Row>
+            </Table.Footer>
+          </Table>
+        </div>
       ),
     },
   },
   async ({ canvas }) => {
     const scroller = canvas.getByRole('region');
-    await waitFor(() => expect(visibleEdges(scroller)).toContain('bottom'));
-    const { left, top, width, height } = edgeOf(
-      scroller,
-      'bottom'
-    ).getBoundingClientRect();
 
-    const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+    scrollToMiddle(scroller);
 
-    expect(hit).toBe(canvas.getByRole('button'));
+    await waitFor(() =>
+      expect(
+        parseFloat(getComputedStyle(scroller).getPropertyValue('--sc-mask-top'))
+      ).toBeGreaterThan(0)
+    );
+    expect(fadedEdges(scroller)).toEqual([]);
   }
 );
 
 Edges.test(
-  'Keeps a focused item clear of the shadow',
+  'Keeps a focused item clear of the fade',
   {
     args: {
       children: (
@@ -291,17 +284,8 @@ Edges.test(
     expect(second).toHaveFocus();
     await waitFor(() =>
       expect(second.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        edgeOf(scroller, 'bottom').getBoundingClientRect().top
+        scroller.getBoundingClientRect().bottom - 48
       )
     );
   }
 );
-
-Edges.test('Adds nothing to the accessibility tree', async ({ canvas }) => {
-  const scroller = canvas.getByRole('region');
-
-  expect(
-    edgeOf(scroller, 'bottom').closest('[aria-hidden="true"]')
-  ).not.toBeNull();
-  expect(scroller.querySelectorAll('[tabindex]')).toHaveLength(0);
-});
