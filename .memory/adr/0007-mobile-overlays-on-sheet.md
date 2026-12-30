@@ -50,4 +50,4 @@ There is no public `Sheet` component. The primitive starts minimal: no snap poin
 - The mobile and desktop `Drawer` no longer look alike: one slides up, the other slides in from the right. That is intended, and should not be "fixed".
 - On mobile, `keyboardDismissable={false}` on `Drawer` also disables swipe and backdrop press, so the Drawer's close button must always render there.
 - We now depend on a component that was a week old when this was decided. Expect upstream patches, and note that swipe animations need `animation-timeline: view()` support. RAC falls back without it, which matters for our Firefox story tests.
-- `motion` no longer animates any overlay. Its last uses (`ActionBar`, `Tabs`, `Stepper` and two icons) moved to CSS, RAC and the Web Animations API in DST-1977, which dropped the dependency.
+- `motion` no longer animates any overlay. Its last uses in `ActionBar`, `Tabs` and two icons moved to CSS, RAC and the Web Animations API in DST-1977. The `Stepper` lost its glide there, and the dependency was dropped.

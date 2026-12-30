@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { commands } from 'vitest/browser';
 import { nextFrames } from '../test.utils';
 import { Controlled } from './Stepper.stories';
 
@@ -16,32 +15,16 @@ const indicatorOffset = (stepNumber: string) => {
   );
 };
 
-// A long glide, so it is still mid-flight however slow the runner.
-const SlowGlide = () => (
-  <>
-    <style>{'[data-placement] { transition-duration: 10s !important; }'}</style>
-    <Controlled.Component />
-  </>
-);
-
-afterEach(async () => {
-  await commands.emulateReducedMotion(null);
-});
-
-test('glides the current-step indicator to the new step', async () => {
+test('moves the current-step indicator straight to the new step', async () => {
   const user = userEvent.setup();
-  render(<SlowGlide />);
-
-  await user.click(screen.getByRole('button', { name: /Account/ }));
-  await nextFrames();
-
-  expect(Math.abs(indicatorOffset('1'))).toBeGreaterThan(1);
-});
-
-test('moves the current-step indicator without gliding under reduced motion', async () => {
-  const user = userEvent.setup();
-  await commands.emulateReducedMotion('reduce');
-  render(<SlowGlide />);
+  render(
+    <>
+      <style>
+        {'[data-placement] { transition-duration: 10s !important; }'}
+      </style>
+      <Controlled.Component />
+    </>
+  );
 
   await user.click(screen.getByRole('button', { name: /Account/ }));
   await nextFrames();

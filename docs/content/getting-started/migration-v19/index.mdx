@@ -413,9 +413,9 @@ currentIndicator: cva({}),
 - Add the `--text-2xs` token (`0.625rem`), used by the key caps.
 - Add the `--animate-scale-in` and `--animate-scale-out` animations with their `@keyframes scale-in` and `scale-out`, and the `quick` variant of `Underlay`, which the palette's dialog uses.
 
-### B9. `Tabs` and `Stepper`: the theme animates the indicator `[flagged]` `[manual]`
+### B9. `Tabs`: the theme animates the indicator `[flagged]` `[manual]`
 
-**What changed.** Marigold no longer uses `motion`. The indicator that glides to the selected tab or the current step is now animated by the transition in your theme. Without one it still appears in the right place, but it jumps there.
+**What changed.** Marigold no longer uses `motion`. The indicator that glides to the selected tab is now animated by the transition in your theme. Without one it still appears in the right place, but it jumps there.
 
 **What to do.**
 
@@ -435,7 +435,6 @@ tabIndicator: cva({
 ```
 
 - Set the width with `w-full`. A width that comes from `inset-x-0` is `auto`, which does not transition.
-- If your theme styles `Stepper.currentIndicator`, add `transition-[translate] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none` to it.
 - Keep `motion-reduce:transition-none`. It turns the glide off for users who ask for reduced motion.
 
 ### B10. What the codemod can't see in a theme `[manual]`
@@ -458,7 +457,7 @@ tabIndicator: cva({
 - [ ] Tests updated: no `drawer-modal` test id, the mobile sidebar found as `dialog`, shortcuts per platform
 - [ ] Theme: `Sheet` exists, `Tray.overlay`, `Tray.dragHandle`, `Sidebar.overlay` and `Sidebar.modal` removed, `Tray.container` layout only, `Drawer.container` surface behind `sm:`
 - [ ] Theme: `group-[[role=dialog]]/tray:` gone from TypeScript and CSS files
-- [ ] Theme: `Tabs.tabIndicator` and `Stepper.currentIndicator` have a transition, and `tabIndicator` uses `w-full`
+- [ ] Theme: `Tabs.tabIndicator` has a transition and uses `w-full`
 - [ ] Theme: `Popover` slots styled if the app uses the new `<Popover>`
 - [ ] No `disabled-border` utility or `var(--color-disabled-border)` left, replaced with `control-edge-disabled`. A leftover draws no edge and the build stays green
 - [ ] The typechecker passes. The slot records are exhaustive, so a clean run means no slot is missing or left over.

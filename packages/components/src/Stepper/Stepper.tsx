@@ -2,10 +2,6 @@ import type { Key, ReactElement, ReactNode } from 'react';
 import { Children, isValidElement } from 'react';
 import { Button } from 'react-aria-components/Button';
 import { Link } from 'react-aria-components/Link';
-import {
-  SharedElement,
-  SharedElementTransition,
-} from 'react-aria-components/SharedElementTransition';
 import { VisuallyHidden } from 'react-aria-components/VisuallyHidden';
 import { useLocalizedStringFormatter } from '@react-aria/i18n';
 import { useControlledState } from '@react-stately/utils';
@@ -160,7 +156,6 @@ const Stepper = ({
 }: StepperProps) => {
   const stringFormatter = useLocalizedStringFormatter(intlMessages);
   const classNames = useClassNames({ component: 'Stepper', variant, size });
-  // Picks the indicator's placement, since a hidden one can't be measured.
   const isSmallScreen = useSmallScreen();
 
   const items = Children.toArray(children).filter(
@@ -208,10 +203,8 @@ const Stepper = ({
     />
   );
 
-  const indicator = (placement: 'marker' | 'segment', isVisible: boolean) => (
-    <SharedElement
-      name={placement}
-      isVisible={isVisible}
+  const indicator = (placement: 'marker' | 'segment') => (
+    <span
       className={cn(
         // The marker's border is transparent, so cover it too.
         'absolute rounded-[inherit]',
@@ -224,127 +217,123 @@ const Stepper = ({
   );
 
   return (
-    <SharedElementTransition>
-      <nav
-        aria-label={ariaLabel ?? stringFormatter.format('progress')}
-        className={cn('flex items-center gap-3', classNames.root)}
-        data-hide-labels={hideLabels || undefined}
-      >
-        {/* Repeats what every step announces, so hidden from assistive tech. */}
-        {currentItem && (
-          <div className={cn('hidden', classNames.summary)}>
-            <span aria-hidden="true" className={classNames.count}>
-              {stringFormatter.format('stepPosition', {
-                current: currentIndex + 1,
-                total: items.length,
-              })}
-            </span>
-            <span
-              aria-hidden="true"
-              className={cn('hidden', classNames.currentLabel)}
-              data-state={currentState}
-            >
-              {/* Centred on the first line, however long the label wraps. */}
-              {currentState === 'error' && (
-                <span className="inline-flex h-lh shrink-0 items-center">
-                  <TriangleAlert />
-                </span>
-              )}
-              {/* Baseline-aligned, so the text, not the icon, sets the baseline. */}
-              <span className="self-baseline">
-                {currentItem.props.children}
-              </span>
-            </span>
-          </div>
-        )}
-        <ol role="list" className={classNames.container}>
-          {items.map((item, index) => {
-            const { id, children: label, href } = item.props;
-            const state = getState(id);
-            const position = stringFormatter.format('stepPosition', {
-              current: index + 1,
+    <nav
+      aria-label={ariaLabel ?? stringFormatter.format('progress')}
+      className={cn('flex items-center gap-3', classNames.root)}
+      data-hide-labels={hideLabels || undefined}
+    >
+      {/* Repeats what every step announces, so hidden from assistive tech. */}
+      {currentItem && (
+        <div className={cn('hidden', classNames.summary)}>
+          <span aria-hidden="true" className={classNames.count}>
+            {stringFormatter.format('stepPosition', {
+              current: currentIndex + 1,
               total: items.length,
-            });
-            // A disabled step that was done keeps its check, so say both.
-            const isLockedDone = state === 'disabled' && completed.has(id);
-            const stateText = (
-              isLockedDone ? (['completed', 'disabled'] as const) : [state]
-            )
-              .map(key => stringFormatter.format(STATE_MESSAGE[key]))
-              .join(', ');
-            // Not `state === 'current'`: a failed step can be current too.
-            const isCurrent = id === selectedKey;
-            // A disabled step keeps its dashed look, even when current.
-            const hasIndicator = isCurrent && state !== 'disabled';
+            })}
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn('hidden', classNames.currentLabel)}
+            data-state={currentState}
+          >
+            {/* Centred on the first line, however long the label wraps. */}
+            {currentState === 'error' && (
+              <span className="inline-flex h-lh shrink-0 items-center">
+                <TriangleAlert />
+              </span>
+            )}
+            {/* Baseline-aligned, so the text, not the icon, sets the baseline. */}
+            <span className="self-baseline">{currentItem.props.children}</span>
+          </span>
+        </div>
+      )}
+      <ol role="list" className={classNames.container}>
+        {items.map((item, index) => {
+          const { id, children: label, href } = item.props;
+          const state = getState(id);
+          const position = stringFormatter.format('stepPosition', {
+            current: index + 1,
+            total: items.length,
+          });
+          // A disabled step that was done keeps its check, so say both.
+          const isLockedDone = state === 'disabled' && completed.has(id);
+          const stateText = (
+            isLockedDone ? (['completed', 'disabled'] as const) : [state]
+          )
+            .map(key => stringFormatter.format(STATE_MESSAGE[key]))
+            .join(', ');
+          // Not `state === 'current'`: a failed step can be current too.
+          const isCurrent = id === selectedKey;
+          // A disabled step keeps its dashed look, even when current.
+          const hasIndicator = isCurrent && state !== 'disabled';
 
-            return (
-              <li
-                key={id}
-                className={classNames.item}
-                data-state={state}
-                data-current={isCurrent || undefined}
-                data-completed={
-                  (completed.has(id) && !disabled.has(id) && !errors.has(id)) ||
-                  undefined
-                }
+          return (
+            <li
+              key={id}
+              className={classNames.item}
+              data-state={state}
+              data-current={isCurrent || undefined}
+              data-completed={
+                (completed.has(id) && !disabled.has(id) && !errors.has(id)) ||
+                undefined
+              }
+            >
+              <StepContent
+                className={classNames.link}
+                isCurrent={isCurrent}
+                isSelectable={isSelectable(id)}
+                href={href}
+                onSelect={() => setSelectedKey(id)}
               >
-                <StepContent
-                  className={classNames.link}
-                  isCurrent={isCurrent}
-                  isSelectable={isSelectable(id)}
-                  href={href}
-                  onSelect={() => setSelectedKey(id)}
-                >
-                  <span className={cn('relative', classNames.marker)}>
-                    {indicator('marker', hasIndicator && !isSmallScreen)}
-                    {/* Positioned, so it paints above the indicator. */}
-                    <span aria-hidden="true" className="relative">
-                      {state === 'completed' || isLockedDone ? (
-                        <Check />
-                      ) : state === 'error' ? (
-                        <TriangleAlert />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                  </span>
-                  {hideLabels ? (
-                    <VisuallyHidden elementType="span">{label}</VisuallyHidden>
-                  ) : (
-                    <span className={classNames.label}>{label}</span>
-                  )}
-                  <VisuallyHidden elementType="span">
-                    {`${position}, ${stateText}`}
-                  </VisuallyHidden>
-                  {/* Inside the step, so tapping the segment activates it. */}
-                  <span
-                    aria-hidden="true"
-                    className={cn('relative hidden', classNames.segment)}
-                  >
-                    {progressFill}
-                    {indicator('segment', hasIndicator && isSmallScreen)}
-                    {/* Marks the failed step without relying on colour. The
-                          current one carries it on its label instead. */}
-                    {state === 'error' && !isCurrent && (
-                      <TriangleAlert className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2" />
+                <span className={cn('relative', classNames.marker)}>
+                  {hasIndicator && !isSmallScreen && indicator('marker')}
+                  {/* Positioned, so it paints above the indicator. */}
+                  <span aria-hidden="true" className="relative">
+                    {state === 'completed' || isLockedDone ? (
+                      <Check />
+                    ) : state === 'error' ? (
+                      <TriangleAlert />
+                    ) : (
+                      index + 1
                     )}
                   </span>
-                </StepContent>
-                {index < items.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    data-testid="stepper-connector"
-                    className={cn('relative', classNames.connector)}
-                  >
-                    {progressFill}
-                  </span>
+                </span>
+                {hideLabels ? (
+                  <VisuallyHidden elementType="span">{label}</VisuallyHidden>
+                ) : (
+                  <span className={classNames.label}>{label}</span>
                 )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-    </SharedElementTransition>
+                <VisuallyHidden elementType="span">
+                  {`${position}, ${stateText}`}
+                </VisuallyHidden>
+                {/* Inside the step, so tapping the segment activates it. */}
+                <span
+                  aria-hidden="true"
+                  className={cn('relative hidden', classNames.segment)}
+                >
+                  {progressFill}
+                  {hasIndicator && isSmallScreen && indicator('segment')}
+                  {/* Marks the failed step without relying on colour. The
+                          current one carries it on its label instead. */}
+                  {state === 'error' && !isCurrent && (
+                    <TriangleAlert className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2" />
+                  )}
+                </span>
+              </StepContent>
+              {index < items.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  data-testid="stepper-connector"
+                  className={cn('relative', classNames.connector)}
+                >
+                  {progressFill}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 };
 
