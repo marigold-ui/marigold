@@ -56,3 +56,15 @@ test('draws the chevron with a d attribute in both states', () => {
 
   expect(chevron()).toHaveAttribute('d', 'M 13 15 L 16 12 L 13 9');
 });
+
+test('only transitions when the user has not asked for reduced motion', () => {
+  render(<SidebarToggleIcon data-testid="icon" />);
+  const svg = screen.getByTestId('icon');
+  /* eslint-disable testing-library/no-node-access */
+  const guarded = svg.querySelectorAll('[class*="motion-safe:[transition:"]');
+  const unguarded = svg.querySelectorAll('[style*="transition"]');
+  /* eslint-enable testing-library/no-node-access */
+
+  expect(guarded).toHaveLength(3);
+  expect(unguarded).toHaveLength(0);
+});

@@ -420,3 +420,23 @@ export const Stepper: ThemeComponent<'Stepper'> = {
     ).toContain('compact layout');
   });
 });
+
+describe('v19 Tabs indicator', () => {
+  const V18_TABS = `import { cva, ThemeComponent } from '@marigold/system';
+
+export const Tabs: ThemeComponent<'Tabs'> = {
+    tabIndicator: cva({ base: 'absolute inset-x-0 bottom-0 h-0.5' }),
+};
+`;
+
+  test('reports the transition the theme has to add', () => {
+    const result = reportStructure(v19).apply(V18_TABS);
+
+    expect(result.kind).toBe('unchanged');
+    expect(
+      (result as Extract<CodemodOutcome, { kind: 'unchanged' }>).warnings[0]
+    ).toContain(
+      'transition-[translate,width] duration-250 ease-[cubic-bezier(0.165,0.84,0.44,1)] motion-reduce:transition-none'
+    );
+  });
+});

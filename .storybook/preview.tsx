@@ -16,7 +16,8 @@ if (isChromatic) {
 
   // RAC's Sheet slides in with a JS smooth scroll that the `prefersReducedMotion`
   // parameter below doesn't stop, so a tray is captured below the screen. Forcing
-  // the query makes it jump into place. Only RAC's Sheet asks for this exact query.
+  // the query makes it jump into place. The ActionBar's width animation asks for it
+  // too, and is captured at its final width.
   const matchMedia = window.matchMedia.bind(window);
   window.matchMedia = query => {
     const list = matchMedia(query);

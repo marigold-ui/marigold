@@ -76,7 +76,6 @@
     "@react-types/grid": "~3.3.0",
     "@react-types/shared": "^3.37.1",
     "@react-types/table": "~3.13.0",
-    "motion": "12.43.0",
     "react-aria-components": "^1.23.0"
   },
   "peerDependencies": {

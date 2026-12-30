@@ -12,10 +12,6 @@
       "packages": [
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -29,8 +25,7 @@
         "IconButton",
         "icons",
         "intl",
-        "lazyMotion",
-        "motionFeatures"
+        "utils"
       ],
       "system": [
         "defaultTheme",
@@ -42,10 +37,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1324,10 +1315,6 @@
       "packages": [
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1734,10 +1721,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1794,14 +1777,7 @@
       "packages": ["clsx", "cva", "tailwind-merge"]
     },
     "Stepper": {
-      "components": [
-        "Stepper",
-        "icons",
-        "intl",
-        "lazyMotion",
-        "motionFeatures",
-        "motionTransitions"
-      ],
+      "components": ["Stepper", "icons", "intl"],
       "system": [
         "defaultTheme",
         "hooks/resolveScreens",
@@ -1814,10 +1790,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1884,10 +1856,6 @@
         "@internationalized/string",
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",
@@ -1896,13 +1864,7 @@
       ]
     },
     "Tabs": {
-      "components": [
-        "Tabs",
-        "lazyMotion",
-        "motionFeatures",
-        "motionTransitions",
-        "utils"
-      ],
+      "components": ["Tabs", "utils"],
       "system": [
         "defaultTheme",
         "hooks/useClassNames",
@@ -1912,10 +1874,6 @@
       "packages": [
         "clsx",
         "cva",
-        "framer-motion",
-        "motion",
-        "motion-dom",
-        "motion-utils",
         "react-aria",
         "react-aria-components",
         "react-stately",

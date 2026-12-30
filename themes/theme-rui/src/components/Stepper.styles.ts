@@ -62,7 +62,7 @@ export const Stepper: ThemeComponent<'Stepper'> = {
       'in-data-[state=disabled]:text-disabled in-data-[state=disabled]:border-control-edge-disabled in-data-[state=disabled]:border-dashed',
       'in-data-[state=completed]:bg-primary in-data-[state=completed]:text-primary-foreground in-data-[state=completed]:border-transparent',
       'in-data-[state=current]:text-foreground',
-      // The outline comes from `currentIndicator`, which glides between steps.
+      // The outline comes from `currentIndicator`, which moves between steps.
       // A disabled step keeps its dashed look, even when current.
       'in-data-current:not-in-data-[state=disabled]:border-transparent',
       // A failed step that is current keeps the current outline.

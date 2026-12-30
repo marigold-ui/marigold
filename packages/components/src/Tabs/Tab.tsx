@@ -1,8 +1,7 @@
-import * as m from 'motion/react-m';
 import type RAC from 'react-aria-components';
+import { SelectionIndicator } from 'react-aria-components/SelectionIndicator';
 import { Tab as RACTab } from 'react-aria-components/Tabs';
 import { cn } from '@marigold/system';
-import { INDICATOR_TRANSITION } from '../motionTransitions';
 import { useTabContext } from './Context';
 
 // Props
@@ -49,14 +48,10 @@ const Tab = (props: TabProps) => {
           {/* Internal check to support both functional and static children */}
           {typeof content === 'function' ? content(renderProps) : content}
 
-          {renderProps.isSelected && (
-            <m.span
-              data-testid="tab-indicator"
-              className={cn('rounded-none', classNames.tabIndicator)}
-              transition={INDICATOR_TRANSITION}
-              layoutId={'tab-indicator'}
-            />
-          )}
+          <SelectionIndicator
+            data-testid="tab-indicator"
+            className={cn('rounded-none', classNames.tabIndicator)}
+          />
         </>
       )}
     </RACTab>

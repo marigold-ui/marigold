@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig, mergeConfig } from 'vitest/config';
+import type { BrowserCommandContext } from 'vitest/node';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import configShared, {
@@ -65,6 +66,12 @@ export default mergeConfig(
                   viewport: { width: 1280, height: 720 },
                 },
               ],
+              commands: {
+                emulateReducedMotion: (
+                  { page }: BrowserCommandContext,
+                  reducedMotion: 'reduce' | null
+                ) => page.emulateMedia({ reducedMotion }),
+              },
             },
           },
         },

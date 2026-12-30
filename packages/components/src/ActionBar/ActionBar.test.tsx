@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
+import { nextFrames } from '../test.utils';
 import {
   Basic,
   CardGridInScrollable,
@@ -35,6 +36,15 @@ test('renders ActionBar with "all" selected', () => {
   render(<Basic.Component selectedItemCount="all" />);
 
   expect(screen.getByText('All items selected')).toBeInTheDocument();
+});
+
+test('keeps the actions at full width while the bar grows', () => {
+  const { rerender } = render(<Basic.Component />);
+  const toolbar = screen.getByRole('toolbar', { name: /bulk actions/i });
+
+  rerender(<Basic.Component selectedItemCount="all" />);
+
+  expect(toolbar.scrollWidth).toBe(toolbar.clientWidth);
 });
 
 test('hides ActionBar when selectedItemCount is 0', () => {
@@ -341,16 +351,11 @@ const getTableContainer = () => screen.getByRole('grid').parentElement!;
 // The gap the Table keeps between its last row and the bar.
 const GAP = 8;
 
-const nextFrame = () =>
-  new Promise(resolve =>
-    requestAnimationFrame(() => requestAnimationFrame(resolve))
-  );
-
 // The room slides open and closed, so measure once it has stopped moving.
 const waitForStableHeight = (el: HTMLElement) =>
   waitFor(async () => {
     const height = el.offsetHeight;
-    await nextFrame();
+    await nextFrames();
     expect(el.offsetHeight).toBe(height);
   });
 
@@ -403,7 +408,7 @@ test('keeps the last row clear of the ActionBar at the end of the scroll contain
   const scroller = getScroller(getBar(toolbar));
 
   scroller.scrollTop = scroller.scrollHeight;
-  await nextFrame();
+  await nextFrames();
 
   const lastRow = screen.getAllByRole('row').at(-1)!;
 
@@ -426,7 +431,7 @@ test('scrolls a focused row clear of the pinned ActionBar', async () => {
 
   for (let i = 0; i < 12; i++) {
     await user.keyboard('{ArrowDown}');
-    await nextFrame();
+    await nextFrames();
 
     // eslint-disable-next-line testing-library/no-node-access
     const row = document.activeElement!.closest('[role="row"]')!;
@@ -450,7 +455,7 @@ test.each([
 
     for (let i = 0; i < 15; i++) {
       await user.keyboard('{ArrowDown}');
-      await nextFrame();
+      await nextFrames();
 
       // eslint-disable-next-line testing-library/no-node-access
       const row = document.activeElement!.closest('[role="row"]')!;
@@ -469,11 +474,11 @@ test('leaves the content after the ActionBar where it is', async () => {
   await waitForBarToSettle();
   const field = screen.getByRole('textbox', { name: 'Note' });
   field.scrollIntoView({ block: 'center' });
-  await nextFrame();
+  await nextFrames();
   const scrollY = window.scrollY;
 
   await user.click(field);
-  await nextFrame();
+  await nextFrames();
 
   expect(field).toHaveFocus();
   expect(window.scrollY).toBe(scrollY);
@@ -503,7 +508,7 @@ test('scrolls the focused row clear when its selection brings up the ActionBar',
 
   await user.keyboard('[Space]');
   const toolbar = await waitForBarToSettle();
-  await nextFrame();
+  await nextFrames();
 
   expect(row).toHaveAttribute('aria-selected', 'true');
   expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
@@ -520,7 +525,7 @@ test('scrolls a focused control in a card grid clear of the ActionBar', async ()
 
   for (let i = 0; i < 15; i++) {
     await user.tab();
-    await nextFrame();
+    await nextFrames();
 
     // eslint-disable-next-line testing-library/no-node-access
     const label = (document.activeElement as HTMLInputElement).labels![0];
