@@ -701,6 +701,8 @@
  * Both axes at once, for a scroller with any content. The fades are cut out of
  * an unclipped mask, so an outline around the box survives (not in Safari). An
  * edge that holds something sticky stays solid: that part does not scroll away.
+ * So does a scrollbar that takes up space, once the component sets its size. One
+ * that floats over the content fades with it.
  */
 @utility ui-scroll-mask {
   --sc-mask-width: 3rem;
@@ -711,6 +713,8 @@
   --sc-fade-end: 1;
   --sc-start: left;
   --sc-end: right;
+  --scrollbar-width: 0px;
+  --scrollbar-height: 0px;
 
   /* Keeps a focused item clear of the fade. */
   scroll-padding: min(var(--sc-mask-width), 25%);
@@ -740,16 +744,20 @@
       linear-gradient(to var(--sc-start), #000, transparent);
     mask-size:
       auto,
-      100% min(var(--sc-mask-top) * var(--sc-fade-top), 25%),
-      100% min(var(--sc-mask-bottom) * var(--sc-fade-bottom), 25%),
-      min(var(--sc-mask-left) * var(--sc-fade-start), 25%) 100%,
-      min(var(--sc-mask-right) * var(--sc-fade-end), 25%) 100%;
+      calc(100% - var(--scrollbar-width))
+        min(var(--sc-mask-top) * var(--sc-fade-top), 25%),
+      calc(100% - var(--scrollbar-width))
+        min(var(--sc-mask-bottom) * var(--sc-fade-bottom), 25%),
+      min(var(--sc-mask-left) * var(--sc-fade-start), 25%)
+        calc(100% - var(--scrollbar-height)),
+      min(var(--sc-mask-right) * var(--sc-fade-end), 25%)
+        calc(100% - var(--scrollbar-height));
     mask-position:
       0 0,
-      top,
-      bottom,
-      var(--sc-start),
-      var(--sc-end);
+      var(--sc-start) 0 top 0,
+      var(--sc-start) 0 bottom var(--scrollbar-height),
+      var(--sc-start) 0 top 0,
+      var(--sc-end) var(--scrollbar-width) top 0;
     mask-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
     mask-clip: no-clip;
     mask-composite: subtract, add, add, add, add;

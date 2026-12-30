@@ -186,8 +186,35 @@ Edges.test(
   }
 );
 
+// The browser the tests run in may float its scrollbars, so the room they take
+// is set by hand.
+const reserveScrollbars = (scroller: HTMLElement) => {
+  scroller.style.setProperty('--scrollbar-width', '15px');
+  scroller.style.setProperty('--scrollbar-height', '12px');
+};
+
+const maskLayers = (scroller: HTMLElement) => {
+  const { maskPosition, maskSize } = getComputedStyle(scroller);
+  const [, top, bottom, start, end] = maskPosition.split(', ');
+  const sizes = maskSize.split(/, (?![^(]*\))/).slice(1);
+
+  return { position: { top, bottom, start, end }, sizes };
+};
+
+Edges.test('Leaves the scrollbars out of the fade', async ({ canvas }) => {
+  const scroller = canvas.getByRole('region');
+
+  reserveScrollbars(scroller);
+
+  const { position, sizes } = maskLayers(scroller);
+  expect(position.bottom).toBe('0px calc(100% - 12px)');
+  expect(position.end).toBe('calc(100% - 15px) 0px');
+  expect(sizes[0]).toMatch(/^calc\(100% - 15px\)/);
+  expect(sizes[3]).toMatch(/calc\(100% - 12px\)$/);
+});
+
 Edges.test(
-  'Fades the end on the left in right-to-left',
+  'Mirrors the fades and the scrollbar in right-to-left',
   {
     decorators: [
       Story => (
@@ -200,13 +227,11 @@ Edges.test(
   async ({ canvas }) => {
     const scroller = canvas.getByRole('region');
 
-    await waitFor(() =>
-      expect(fadedEdges(scroller)).toEqual(['bottom', 'end'])
-    );
+    reserveScrollbars(scroller);
 
-    expect(getComputedStyle(scroller).maskPosition.split(', ').at(-1)).toMatch(
-      /^(left|0%)/
-    );
+    const { position } = maskLayers(scroller);
+    expect(position.start).toBe('100% 0px');
+    expect(position.end).toBe('15px 0px');
   }
 );
 

@@ -3,6 +3,10 @@ import { ThemeProvider, defaultTheme } from '@marigold/system';
 import { Scrollable } from './Scrollable';
 import { Basic } from './Scrollable.stories';
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 test('should be rendered', () => {
   render(
     <Basic.Component data-testid="scroll">
@@ -56,4 +60,17 @@ test('renders without a fade when the theme has no Scrollable styles', () => {
   expect(screen.getByRole('region').className).toMatchInlineSnapshot(
     `"sticky h-(--height) w-(--width) overflow-auto overscroll-auto"`
   );
+});
+
+test('tells the theme how much room the scrollbars take', () => {
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200);
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(185);
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(88);
+
+  render(<Scrollable role="region" aria-label="Scroll area" />);
+
+  const { style } = screen.getByRole('region');
+  expect(style.getPropertyValue('--scrollbar-width')).toBe('15px');
+  expect(style.getPropertyValue('--scrollbar-height')).toBe('12px');
 });
