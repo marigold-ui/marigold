@@ -600,15 +600,25 @@
 @utility ui-scroll-mask-x {
   --sc-mask-width: 2.5rem;
   --sc-scroll-buffer: 1.5rem;
+  --sc-fade-start: 1;
+  --sc-fade-end: 1;
 
   overflow-x: auto;
+
+  /* Sticky columns do not scroll away, `ui-sticky-edge` fades next to them. */
+  &:has([data-sticky='start']) {
+    --sc-fade-start: 0;
+  }
+  &:has([data-sticky='end']) {
+    --sc-fade-end: 0;
+  }
 
   @supports (animation-timeline: scroll()) {
     --sc-mask: linear-gradient(
       to right,
       transparent 0,
-      #000 var(--sc-mask-left),
-      #000 calc(100% - var(--sc-mask-right)),
+      #000 calc(var(--sc-mask-left) * var(--sc-fade-start)),
+      #000 calc(100% - var(--sc-mask-right) * var(--sc-fade-end)),
       transparent 100%
     );
     -webkit-mask-image: var(--sc-mask);
@@ -796,10 +806,12 @@
  * be positioned (sticky is), because a collapsed table border stays behind when
  * the cell sticks.
  *
- * A hairline like `ui-scroll-edge`, faded in only while content sits under the
- * column, read off the nearest scroll container. A table that fits has nothing
- * to scroll, so its timeline is inactive and nothing shows. Without
- * scroll-driven animations the hairline stays on, which is never wrong.
+ * A hairline like `ui-scroll-edge` with a fade next to it in the cell's own
+ * background, so the content dissolves before it slides under the column. Both
+ * show only while something sits under it, read off the nearest scroll
+ * container. A table that fits has nothing to scroll, so its timeline is
+ * inactive and nothing shows. Without scroll-driven animations the hairline
+ * alone stays on, which is never wrong.
  * Scroll-linked, so not gated by `prefers-reduced-motion`.
  */
 @utility ui-sticky-edge {
@@ -808,8 +820,6 @@
     content: '';
     position: absolute;
     inset-block: 0;
-    width: 1px;
-    background: var(--color-border);
     pointer-events: none;
   }
   &[data-sticky='start']::after {
@@ -819,13 +829,35 @@
     inset-inline-end: 100%;
   }
 
+  @supports not (animation-timeline: scroll()) {
+    &[data-sticky]::after {
+      width: 1px;
+      background: var(--color-border);
+    }
+  }
+
   @supports (animation-timeline: scroll()) {
     &[data-sticky]::after {
       /* Hidden unless the animation shows it, so nothing shows without scrolling. */
       opacity: 0;
+      width: 2rem;
+      background: inherit;
+      mask-image: linear-gradient(to var(--sc-fade-to), #000 1px, transparent);
       animation: fade-in linear both;
       animation-timeline: scroll(nearest inline);
       animation-range: 0 1.5rem;
+    }
+    &[data-sticky='start']::after {
+      border-inline-start: 1px solid var(--color-border);
+    }
+    &[data-sticky='end']::after {
+      border-inline-end: 1px solid var(--color-border);
+    }
+    &:is([data-sticky='start']:dir(ltr), [data-sticky='end']:dir(rtl)) {
+      --sc-fade-to: right;
+    }
+    &:is([data-sticky='end']:dir(ltr), [data-sticky='start']:dir(rtl)) {
+      --sc-fade-to: left;
     }
     &[data-sticky='end']::after {
       animation-direction: reverse;

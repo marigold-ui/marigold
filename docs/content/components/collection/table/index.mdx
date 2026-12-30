@@ -128,7 +128,7 @@ Avoid tables on phones. A table that only reads with sideways scrolling is the w
 - **[`<ListView>`](/components/collection/listview)** when the records are scanned quickly and acted on one at a time.
 - **Fewer columns**, with the secondary values moved to a detail view, when the data really is tabular.
 
-Where a table is still the right choice on a small screen, it scrolls sideways inside its container, at the cost described under [Column widths](#column-widths). While it scrolls, the edge that still has columns behind it fades out, so the hidden columns are visible as hidden rather than absent. The native scrollbar stays on either way. The fade needs CSS scroll-driven animations, and without them the scrollbar is the only cue.
+Where a table is still the right choice on a small screen, it scrolls sideways inside its container, at the cost described under [Column widths](#column-widths). While it scrolls, the edge that still has columns behind it fades out, or the content next to a [sticky column](#sticky-columns) at that edge, so the hidden columns are visible as hidden rather than absent. The native scrollbar stays on either way. The fade needs CSS scroll-driven animations, and without them the scrollbar is the only cue.
 
 ### Selecting rows
 
@@ -488,7 +488,7 @@ Some tables are wider than the space they get, like a price list with one column
 
 Set `sticky="start"` on the first column to keep the row's label in view. The selection checkbox and the drag handle stick together with it. Set `sticky="end"` on the last column to keep row actions within reach, so users can act on a row without scrolling to the end first. For tables that scroll in both directions, add `sticky` to `Table.Header` too: the column labels and the row labels then both stay in view.
 
-Give a sticky column a fixed `width` rather than a fraction. A fraction grows with the table, and a sticky column that grows leaves less room for the columns that scroll. While users scroll, a thin line marks each edge that has content passing under it, and it disappears once nothing is hidden there anymore. Arrow keys move through sticky and scrolling cells in the same order as before, and a cell that receives focus scrolls into view next to the sticky columns, never under them.
+Give a sticky column a fixed `width` rather than a fraction. A fraction grows with the table, and a sticky column that grows leaves less room for the columns that scroll. A thin line marks each sticky column that has content hidden under it, and the content fades out next to that line. Both show before anyone scrolls and disappear once nothing is hidden there anymore. Arrow keys move through sticky and scrolling cells in the same order as before, and a cell that receives focus scrolls into view next to the sticky columns, never under them.
 
 On small screens, sticky columns keep their width while the space around them shrinks, so every pixel they take is missing from the part that scrolls. At 320px, a 128px label column and the selection checkbox already use half the width, which leaves room for about one more column at a time. If users have to scroll through most columns on a phone anyway, consider whether a table is the right component there, see [Alternative components](#alternative-components).
 
