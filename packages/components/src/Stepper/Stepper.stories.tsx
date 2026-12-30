@@ -960,6 +960,9 @@ export const ResaleFlowSmallScreen = meta.story({
     const [index, setIndex] = useState(0);
     const [completed, setCompleted] = useState<Key[]>([]);
     const isLast = index === RESALE_STEPS.length - 1;
+    const reachable = RESALE_STEPS.slice(0, completed.length + 1).map(
+      step => step.id
+    );
     const goTo = (key: Key) =>
       setIndex(RESALE_STEPS.findIndex(step => step.id === key));
     const advance = () => {
@@ -977,6 +980,7 @@ export const ResaleFlowSmallScreen = meta.story({
           {...args}
           selectedKey={RESALE_STEPS[index].id}
           completedKeys={completed}
+          selectableKeys={reachable}
           onSelectionChange={goTo}
         >
           {RESALE_STEPS.map(step => (
@@ -1022,5 +1026,19 @@ ResaleFlowSmallScreen.test(
         canvas.getByRole('heading', { name: 'Set your price' })
       ).toBeInTheDocument();
     });
+  }
+);
+
+ResaleFlowSmallScreen.test(
+  'returns to a step already reached from the stepper itself',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Tickets/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Price/ }));
+
+    await expect(
+      canvas.getByRole('heading', { name: 'Set your price' })
+    ).toBeInTheDocument();
   }
 );
