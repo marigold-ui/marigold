@@ -51,6 +51,8 @@ export default () => {
   const [placed, setPlaced] = useState(false);
   const isLast = index === STEPS.length - 1;
 
+  const reachable = STEPS.slice(0, completed.length + 1).map(step => step.id);
+
   const advance = () => {
     // Ignore a second press instead of disabling the focused button.
     if (placed) return;
@@ -67,7 +69,7 @@ export default () => {
         aria-label="Order progress"
         selectedKey={STEPS[index].id}
         completedKeys={completed}
-        selectableKeys={placed ? [] : undefined}
+        selectableKeys={placed ? [] : reachable}
         onSelectionChange={key =>
           setIndex(STEPS.findIndex(step => step.id === key))
         }
