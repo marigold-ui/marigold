@@ -1,0 +1,36 @@
+name: changeset guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches: [main, 'v*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changeset:
+    name: Check changeset
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-changeset') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+      - name: Assert a changeset for changed package source
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- \
+            ':(glob)packages/*/src/**' ':(glob)themes/*/src/**' \
+            ':(exclude)*.stories.*' ':(exclude)*.test.*')
+          added=$(git diff --name-only --no-renames --diff-filter=A HEAD^1 HEAD -- \
+            ':(glob).changeset/*.md')
+
+          if [ -n "$changed" ] && [ -z "$added" ]; then
+            echo "::error::Published package source changed without a changeset. Run 'pnpm changeset', or add the 'no-changeset' label if nothing needs a release."
+            echo "$changed"
+            exit 1
+          fi

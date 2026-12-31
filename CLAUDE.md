@@ -66,8 +66,9 @@ For a change to a published package (`components`, `system`, `icons`, `theme-rui
    and story tests pass.
 3. Stories are updated, tagged `component-test` where they carry tests.
 4. The docs page is updated when consumers can see the change.
-5. A changeset exists for every published package touched. **No CI check enforces this**, so a
-   missing one ships nothing.
+5. A changeset exists for every published package touched. CI fails a PR that changes package
+   source and adds none, unless it carries the `no-changeset` label. It does not check that the
+   changeset names every package, and a package left out ships nothing.
 6. Keyboard use, accessible names and focus are checked by hand or asserted in a test. The
    automated a11y pass reports but does not fail.
 
