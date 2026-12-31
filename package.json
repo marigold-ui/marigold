@@ -53,7 +53,7 @@
     "storybook": "^10.6.3",
     "storybook-addon-test-codegen": "3.0.4",
     "tailwindcss": "4.3.5",
-    "turbo": "2.11.14",
+    "turbo": "2.11.17",
     "typescript": "6.0.3",
     "vite": "8.4.2",
     "vitest": "4.1.12",
