@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { theme } from '@marigold/theme-rui';
@@ -304,5 +304,247 @@ describe('mobile view', () => {
 
     // eslint-disable-next-line testing-library/no-node-access
     expect(dialog.closest('[aria-hidden="true"]')).toBeNull();
+  });
+
+  test('can be reached with Tab (DST-2078)', async () => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+
+    await user.tab();
+
+    expect(screen.getByRole('button')).toHaveFocus();
+  });
+
+  test.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('opens with %s and gives focus back on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    const input = await screen.findByRole('combobox');
+    await waitFor(() => expect(input).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  // The arrow keys toggle the field's own open state in React Aria, which is not
+  // the tray's. Without the tray following, the button says it is expanded while
+  // nothing is open.
+  test.each([
+    ['ArrowDown', '{ArrowDown}'],
+    ['ArrowUp', '{ArrowUp}'],
+  ])('opens with %s and is collapsed again on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    const input = await screen.findByRole('combobox');
+    await waitFor(() => expect(input).toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('stays out of the tab order when disabled', async () => {
+    renderWithOverlay(<Basic.Component label="Label" disabled />);
+
+    await user.tab();
+
+    expect(screen.getByRole('button')).toBeDisabled();
+    expect(screen.getByRole('button')).not.toHaveFocus();
+  });
+
+  test('is named by the selected value and the label', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="Harry Potter" />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Harry Potter Label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is named by the placeholder and the label without a selection', () => {
+    renderWithOverlay(<Basic.Component label="Label" placeholder="Pick one" />);
+
+    expect(
+      screen.getByRole('button', { name: 'Pick one Label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is named by the selected value and the aria-label', () => {
+    renderWithOverlay(
+      <Basic.Component
+        label={undefined}
+        aria-label="Hidden label"
+        defaultSelectedKey="Harry Potter"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Harry Potter Hidden label' })
+    ).toBeInTheDocument();
+  });
+
+  test('is described by the description', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" description="Some help" />
+    );
+
+    expect(screen.getByRole('button')).toHaveAccessibleDescription('Some help');
+  });
+
+  test('is described by the error message', () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" error errorMessage="Something is wrong" />
+    );
+
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(
+      'Something is wrong'
+    );
+  });
+
+  test.each([
+    ['defaultValue', { defaultValue: 'My own place' }],
+    ['value', { value: 'My own place' }],
+  ])('shows text set with `%s`', (_, props) => {
+    renderWithOverlay(
+      <Basic.Component label="Label" placeholder="Pick one" {...props} />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'My own place Label' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Pick one')).not.toBeInTheDocument();
+  });
+
+  test('shows prefilled text that matches an option', () => {
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        placeholder="Pick one"
+        defaultValue="Star Wars"
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Star Wars Label' })
+    ).toBeInTheDocument();
+  });
+
+  test('shows typed text after closing the tray', async () => {
+    renderWithOverlay(<Basic.Component label="Label" placeholder="Pick one" />);
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), 'My own place');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(trigger).toHaveAccessibleName('My own place Label')
+    );
+  });
+
+  test('shows the placeholder again when the text is cleared', async () => {
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        placeholder="Pick one"
+        defaultValue="My own place"
+      />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.clear(await screen.findByRole('combobox'));
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() => expect(trigger).toHaveAccessibleName('Pick one Label'));
+  });
+
+  test('keeps the edited text of a selected option', async () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="Star Wars" />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), ' 2');
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    expect(trigger).toHaveAccessibleName('Star Wars 2 Label');
+  });
+
+  test('goes back to the selected option on Escape', async () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="Star Wars" />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), ' 2');
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+    expect(trigger).toHaveAccessibleName('Star Wars Label');
+  });
+
+  test('keeps the option selected on Escape', async () => {
+    renderWithOverlay(
+      <Basic.Component label="Label" defaultSelectedKey="Star Wars" />
+    );
+    const trigger = screen.getByRole('button');
+    await user.click(trigger);
+    await user.type(await screen.findByRole('combobox'), ' 2');
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+
+    await user.click(trigger);
+
+    expect(
+      await screen.findByRole('option', { name: 'Star Wars' })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('validates the text when the tray closes', async () => {
+    renderWithOverlay(
+      <Basic.Component
+        label="Label"
+        description={undefined}
+        errorMessage="Enter a title"
+        defaultValue="Star Wars"
+        required
+      />
+    );
+    const trigger = screen.getByRole('button');
+
+    await user.click(trigger);
+    await user.clear(await screen.findByRole('combobox'));
+
+    expect(trigger).not.toHaveAccessibleDescription('Enter a title');
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    await waitFor(() =>
+      expect(trigger).toHaveAccessibleDescription('Enter a title')
+    );
   });
 });

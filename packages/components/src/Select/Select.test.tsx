@@ -2,7 +2,11 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RefObject } from 'react';
 import { Badge } from '../Badge/Badge';
-import { mockMatchMedia, renderWithOverlay } from '../test.utils';
+import {
+  mockMatchMedia,
+  renderWithOverlay,
+  smallScreenQuery,
+} from '../test.utils';
 import { Basic, MultiSelectSummary, WithRenderValue } from './Select.stories';
 
 const user = userEvent.setup();
@@ -178,4 +182,36 @@ test('describes the trigger by its label addon', () => {
   expect(
     screen.getByRole('button', { name: /Team/ })
   ).toHaveAccessibleDescription(/Master/);
+});
+
+describe('mobile view', () => {
+  beforeEach(() => {
+    window.matchMedia = mockMatchMedia([smallScreenQuery]);
+  });
+
+  afterEach(() => {
+    window.matchMedia = mockMatchMedia([]);
+  });
+
+  test.each([
+    ['ArrowDown', '{ArrowDown}'],
+    ['ArrowUp', '{ArrowUp}'],
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('opens with %s and is collapsed again on close', async (_, key) => {
+    renderWithOverlay(<Basic.Component label="Label" />);
+    const trigger = screen.getByRole('button');
+
+    await user.tab();
+    await user.keyboard(key);
+
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(trigger).not.toHaveFocus());
+
+    await user.keyboard('{Escape}');
+
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
 });
