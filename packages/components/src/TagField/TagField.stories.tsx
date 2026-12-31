@@ -10,6 +10,10 @@ import { TagField } from './TagField';
 const meta = preview.meta({
   title: 'Components/TagField',
   component: TagField,
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

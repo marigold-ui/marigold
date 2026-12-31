@@ -7,6 +7,15 @@ import { ListBox } from './ListBox';
 const meta = preview.meta({
   title: 'Components/ListBox',
   parameters: {
+    // Known violations: DST-2093, DST-2099
+    a11y: {
+      config: {
+        rules: [
+          { id: 'label-content-name-mismatch', enabled: false },
+          { id: 'aria-input-field-name', enabled: false },
+        ],
+      },
+    },
     surface: false,
   },
 });

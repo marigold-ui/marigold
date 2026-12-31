@@ -69,7 +69,7 @@ For a change to a published package (`components`, `system`, `icons`, `theme-rui
 5. A changeset exists for every published package touched. **No CI check enforces this**, so a
    missing one ships nothing.
 6. Keyboard use, accessible names and focus are checked by hand or asserted in a test. The
-   automated a11y pass reports but does not fail.
+   axe check in the story tests fails on a violation, but covers neither keyboard use nor focus.
 
 Commits and PR titles: `<type>(DST-1234): description`, with `feat`, `fix`, `chore`, `docs`,
 `refactor`, `test`, `style` (a visual change, not formatting), `perf`, `build`, `ci`, `revert`.

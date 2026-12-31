@@ -19,6 +19,14 @@ const smallScreenQuery = `(width < ${theme.screens?.sm})`;
 const meta = preview.meta({
   title: 'Components/DatePicker',
   component: DatePicker,
+  parameters: {
+    // Known violations: DST-2093
+    a11y: {
+      config: {
+        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+      },
+    },
+  },
   argTypes: {
     disabled: {
       control: {

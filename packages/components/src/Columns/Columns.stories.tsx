@@ -15,6 +15,15 @@ const meta = preview.meta({
   title: 'Components/Columns',
   component: Columns,
   parameters: {
+    // Known violations: DST-2094, DST-2099
+    a11y: {
+      config: {
+        rules: [
+          { id: 'scrollable-region-focusable', enabled: false },
+          { id: 'label', enabled: false },
+        ],
+      },
+    },
     surface: false,
   },
   argTypes: {

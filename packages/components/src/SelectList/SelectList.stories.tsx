@@ -72,6 +72,10 @@ const paddingArgType = (
 const meta = preview.meta({
   title: 'Components/SelectList',
   component: SelectList,
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   argTypes: {
     selectionMode: {
       control: { type: 'select' },

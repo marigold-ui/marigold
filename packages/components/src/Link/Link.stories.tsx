@@ -8,6 +8,12 @@ const meta = preview.meta({
   title: 'Components/Link',
   component: Link,
   parameters: {
+    // Known violations: DST-2093
+    a11y: {
+      config: {
+        rules: [{ id: 'label-content-name-mismatch', enabled: false }],
+      },
+    },
     surface: 'both',
   },
   argTypes: {

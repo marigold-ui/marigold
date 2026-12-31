@@ -20,6 +20,17 @@ import { Menu } from './Menu';
 const meta = preview.meta({
   title: 'Components/Menu',
   component: Menu,
+  parameters: {
+    // Known violations: DST-2093, DST-2099
+    a11y: {
+      config: {
+        rules: [
+          { id: 'label-content-name-mismatch', enabled: false },
+          { id: 'button-name', enabled: false },
+        ],
+      },
+    },
+  },
   decorators: [
     Story => (
       <div id="storybook-root">

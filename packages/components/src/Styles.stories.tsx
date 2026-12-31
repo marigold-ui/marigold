@@ -26,6 +26,10 @@ import { borderOf, controlIcon, selectionMark } from './control.utils';
 
 const meta = preview.meta({
   title: 'Styles/RUI',
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
 });
 
 const Base = ({

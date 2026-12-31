@@ -16,6 +16,10 @@ import { Stepper } from './Stepper';
 const meta = preview.meta({
   title: 'Components/Stepper',
   component: Stepper,
+  parameters: {
+    // Known violations: DST-2092
+    a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
+  },
   argTypes: {
     variant: {
       control: 'radio',

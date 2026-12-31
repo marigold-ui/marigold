@@ -14,7 +14,15 @@ import { Tray } from './Tray';
 
 const meta = preview.meta({
   title: 'Components/Tray',
-  parameters: { surface: false },
+  parameters: {
+    // Known violations: DST-2094
+    a11y: {
+      config: {
+        rules: [{ id: 'scrollable-region-focusable', enabled: false }],
+      },
+    },
+    surface: false,
+  },
   component: Tray,
   decorators: [
     Story => (
