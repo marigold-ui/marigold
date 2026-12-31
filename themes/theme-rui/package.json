@@ -81,7 +81,7 @@
     "postcss-cli": "12.0.0",
     "postcss-prefix-selector": "2.2.1",
     "tailwindcss": "4.3.5",
-    "tsdown": "0.23.10",
+    "tsdown": "0.23.12",
     "typescript": "6.0.3"
   },
   "dependencies": {
