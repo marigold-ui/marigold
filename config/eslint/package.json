@@ -35,7 +35,7 @@
     "eslint-plugin-prettier": "5.5.7",
     "eslint-plugin-react-hooks": "^7.0.0",
     "eslint-plugin-testing-library": "7.16.3",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "prettier": "3.10.2"
   },
   "peerDependencies": {
