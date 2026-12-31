@@ -164,6 +164,9 @@ export const Table: ThemeComponent<'Table'> = {
       // outline: sticky cells sit above the row and would cover an outline.
       'group-focus-visible/row:not-data-sticky:relative',
       'group-focus-visible/row:before:absolute group-focus-visible/row:before:inset-0 group-focus-visible/row:before:pointer-events-none group-focus-visible/row:before:border-y-2 group-focus-visible/row:before:border-ring',
+      // Keeps the fade next to a sticky cell off that ring. Not `after:`, which
+      // would give every cell in the row a pseudo-element.
+      'group-focus-visible/row:[&::after]:inset-y-0.5!',
       'first:group-focus-visible/row:before:border-s-2 last:group-focus-visible/row:before:border-e-2',
       'ui-sticky-edge',
     ],
@@ -289,6 +292,8 @@ export const Table: ThemeComponent<'Table'> = {
   container: cva({
     base: [
       'ui-scroll-mask-x ui-scrollbar',
+      // Keeps a focused cell clear of the fade, at the edge or next to a sticky column.
+      'scroll-px-(--sc-mask-width)',
       // The edge fade minus the ActionBar's own `px-6`.
       'supports-[animation-timeline:scroll()]:[--table-actionbar-inset:calc(var(--sc-mask-width)---spacing(6))]',
       '[&_[data-actionbar]]:gap-4',

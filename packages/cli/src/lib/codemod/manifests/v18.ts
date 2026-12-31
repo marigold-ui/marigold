@@ -183,6 +183,7 @@ export const v18: MigrationManifest = {
       'action',
     ],
     NumberField: ['group', 'stepper', 'input'],
+    Scrollable: null,
     SectionMessage: ['container', 'icon', 'title', 'description', 'content'],
     Table: [
       'table',

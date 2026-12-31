@@ -2332,6 +2332,86 @@ StickyColumns.test(
 );
 
 StickyColumns.test(
+  'Fades the scrolling columns next to the sticky ones in the row color',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const scroller = scrollerOf(canvas);
+    const { row, category, actions } = priceCells(canvas);
+    const fade = (cell: Element) => getComputedStyle(cell, '::after');
+
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+
+    await waitFor(() => {
+      expect(fade(category).opacity).toBe('1');
+      expect(fade(actions).opacity).toBe('1');
+    });
+    expect(fade(category).width).toBe('32px');
+    expect(fade(category).backgroundColor).toBe(
+      getComputedStyle(row).backgroundColor
+    );
+    expect(fade(actions).backgroundColor).toBe(
+      getComputedStyle(row).backgroundColor
+    );
+  }
+);
+
+StickyColumns.test(
+  'Drops the fade next to a sticky column once that end is reached',
+  { parameters: { chromatic: { disableSnapshot: true } } },
+  async ({ canvas }) => {
+    const scroller = scrollerOf(canvas);
+    const { category, actions } = priceCells(canvas);
+
+    scroller.scrollLeft = scroller.scrollWidth;
+
+    await waitFor(() => {
+      expect(getComputedStyle(category, '::after').opacity).toBe('1');
+      expect(getComputedStyle(actions, '::after').opacity).toBe('0');
+    });
+  }
+);
+
+StickyColumns.test(
+  'Keeps sticky columns solid where the table scrolls on its own',
+  {
+    parameters: { chromatic: { disableSnapshot: true } },
+    render: args => (
+      <div className="w-80">
+        <Table aria-label="Own scroll area" {...args}>
+          <Table.Header>
+            <Table.Column id="name" rowHeader sticky="start" width={100}>
+              Name
+            </Table.Column>
+            <Table.Column id="city" width={400}>
+              City
+            </Table.Column>
+          </Table.Header>
+          <Table.Body>
+            <Table.Row id="1">
+              <Table.Cell>Ada</Table.Cell>
+              <Table.Cell>London</Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table>
+      </div>
+    ),
+  },
+  async ({ canvas }) => {
+    const table = canvas.getByRole('grid');
+
+    const scroll = await waitFor(() => {
+      const element = table.closest('[data-scrolls]');
+      expect(element).not.toBeNull();
+      return element!;
+    });
+
+    const style = getComputedStyle(scroll);
+    expect(style.getPropertyValue('--sc-fade-start')).toBe('0');
+    expect(style.getPropertyValue('--sc-fade-end')).toBe('1');
+  }
+);
+
+StickyColumns.test(
   'Keeps the focused cell clear of the sticky columns',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, userEvent, step }) => {
@@ -2403,7 +2483,7 @@ StickyColumns.test(
   'Draws the focused row ring across the sticky cells',
   { parameters: { chromatic: { disableSnapshot: true } } },
   async ({ canvas, userEvent }) => {
-    const { row, category, actions } = priceCells(canvas);
+    const { row, selection, category, actions } = priceCells(canvas);
     const date = within(row).getAllByRole('gridcell')[1];
     const ring = (cell: Element) => getComputedStyle(cell, '::before');
 
@@ -2419,6 +2499,9 @@ StickyColumns.test(
     expect(ring(date).borderTopWidth).toBe('2px');
     expect(ring(date).borderLeftWidth).toBe('0px');
     expect(getComputedStyle(row).outlineStyle).toBe('none');
+    // The fade next to a sticky cell leaves the ring uncovered.
+    expect(getComputedStyle(category, '::after').top).toBe('2px');
+    expect(getComputedStyle(selection, '::after').content).toBe('none');
   }
 );
 

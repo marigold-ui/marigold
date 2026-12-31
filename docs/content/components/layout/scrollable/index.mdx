@@ -26,6 +26,18 @@ Here too, the content must extend beyond the container for the scroll bar to be 
 
 <ComponentDemo name="scroll-horizontal" />
 
+### Edge fade
+
+Content fades out towards every edge that has more behind it. The fade is there before anyone scrolls, disappears when that end is reached, and never shows when everything fits. There is nothing to turn on.
+
+An edge stays solid where a table keeps its header, footer or a column [sticky](/components/collection/table#sticky-columns), or where an action bar sits. Those parts do not scroll away, so they stay readable.
+
+A scrollbar that takes up space stays solid too. One that floats over the content, as on phones, fades with it.
+
+The fade is decorative. Screen readers ignore it, and content under it stays clickable. The scrollbar remains the main sign that an area scrolls, so do not rely on the fade alone when people must not miss what is further down.
+
+Browsers without scroll-driven animations, such as Safari before version 26 and Firefox before version 159, show only the scrollbar.
+
 ## Props
 
 <StorybookHintMessage component={'Scrollable'} />
